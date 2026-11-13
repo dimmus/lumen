@@ -12,7 +12,10 @@ script. Config sha256 before first edit: `3c70e17e0c43ad517b91fb120fb6dae11d2cc8
 
 Probes: `grim -t ppm` through ext-image-copy-capture (per app-smoke Y-tests), analysed with
 `ppmdiff.py` (per-pixel |a−b|>8 stats), `ppmstats.py` (brightness), `ppmnonblack.py` (where
-content is). Input: `sudo python3 -I scripts/inject-input.py --keyboard /dev/input/event3
+content is). The PPMs themselves are not committed: every probe is committed as a lossless
+PNG (`ppm2png.py`), byte-verified to decode to exactly its PPM's pixels (`verify-png.sh` →
+`png-verify-report.txt`); file references in this report are to the committed `.png` files.
+Input: `sudo python3 -I scripts/inject-input.py --keyboard /dev/input/event3
 --pointer /dev/input/event16 --output 3200x1800` (notebook nodes per build-run skill; the
 tool's default `--keyboard event1` is the VM's and hits the Power Button here — every
 injection in this session passed event3 explicitly). Seat discipline: `seat-precheck.sh`
@@ -40,7 +43,7 @@ compositor_impl.cpp:4347-4360 → generation 2).
 Evidence:
 - shell.log: `[WARN] shell.panel: panel blur changed after create: it applies to the next panel`
   (panel.cppm:1962) — the exact seeded line. The live panel is NOT re-created.
-- Pixel probes `blur-off-before.ppm` vs `blur-on-after.ppm`: 171/5 760 000 px differ = the
+- Pixel probes `blur-off-before.png` vs `blur-on-after.png`: 171/5 760 000 px differ = the
   topbar clock only (bbox x3047-3061 y21-41). Topbar mean RGB 214.6 → 214.6 (opaque
   one-light panel, unchanged).
 - Absent: `panel.blur: the compositor offers no blur here` (lx.shell.cppm:1155 — the
@@ -183,6 +186,6 @@ the above evidence.
 - `run2-anim-start/` — startup-with-animations probes 1-14 (2 black, 1 panel-only, fade-in tail), logs.
 - `run2b-anim-off-start/` — A/B: same probes, animations off.
 - `run3-blur-live/` — live blur toggle: `blur-off-before`, `blur-on-during-*`, `blur-on-after`; shell warn line.
-- `run4-blur-start/` — blur at start: shell protocol-error crash loop (6×), compositor `unknown object (34)` (6×), `settled.ppm` (black topbar).
-- `run5-both-start/` — animations+blur at start: probes 1-8 black, `settled.ppm` (window on black), crash-loop logs.
-- Helpers: `ppmdiff.py`, `ppmstats.py`, `ppmnonblack.py`, `ppm2png.py`, `seat-precheck.sh`, `startup-probe.sh`, `run2-launch.sh` … `run5-launch.sh`.
+- `run4-blur-start/` — blur at start: shell protocol-error crash loop (6×), compositor `unknown object (34)` (6×), `settled.png` (black topbar).
+- `run5-both-start/` — animations+blur at start: probes 1-8 black, `settled.png` (window on black), crash-loop logs.
+- Helpers: `ppmdiff.py`, `ppmstats.py`, `ppmnonblack.py`, `ppm2png.py`, `verify-png.sh` (report: `png-verify-report.txt`), `seat-precheck.sh`, `startup-probe.sh`, `run2-launch.sh` … `run5-launch.sh`.
