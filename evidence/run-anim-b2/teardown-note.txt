@@ -1,0 +1,1 @@
+note: B2 teardown ran via run-anim-start2-finish.sh (logout injection + postcheck + restore); its artifacts were moved here from run-anim-start2/ where the script first wrote them

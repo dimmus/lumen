@@ -1,0 +1,2 @@
+95:enabled = true          # on (the owner's combination)
+124:blur = false            # translucent over a blur of what is behind it (where the compositor
