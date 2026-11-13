@@ -21,6 +21,14 @@ no builds during seat runs.
 
 ---
 
+## Acceptance status (task card)
+
+Item 1 — "all three user symptoms reproduced on main" — is **partially delivered: 2 of 3**.
+Symptom 3 reproduced in both variants (3a live toggle, 3b session start); symptom 2
+reproduced (run5-both-start, the owner's combined config, via the 3b crash-loop). Symptom 1
+did **not** reproduce in any probed state: reported as not reproduced with the evidence in
+its section below, not claimed as met.
+
 ## Symptom 3 — `[panel] blur=true`: no blur, ever. REPRODUCED (both variants) + root cause
 
 ### 3a. Live toggle (run3-blur-live)
