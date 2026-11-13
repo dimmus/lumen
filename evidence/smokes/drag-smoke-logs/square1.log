@@ -1,0 +1,226 @@
+configure serial=1 size=0x0 states=activated
+commit size=400x300
+pointer enter x=200.0 y=150.0
+cursor shape=default
+pointer leave
+pointer enter x=200.0 y=150.0
+cursor shape=default
+press button=272 x=200.0 y=150.0 -> move
+pointer leave
+pointer enter x=200.0 y=150.0
+cursor shape=default
+cursor shape=se_resize
+press button=272 x=398.0 y=298.0 -> resize edges=10
+pointer leave
+configure serial=12 size=400x300 states=resizing,activated
+commit size=400x300
+configure serial=13 size=402x302 states=resizing,activated
+commit size=402x302
+configure serial=14 size=406x304 states=resizing,activated
+commit size=406x304
+configure serial=15 size=412x308 states=resizing,activated
+commit size=412x308
+configure serial=16 size=418x312 states=resizing,activated
+commit size=418x312
+configure serial=17 size=420x314 states=resizing,activated
+commit size=420x314
+configure serial=18 size=426x318 states=resizing,activated
+commit size=426x318
+configure serial=19 size=432x322 states=resizing,activated
+commit size=432x322
+configure serial=20 size=436x324 states=resizing,activated
+commit size=436x324
+configure serial=21 size=442x328 states=resizing,activated
+commit size=442x328
+configure serial=22 size=448x332 states=resizing,activated
+commit size=448x332
+configure serial=23 size=450x334 states=resizing,activated
+commit size=450x334
+configure serial=24 size=456x338 states=resizing,activated
+commit size=456x338
+configure serial=25 size=462x342 states=resizing,activated
+commit size=462x342
+configure serial=26 size=466x344 states=resizing,activated
+commit size=466x344
+configure serial=27 size=472x348 states=resizing,activated
+commit size=472x348
+configure serial=28 size=478x352 states=resizing,activated
+commit size=478x352
+configure serial=29 size=480x354 states=resizing,activated
+commit size=480x354
+configure serial=30 size=486x358 states=resizing,activated
+commit size=486x358
+configure serial=31 size=492x362 states=resizing,activated
+commit size=492x362
+configure serial=32 size=496x364 states=resizing,activated
+commit size=496x364
+configure serial=33 size=502x368 states=resizing,activated
+commit size=502x368
+configure serial=34 size=508x372 states=resizing,activated
+commit size=508x372
+configure serial=35 size=510x374 states=resizing,activated
+commit size=510x374
+configure serial=36 size=516x378 states=resizing,activated
+commit size=516x378
+configure serial=37 size=522x382 states=resizing,activated
+commit size=522x382
+configure serial=38 size=526x384 states=resizing,activated
+commit size=526x384
+configure serial=39 size=532x388 states=resizing,activated
+commit size=532x388
+configure serial=40 size=538x392 states=resizing,activated
+commit size=538x392
+configure serial=41 size=540x394 states=resizing,activated
+commit size=540x394
+configure serial=42 size=546x398 states=resizing,activated
+commit size=546x398
+configure serial=43 size=550x400 states=resizing,activated
+commit size=550x400
+pointer enter x=548.0 y=398.0
+cursor shape=se_resize
+configure serial=45 size=550x400 states=activated
+commit size=550x400
+cursor shape=nw_resize
+press button=272 x=4.0 y=4.0 -> resize edges=5
+pointer leave
+configure serial=48 size=550x400 states=resizing,activated
+commit size=550x400
+configure serial=49 size=554x402 states=resizing,activated
+commit size=554x402
+configure serial=50 size=556x404 states=resizing,activated
+commit size=556x404
+configure serial=51 size=562x408 states=resizing,activated
+commit size=562x408
+configure serial=52 size=568x412 states=resizing,activated
+commit size=568x412
+configure serial=53 size=572x414 states=resizing,activated
+commit size=572x414
+configure serial=54 size=578x418 states=resizing,activated
+commit size=578x418
+configure serial=55 size=584x422 states=resizing,activated
+commit size=584x422
+configure serial=56 size=586x424 states=resizing,activated
+commit size=586x424
+configure serial=57 size=592x428 states=resizing,activated
+commit size=592x428
+configure serial=58 size=598x432 states=resizing,activated
+commit size=598x432
+configure serial=59 size=602x434 states=resizing,activated
+commit size=602x434
+configure serial=60 size=608x438 states=resizing,activated
+commit size=608x438
+configure serial=61 size=614x442 states=resizing,activated
+commit size=614x442
+configure serial=62 size=616x444 states=resizing,activated
+commit size=616x444
+configure serial=63 size=622x448 states=resizing,activated
+commit size=622x448
+configure serial=64 size=626x450 states=resizing,activated
+commit size=626x450
+configure serial=65 size=632x454 states=resizing,activated
+commit size=632x454
+configure serial=66 size=638x458 states=resizing,activated
+commit size=638x458
+configure serial=67 size=640x460 states=resizing,activated
+commit size=640x460
+configure serial=68 size=646x464 states=resizing,activated
+commit size=646x464
+configure serial=69 size=652x468 states=resizing,activated
+commit size=652x468
+configure serial=70 size=658x472 states=resizing,activated
+commit size=658x472
+configure serial=71 size=662x474 states=resizing,activated
+commit size=662x474
+configure serial=72 size=668x478 states=resizing,activated
+commit size=668x478
+configure serial=73 size=670x480 states=resizing,activated
+commit size=670x480
+configure serial=74 size=676x484 states=resizing,activated
+commit size=676x484
+configure serial=75 size=682x488 states=resizing,activated
+commit size=682x488
+configure serial=76 size=686x490 states=resizing,activated
+commit size=686x490
+configure serial=77 size=692x494 states=resizing,activated
+commit size=692x494
+configure serial=78 size=698x498 states=resizing,activated
+commit size=698x498
+configure serial=79 size=700x500 states=resizing,activated
+commit size=700x500
+pointer enter x=4.0 y=4.0
+cursor shape=nw_resize
+configure serial=81 size=700x500 states=activated
+commit size=700x500
+cursor shape=se_resize
+press button=272 x=698.0 y=498.0 -> resize edges=10
+pointer leave
+configure serial=85 size=700x500 states=resizing,activated
+commit size=700x500
+configure serial=86 size=666x473 states=resizing,activated
+commit size=666x473
+configure serial=87 size=650x460 states=resizing,activated
+commit size=650x460
+configure serial=88 size=616x433 states=resizing,activated
+commit size=616x433
+configure serial=89 size=583x406 states=resizing,activated
+commit size=583x406
+configure serial=90 size=566x393 states=resizing,activated
+commit size=566x393
+configure serial=91 size=533x366 states=resizing,activated
+commit size=533x366
+configure serial=92 size=500x340 states=resizing,activated
+commit size=500x340
+configure serial=93 size=483x326 states=resizing,activated
+commit size=483x326
+configure serial=94 size=450x300 states=resizing,activated
+commit size=450x300
+configure serial=95 size=416x273 states=resizing,activated
+commit size=416x273
+configure serial=96 size=400x260 states=resizing,activated
+commit size=400x260
+configure serial=97 size=366x233 states=resizing,activated
+commit size=366x233
+configure serial=98 size=333x206 states=resizing,activated
+commit size=333x206
+configure serial=99 size=316x193 states=resizing,activated
+commit size=316x193
+configure serial=100 size=283x166 states=resizing,activated
+commit size=283x166
+configure serial=101 size=250x140 states=resizing,activated
+commit size=250x140
+configure serial=102 size=233x126 states=resizing,activated
+commit size=233x126
+configure serial=103 size=200x100 states=resizing,activated
+commit size=200x100
+configure serial=104 size=166x90 states=resizing,activated
+commit size=166x90
+configure serial=105 size=150x90 states=resizing,activated
+commit size=150x90
+configure serial=106 size=120x90 states=resizing,activated
+commit size=120x90
+configure serial=107 size=120x90 states=activated
+commit size=120x90
+pointer enter x=60.0 y=46.0
+cursor shape=default
+pointer leave
+pointer enter x=60.0 y=46.0
+cursor shape=default
+configure serial=118 size=120x90 states=none
+commit size=120x90
+pointer leave
+pointer enter x=20.0 y=20.0
+cursor shape=default
+press button=273 x=20.0 y=20.0 -> none
+configure serial=126 size=120x90 states=activated
+commit size=120x90
+release button=273
+pointer leave
+pointer enter x=90.0 y=72.0
+cursor shape=default
+pointer leave
+configure serial=138 size=120x90 states=none
+commit size=120x90
+configure serial=141 size=120x90 states=activated
+commit size=120x90
+configure serial=147 size=120x90 states=none
+commit size=120x90

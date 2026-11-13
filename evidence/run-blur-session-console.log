@@ -1,0 +1,30 @@
+== 2026-11-13T22:17:01+05:00 ==
+loadavg: 0.05 0.26 0.34 1/316 1354440
+ok: no lumen-compositor
+ok: no smoke running
+card1 holders: 0
+SESSION  UID USER   SEAT  LEADER CLASS   TTY  IDLE SINCE
+      1 1000 dimmus seat0 489    user    tty1 yes  3h 56min ago
+      2 1000 dimmus -     544    manager -    no   -
+     22 1000 dimmus -     418084 user    -    no   -
+
+3 sessions listed.
+settled probe done 2026-11-13T22:17:05+05:00
+probe: fullscreen + blur on 2026-11-13T22:17:08+05:00
+probe: blur toggled off 2026-11-13T22:17:10+05:00
+probe: blur toggled on again 2026-11-13T22:17:12+05:00
+session over 2026-11-13T22:21:03+05:00
+== 2026-11-13T22:21:03+05:00 ==
+loadavg: 0.06 0.14 0.27 2/326 1358352
+ok: no lumen-compositor
+ok: no smoke running
+card1 holders: 0
+SESSION  UID USER   SEAT  LEADER CLASS   TTY  IDLE SINCE
+      1 1000 dimmus seat0 489    user    tty1 yes  4h 0min ago
+      2 1000 dimmus -     544    manager -    no   -
+     22 1000 dimmus -     418084 user    -    no   -
+
+3 sessions listed.
+b0163f33dc93bb02da9e10b8bbb3ca8e93c4ca5922d732160433d82b8b3f81f4  /home/dimmus/.config/lumen/config.toml
+cmp: config restored byte-identical
+3c70e17e0c43ad517b91fb120fb6dae11d2cc862a63104ae8017b055470febc6  /home/dimmus/.config/lumen/config.toml

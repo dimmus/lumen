@@ -1,0 +1,2 @@
+120:spec = "gradient:#ff00ff:#101010:90"      # lumen | #RRGGBB | gradient:#RRGGBB:#RRGGBB[:DEG] |
+124:blur = true             # translucent over a blur of what is behind it (where the compositor

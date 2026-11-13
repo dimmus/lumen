@@ -1,0 +1,17 @@
+OK  bright-off.png 3200x1800 198 KiB
+OK  bright-on-2.png 3200x1800 199 KiB
+OK  bright-on.png 3200x1800 199 KiB
+OK  blur-off-full.png 3200x1800 75 KiB
+OK  blur-on-full-2.png 3200x1800 75 KiB
+OK  blur-on-full.png 3200x1800 75 KiB
+OK  settled.png 3200x1800 1145 KiB
+OK  startup-1.png 3200x1800 16 KiB
+OK  startup-2.png 3200x1800 16 KiB
+OK  startup-3.png 3200x1800 17 KiB
+OK  startup-4.png 3200x1800 1459 KiB
+OK  startup-5.png 3200x1800 1459 KiB
+OK  startup-6.png 3200x1800 1459 KiB
+OK  startup-7.png 3200x1800 1459 KiB
+OK  startup-8.png 3200x1800 1459 KiB
+OK  stripes-off.png 3200x1800 69 KiB
+OK  stripes-on.png 3200x1800 69 KiB

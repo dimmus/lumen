@@ -1,0 +1,16 @@
+NOTE: /home/dimmus/lumen-wt/panel-blur-fix/build/test/lumen-compositor is older than modules/lx.shell/lx.shell.cppm — rebuild to run the current code:
+      cmake --build --preset release
+NOTE: another graphical session is running; the compositor needs DRM master and
+      the console, so run this from a text console (or over SSH with
+      --join-seat-session).
+NOTE: nouveau has atomic modesetting off (Linux before 7.4): the compositor will
+      refuse /dev/dri/card0 and nothing reaches the screen.
+      TODO: ./scripts/install-deps.sh --nouveau-atomic, then reboot.
+Starting Lumen on lumen-0 with foot (time limit 150s).
+The console switches to the compositor now; logs go to /home/dimmus/lumen-wt/panel-blur-fix/evidence/run-blur-pixels.
+Session ended: logged out.
+  compositor exit=0
+  logs: /home/dimmus/lumen-wt/panel-blur-fix/evidence/run-blur-pixels/compositor.log
+        /home/dimmus/lumen-wt/panel-blur-fix/evidence/run-blur-pixels/shell.log
+        /home/dimmus/lumen-wt/panel-blur-fix/evidence/run-blur-pixels/portals.log (xdpw.log, portal-lumen.log)
+        /home/dimmus/lumen-wt/panel-blur-fix/evidence/run-blur-pixels/client.log

@@ -1,0 +1,11 @@
+== 2026-11-13T22:17:01+05:00 ==
+loadavg: 0.05 0.26 0.34 1/316 1354440
+ok: no lumen-compositor
+ok: no smoke running
+card1 holders: 0
+SESSION  UID USER   SEAT  LEADER CLASS   TTY  IDLE SINCE
+      1 1000 dimmus seat0 489    user    tty1 yes  3h 56min ago
+      2 1000 dimmus -     544    manager -    no   -
+     22 1000 dimmus -     418084 user    -    no   -
+
+3 sessions listed.

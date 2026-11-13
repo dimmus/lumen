@@ -1,0 +1,2 @@
+120:spec = "image:/home/dimmus/lumen-wt/panel-blur-fix/evidence/run-blur-stripes/stripes.png:fill"      # lumen | #RRGGBB | gradient:#RRGGBB:#RRGGBB[:DEG] |
+124:blur = true             # translucent over a blur of what is behind it (where the compositor
