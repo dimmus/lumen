@@ -1,0 +1,18 @@
+NOTE: another graphical session is running; the compositor needs DRM master and
+      the console, so run this from a text console (or over SSH with
+      --join-seat-session).
+NOTE: nouveau has atomic modesetting off (Linux before 7.4): the compositor will
+      refuse /dev/dri/card0 and nothing reaches the screen.
+      TODO: ./scripts/install-deps.sh --nouveau-atomic, then reboot.
+Starting Lumen on lumen-0 with foot -o colors.background=ffffffff -o colors.foreground=000000ff -e bash -c seq 1 400; sleep 9999 (time limit 900s).
+The console switches to the compositor now; logs go to /home/dimmus/lumen-wt/animations-post-blur-verify/evidence/run-anim-start2.
+Session ended: time limit reached.
+  compositor exit=0
+  compositor errors/warnings: 3 (first ones below)
+    [WARN] compositor.render: no primitive renderer on this path: dropped=26 (solid square quads are drawn as blits)
+    [WARN] compositor: tick_ui over budget in recent frames (1 of 600, worst 4489 us)
+    [WARN] compositor.render: no primitive renderer on this path: dropped=26 (solid square quads are drawn as blits)
+  logs: /home/dimmus/lumen-wt/animations-post-blur-verify/evidence/run-anim-start2/compositor.log
+        /home/dimmus/lumen-wt/animations-post-blur-verify/evidence/run-anim-start2/shell.log
+        /home/dimmus/lumen-wt/animations-post-blur-verify/evidence/run-anim-start2/portals.log (xdpw.log, portal-lumen.log)
+        /home/dimmus/lumen-wt/animations-post-blur-verify/evidence/run-anim-start2/client.log
