@@ -103,9 +103,11 @@ screen.** The hasvk blur pipeline works on this seat (first time it was ever rea
 - `app-smoke.log` + `app-smoke-rerun.log`: **144 and 145 PASS rows — inside the notebook
   envelope (≥140)**, against a **baseline of main** run the same way (tests-enabled build
   of b8d9277, same seat, same injection): `app-smoke-baseline.log`, **138 PASS**. Row-by-row:
-  - **28 rows fail in all three runs** — the documented host noise: VM-geometry rows
-    (B6, D1, D6, H1, S1, R1, R4…) and the "no screenshot" pixel-evidence family
-    (S2, T4, L2, L3, Y1…). T7 — app-smoke's own ext-background-effect row — **passed its
+  - **31 rows fail in both runs of this build, 28 of them in all three runs** (the gap
+    is Z1/Z6/Z7 below, which never ran in the baseline) — the documented host noise:
+    VM-geometry rows (B6, D1, D6, H1, S1, R1, R4…) and the "no screenshot"
+    pixel-evidence family (S2, T4, L2, L3, Y1…). T7 — app-smoke's own
+    ext-background-effect row — **passed its
     blur assertions** (caps=1, region applied, `surface blur region … rects=1 area=38400`)
     and starved only on "no screenshot".
   - **N8** (idle shell ≤2 context switches/10 s) measured 3 in the first run — over the
