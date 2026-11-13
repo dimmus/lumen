@@ -20,7 +20,10 @@ Input: `sudo python3 -I scripts/inject-input.py --keyboard /dev/input/event3
 tool's default `--keyboard event1` is the VM's and hits the Power Button here — every
 injection in this session passed event3 explicitly). Seat discipline: `seat-precheck.sh`
 before every session (no compositor, no smoke, loadavg, DRM holders), one session at a time,
-no builds during seat runs.
+no builds during seat runs. The precheck's per-session output was not captured — only the
+script is committed, nothing under `evidence/` holds its output — so those specific checks
+rest on this note alone and are not artifact-backed (the one-session-at-a-time structure is:
+the per-run launch scripts and each run's `driver.log`).
 
 ---
 
