@@ -119,9 +119,16 @@ screen.** The hasvk blur pipeline works on this seat (first time it was ever rea
     ran) — the known environmental portal-stack family either way
     (lumen-app-smoke-known-noise), with no baseline evidence those rows pass today.
   - **E/R5** failed only in the baseline (the documented PSI "critical pressure" WARN
-    family) and pass with this change both times.
-  Net: **no degradation** — +6/+7 PASS rows over the baseline, every difference inside
-  the noise families that swing both directions.
+    family) and pass with this change both times. That side of the delta is partly
+    environmental: the baseline was measured hot — its own precheck
+    (`precheck-app-baseline.txt`) records loadavg **4.12**/2.30/1.06 on this 2-core
+    host (the baseline build still finishing), where both change runs' prechecks are
+    quiet (0.66/0.27/0.25, 0.19/0.35/0.58) — and the PSI family is exactly what
+    elevated load feeds.
+  Net: **no degradation** — resting on the change runs clearing the ≥140 envelope in
+  both runs and on the 28 rows failing identically in all three, not on the +6/+7 PASS
+  margin over that hot baseline; every row difference sits inside the noise families
+  that swing both directions.
 
 ## Files
 
