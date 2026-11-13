@@ -1,0 +1,145 @@
+[DEBUG] wayland.client.dmabuf: feedback 1: main device 0xe280, 2 table entries, 1 tranches
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] shell.bridge: capabilities flags=0x0 version=7
+[INFO] shell.bridge: session lock unlocked
+[INFO] shell.bridge: configuration generation 1 (11109 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[INFO] shell.workspaces: ext-workspace: 1 workspaces
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[DEBUG] ui.host.surface: pixel path: vulkan in 77368 µs
+[INFO] shell: panel requested on output eDP-1 (1600x900+0+0)
+[INFO] shell: key bindings: the compositor's (zlm v7 actions)
+[INFO] shell.idle: blanking the outputs after 600 s without input
+[INFO] shell: connected to $WAYLAND_DISPLAY; panel requested
+[INFO] shell.bridge: screen capture active
+[INFO] shell.bridge: screen capture ended
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] ui.host.surface: first frame 3200×64 (vulkan): geometry+swapchain+acquire 9822 µs, tick 12454 µs (describe 82 reconcile 89 layout 212 emit 12012), render+present 2995 µs
+[INFO] shell.panel: configure w=1600 h=32
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[INFO] shell.panel: panel drawn 1600×32 output=eDP-1
+[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 2 dirs) in 0.83 ms; terminal foot.desktop
+[INFO] shell.notify: notifications and tray on the user bus as :1.582 (next id 1, do not disturb off)
+wl_display#1: error 1: invalid arguments for ext_background_effect_manager_v1#20.get_background_effect
+[ERROR] shell: dispatch failed: connection lost (Invalid argument)
+[run-desktop] lumen-shell exited (1); restarting it
+[DEBUG] wayland.client.dmabuf: feedback 1: main device 0xe280, 2 table entries, 1 tranches
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] shell.bridge: capabilities flags=0x0 version=7
+[INFO] shell.bridge: session lock unlocked
+[INFO] shell.bridge: configuration generation 1 (11109 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[INFO] shell.workspaces: ext-workspace: 2 workspaces
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[DEBUG] ui.host.surface: pixel path: vulkan in 64417 µs
+[INFO] shell: panel requested on output eDP-1 (1600x900+0+0)
+[INFO] shell: key bindings: the compositor's (zlm v7 actions)
+[INFO] shell.idle: blanking the outputs after 600 s without input
+[INFO] shell: connected to $WAYLAND_DISPLAY; panel requested
+[INFO] shell.panel: workspaces [1* 2] output=eDP-1
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] ui.host.surface: first frame 3200×64 (vulkan): geometry+swapchain+acquire 5159 µs, tick 7370 µs (describe 68 reconcile 62 layout 210 emit 6988), render+present 1976 µs
+[INFO] shell.panel: configure w=1600 h=32
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[INFO] shell.panel: panel drawn 1600×32 output=eDP-1
+[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 2 dirs) in 0.46 ms; terminal foot.desktop
+[INFO] shell.notify: notifications and tray on the user bus as :1.594 (next id 1, do not disturb off)
+wl_display#1: error 1: invalid arguments for ext_background_effect_manager_v1#20.get_background_effect
+[ERROR] shell: dispatch failed: connection lost (Invalid argument)
+[run-desktop] lumen-shell exited (1); restarting it
+[DEBUG] wayland.client.dmabuf: feedback 1: main device 0xe280, 2 table entries, 1 tranches
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] shell.bridge: capabilities flags=0x0 version=7
+[INFO] shell.bridge: session lock unlocked
+[INFO] shell.bridge: configuration generation 1 (11109 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[INFO] shell.workspaces: ext-workspace: 2 workspaces
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[DEBUG] ui.host.surface: pixel path: vulkan in 65967 µs
+[INFO] shell: panel requested on output eDP-1 (1600x900+0+0)
+[INFO] shell: key bindings: the compositor's (zlm v7 actions)
+[INFO] shell.idle: blanking the outputs after 600 s without input
+[INFO] shell: connected to $WAYLAND_DISPLAY; panel requested
+[INFO] shell.panel: workspaces [1* 2] output=eDP-1
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] ui.host.surface: first frame 3200×64 (vulkan): geometry+swapchain+acquire 5552 µs, tick 8164 µs (describe 87 reconcile 70 layout 228 emit 7736), render+present 2003 µs
+[INFO] shell.panel: configure w=1600 h=32
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[INFO] shell.panel: panel drawn 1600×32 output=eDP-1
+[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 2 dirs) in 0.47 ms; terminal foot.desktop
+[INFO] shell.notify: notifications and tray on the user bus as :1.595 (next id 1, do not disturb off)
+wl_display#1: error 1: invalid arguments for ext_background_effect_manager_v1#20.get_background_effect
+[ERROR] shell: dispatch failed: connection lost (Invalid argument)
+[run-desktop] lumen-shell exited (1); restarting it
+[DEBUG] wayland.client.dmabuf: feedback 1: main device 0xe280, 2 table entries, 1 tranches
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] shell.bridge: capabilities flags=0x0 version=7
+[INFO] shell.bridge: session lock unlocked
+[INFO] shell.bridge: configuration generation 1 (11109 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[INFO] shell.workspaces: ext-workspace: 2 workspaces
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[DEBUG] ui.host.surface: pixel path: vulkan in 66176 µs
+[INFO] shell: panel requested on output eDP-1 (1600x900+0+0)
+[INFO] shell: key bindings: the compositor's (zlm v7 actions)
+[INFO] shell.idle: blanking the outputs after 600 s without input
+[INFO] shell: connected to $WAYLAND_DISPLAY; panel requested
+[INFO] shell.panel: workspaces [1* 2] output=eDP-1
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] ui.host.surface: first frame 3200×64 (vulkan): geometry+swapchain+acquire 5500 µs, tick 7299 µs (describe 80 reconcile 58 layout 226 emit 6893), render+present 1974 µs
+[INFO] shell.panel: configure w=1600 h=32
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[INFO] shell.panel: panel drawn 1600×32 output=eDP-1
+[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 2 dirs) in 0.45 ms; terminal foot.desktop
+[INFO] shell.notify: notifications and tray on the user bus as :1.596 (next id 1, do not disturb off)
+wl_display#1: error 1: invalid arguments for ext_background_effect_manager_v1#20.get_background_effect
+[ERROR] shell: dispatch failed: connection lost (Invalid argument)
+[run-desktop] lumen-shell exited (1); restarting it
+[DEBUG] wayland.client.dmabuf: feedback 1: main device 0xe280, 2 table entries, 1 tranches
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] shell.bridge: capabilities flags=0x0 version=7
+[INFO] shell.bridge: session lock unlocked
+[INFO] shell.bridge: configuration generation 1 (11109 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[INFO] shell.workspaces: ext-workspace: 2 workspaces
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[DEBUG] ui.host.surface: pixel path: vulkan in 70855 µs
+[INFO] shell: panel requested on output eDP-1 (1600x900+0+0)
+[INFO] shell: key bindings: the compositor's (zlm v7 actions)
+[INFO] shell.idle: blanking the outputs after 600 s without input
+[INFO] shell: connected to $WAYLAND_DISPLAY; panel requested
+[INFO] shell.panel: workspaces [1* 2] output=eDP-1
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] ui.host.surface: first frame 3200×64 (vulkan): geometry+swapchain+acquire 5131 µs, tick 7289 µs (describe 68 reconcile 53 layout 200 emit 6930), render+present 1998 µs
+[INFO] shell.panel: configure w=1600 h=32
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[INFO] shell.panel: panel drawn 1600×32 output=eDP-1
+[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 2 dirs) in 0.48 ms; terminal foot.desktop
+[INFO] shell.notify: notifications and tray on the user bus as :1.597 (next id 1, do not disturb off)
+wl_display#1: error 1: invalid arguments for ext_background_effect_manager_v1#20.get_background_effect
+[ERROR] shell: dispatch failed: connection lost (Invalid argument)
+[run-desktop] lumen-shell exited (1); restarting it
+[DEBUG] wayland.client.dmabuf: feedback 1: main device 0xe280, 2 table entries, 1 tranches
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] shell.bridge: capabilities flags=0x0 version=7
+[INFO] shell.bridge: session lock unlocked
+[INFO] shell.bridge: configuration generation 1 (11109 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[INFO] shell.workspaces: ext-workspace: 2 workspaces
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[DEBUG] ui.host.surface: pixel path: vulkan in 70409 µs
+[INFO] shell: panel requested on output eDP-1 (1600x900+0+0)
+[INFO] shell: key bindings: the compositor's (zlm v7 actions)
+[INFO] shell.idle: blanking the outputs after 600 s without input
+[INFO] shell: connected to $WAYLAND_DISPLAY; panel requested
+[INFO] shell.panel: workspaces [1* 2] output=eDP-1
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] ui.host.surface: first frame 3200×64 (vulkan): geometry+swapchain+acquire 5487 µs, tick 7262 µs (describe 62 reconcile 55 layout 253 emit 6856), render+present 1960 µs
+[INFO] shell.panel: configure w=1600 h=32
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[INFO] shell.panel: panel drawn 1600×32 output=eDP-1
+[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 2 dirs) in 0.47 ms; terminal foot.desktop
+[INFO] shell.notify: notifications and tray on the user bus as :1.598 (next id 1, do not disturb off)
+wl_display#1: error 1: invalid arguments for ext_background_effect_manager_v1#20.get_background_effect
+[ERROR] shell: dispatch failed: connection lost (Invalid argument)
+[run-desktop] lumen-shell keeps failing; not restarted again

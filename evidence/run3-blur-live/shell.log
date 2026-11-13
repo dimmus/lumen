@@ -1,0 +1,78 @@
+[DEBUG] wayland.client.dmabuf: feedback 1: main device 0xe280, 2 table entries, 1 tranches
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] shell.bridge: capabilities flags=0x0 version=7
+[INFO] shell.bridge: session lock unlocked
+[INFO] shell.bridge: configuration generation 1 (11110 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[INFO] shell.workspaces: ext-workspace: 1 workspaces
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[DEBUG] ui.host.surface: pixel path: vulkan in 70921 µs
+[INFO] shell: panel requested on output eDP-1 (1600x900+0+0)
+[INFO] shell: key bindings: the compositor's (zlm v7 actions)
+[INFO] shell.idle: blanking the outputs after 600 s without input
+[INFO] shell: connected to $WAYLAND_DISPLAY; panel requested
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] ui.host.surface: first frame 3200×64 (vulkan): geometry+swapchain+acquire 5455 µs, tick 7589 µs (describe 73 reconcile 70 layout 201 emit 7200), render+present 2025 µs
+[INFO] shell.panel: configure w=1600 h=32
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[INFO] shell.panel: panel drawn 1600×32 output=eDP-1
+[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 2 dirs) in 0.48 ms; terminal foot.desktop
+[INFO] shell.notify: notifications and tray on the user bus as :1.569 (next id 1, do not disturb off)
+[INFO] shell.bridge: snapshot toplevels=0
+[DEBUG] shell.bridge: focus handle=none
+[DEBUG] shell.idle: output power on (eDP-1)
+[INFO] shell.bus: bus name org.freedesktop.Notifications: owned
+[INFO] shell.bus: bus name org.kde.StatusNotifierWatcher: owned
+[INFO] shell.tray: tray: watcher and host (org.kde.StatusNotifierWatcher)
+[INFO] shell.bus: bus name org.kde.StatusNotifierHost-1283854: owned
+[INFO] shell.apps: apps: 2 GPUs, no switcheroo-control (org.freedesktop.DBus.Error.ServiceUnknown): apps that prefer the non-default one get DRI_PRIME=1
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
+[INFO] shell.background: background 3200x1800 px, rendered in 31.9 ms
+[DEBUG] shell.bridge: add handle=0 count=1
+[DEBUG] shell.bridge: title handle=0 app_id=foot title="foot"
+[INFO] shell.bridge: icon handle=0 name=foot buffers=0
+[DEBUG] shell.bridge: focus handle=0
+[DEBUG] shell.bridge: workspace handle=0 workspace=0x558fbd3945e0
+[INFO] shell.panel: workspaces [1*+ 2] output=eDP-1
+[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[INFO] shell.icon: icon theme Adwaita (3 themes in the chain; png=1 svg=1)
+[DEBUG] shell.icon: icon foot 32px -> /usr/share/icons/hicolor/scalable/apps/foot.svg
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
+[DEBUG] shell.bridge: title handle=0 app_id=foot title="dimmus@iritur:~/lumen"
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1 repaint=1
+[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="dimmus@iritur:~/lumen"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
+[INFO] shell.bridge: configuration generation 2 (11109 bytes)
+[WARN] shell.panel: panel blur changed after create: it applies to the next panel
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1 repaint=1
+[INFO] shell.bridge: screen capture active
+[INFO] shell.notify: notifications: do not disturb on (screen captured)
+[INFO] shell.bridge: screen capture ended
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture active
+[INFO] shell.notify: notifications: do not disturb on (screen captured)
+[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="dimmus@iritur:~/lumen"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1516 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture ended
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="dimmus@iritur:~/lumen"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
+[DEBUG] shell.bridge: remove handle=0 count=0
+[DEBUG] shell.bridge: focus handle=none
+[INFO] shell.panel: workspaces [1* 2] output=eDP-1
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
+[INFO] shell: signal 15: exiting

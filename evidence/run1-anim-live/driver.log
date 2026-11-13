@@ -1,0 +1,14 @@
+NOTE: another graphical session is running; the compositor needs DRM master and
+      the console, so run this from a text console (or over SSH with
+      --join-seat-session).
+NOTE: nouveau has atomic modesetting off (Linux before 7.4): the compositor will
+      refuse /dev/dri/card0 and nothing reaches the screen.
+      TODO: ./scripts/install-deps.sh --nouveau-atomic, then reboot.
+Starting Lumen on lumen-0 with foot (time limit 300s).
+The console switches to the compositor now; logs go to /home/dimmus/lumen-wt/raise-the-bar-repro-diagnose/evidence/run1-anim-live.
+Session ended: time limit reached.
+  compositor exit=0
+  logs: /home/dimmus/lumen-wt/raise-the-bar-repro-diagnose/evidence/run1-anim-live/compositor.log
+        /home/dimmus/lumen-wt/raise-the-bar-repro-diagnose/evidence/run1-anim-live/shell.log
+        /home/dimmus/lumen-wt/raise-the-bar-repro-diagnose/evidence/run1-anim-live/portals.log (xdpw.log, portal-lumen.log)
+        /home/dimmus/lumen-wt/raise-the-bar-repro-diagnose/evidence/run1-anim-live/client.log
