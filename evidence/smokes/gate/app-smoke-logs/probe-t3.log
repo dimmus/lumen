@@ -1,141 +1,141 @@
-fifo frame=0 presented=116099.671221
-fifo frame=1 presented=116099.687894
-fifo frame=2 presented=116099.704564
-fifo frame=3 presented=116099.721237
-fifo frame=4 presented=116099.737911
-fifo frame=5 presented=116099.754581
-fifo frame=6 presented=116099.771249
-fifo frame=7 presented=116099.787927
-fifo frame=8 presented=116099.804592
-fifo frame=9 presented=116099.821270
-fifo frame=10 presented=116099.837937
-fifo frame=11 presented=116099.854610
-fifo frame=12 presented=116099.871281
-fifo frame=13 presented=116099.887959
-fifo frame=14 presented=116099.904625
-fifo frame=15 presented=116099.921297
-fifo frame=16 presented=116099.937970
-fifo frame=17 presented=116099.954644
-fifo frame=18 presented=116099.971313
-fifo frame=19 presented=116099.987991
-fifo frame=20 presented=116100.004657
-fifo frame=21 presented=116100.021329
-fifo frame=22 presented=116100.038001
-fifo frame=23 presented=116100.054673
-fifo frame=24 presented=116100.071346
-fifo frame=25 presented=116100.088021
-fifo frame=26 presented=116100.104695
-fifo frame=27 presented=116100.121362
-fifo frame=28 presented=116100.138033
-fifo frame=29 presented=116100.154706
-fifo frame=30 presented=116100.171378
-fifo frame=31 presented=116100.188056
-fifo frame=32 presented=116100.204724
-fifo frame=33 presented=116100.221394
-fifo frame=34 presented=116100.238066
-fifo frame=35 presented=116100.254738
-fifo frame=36 presented=116100.271410
-fifo frame=37 presented=116100.288083
-fifo frame=38 presented=116100.304755
-fifo frame=39 presented=116100.321426
-fifo frame=40 presented=116100.338098
-fifo frame=41 presented=116100.354770
-fifo frame=42 presented=116100.371445
-fifo frame=43 presented=116100.388114
-fifo frame=44 presented=116100.404789
-fifo frame=45 presented=116100.421463
-fifo frame=46 presented=116100.438130
-fifo frame=47 presented=116100.454802
-fifo frame=48 presented=116100.471478
-fifo frame=49 presented=116100.488146
-fifo frame=50 presented=116100.504822
-fifo frame=51 presented=116100.521493
-fifo frame=52 presented=116100.538163
-fifo frame=53 presented=116100.554834
-fifo frame=54 presented=116100.571509
-fifo frame=55 presented=116100.588178
-fifo frame=56 presented=116100.604856
-fifo frame=57 presented=116100.621522
-fifo frame=58 presented=116100.638201
-fifo frame=59 presented=116100.654866
-fifo frame=60 presented=116100.671538
-fifo frame=61 presented=116100.688211
-fifo frame=62 presented=116100.704882
-fifo frame=63 presented=116100.721557
-fifo frame=64 presented=116100.738227
-fifo frame=65 presented=116100.754900
-fifo frame=66 presented=116100.771571
-fifo frame=67 presented=116100.788243
-fifo frame=68 presented=116100.804915
-fifo frame=69 presented=116100.821590
-fifo frame=70 presented=116100.838260
-fifo frame=71 presented=116100.854937
-fifo frame=72 presented=116100.871603
-fifo frame=73 presented=116100.888275
-fifo frame=74 presented=116100.904947
-fifo frame=75 presented=116100.921625
-fifo frame=76 presented=116100.938292
-fifo frame=77 presented=116100.954964
-fifo frame=78 presented=116100.971635
-fifo frame=79 presented=116100.988307
-fifo frame=80 presented=116101.004979
-fifo frame=81 presented=116101.021655
-fifo frame=82 presented=116101.038323
-fifo frame=83 presented=116101.054994
-fifo frame=84 presented=116101.071667
-fifo frame=85 presented=116101.088346
-fifo frame=86 presented=116101.105011
-fifo frame=87 presented=116101.121682
-fifo frame=88 presented=116101.138361
-fifo frame=89 presented=116101.155027
-fifo frame=90 presented=116101.171705
-fifo frame=91 presented=116101.188371
-fifo frame=92 presented=116101.205042
-fifo frame=93 presented=116101.221715
-fifo frame=94 presented=116101.238390
-fifo frame=95 presented=116101.255059
-fifo frame=96 presented=116101.271731
-fifo frame=97 presented=116101.288403
-fifo frame=98 presented=116101.305075
-fifo frame=99 presented=116101.321748
-fifo frame=100 presented=116101.338423
-fifo frame=101 presented=116101.355094
-fifo frame=102 presented=116101.371769
-fifo frame=103 presented=116101.388436
-fifo frame=104 presented=116101.405107
-fifo frame=105 presented=116101.421780
-fifo frame=106 presented=116101.438457
-fifo frame=107 presented=116101.455123
-fifo frame=108 presented=116101.471803
-fifo frame=109 presented=116101.488475
-fifo frame=110 presented=116101.505140
-fifo frame=111 presented=116101.521812
-fifo frame=112 presented=116101.538483
-fifo frame=113 presented=116101.555158
-fifo frame=114 presented=116101.571833
-fifo frame=115 presented=116101.588507
-fifo frame=116 presented=116101.605172
-fifo frame=117 presented=116101.621844
-fifo frame=118 presented=116101.638514
-fifo frame=119 presented=116101.655187
-timed frame=0 target=116101.710447 presented=116101.721877 delta_ms=11.430
-timed frame=1 target=116101.776697 presented=116101.788564 delta_ms=11.867
-timed frame=2 target=116101.843563 presented=116101.855258 delta_ms=11.695
-timed frame=3 target=116101.910049 presented=116101.921939 delta_ms=11.890
-timed frame=4 target=116101.976861 presented=116101.988628 delta_ms=11.767
-timed frame=5 target=116102.043559 presented=116102.055316 delta_ms=11.757
-timed frame=6 target=116102.110299 presented=116102.122004 delta_ms=11.705
-timed frame=7 target=116102.176926 presented=116102.188697 delta_ms=11.771
-timed frame=8 target=116102.243690 presented=116102.255384 delta_ms=11.694
-timed frame=9 target=116102.310097 presented=116102.322070 delta_ms=11.973
-timed frame=10 target=116102.376783 presented=116102.388760 delta_ms=11.977
-timed frame=11 target=116102.443455 presented=116102.455443 delta_ms=11.988
-timed frame=12 target=116102.510151 presented=116102.522133 delta_ms=11.982
-timed frame=13 target=116102.576861 presented=116102.588822 delta_ms=11.961
-timed frame=14 target=116102.643546 presented=116102.655510 delta_ms=11.964
-timed frame=15 target=116102.710230 presented=116102.722200 delta_ms=11.970
-timed frame=16 target=116102.776972 presented=116102.788891 delta_ms=11.919
-timed frame=17 target=116102.843709 presented=116102.855573 delta_ms=11.864
-timed frame=18 target=116102.910526 presented=116102.922261 delta_ms=11.735
-timed frame=19 target=116102.977264 presented=116102.988955 delta_ms=11.691
-timing summary fifo_frames=120 fifo_presented=120 fifo_discarded=0 dt_min_ms=16.665 dt_mean_ms=16.672 refresh_ms=16.672 timed_frames=20 timed_presented=20 early=0 late=0 delta_min_ms=11.430 delta_max_ms=11.988 clock_id=1
+fifo frame=0 presented=127201.034578
+fifo frame=1 discarded
+fifo frame=2 presented=127201.051253
+fifo frame=3 presented=127201.067921
+fifo frame=4 presented=127201.084592
+fifo frame=5 presented=127201.101262
+fifo frame=6 presented=127201.117935
+fifo frame=7 presented=127201.134609
+fifo frame=8 presented=127201.151283
+fifo frame=9 presented=127201.167952
+fifo frame=10 presented=127201.184626
+fifo frame=11 presented=127201.201295
+fifo frame=12 presented=127201.217966
+fifo frame=13 presented=127201.234642
+fifo frame=14 presented=127201.251308
+fifo frame=15 presented=127201.267984
+fifo frame=16 presented=127201.284654
+fifo frame=17 presented=127201.301327
+fifo frame=18 presented=127201.317998
+fifo frame=19 presented=127201.334669
+fifo frame=20 presented=127201.351342
+fifo frame=21 presented=127201.368013
+fifo frame=22 presented=127201.384684
+fifo frame=23 presented=127201.401357
+fifo frame=24 presented=127201.418029
+fifo frame=25 presented=127201.434701
+fifo frame=26 presented=127201.451377
+fifo frame=27 presented=127201.468045
+fifo frame=28 presented=127201.484717
+fifo frame=29 presented=127201.501389
+fifo frame=30 presented=127201.518060
+fifo frame=31 presented=127201.534733
+fifo frame=32 presented=127201.551405
+fifo frame=33 presented=127201.568079
+fifo frame=34 presented=127201.584748
+fifo frame=35 presented=127201.601420
+fifo frame=36 presented=127201.618092
+fifo frame=37 presented=127201.634764
+fifo frame=38 presented=127201.651441
+fifo frame=39 presented=127201.668113
+fifo frame=40 presented=127201.684780
+fifo frame=41 presented=127201.701452
+fifo frame=42 presented=127201.718123
+fifo frame=43 presented=127201.734795
+fifo frame=44 presented=127201.751466
+fifo frame=45 presented=127201.768145
+fifo frame=46 presented=127201.784815
+fifo frame=47 presented=127201.801484
+fifo frame=48 presented=127201.818154
+fifo frame=49 presented=127201.834827
+fifo frame=50 presented=127201.851501
+fifo frame=51 presented=127201.868176
+fifo frame=52 presented=127201.884849
+fifo frame=53 presented=127201.901517
+fifo frame=54 presented=127201.918187
+fifo frame=55 presented=127201.934859
+fifo frame=56 presented=127201.951534
+fifo frame=57 presented=127201.968205
+fifo frame=58 presented=127201.984882
+fifo frame=59 presented=127202.001545
+fifo frame=60 presented=127202.018219
+fifo frame=61 presented=127202.034889
+fifo frame=62 presented=127202.051567
+fifo frame=63 presented=127202.068240
+fifo frame=64 presented=127202.084912
+fifo frame=65 presented=127202.101584
+fifo frame=66 presented=127202.118249
+fifo frame=67 presented=127202.134922
+fifo frame=68 presented=127202.151594
+fifo frame=69 presented=127202.168269
+fifo frame=70 presented=127202.184943
+fifo frame=71 presented=127202.201613
+fifo frame=72 presented=127202.218284
+fifo frame=73 presented=127202.234958
+fifo frame=74 presented=127202.251627
+fifo frame=75 presented=127202.268297
+fifo frame=76 presented=127202.284972
+fifo frame=77 presented=127202.301641
+fifo frame=78 presented=127202.318313
+fifo frame=79 presented=127202.334985
+fifo frame=80 presented=127202.351657
+fifo frame=81 presented=127202.368328
+fifo frame=82 presented=127202.385000
+fifo frame=83 presented=127202.401673
+fifo frame=84 presented=127202.418348
+fifo frame=85 presented=127202.435021
+fifo frame=86 presented=127202.451689
+fifo frame=87 presented=127202.468365
+fifo frame=88 presented=127202.485034
+fifo frame=89 presented=127202.501704
+fifo frame=90 presented=127202.518376
+fifo frame=91 presented=127202.535048
+fifo frame=92 presented=127202.551720
+fifo frame=93 presented=127202.568392
+fifo frame=94 presented=127202.585067
+fifo frame=95 presented=127202.601741
+fifo frame=96 presented=127202.618411
+fifo frame=97 presented=127202.635080
+fifo frame=98 presented=127202.651752
+fifo frame=99 presented=127202.668423
+fifo frame=100 presented=127202.685101
+fifo frame=101 presented=127202.701773
+fifo frame=102 presented=127202.718439
+fifo frame=103 presented=127202.735112
+fifo frame=104 presented=127202.751784
+fifo frame=105 presented=127202.768458
+fifo frame=106 presented=127202.785127
+fifo frame=107 presented=127202.801802
+fifo frame=108 presented=127202.818476
+fifo frame=109 presented=127202.835143
+fifo frame=110 presented=127202.851821
+fifo frame=111 presented=127202.868486
+fifo frame=112 presented=127202.885161
+fifo frame=113 presented=127202.901836
+fifo frame=114 presented=127202.918508
+fifo frame=115 presented=127202.935174
+fifo frame=116 presented=127202.951847
+fifo frame=117 presented=127202.968521
+fifo frame=118 presented=127202.985190
+fifo frame=119 presented=127203.001868
+timed frame=0 target=127203.057121 presented=127203.068556 delta_ms=11.435
+timed frame=1 target=127203.123315 presented=127203.135238 delta_ms=11.923
+timed frame=2 target=127203.190195 presented=127203.201926 delta_ms=11.731
+timed frame=3 target=127203.256739 presented=127203.268614 delta_ms=11.875
+timed frame=4 target=127203.323532 presented=127203.335301 delta_ms=11.769
+timed frame=5 target=127203.390280 presented=127203.401995 delta_ms=11.715
+timed frame=6 target=127203.456902 presented=127203.468677 delta_ms=11.775
+timed frame=7 target=127203.523634 presented=127203.535364 delta_ms=11.730
+timed frame=8 target=127203.590470 presented=127203.602051 delta_ms=11.581
+timed frame=9 target=127203.657048 presented=127203.668739 delta_ms=11.691
+timed frame=10 target=127203.723469 presented=127203.735430 delta_ms=11.961
+timed frame=11 target=127203.790171 presented=127203.802116 delta_ms=11.945
+timed frame=12 target=127203.856814 presented=127203.868804 delta_ms=11.990
+timed frame=13 target=127203.923558 presented=127203.935491 delta_ms=11.933
+timed frame=14 target=127203.990212 presented=127204.002177 delta_ms=11.965
+timed frame=15 target=127204.056899 presented=127204.068865 delta_ms=11.966
+timed frame=16 target=127204.123553 presented=127204.135557 delta_ms=12.004
+timed frame=17 target=127204.190292 presented=127204.202246 delta_ms=11.954
+timed frame=18 target=127204.257129 presented=127204.268931 delta_ms=11.802
+timed frame=19 target=127204.323787 presented=127204.335619 delta_ms=11.832
+timing summary fifo_frames=120 fifo_presented=119 fifo_discarded=1 dt_min_ms=16.663 dt_mean_ms=16.672 refresh_ms=16.672 timed_frames=20 timed_presented=20 early=0 late=0 delta_min_ms=11.435 delta_max_ms=12.004 clock_id=1

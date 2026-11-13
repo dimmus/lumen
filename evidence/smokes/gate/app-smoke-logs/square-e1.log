@@ -1,8 +1,8 @@
-configure serial=499 size=0x0 states=activated
+configure serial=506 size=0x0 states=activated
 commit size=400x300
-configure serial=506 size=0x0 states=none
+configure serial=513 size=0x0 states=none
 commit size=400x300
-configure serial=514 size=0x0 states=activated
+configure serial=521 size=0x0 states=activated
 commit size=400x300
-configure serial=522 size=0x0 states=none
+configure serial=529 size=0x0 states=none
 commit size=400x300

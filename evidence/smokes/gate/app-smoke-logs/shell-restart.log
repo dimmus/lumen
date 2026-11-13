@@ -6,23 +6,23 @@
 [INFO] config: ui: theme "one-dark" density default font-size 16 px
 [INFO] shell.workspaces: ext-workspace: 2 workspaces
 [INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
-[DEBUG] ui.host.surface: pixel path: vulkan in 64853 µs
+[DEBUG] ui.host.surface: pixel path: vulkan in 67520 µs
 [INFO] shell: panel requested on output eDP-1 (3200x1800+0+0)
 [INFO] shell: key bindings: the compositor's (zlm v7 actions)
 [INFO] shell.idle: blanking the outputs after 600 s without input
 [INFO] shell: connected to $WAYLAND_DISPLAY; panel requested
 [INFO] shell.panel: workspaces [1* 2] output=eDP-1
 [DEBUG] shell.panel: layout apps x=4 w=64
-[DEBUG] ui.host.surface: first frame 3200×32 (vulkan): geometry+swapchain+acquire 5347 µs, tick 7362 µs (describe 78 reconcile 68 layout 239 emit 6939), render+present 2031 µs
+[DEBUG] ui.host.surface: first frame 3200×32 (vulkan): geometry+swapchain+acquire 5139 µs, tick 7340 µs (describe 77 reconcile 72 layout 246 emit 6902), render+present 1967 µs
 [INFO] shell.panel: configure w=3200 h=32
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
 [INFO] shell.panel: panel drawn 3200×32 output=eDP-1
-[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 1 dirs) in 0.46 ms; terminal foot.desktop
-[INFO] shell.notify: notifications and tray on the user bus as :1.1165 (next id 193, do not disturb off)
-[DEBUG] shell.bridge: snapshot toplevel handle=0 app_id=foot title="dimmus@iritur:~/lumen-wt/panel-blur-fix"
-[DEBUG] shell.bridge: workspace handle=0 workspace=0x5562a0201580
+[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 1 dirs) in 0.65 ms; terminal foot.desktop
+[INFO] shell.notify: notifications and tray on the user bus as :1.1373 (next id 65, do not disturb off)
+[DEBUG] shell.bridge: snapshot toplevel handle=0 app_id=foot title="dimmus@iritur:~/lumen-wt/animations-post-blur-verify"
+[DEBUG] shell.bridge: workspace handle=0 workspace=0x5652584a4580
 [DEBUG] shell.bridge: snapshot toplevel handle=1 app_id=foot title="lumen-title-e3"
-[DEBUG] shell.bridge: workspace handle=1 workspace=0x5562a0201580
+[DEBUG] shell.bridge: workspace handle=1 workspace=0x5652584a4580
 [INFO] shell.bridge: icon handle=0 name=foot buffers=0
 [INFO] shell.bridge: icon handle=1 name=foot buffers=0
 [INFO] shell.bridge: snapshot toplevels=2
@@ -31,10 +31,10 @@
 [INFO] shell.bus: bus name org.freedesktop.Notifications: owned
 [INFO] shell.bus: bus name org.kde.StatusNotifierWatcher: owned
 [INFO] shell.tray: tray: watcher and host (org.kde.StatusNotifierWatcher)
-[INFO] shell.bus: bus name org.kde.StatusNotifierHost-1502443: owned
+[INFO] shell.bus: bus name org.kde.StatusNotifierHost-1624391: owned
 [INFO] shell.apps: apps: 2 GPUs, no switcheroo-control (org.freedesktop.DBus.Error.ServiceUnknown): apps that prefer the non-default one get DRI_PRIME=1
 [INFO] shell.panel: workspaces [1*+ 2] output=eDP-1
-[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="dimmus@iritur:~/lumen-wt/panel-blur-fix"
+[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="dimmus@iritur:~/lumen-wt/animations-post-blur-verify"
 [DEBUG] shell.panel: layout idx=1 x=354 w=220 handle=1 title="lumen-title-e3"
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1

@@ -3,15 +3,15 @@ clock_id 1
 wl_output name=eDP-1 mode=3200x1800 refresh=59982 scale=1 done=1
 wl_output name=eDP-1 mode=3200x1800 refresh=59982 scale=1 done=2
 xdg_output position=0,0 size=3200x1800 name=eDP-1 description=Sharp Corporation 0x141C (eDP-1)
-toplevel configure serial=1620 w=300 h=200
+toplevel configure serial=1626 w=300 h=200
 surface enter surface=toplevel output=eDP-1
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=toplevel serial=1624
-press surface=toplevel button=272 serial=1625
-popup open idx=0 grab=1625
-popup configure idx=0 x=10 y=30 w=120 h=80 serial=1626
+pointer enter surface=toplevel serial=1630
+press surface=toplevel button=272 serial=1631
+popup open idx=0 grab=1631
+popup configure idx=0 x=10 y=30 w=120 h=80 serial=1632
 surface enter surface=popup0 output=eDP-1
 keyboard leave
 keyboard enter surface=popup0

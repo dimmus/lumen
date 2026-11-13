@@ -18,8 +18,8 @@ im key code=48 state=1
 im forwarded code=48 state=1
 im key code=48 state=0
 im forwarded code=48 state=0
-pointer enter surface=im-popup serial=1978
-press surface=im-popup button=272 serial=1979
+pointer enter surface=im-popup serial=1983
+press surface=im-popup button=272 serial=1984
 release surface=im-popup button=272
 im key code=33 state=1
 im forwarded code=33 state=1
