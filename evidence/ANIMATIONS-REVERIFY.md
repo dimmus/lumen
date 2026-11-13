@@ -38,7 +38,8 @@ is a reproducible command; `toggles.txt` in each run dir holds the wall-clock br
    2 = anim-on of the aborted first state-1 attempt — fired by a shell mistake before any
    probe could run, so it is evidence only via its log window; 3/5/7/10/12 = the anim-off
    re-arms between states; 4, 6, 8, 11+13, 9 = the probed toggles below; `toggles.txt`
-   lists gen 2 twice — the raced background attempt appended its line twice).
+   holds one line per toggle — gens 2–13, each exactly once — matching the 12 post-start
+   `config: generation` lines in `compositor.log`).
 
    | state | gen | pixel result | log after the generation line |
    |---|---|---|---|
