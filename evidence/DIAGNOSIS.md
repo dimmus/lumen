@@ -141,9 +141,9 @@ they did not manifest in any run of this session.
 
 ## Symptom 1 — live-enable of `[animations] enabled=true`: "visible screen damage"
 
-Four live-enables probed before/during/after (run1 generations 2 and 4, run1b generation 2;
-each covering the `config: generation N` line at compositor_impl.cpp:4695-4699 and
-everything after it in the redirected log), in three window states:
+Live-enables probed before/during/after (each covering the `config: generation N` line at
+compositor_impl.cpp:4695-4699 and everything after it in the redirected log), in three
+window states:
 
 1. two tiled windows at their tiles (master-stack): 0 px change at the toggle (only the
    clock, 153-171 px, in later shots); compositor.log after the generation line shows only
@@ -152,6 +152,32 @@ everything after it in the redirected log), in three window states:
 2. a tiled window resized off its tile via Super+right-drag: same — no reflow, no damage,
    no `tile`/`configure` lines after the generation;
 3. a tiled workspace with the second window dragged and re-tiled: same at rest.
+
+Reload accounting — the committed run1/run1b compositor logs hold eight `config:
+generation` lines (run1 lines 45/339/418/793; run1b lines 45/225/884/1706): two
+session-start loads (generation 1) and six reloads. Three reloads are the log-verified
+live-enable windows probed above: run1 generation 2 (state 1) and generation 4 (state 2),
+and run1b generation 2 (the pre-motion enable — only `area=204800` composites follow it
+until the open motion's window appears). The other three:
+
+- run1 generation 3 (line 418): only panel/cursor composites until the state-2
+  Super+right-drag setup begins (grab at line 431) — not a probe window;
+- run1b generation 3 (line 884): one full-frame re-commit (`area=5712000`, frame 481), then
+  cursor-only until the window-2 move-drag (grab at line 896) and its animated settle; the
+  two at-rest captures that close the suite follow at frame 661 — state 3's observation
+  window;
+- run1b generation 4 (line 1706): after the last probe; only a panel composite and the
+  session teardown (foot unmap, final re-tile) follow — not a probe window.
+
+The compositor logs no per-key diff for a reload, so an edit's content is identifiable only
+from what follows it; where nothing does (run1 generation 3, run1b generation 4) the log
+cannot say which key changed. An earlier revision of this section said "four live-enables":
+the committed logs verify the three windows above. run1's directory holds two driver
+sessions (`driver.log`, 300 s; `driver2.log`, 600 s) and `run-desktop.sh` truncates the
+compositor/shell/client logs at each session start, so the committed logs are the second
+session's; only the first session's `probe-before-*` shots survive (the committed log's 21
+capture clients account exactly for the other 21 probe files). If a fourth enable was
+probed in that first session, its log window does not exist.
 
 Post-enable motions (animations now on) all ran and settled **byte-clean** (round-trips
 return to the pre-motion frame modulo the clock):
@@ -166,9 +192,10 @@ Seeded-hypothesis verdicts:
   change (window_manager.cppm:5939-5948; animations ride cfg_windows — config_apply.cpp:71-77):
   TRUE as code reading, but the flush moves nothing: `aim_tile` early-returns for
   maximized/fullscreen and in-flight grabs (window_manager.cppm:6016-6024) and skips the
-  move when geometry already matches (6041-6056); renderer damage after each generation
-  stays at the ~200k-px panel region. Toggle-time screen damage did NOT reproduce in any
-  of the three states.
+  move when geometry already matches (6041-6056); renderer damage after each probed toggle
+  generation stays at the ~200k-px panel region (the one exception, run1b generation 3's
+  single full-frame re-commit, is in the reload accounting above). Toggle-time screen
+  damage did NOT reproduce in any of the three states.
 - first-pose damage ordering in `window_animator::tick` (window_animation.cpp:398-411):
   no artifact in any captured motion (all round-trips byte-clean).
 
@@ -181,8 +208,8 @@ the above evidence.
 
 ## Evidence index
 
-- `run1-anim-live/` — toggle states 1-2, generations 1-4 (compositor.log lines 339+, 418+, 793+), probes `probe-*`, `tiled-*`, `toggle-*`, `float-*`.
-- `run1b-anim-motion/` — motion suite: `base-*`, `open-*`, `close-*`, `ws-*`, `snap-*`, `ratio-*`; generations 1-3.
+- `run1-anim-live/` — toggle states 1-2, generations 1-4 (compositor.log lines 45/339/418/793), probes `probe-*`, `tiled-*`, `toggle-*`, `float-*`. Two driver sessions here (`driver.log` 300 s, `driver2.log` 600 s); the launch truncates compositor/shell/client logs per session start, so the committed logs are the second session's and `probe-before-*` are the first session's only survivors.
+- `run1b-anim-motion/` — motion suite: `base-*`, `open-*`, `close-*`, `ws-*`, `snap-*`, `ratio-*`; generations 1-4 (compositor.log lines 45/225/884/1706).
 - `run2-anim-start/` — startup-with-animations probes 1-14 (2 black, 1 panel-only, fade-in tail), logs.
 - `run2b-anim-off-start/` — A/B: same probes, animations off.
 - `run3-blur-live/` — live blur toggle: `blur-off-before`, `blur-on-during-*`, `blur-on-after`; shell warn line.
