@@ -1,0 +1,209 @@
+wl_output bind version=4
+clock_id 1
+wl_output name=eDP-1 mode=3200x1800 refresh=59982 scale=1 done=1
+wl_output name=eDP-1 mode=3200x1800 refresh=59982 scale=1 done=2
+xdg_output position=0,0 size=3200x1800 name=eDP-1 description=Sharp Corporation 0x141C (eDP-1)
+toplevel configure serial=1845 w=300 h=200
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+presented frame=1 seq=2791426 t=116010.964013000 dt=0.000 refresh=16671668 flags=0x7 sync_output=1 latency=6.866
+presented frame=2 seq=2791427 t=116010.980677000 dt=16.664 refresh=16671668 flags=0x7 sync_output=1 latency=5.417
+presented frame=3 seq=2791428 t=116010.997352000 dt=16.675 refresh=16671668 flags=0x7 sync_output=1 latency=5.270
+presented frame=4 seq=2791429 t=116011.014022000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=5.347
+presented frame=5 seq=2791430 t=116011.030701000 dt=16.679 refresh=16671668 flags=0x7 sync_output=1 latency=5.505
+presented frame=6 seq=2791431 t=116011.047373000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=5.408
+presented frame=7 seq=2791432 t=116011.064043000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=4.703
+presented frame=8 seq=2791433 t=116011.080715000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.742
+presented frame=9 seq=2791434 t=116011.097382000 dt=16.667 refresh=16671668 flags=0x7 sync_output=1 latency=4.792
+presented frame=10 seq=2791435 t=116011.114056000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=4.770
+presented frame=11 seq=2791436 t=116011.130728000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.944
+presented frame=12 seq=2791437 t=116011.147405000 dt=16.677 refresh=16671668 flags=0x7 sync_output=1 latency=5.071
+presented frame=13 seq=2791438 t=116011.164077000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=5.032
+presented frame=14 seq=2791439 t=116011.180746000 dt=16.669 refresh=16671668 flags=0x7 sync_output=1 latency=4.793
+presented frame=15 seq=2791440 t=116011.197415000 dt=16.669 refresh=16671668 flags=0x7 sync_output=1 latency=4.806
+presented frame=16 seq=2791441 t=116011.214090000 dt=16.675 refresh=16671668 flags=0x7 sync_output=1 latency=4.255
+presented frame=17 seq=2791442 t=116011.230763000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.337
+presented frame=18 seq=2791443 t=116011.247435000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.309
+presented frame=19 seq=2791444 t=116011.264106000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.043
+presented frame=20 seq=2791445 t=116011.280779000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.051
+presented frame=21 seq=2791446 t=116011.297450000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.033
+presented frame=22 seq=2791447 t=116011.314119000 dt=16.669 refresh=16671668 flags=0x7 sync_output=1 latency=3.953
+presented frame=23 seq=2791448 t=116011.330795000 dt=16.676 refresh=16671668 flags=0x7 sync_output=1 latency=4.058
+presented frame=24 seq=2791449 t=116011.347462000 dt=16.667 refresh=16671668 flags=0x7 sync_output=1 latency=4.373
+presented frame=25 seq=2791450 t=116011.364138000 dt=16.676 refresh=16671668 flags=0x7 sync_output=1 latency=4.373
+presented frame=26 seq=2791451 t=116011.380812000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=4.376
+presented frame=27 seq=2791452 t=116011.397486000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=4.361
+presented frame=28 seq=2791453 t=116011.414155000 dt=16.669 refresh=16671668 flags=0x7 sync_output=1 latency=4.379
+presented frame=29 seq=2791454 t=116011.430822000 dt=16.667 refresh=16671668 flags=0x7 sync_output=1 latency=4.369
+presented frame=30 seq=2791455 t=116011.447497000 dt=16.675 refresh=16671668 flags=0x7 sync_output=1 latency=4.344
+presented frame=31 seq=2791456 t=116011.464170000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.390
+presented frame=32 seq=2791457 t=116011.480845000 dt=16.675 refresh=16671668 flags=0x7 sync_output=1 latency=4.060
+presented frame=33 seq=2791458 t=116011.497515000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=3.999
+presented frame=34 seq=2791459 t=116011.514187000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.053
+presented frame=35 seq=2791460 t=116011.530856000 dt=16.669 refresh=16671668 flags=0x7 sync_output=1 latency=4.054
+presented frame=36 seq=2791461 t=116011.547529000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=3.993
+presented frame=37 seq=2791462 t=116011.564199000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=3.835
+presented frame=38 seq=2791463 t=116011.580871000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.124
+presented frame=39 seq=2791464 t=116011.597547000 dt=16.676 refresh=16671668 flags=0x7 sync_output=1 latency=4.126
+presented frame=40 seq=2791465 t=116011.614215000 dt=16.668 refresh=16671668 flags=0x7 sync_output=1 latency=4.112
+presented frame=41 seq=2791466 t=116011.630887000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.125
+presented frame=42 seq=2791467 t=116011.647559000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.130
+presented frame=43 seq=2791468 t=116011.664231000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.096
+presented frame=44 seq=2791469 t=116011.680903000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.152
+presented frame=45 seq=2791470 t=116011.697575000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.139
+presented frame=46 seq=2791471 t=116011.714247000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.100
+presented frame=47 seq=2791472 t=116011.730919000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.119
+presented frame=48 seq=2791473 t=116011.747595000 dt=16.676 refresh=16671668 flags=0x7 sync_output=1 latency=4.126
+presented frame=49 seq=2791474 t=116011.764267000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.369
+presented frame=50 seq=2791475 t=116011.780940000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.363
+presented frame=51 seq=2791476 t=116011.797612000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.309
+presented frame=52 seq=2791477 t=116011.814283000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.366
+presented frame=53 seq=2791478 t=116011.830959000 dt=16.676 refresh=16671668 flags=0x7 sync_output=1 latency=4.374
+presented frame=54 seq=2791479 t=116011.847623000 dt=16.664 refresh=16671668 flags=0x7 sync_output=1 latency=4.288
+presented frame=55 seq=2791480 t=116011.864299000 dt=16.676 refresh=16671668 flags=0x7 sync_output=1 latency=4.351
+presented frame=56 seq=2791481 t=116011.880975000 dt=16.676 refresh=16671668 flags=0x7 sync_output=1 latency=4.357
+presented frame=57 seq=2791482 t=116011.897641000 dt=16.666 refresh=16671668 flags=0x7 sync_output=1 latency=3.996
+presented frame=58 seq=2791483 t=116011.914311000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=3.787
+presented frame=59 seq=2791484 t=116011.930983000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.110
+presented frame=60 seq=2791485 t=116011.947655000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.101
+presented frame=61 seq=2791486 t=116011.964327000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.088
+presented frame=62 seq=2791487 t=116011.980999000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.124
+presented frame=63 seq=2791488 t=116011.997672000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.104
+presented frame=64 seq=2791489 t=116012.014345000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.102
+presented frame=65 seq=2791490 t=116012.031019000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=4.336
+keyboard leave
+toplevel configure serial=1855 w=300 h=200
+discarded frame=66 at=116013.065100
+discarded frame=67 at=116014.065443
+discarded frame=68 at=116015.082242
+discarded frame=69 at=116016.116221
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+toplevel configure serial=1859 w=300 h=200
+presented frame=70 seq=2791788 t=116016.999284000 dt=4968.265 refresh=16671668 flags=0x7 sync_output=1 latency=883.513
+presented frame=71 seq=2791789 t=116017.015954000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=16.864
+presented frame=72 seq=2791790 t=116017.032624000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=16.439
+presented frame=73 seq=2791791 t=116017.049298000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=16.852
+presented frame=74 seq=2791792 t=116017.065965000 dt=16.667 refresh=16671668 flags=0x7 sync_output=1 latency=16.448
+presented frame=75 seq=2791793 t=116017.082643000 dt=16.678 refresh=16671668 flags=0x7 sync_output=1 latency=16.523
+presented frame=76 seq=2791794 t=116017.099314000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=16.752
+presented frame=77 seq=2791795 t=116017.115983000 dt=16.669 refresh=16671668 flags=0x7 sync_output=1 latency=16.518
+presented frame=78 seq=2791796 t=116017.132655000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=16.523
+presented frame=79 seq=2791797 t=116017.149330000 dt=16.675 refresh=16671668 flags=0x7 sync_output=1 latency=15.399
+presented frame=80 seq=2791798 t=116017.165998000 dt=16.668 refresh=16671668 flags=0x7 sync_output=1 latency=15.326
+presented frame=81 seq=2791799 t=116017.182670000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=14.972
+presented frame=82 seq=2791800 t=116017.199342000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=14.971
+presented frame=83 seq=2791801 t=116017.216020000 dt=16.678 refresh=16671668 flags=0x7 sync_output=1 latency=15.126
+presented frame=84 seq=2791802 t=116017.232690000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=11.908
+presented frame=85 seq=2791803 t=116017.249364000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=11.677
+presented frame=86 seq=2791805 t=116017.282705000 dt=33.341 refresh=16671668 flags=0x7 sync_output=1 latency=19.424
+presented frame=87 seq=2791806 t=116017.299375000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=4.450
+presented frame=88 seq=2791807 t=116017.316049000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=5.390
+presented frame=89 seq=2791808 t=116017.332726000 dt=16.677 refresh=16671668 flags=0x7 sync_output=1 latency=5.363
+presented frame=90 seq=2791809 t=116017.349394000 dt=16.668 refresh=16671668 flags=0x7 sync_output=1 latency=5.307
+presented frame=91 seq=2791810 t=116017.366069000 dt=16.675 refresh=16671668 flags=0x7 sync_output=1 latency=5.541
+presented frame=92 seq=2791811 t=116017.382736000 dt=16.667 refresh=16671668 flags=0x7 sync_output=1 latency=5.464
+presented frame=93 seq=2791812 t=116017.399413000 dt=16.677 refresh=16671668 flags=0x7 sync_output=1 latency=5.316
+presented frame=94 seq=2791813 t=116017.416081000 dt=16.668 refresh=16671668 flags=0x7 sync_output=1 latency=5.287
+presented frame=95 seq=2791814 t=116017.432758000 dt=16.677 refresh=16671668 flags=0x7 sync_output=1 latency=4.555
+presented frame=96 seq=2791815 t=116017.449424000 dt=16.666 refresh=16671668 flags=0x7 sync_output=1 latency=4.591
+presented frame=97 seq=2791816 t=116017.466095000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.623
+presented frame=98 seq=2791817 t=116017.482773000 dt=16.678 refresh=16671668 flags=0x7 sync_output=1 latency=4.624
+presented frame=99 seq=2791818 t=116017.499444000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.583
+presented frame=100 seq=2791819 t=116017.516113000 dt=16.669 refresh=16671668 flags=0x7 sync_output=1 latency=4.623
+presented frame=101 seq=2791820 t=116017.532785000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.625
+presented frame=102 seq=2791821 t=116017.549461000 dt=16.676 refresh=16671668 flags=0x7 sync_output=1 latency=4.583
+presented frame=103 seq=2791822 t=116017.566127000 dt=16.666 refresh=16671668 flags=0x7 sync_output=1 latency=4.613
+presented frame=104 seq=2791823 t=116017.582800000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.191
+presented frame=105 seq=2791824 t=116017.599474000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=4.134
+presented frame=106 seq=2791825 t=116017.616146000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.315
+presented frame=107 seq=2791826 t=116017.632820000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=4.391
+presented frame=108 seq=2791827 t=116017.649493000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.231
+presented frame=109 seq=2791828 t=116017.666160000 dt=16.667 refresh=16671668 flags=0x7 sync_output=1 latency=4.167
+presented frame=110 seq=2791829 t=116017.682831000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.166
+presented frame=111 seq=2791830 t=116017.699509000 dt=16.678 refresh=16671668 flags=0x7 sync_output=1 latency=4.180
+presented frame=112 seq=2791831 t=116017.716176000 dt=16.667 refresh=16671668 flags=0x7 sync_output=1 latency=4.196
+presented frame=113 seq=2791832 t=116017.732848000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.177
+presented frame=114 seq=2791833 t=116017.749524000 dt=16.676 refresh=16671668 flags=0x7 sync_output=1 latency=4.200
+presented frame=115 seq=2791834 t=116017.766191000 dt=16.667 refresh=16671668 flags=0x7 sync_output=1 latency=4.208
+presented frame=116 seq=2791835 t=116017.782864000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.272
+presented frame=117 seq=2791836 t=116017.799537000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.189
+presented frame=118 seq=2791837 t=116017.816211000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=4.376
+presented frame=119 seq=2791838 t=116017.832881000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=4.250
+presented frame=120 seq=2791839 t=116017.849558000 dt=16.677 refresh=16671668 flags=0x7 sync_output=1 latency=4.192
+presented frame=121 seq=2791840 t=116017.866223000 dt=16.665 refresh=16671668 flags=0x7 sync_output=1 latency=4.140
+presented frame=122 seq=2791841 t=116017.882897000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=4.202
+presented frame=123 seq=2791842 t=116017.899568000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.199
+presented frame=124 seq=2791843 t=116017.916240000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.154
+presented frame=125 seq=2791844 t=116017.932914000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=4.185
+presented frame=126 seq=2791845 t=116017.949584000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=4.186
+presented frame=127 seq=2791846 t=116017.966256000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.153
+presented frame=128 seq=2791847 t=116017.982929000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.207
+presented frame=129 seq=2791848 t=116017.999600000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.204
+presented frame=130 seq=2791849 t=116018.016273000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.157
+presented frame=131 seq=2791850 t=116018.032944000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.162
+presented frame=132 seq=2791851 t=116018.049621000 dt=16.677 refresh=16671668 flags=0x7 sync_output=1 latency=4.210
+presented frame=133 seq=2791852 t=116018.066287000 dt=16.666 refresh=16671668 flags=0x7 sync_output=1 latency=4.192
+presented frame=134 seq=2791853 t=116018.082960000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.196
+presented frame=135 seq=2791854 t=116018.099632000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.197
+presented frame=136 seq=2791855 t=116018.116304000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.165
+presented frame=137 seq=2791856 t=116018.132978000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=4.194
+presented frame=138 seq=2791857 t=116018.149649000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.221
+presented frame=139 seq=2791858 t=116018.166320000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.196
+presented frame=140 seq=2791859 t=116018.182992000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.231
+presented frame=141 seq=2791860 t=116018.199664000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.225
+presented frame=142 seq=2791861 t=116018.216336000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.200
+presented frame=143 seq=2791862 t=116018.233009000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.394
+presented frame=144 seq=2791863 t=116018.249680000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.220
+presented frame=145 seq=2791864 t=116018.266352000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.199
+presented frame=146 seq=2791865 t=116018.283024000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.230
+presented frame=147 seq=2791866 t=116018.299696000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.227
+presented frame=148 seq=2791867 t=116018.316368000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.222
+presented frame=149 seq=2791868 t=116018.333042000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=4.198
+presented frame=150 seq=2791869 t=116018.349712000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=4.222
+presented frame=151 seq=2791870 t=116018.366384000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.211
+presented frame=152 seq=2791871 t=116018.383057000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.186
+presented frame=153 seq=2791872 t=116018.399729000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.218
+presented frame=154 seq=2791873 t=116018.416400000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.232
+presented frame=155 seq=2791874 t=116018.433073000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.158
+presented frame=156 seq=2791875 t=116018.449748000 dt=16.675 refresh=16671668 flags=0x7 sync_output=1 latency=4.372
+presented frame=157 seq=2791876 t=116018.466420000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.393
+presented frame=158 seq=2791877 t=116018.483090000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=4.402
+presented frame=159 seq=2791878 t=116018.499763000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.344
+presented frame=160 seq=2791879 t=116018.516436000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.391
+presented frame=161 seq=2791880 t=116018.533108000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.405
+presented frame=162 seq=2791881 t=116018.549779000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.341
+presented frame=163 seq=2791882 t=116018.566452000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.390
+presented frame=164 seq=2791883 t=116018.583126000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=4.153
+presented frame=165 seq=2791884 t=116018.599796000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=4.114
+presented frame=166 seq=2791885 t=116018.616469000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.134
+presented frame=167 seq=2791886 t=116018.633137000 dt=16.668 refresh=16671668 flags=0x7 sync_output=1 latency=4.145
+presented frame=168 seq=2791887 t=116018.649809000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=3.988
+presented frame=169 seq=2791888 t=116018.666484000 dt=16.675 refresh=16671668 flags=0x7 sync_output=1 latency=4.190
+presented frame=170 seq=2791889 t=116018.683152000 dt=16.668 refresh=16671668 flags=0x7 sync_output=1 latency=4.155
+presented frame=171 seq=2791890 t=116018.699827000 dt=16.675 refresh=16671668 flags=0x7 sync_output=1 latency=4.187
+presented frame=172 seq=2791891 t=116018.716501000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=4.195
+presented frame=173 seq=2791892 t=116018.733169000 dt=16.668 refresh=16671668 flags=0x7 sync_output=1 latency=4.175
+presented frame=174 seq=2791893 t=116018.749842000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.193
+presented frame=175 seq=2791894 t=116018.766514000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.235
+presented frame=176 seq=2791895 t=116018.783187000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.243
+presented frame=177 seq=2791896 t=116018.799857000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=4.232
+presented frame=178 seq=2791897 t=116018.816536000 dt=16.679 refresh=16671668 flags=0x7 sync_output=1 latency=4.233
+presented frame=179 seq=2791898 t=116018.833201000 dt=16.665 refresh=16671668 flags=0x7 sync_output=1 latency=4.257
+presented frame=180 seq=2791899 t=116018.849875000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=4.238
+presented frame=181 seq=2791900 t=116018.866545000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=4.196
+presented frame=182 seq=2791901 t=116018.883217000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.268
+presented frame=183 seq=2791902 t=116018.899889000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.246
+presented frame=184 seq=2791903 t=116018.916562000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.258
+presented frame=185 seq=2791904 t=116018.933232000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=4.271
+presented frame=186 seq=2791905 t=116018.949906000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=4.257
+presented frame=187 seq=2791906 t=116018.966579000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.221
+presented frame=188 seq=2791907 t=116018.983251000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.253
+presented frame=189 seq=2791908 t=116018.999923000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.287
+presented frame=190 seq=2791909 t=116019.016593000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=4.310
+presented frame=191 seq=2791910 t=116019.033265000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=4.185
+presented frame=192 seq=2791911 t=116019.049938000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=4.219
+presented frame=193 seq=2791912 t=116019.066609000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.209
+presentation summary frames=193 presented=189 discarded=4 pending=0 seq_monotonic=1 seq_first=2791426 seq_last=2791912 refresh=16671668 flags=0x7 dt_mean=43.099 dt_max=4968.265 latency_mean=9.975 sync_output=189 clock_id=1 t_monotonic=1

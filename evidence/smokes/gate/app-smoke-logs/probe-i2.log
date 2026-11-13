@@ -1,0 +1,17 @@
+clock_id 1
+toplevel configure serial=1652 w=300 h=200
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+ping serial=1655 ignored
+pointer enter surface=toplevel serial=1656
+press surface=toplevel button=272 serial=1657
+popup open idx=0 grab=-
+popup configure idx=0 x=10 y=30 w=200 h=100 serial=1658
+release surface=toplevel button=272
+pointer leave
+pointer enter surface=popup0 serial=1661
+pointer leave
+pointer enter surface=toplevel serial=1663
+press surface=toplevel button=272 serial=1664
+release surface=toplevel button=272

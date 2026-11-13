@@ -1,0 +1,16 @@
+[INFO] portal: serving org.freedesktop.impl.portal.desktop.lumen (Screenshot v3, targets 0x7) on display lumen-app-smoke
+[INFO] portal: Screenshot app='lumen-portal-probe' interactive=0 target=0
+[INFO] portal: screenshot (all outputs) 3200x1800 written to /run/user/1000/lumen-portal/Screenshot-20261114-013108.png in 63 ms
+[INFO] portal: request answered 0 in 117 ms uri=file:///run/user/1000/lumen-portal/Screenshot-20261114-013108.png
+[INFO] portal: Screenshot app='lumen-portal-probe' interactive=0 target=2
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[ERROR] portal: wayland:1: the compositor offers no ext-image-copy-capture toplevel source
+[INFO] portal: request answered 2 in 760 ms
+[INFO] portal: Screenshot app='lumen-portal-probe' interactive=0 target=0
+[INFO] portal: the session is locked: nothing is captured
+[INFO] portal: request answered 2 in 0 ms
+[INFO] portal: Screenshot app='lumen-portal-probe' interactive=0 target=0
+[INFO] portal: screenshot (all outputs) 3200x1800 written to /run/user/1000/lumen-portal/Screenshot-20261114-013140.png in 75 ms
+[INFO] portal: request answered 0 in 138 ms uri=file:///run/user/1000/lumen-portal/Screenshot-20261114-013140.png
+[INFO] portal: signal 15: exiting

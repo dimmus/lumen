@@ -1,0 +1,23 @@
+focus in
+constraints mapped 480x320
+constraint requested lock persistent
+enter 240.00,160.00
+locked
+relative 150.00,40.00 unaccel 150.00,40.00 t=116149005263
+focus out
+unlocked
+leave
+enter 240.00,160.00
+focus in
+locked
+focus out
+unlocked
+focus in
+locked
+leave
+unlocked
+focus out
+focus in
+enter 240.00,160.00
+locked
+unlocked

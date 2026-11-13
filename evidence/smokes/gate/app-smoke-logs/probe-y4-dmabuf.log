@@ -1,0 +1,2 @@
+constraints size=3200x1800 shm=1,0 dmabuf= device=0:0
+capture cannot make a dma-buf buffer

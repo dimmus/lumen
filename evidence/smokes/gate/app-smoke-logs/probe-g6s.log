@@ -1,0 +1,64 @@
+clock_id 1
+toplevel configure serial=1325 w=300 h=200
+toplevel configure serial=1326 w=300 h=200
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+keyboard leave
+keyboard enter surface=second
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+toplevel configure serial=1333 w=300 h=200
+pointer enter surface=second serial=1334
+key code=125 state=1
+keyboard modifiers depressed=64 latched=0 locked=0 group=0
+pointer leave
+pointer enter surface=second serial=1338
+key code=125 state=0
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+pointer leave
+pointer enter surface=toplevel serial=1342
+key code=125 state=1
+keyboard modifiers depressed=64 latched=0 locked=0 group=0
+keyboard leave
+keyboard enter surface=toplevel
+keyboard keys=[125]
+keyboard modifiers depressed=64 latched=0 locked=0 group=0
+pointer leave
+toplevel configure serial=1350 w=300 h=200
+toplevel configure serial=1351 w=300 h=200
+pointer enter surface=toplevel serial=1352
+key code=125 state=0
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+press surface=toplevel button=272 serial=1355
+dnd source start serial=1355
+pointer leave
+dnd enter surface=toplevel x=150 y=100 offer=obj mimes=[text/plain;charset=utf-8,text/plain] source_actions=3
+dnd source target mime=nil
+dnd motion x=172 y=100
+dnd motion x=193 y=100
+dnd motion x=214 y=100
+dnd motion x=236 y=100
+dnd motion x=257 y=100
+dnd motion x=278 y=100
+dnd leave
+dnd source target mime=nil
+dnd enter surface=second x=1 y=100 offer=obj mimes=[text/plain;charset=utf-8,text/plain] source_actions=3
+dnd source target mime=text/plain
+dnd action=2
+dnd source action=2
+dnd motion x=23 y=100
+dnd motion x=44 y=100
+dnd motion x=65 y=100
+dnd motion x=87 y=100
+dnd motion x=108 y=100
+dnd motion x=129 y=100
+dnd motion x=150 y=100
+dnd drop
+dnd source drop_performed
+dnd leave
+pointer enter surface=second serial=1359
+dnd source send mime=text/plain
+dnd received data="lumen-dnd-G6"
+dnd finish
+dnd source finished

@@ -1,0 +1,28 @@
+activation activate token=c3400f03 mapped=0
+clock_id 1
+toplevel activated=1
+toplevel configure serial=1763 w=300 h=200
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+pointer enter surface=toplevel serial=1769
+keyboard leave
+pointer leave
+toplevel activated=0
+toplevel configure serial=1778 w=300 h=200
+pointer enter surface=toplevel serial=1782
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+press surface=toplevel button=272 serial=1787
+toplevel activated=1
+toplevel configure serial=1788 w=300 h=200
+release surface=toplevel button=272
+keyboard leave
+toplevel activated=0
+toplevel configure serial=1797 w=300 h=200
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+toplevel activated=1
+toplevel configure serial=1800 w=300 h=200

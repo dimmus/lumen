@@ -1,0 +1,12 @@
+clock_id 1
+layer configure serial=438 w=200 h=100
+keyboard enter surface=layer
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+pointer enter surface=layer serial=443
+press surface=layer button=272 serial=444
+release surface=layer button=272
+key code=30 state=1
+key code=30 state=0
+pointer leave
+keyboard leave
