@@ -22,9 +22,14 @@ every run dir), one untruncated driver session per directory, one session at a t
 builds during seat runs, compositor confirmed down after every session.
 
 Probes: `grim -t ppm` over the session socket via the Screenshot portal, analysed with the
-diagnosis helpers (`ppmdiff.py` per-pixel |a−b|>8, `ppmnonblack.py`, `topbar.py`); every PPM
-is committed as a lossless PNG byte-verified to decode to exactly its pixels (`ppm2png.py`,
-run per file; no FAILED lines). Input: `sudo python3 -I scripts/inject-input.py --keyboard
+diagnosis helpers (`ppmdiff.py` per-pixel |a−b|>8, `ppmnonblack.py`, `topbar.py`); every
+probe is committed as a lossless PNG converted from its PPM (`ppm2png.py`; the raw PPMs
+are not committed). The per-file conversion audit trail is only partially committed:
+`run-anim-live2/png-convert.log` covers 5 of that session's 55 PNGs and is the only
+conversion log from these sessions (the inherited `png-verify-report.txt` — 17 OK, 0
+FAILED — covers only the panel-blur-fix `run-blur-*` probes); no conversion log was
+committed for the remaining 139 session PNGs. Input:
+`sudo python3 -I scripts/inject-input.py --keyboard
 /dev/input/event3 --pointer /dev/input/event16 --output 3200x1800` (the notebook keyboard +
 the held-open uinput ABS mouse). Driving between launch and teardown went through the
 committed `anim2-ctl.sh` (shot / flip / key / park), so every probe and toggle of the record
@@ -160,7 +165,7 @@ the rest ended by the injected Ctrl+Alt+Backspace logout).
 - `anim2-ctl.sh` — the committed session-driver helpers (shot/flip/key/park).
 - `run-anim-live2*/` — session A: launch/finish scripts, precheck/postcheck, driver/
   compositor/shell/client logs (untruncated), toggles.txt, probe-times.txt, all probes as
-  verified PNGs, config backups + sha256 records, inject logs.
+  PNGs, config backups + sha256 records, inject logs.
 - `run-anim-start2*/` — session B: startup-1..8 + settled, base/open/close series, the
   first close-fade reproduction; postcheck notes the time-limit ending.
 - `run-anim-b2/` — ws-slide + reflow round-trips, close repro + persistence + ws-switch
