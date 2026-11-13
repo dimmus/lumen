@@ -1,0 +1,718 @@
+[DEBUG] wayland.client.dmabuf: feedback 1: main device 0xe280, 2 table entries, 1 tranches
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] shell.bridge: capabilities flags=0x0 version=7
+[INFO] shell.bridge: session lock unlocked
+[INFO] shell.bridge: configuration generation 1 (11149 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[INFO] shell.workspaces: ext-workspace: 1 workspaces
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[DEBUG] ui.host.surface: pixel path: vulkan in 65189 µs
+[INFO] shell: panel requested on output eDP-1 (1600x900+0+0)
+[INFO] shell: key bindings: the compositor's (zlm v7 actions)
+[INFO] shell.idle: blanking the outputs after 600 s without input
+[INFO] shell: connected to $WAYLAND_DISPLAY; panel requested
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] ui.host.surface: first frame 3200×64 (vulkan): geometry+swapchain+acquire 5410 µs, tick 7577 µs (describe 56 reconcile 47 layout 178 emit 7260), render+present 1964 µs
+[INFO] shell.panel: configure w=1600 h=32
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[INFO] shell.panel: panel drawn 1600×32 output=eDP-1
+[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 2 dirs) in 0.47 ms; terminal foot.desktop
+[INFO] shell.notify: notifications and tray on the user bus as :1.1223 (next id 1, do not disturb off)
+[INFO] shell.bridge: snapshot toplevels=0
+[DEBUG] shell.bridge: focus handle=none
+[DEBUG] shell.idle: output power on (eDP-1)
+[INFO] shell.bus: bus name org.freedesktop.Notifications: owned
+[INFO] shell.bus: bus name org.kde.StatusNotifierWatcher: owned
+[INFO] shell.tray: tray: watcher and host (org.kde.StatusNotifierWatcher)
+[INFO] shell.bus: bus name org.kde.StatusNotifierHost-1533111: owned
+[INFO] shell.apps: apps: 2 GPUs, no switcheroo-control (org.freedesktop.DBus.Error.ServiceUnknown): apps that prefer the non-default one get DRI_PRIME=1
+[INFO] shell.background: background 3200x1800 px, rendered in 28.1 ms
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
+[DEBUG] shell.bridge: add handle=0 count=1
+[DEBUG] shell.bridge: title handle=0 app_id=foot title="foot"
+[INFO] shell.bridge: icon handle=0 name=foot buffers=0
+[DEBUG] shell.bridge: focus handle=0
+[DEBUG] shell.bridge: workspace handle=0 workspace=0x55cd8def4580
+[INFO] shell.panel: workspaces [1*+ 2] output=eDP-1
+[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[INFO] shell.icon: icon theme Adwaita (3 themes in the chain; png=1 svg=1)
+[DEBUG] shell.icon: icon foot 32px -> /usr/share/icons/hicolor/scalable/apps/foot.svg
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
+[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
+[DEBUG] shell.bridge: state handle=0 state=2
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1 repaint=1
+[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
+[INFO] shell.bridge: configuration generation 2 (11124 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1 repaint=1
+[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
+[INFO] shell.bridge: configuration generation 3 (11149 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1 repaint=1
+[INFO] shell.bridge: configuration generation 4 (11124 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1 repaint=1
+[INFO] shell.bridge: screen capture active
+[INFO] shell.notify: notifications: do not disturb on (screen captured)
+[INFO] shell.bridge: screen capture ended
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture active
+[INFO] shell.notify: notifications: do not disturb on (screen captured)
+[INFO] shell.bridge: screen capture ended
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
+[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
+[DEBUG] shell.bridge: state handle=0 state=0
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1 repaint=1
+[INFO] shell.bridge: configuration generation 5 (11149 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1 repaint=1
+[DEBUG] shell.bridge: action shell.terminal serial=52
+[DEBUG] shell.apps: apps: starting foot (/usr/sbin/foot) token=yes
+[DEBUG] shell.apps: apps: systemd --user 262.2-1-arch: one transient service per launch
+[INFO] shell.apps: apps: launched foot as app-lumen-foot@064a15562698953ee7c29a345e9c76a7.service
+[DEBUG] shell.bridge: add handle=1 count=2
+[DEBUG] shell.bridge: title handle=1 app_id=foot title="foot"
+[INFO] shell.bridge: icon handle=1 name=foot buffers=0
+[DEBUG] shell.bridge: focus handle=1
+[DEBUG] shell.bridge: workspace handle=1 workspace=0x55cd8def4580
+[DEBUG] shell.bridge: title handle=1 app_id=foot title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=354 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=2 hidden=0 focused=1 damage=1(full) repaint=1
+[DEBUG] shell.bridge: action shell.terminal serial=64
+[DEBUG] shell.apps: apps: starting foot (/usr/sbin/foot) token=yes
+[INFO] shell.apps: apps: launched foot as app-lumen-foot@0d5e436d7532b19cfc9ee9c32820932d.service
+[DEBUG] shell.bridge: add handle=2 count=3
+[DEBUG] shell.bridge: title handle=2 app_id=foot title="foot"
+[INFO] shell.bridge: icon handle=2 name=foot buffers=0
+[DEBUG] shell.bridge: focus handle=2
+[DEBUG] shell.bridge: workspace handle=2 workspace=0x55cd8def4580
+[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=354 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=578 w=220 handle=2 title="foot"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[DEBUG] shell.bridge: title handle=2 app_id=foot title="dimmus@iritur:~"
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=354 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=578 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[DEBUG] shell.bridge: focus handle=none
+[INFO] shell.panel: workspaces [1+ 2*] output=eDP-1
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
+[DEBUG] shell.bridge: action shell.terminal serial=85
+[DEBUG] shell.apps: apps: starting foot (/usr/sbin/foot) token=yes
+[INFO] shell.apps: apps: launched foot as app-lumen-foot@9fb7788e4c37ddf6b2787b8f8349acb8.service
+[DEBUG] shell.bridge: add handle=3 count=4
+[DEBUG] shell.bridge: title handle=3 app_id=foot title="foot"
+[INFO] shell.bridge: icon handle=3 name=foot buffers=0
+[DEBUG] shell.bridge: focus handle=3
+[DEBUG] shell.bridge: workspace handle=3 workspace=0x55cd8e2c86b0
+[INFO] shell.panel: workspaces [1+ 2*+ 3] output=eDP-1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=3 title="foot"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
+[DEBUG] shell.bridge: title handle=3 app_id=foot title="dimmus@iritur:~"
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1 repaint=1
+[DEBUG] shell.bridge: action shell.terminal serial=94
+[DEBUG] shell.apps: apps: starting foot (/usr/sbin/foot) token=yes
+[INFO] shell.apps: apps: launched foot as app-lumen-foot@75eab1ed2de1710ee6e5fca73854eada.service
+[DEBUG] shell.bridge: add handle=4 count=5
+[DEBUG] shell.bridge: title handle=4 app_id=foot title="foot"
+[INFO] shell.bridge: icon handle=4 name=foot buffers=0
+[DEBUG] shell.bridge: focus handle=4
+[DEBUG] shell.bridge: workspace handle=4 workspace=0x55cd8e2c86b0
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=3 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=4 title="foot"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=2 hidden=0 focused=1 damage=1(full) repaint=1
+[DEBUG] shell.bridge: title handle=4 app_id=foot title="dimmus@iritur:~"
+[DEBUG] shell.panel: draw entries=2 hidden=0 focused=1 damage=1 repaint=1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=3 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=4 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=2 hidden=0 focused=1 damage=1(full) repaint=1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=3 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=4 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=2 hidden=0 focused=1 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture active
+[INFO] shell.notify: notifications: do not disturb on (screen captured)
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=3 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=4 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1516 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=2 hidden=0 focused=1 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture ended
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=3 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=4 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=2 hidden=0 focused=1 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture active
+[INFO] shell.notify: notifications: do not disturb on (screen captured)
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=3 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=4 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1516 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=2 hidden=0 focused=1 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture ended
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=3 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=4 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=2 hidden=0 focused=1 damage=1(full) repaint=1
+[INFO] shell.bridge: configuration generation 6 (11124 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[DEBUG] shell.panel: draw entries=2 hidden=0 focused=1 damage=1 repaint=1
+[DEBUG] shell.bridge: focus handle=2
+[INFO] shell.panel: workspaces [1*+ 2+ 3] output=eDP-1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: configuration generation 7 (11149 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[INFO] shell.bridge: configuration generation 8 (11124 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[INFO] shell.bridge: screen capture active
+[INFO] shell.notify: notifications: do not disturb on (screen captured)
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1516 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[INFO] shell.bridge: screen capture ended
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture active
+[INFO] shell.notify: notifications: do not disturb on (screen captured)
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1516 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture ended
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: configuration generation 9 (11124 bytes)
+[DEBUG] ui.host.surface: pixel path: vulkan in 3 µs
+[INFO] shell: panel requested on output eDP-1 (1600x900+0+0)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[INFO] shell.panel: workspaces [1*+ 2+ 3] output=eDP-1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] ui.host.surface: first frame 3200×64 (vulkan): geometry+swapchain+acquire 1077 µs, tick 504 µs (describe 185 reconcile 64 layout 163 emit 72), render+present 310 µs
+[INFO] shell.panel: configure w=1600 h=32
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[INFO] shell.panel: panel drawn 1600×32 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: configuration generation 10 (11149 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture active
+[INFO] shell.notify: notifications: do not disturb on (screen captured)
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1516 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture ended
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture active
+[INFO] shell.notify: notifications: do not disturb on (screen captured)
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1516 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture ended
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture active
+[INFO] shell.notify: notifications: do not disturb on (screen captured)
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1516 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture ended
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture active
+[INFO] shell.notify: notifications: do not disturb on (screen captured)
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1516 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture ended
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: configuration generation 11 (11124 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: configuration generation 12 (11149 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[INFO] shell.bridge: configuration generation 13 (11124 bytes)
+[INFO] config: ui: theme "one-light" density default font-size 16 px
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
+[INFO] shell.bridge: screen capture active
+[INFO] shell.notify: notifications: do not disturb on (screen captured)
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1516 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture ended
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture active
+[INFO] shell.notify: notifications: do not disturb on (screen captured)
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1516 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture ended
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture active
+[INFO] shell.notify: notifications: do not disturb on (screen captured)
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1516 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture ended
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture active
+[INFO] shell.notify: notifications: do not disturb on (screen captured)
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1516 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: screen capture ended
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.idle: idle for 600 s: powering the outputs off
+[DEBUG] shell.idle: output power off (eDP-1)
+[DEBUG] shell.idle: resumed
+[DEBUG] shell.idle: output power on (eDP-1)
+[DEBUG] shell.panel: layout idx=0 x=158 w=220 handle=0 title="foot"
+[DEBUG] shell.panel: layout idx=1 x=382 w=220 handle=1 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout idx=2 x=606 w=220 handle=2 title="dimmus@iritur:~"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=1536 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
+[INFO] shell.bridge: session ending
+[DEBUG] shell.bridge: remove handle=1 count=4
+[DEBUG] shell.bridge: remove handle=0 count=3
+[DEBUG] shell.bridge: remove handle=3 count=2
+[DEBUG] shell.bridge: remove handle=2 count=1
+[DEBUG] shell.bridge: focus handle=none
+[DEBUG] shell.bridge: remove handle=4 count=0
+[INFO] shell: session ended (logged out)

@@ -1,0 +1,1 @@
+3c70e17e0c43ad517b91fb120fb6dae11d2cc862a63104ae8017b055470febc6  /home/dimmus/.config/lumen/config.toml

@@ -1,0 +1,5 @@
+93:[animations]            # window animations: open/close fade, minimize, workspace slide, and
+95:enabled = false         # off: windows change at once
+123:[panel]                 # lumen-shell
+124:blur = false            # translucent over a blur of what is behind it (where the compositor
+159:"Super+F" = "window.fullscreen-toggle"
