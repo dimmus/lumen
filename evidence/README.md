@@ -1,6 +1,6 @@
 # close-ghost-fix — evidence
 
-Host: `iritur` **notebook** (i915 card0 + nouveau card1 per each run's `precheck.txt`;
+Host: `iritur` **notebook** (nouveau card0 + i915 card1 per each run's `precheck.txt`;
 eDP 3200×1800@2x, logical 1600×900, hasvk Vulkan). Two seat sessions on the worktree's
 tests-enabled `build/test` (fix commit f1391e2 for V2; its temporarily instrumented
 predecessor for the B1 diagnosis). Config hygiene per session: `config-BEFORE.toml`
