@@ -1,0 +1,14 @@
+NOTE: another graphical session is running; the compositor needs DRM master and
+      the console, so run this from a text console (or over SSH with
+      --join-seat-session).
+NOTE: nouveau has atomic modesetting off (Linux before 7.4): the compositor will
+      refuse /dev/dri/card0 and nothing reaches the screen.
+      TODO: ./scripts/install-deps.sh --nouveau-atomic, then reboot.
+Starting Lumen on lumen-0 with foot -o colors.background=ffffffff -o colors.foreground=000000ff -e bash -c seq 1 400; sleep 9999 (time limit 300s).
+The console switches to the compositor now; logs go to /home/dimmus/lumen-wt/close-ghost-fix/evidence/run-ghost-b1.
+Session ended: time limit reached.
+  compositor exit=0  foot exit=1
+  logs: /home/dimmus/lumen-wt/close-ghost-fix/evidence/run-ghost-b1/compositor.log
+        /home/dimmus/lumen-wt/close-ghost-fix/evidence/run-ghost-b1/shell.log
+        /home/dimmus/lumen-wt/close-ghost-fix/evidence/run-ghost-b1/portals.log (xdpw.log, portal-lumen.log)
+        /home/dimmus/lumen-wt/close-ghost-fix/evidence/run-ghost-b1/client.log

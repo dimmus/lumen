@@ -1,0 +1,31 @@
+FAIL  B6/B7 GTK's side: configures, popup_done, no outside press
+FAIL  B6 GTK flip at the bottom
+FAIL  D1 top panel reserves its zone
+FAIL  D6 a maximized window follows the usable area
+FAIL  D6 maximize fills the usable area (foot, server-side frame)
+FAIL  H1 wl_output and xdg-output report the output; the toplevel gets enter
+FAIL  L2 locker died: stays locked (dark red), keys to nobody; a replacement is locked at once
+FAIL  L3 no lock surface: locked after the 1 s wait, the output a solid colour
+FAIL  M1 compose: keys to the grab, preedit and commit back; the popup at the cursor
+FAIL  N6 the tray: lumen-probe sni in the panel (its pixmap drawn), tooltip, left click → ProvideXdgActivationToken then Activate with it, busctl lists it, right click → its dbusmenu as a grabbing popup, Down+Return → Event(1, clicked), wheel → Scroll  token 59beac56…; activate ['sni activate x=3107 y=28 token=59beac56d4ce89bc710f98771a8bb297']; busctl ['as 1 "org.kde.StatusNotifierItem-1688952-1/StatusNotifierItem"', 'b true']; popup grabs 1 maps 2; menu ['sni menu event id=0 type=opened', 'sni menu event id=1 type=clicked', 'sni menu clicked id=1 label=_Open', 'sni menu event id=0 type=closed']; scroll ['sni scroll delta=120 orientation=vertical']; orange px 0
+FAIL  O2 Alt held, Tab, Tab: the switcher is drawn after the open delay (centred, at the output's scale), the third window of the MRU order gets the keyboard on release
+FAIL  O6 Super+drag to the left edge: the preview shows the left half (border and fill as composited), the release snaps the window there (tiled); dragged out it is restored to 400x300 under the pointer
+FAIL  Q4 a fullscreen window: shown on its workspace; on another, neither it nor its black backdrop; back, it again
+FAIL  Q6 a window on a workspace that is not shown is captured: frames keep coming
+FAIL  R1 config.toml appears: repeat 10/600 and us,de reach a client, the mouse flat 0.5 with natural scrolling, cursor 48 px; Super+Y (configured) closes the window
+FAIL  R4 the mouse: natural scrolling doubled by scroll-factor 2 (a notch up: +30, 2 notches), flat acceleration x1.5
+FAIL  run: clean log, tree dumps sane, clean exit, console text
+FAIL  S1 fractional-scale: preferred 120 before the first configure, a 1:1 buffer, hit-testing to the last pixel
+FAIL  S2 viewport crop + destination: mapped at the destination, the quadrant shown, framed
+FAIL  T4 single-pixel + viewport + alpha + content type: a solid, half green, typed video
+FAIL  T7 ext-background-effect-v1: blur offered, the region applied, stripes blurred inside and untouched outside
+FAIL  W1 pointer lock (probe): relative motion flows with unaccelerated deltas, the pointer stays; focus loss, VT switch and session lock end it and it holds again; Super+Escape releases
+FAIL  W2 confinement (probe, region 40,40 200x120): moves out of the region stop at its edges; Super+Escape unconfines
+FAIL  W4 weston-constraints: click confines (motion clamped inside the surface), click locks (relative_motion, no wl_pointer.motion), click unlocks
+FAIL  Y1 grim -o: the output's size, pixel for pixel the compositor's own read-back
+FAIL  Y2 grim -T: a covered window is captured with its own pixels at its own size
+FAIL  Y4 screencast into dmabuf: the first frame full, then only the moving square
+FAIL  Y5 a covered window being cast keeps drawing at the output's pace
+FAIL  Z1 Screenshot (backend): a private PNG of the output, pixel for pixel the compositor's
+FAIL  Z6 ScreenCast of a window chosen in the chooser: that window's size
+FAIL  Z7 Screenshot of a window (target Window): its own pixels at its own size
