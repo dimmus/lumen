@@ -1,11 +1,5 @@
 focus in
 constraints mapped 480x320
 constraint requested lock oneshot
-enter 40.00,40.00
+enter 240.00,160.00
 locked
-relative 1594.00,894.00 unaccel 1594.00,894.00 t=185447199269
-unlocked
-motion 60.00,50.00
-relative -1592.00,-892.00 unaccel -1592.00,-892.00 t=185447907258
-leave
-enter 250.00,170.00

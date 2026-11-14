@@ -1,41 +1,6 @@
 clock_id 1
-toplevel configure serial=1196 w=300 h=200
+toplevel configure serial=444 w=300 h=200
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=toplevel serial=1202
-key code=125 state=1
-keyboard modifiers depressed=64 latched=0 locked=0 group=0
-pointer leave
-pointer enter surface=toplevel serial=1206
-key code=125 state=0
-keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer leave
-key code=125 state=1
-keyboard modifiers depressed=64 latched=0 locked=0 group=0
-keyboard leave
-toplevel configure serial=1220 w=300 h=200
-pointer enter surface=toplevel serial=1225
-keyboard enter surface=toplevel
-keyboard keys=[]
-keyboard modifiers depressed=0 latched=0 locked=0 group=0
-press surface=toplevel button=272 serial=1229
-dnd source start serial=1229
-pointer leave
-dnd enter surface=toplevel x=150 y=100 offer=obj mimes=[text/plain;charset=utf-8,text/plain] source_actions=3
-dnd source target mime=nil
-toplevel configure serial=1233 w=300 h=200
-dnd motion x=161 y=109
-dnd motion x=172 y=117
-dnd motion x=182 y=126
-dnd motion x=193 y=134
-dnd motion x=204 y=142
-dnd motion x=214 y=151
-dnd motion x=225 y=159
-dnd motion x=236 y=168
-dnd motion x=246 y=176
-dnd motion x=257 y=184
-dnd motion x=268 y=193
-dnd leave
-dnd source target mime=nil
-dnd source cancelled
+pointer enter surface=toplevel serial=450

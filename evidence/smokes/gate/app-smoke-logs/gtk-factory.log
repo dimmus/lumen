@@ -1,6 +1,6 @@
 
-(gtk4-widget-factory:2000352): Gdk-WARNING **: 20:38:10.937: Cannot get portal org.freedesktop.portal.Screenshot version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Screenshot”
+(gtk4-widget-factory:2171196): Gdk-WARNING **: 00:18:29.308: Cannot get portal org.freedesktop.portal.Screenshot version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Screenshot”
 
-(gtk4-widget-factory:2000352): GStreamer-Play-WARNING **: 20:38:11.016: GstPlay: scaletempo element not available. Audio pitch will not be preserved during trick modes
+(gtk4-widget-factory:2171196): GStreamer-Play-WARNING **: 00:18:29.380: GstPlay: scaletempo element not available. Audio pitch will not be preserved during trick modes
 MESA-INTEL: warning: ../mesa-26.2.6/src/intel/vulkan_hasvk/anv_formats.c:792: FINISHME: support more multi-planar formats with DRM modifiers
 MESA-INTEL: warning: ../mesa-26.2.6/src/intel/vulkan_hasvk/anv_formats.c:761: FINISHME: support YUV colorspace with DRM format modifiers

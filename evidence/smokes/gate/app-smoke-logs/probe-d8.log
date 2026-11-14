@@ -1,9 +1,2 @@
 clock_id 1
-layer configure serial=496 w=300 h=40
-pointer enter surface=layer serial=497
-press surface=layer button=272 serial=498
-popup open idx=0 grab=498
-popup configure idx=0 x=10 y=-70 w=120 h=80 serial=500
-release surface=layer button=272
-pointer leave
-popup_done idx=0
+layer configure serial=165 w=300 h=40

@@ -1,44 +1,34 @@
 ti created version=2
 clock_id 1
-toplevel configure serial=1967 w=500 h=300
+toplevel configure serial=894 w=500 h=300
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+pointer enter surface=toplevel serial=898
+ti enter surface=toplevel
+ti enable commits=1
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+keyboard leave
+ti leave
+pointer leave
+toplevel configure serial=909 w=500 h=300
+pointer enter surface=toplevel serial=910
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
 ti enter surface=toplevel
-ti enable commits=1
+ti enable commits=2
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-ti preedit "α" 2 2
-ti done serial=1 commits=1 text="" preedit="α"
-ti preedit "αα" 4 4
-ti done serial=1 commits=1 text="" preedit="αα"
-ti commit "αα"
-ti done serial=1 commits=1 text="αα" preedit=""
-key code=48 state=1
-key code=48 state=0
-key code=33 state=1
-key code=33 state=0
-pointer enter surface=toplevel serial=1992
+toplevel configure serial=916 w=500 h=300
+pointer leave
 keyboard leave
 ti leave
-toplevel configure serial=1999 w=500 h=300
+toplevel configure serial=923 w=500 h=300
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
 ti enter surface=toplevel
 ti enable commits=3
-toplevel configure serial=2005 w=500 h=300
+pointer enter surface=toplevel serial=928
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-key code=32 state=1
-key code=32 state=0
-pointer leave
-keyboard leave
-ti leave
-toplevel configure serial=2018 w=500 h=300
-keyboard enter surface=toplevel
-keyboard keys=[]
-keyboard modifiers depressed=0 latched=0 locked=0 group=0
-ti enter surface=toplevel
-ti enable commits=4
-pointer enter surface=toplevel serial=2026
-toplevel configure serial=2027 w=500 h=300
-keyboard modifiers depressed=0 latched=0 locked=0 group=0
+toplevel configure serial=931 w=500 h=300
