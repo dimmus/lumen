@@ -1,11 +1,11 @@
 constraints size=3200x1800 shm=1,0 dmabuf= device=0:0
-frame 1 ready damage=full rects=0,0,3200x1800 area=5760000 transform=0 time=204957.168236 latency_ms=26.23
-frame 2 ready damage=partial rects=1506,884,64x32 area=2048 transform=0 time=204957.218250 latency_ms=22.34
-frame 3 ready damage=partial rects=1514,884,64x32 area=2048 transform=0 time=204957.268265 latency_ms=26.59
-frame 4 ready damage=partial rects=1522,884,64x32 area=2048 transform=0 time=204957.318400 latency_ms=51.62
-frame 5 ready damage=partial rects=1530,884,64x32 area=2048 transform=0 time=204957.368398 latency_ms=37.58
-frame 6 ready damage=partial rects=1538,884,64x32 area=2048 transform=0 time=204957.418510 latency_ms=49.91
-frame 7 ready damage=partial rects=1546,884,64x32 area=2048 transform=0 time=204957.451851 latency_ms=46.98
-frame 8 ready damage=partial rects=1554,884,64x32 area=2048 transform=0 time=204957.518504 latency_ms=52.86
+frame 1 ready damage=full rects=0,0,3200x1800 area=5760000 transform=0 time=203060.780023 latency_ms=27.98
+frame 2 ready damage=partial rects=1506,884,64x32 area=2048 transform=0 time=203060.830033 latency_ms=24.97
+frame 3 ready damage=partial rects=1514,884,64x32 area=2048 transform=0 time=203060.863377 latency_ms=23.40
+frame 4 ready damage=partial rects=1522,884,64x32 area=2048 transform=0 time=203060.913501 latency_ms=49.81
+frame 5 ready damage=partial rects=1530,884,64x32 area=2048 transform=0 time=203060.963443 latency_ms=40.78
+frame 6 ready damage=partial rects=1538,884,64x32 area=2048 transform=0 time=203061.013614 latency_ms=57.34
+frame 7 ready damage=partial rects=1546,884,64x32 area=2048 transform=0 time=203061.063585 latency_ms=49.91
+frame 8 ready damage=partial rects=1554,884,64x32 area=2048 transform=0 time=203061.113600 latency_ms=50.15
 expect 0,128,255@1455,805 OK got=0,128,255
 capture summary frames=8 ready=8 failed=0 full=1 damage_px_mean=721792 stopped=0

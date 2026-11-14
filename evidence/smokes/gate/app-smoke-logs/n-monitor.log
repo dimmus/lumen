@@ -1,34 +1,34 @@
-signal time=1794690768.466155 sender=org.freedesktop.DBus -> destination=:1.2781 serial=4294967295 path=/org/freedesktop/DBus; interface=org.freedesktop.DBus; member=NameAcquired
-   string ":1.2781"
-signal time=1794690768.466210 sender=org.freedesktop.DBus -> destination=:1.2781 serial=4294967295 path=/org/freedesktop/DBus; interface=org.freedesktop.DBus; member=NameLost
-   string ":1.2781"
-signal time=1794690770.481202 sender=:1.2780 -> destination=(null destination) serial=14 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=NotificationClosed
+signal time=1794688861.003395 sender=org.freedesktop.DBus -> destination=:1.2651 serial=4294967295 path=/org/freedesktop/DBus; interface=org.freedesktop.DBus; member=NameAcquired
+   string ":1.2651"
+signal time=1794688861.003435 sender=org.freedesktop.DBus -> destination=:1.2651 serial=4294967295 path=/org/freedesktop/DBus; interface=org.freedesktop.DBus; member=NameLost
+   string ":1.2651"
+signal time=1794688863.017310 sender=:1.2650 -> destination=(null destination) serial=14 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=NotificationClosed
    uint32 1
    uint32 1
-signal time=1794690771.495006 sender=:1.2780 -> destination=(null destination) serial=16 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=NotificationClosed
+signal time=1794688864.030469 sender=:1.2650 -> destination=(null destination) serial=16 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=NotificationClosed
    uint32 2
    uint32 3
-signal time=1794690773.037829 sender=:1.2780 -> destination=(null destination) serial=27 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=NotificationClosed
+signal time=1794688865.573025 sender=:1.2650 -> destination=(null destination) serial=27 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=NotificationClosed
    uint32 3
    uint32 3
-signal time=1794690774.356658 sender=:1.2780 -> destination=(null destination) serial=34 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=ActivationToken
+signal time=1794688866.888680 sender=:1.2650 -> destination=(null destination) serial=34 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=ActivationToken
    uint32 4
-   string "acb9b60430c2816cb3a680449278b4b0"
-signal time=1794690774.356685 sender=:1.2780 -> destination=(null destination) serial=35 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=ActionInvoked
+   string "1d97ca0ee81c75057bc92acdd6028647"
+signal time=1794688866.888702 sender=:1.2650 -> destination=(null destination) serial=35 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=ActionInvoked
    uint32 4
    string "ok"
-signal time=1794690774.356698 sender=:1.2780 -> destination=(null destination) serial=36 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=NotificationClosed
+signal time=1794688866.888713 sender=:1.2650 -> destination=(null destination) serial=36 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=NotificationClosed
    uint32 4
    uint32 2
-signal time=1794690776.029677 sender=:1.2780 -> destination=(null destination) serial=42 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=NotificationClosed
+signal time=1794688868.558177 sender=:1.2650 -> destination=(null destination) serial=42 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=NotificationClosed
    uint32 5
    uint32 2
-signal time=1794690782.032014 sender=:1.2780 -> destination=(null destination) serial=46 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=NotificationClosed
+signal time=1794688874.556938 sender=:1.2650 -> destination=(null destination) serial=46 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=NotificationClosed
    uint32 6
    uint32 1
-signal time=1794690783.970290 sender=:1.2780 -> destination=(null destination) serial=54 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=NotificationClosed
+signal time=1794688876.446535 sender=:1.2650 -> destination=(null destination) serial=54 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=NotificationClosed
    uint32 8
    uint32 3
-signal time=1794690797.828577 sender=:1.2799 -> destination=(null destination) serial=16 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=NotificationClosed
+signal time=1794688890.346938 sender=:1.2669 -> destination=(null destination) serial=16 path=/org/freedesktop/Notifications; interface=org.freedesktop.Notifications; member=NotificationClosed
    uint32 65
    uint32 1

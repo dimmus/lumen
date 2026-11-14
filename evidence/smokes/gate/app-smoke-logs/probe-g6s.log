@@ -1,6 +1,6 @@
 clock_id 1
-toplevel configure serial=1344 w=300 h=200
-toplevel configure serial=1345 w=300 h=200
+toplevel configure serial=1354 w=300 h=200
+toplevel configure serial=1355 w=300 h=200
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
@@ -8,16 +8,16 @@ keyboard leave
 keyboard enter surface=second
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-toplevel configure serial=1352 w=300 h=200
-pointer enter surface=second serial=1353
+toplevel configure serial=1362 w=300 h=200
+pointer enter surface=second serial=1363
 key code=125 state=1
 keyboard modifiers depressed=64 latched=0 locked=0 group=0
 pointer leave
-pointer enter surface=second serial=1357
+pointer enter surface=second serial=1367
 key code=125 state=0
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
 pointer leave
-pointer enter surface=toplevel serial=1361
+pointer enter surface=toplevel serial=1371
 key code=125 state=1
 keyboard modifiers depressed=64 latched=0 locked=0 group=0
 keyboard leave
@@ -25,13 +25,13 @@ keyboard enter surface=toplevel
 keyboard keys=[125]
 keyboard modifiers depressed=64 latched=0 locked=0 group=0
 pointer leave
-toplevel configure serial=1369 w=300 h=200
-toplevel configure serial=1370 w=300 h=200
-pointer enter surface=toplevel serial=1371
+toplevel configure serial=1379 w=300 h=200
+toplevel configure serial=1380 w=300 h=200
+pointer enter surface=toplevel serial=1381
 key code=125 state=0
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-press surface=toplevel button=272 serial=1374
-dnd source start serial=1374
+press surface=toplevel button=272 serial=1384
+dnd source start serial=1384
 pointer leave
 dnd enter surface=toplevel x=150 y=100 offer=obj mimes=[text/plain;charset=utf-8,text/plain] source_actions=3
 dnd source target mime=nil
@@ -58,7 +58,7 @@ dnd motion x=150 y=100
 dnd drop
 dnd source drop_performed
 dnd leave
-pointer enter surface=second serial=1378
+pointer enter surface=second serial=1388
 dnd source send mime=text/plain
 dnd received data="lumen-dnd-G6"
 dnd finish
