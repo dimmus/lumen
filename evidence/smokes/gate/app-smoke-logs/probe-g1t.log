@@ -1,22 +1,22 @@
 clock_id 1
-toplevel configure serial=1059 w=300 h=200
+toplevel configure serial=1049 w=300 h=200
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
 keyboard leave
-toplevel configure serial=1068 w=300 h=200
-pointer enter surface=toplevel serial=1077
+toplevel configure serial=1058 w=300 h=200
+pointer enter surface=toplevel serial=1067
 keyboard enter surface=toplevel
 keyboard keys=[125]
 keyboard modifiers depressed=64 latched=0 locked=0 group=0
 pointer leave
-toplevel configure serial=1086 w=300 h=200
-pointer enter surface=toplevel serial=1088
+toplevel configure serial=1076 w=300 h=200
+pointer enter surface=toplevel serial=1078
 key code=125 state=0
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
 pointer leave
 keyboard leave
-toplevel configure serial=1099 w=300 h=200
+toplevel configure serial=1089 w=300 h=200
 dnd enter surface=toplevel x=1 y=100 offer=obj mimes=[text/plain;charset=utf-8,text/plain] source_actions=3
 dnd action=2
 dnd motion x=11 y=100
@@ -35,9 +35,10 @@ dnd motion x=139 y=100
 dnd motion x=150 y=100
 dnd drop
 dnd leave
-pointer enter surface=toplevel serial=1102
+pointer enter surface=toplevel serial=1092
 dnd received data="lumen-dnd-G1"
 dnd finish
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
+toplevel configure serial=1096 w=300 h=200

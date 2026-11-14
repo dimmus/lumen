@@ -3,98 +3,98 @@ clock_id 1
 wl_output name=eDP-1 mode=3200x1800 refresh=59982 scale=1 done=1
 wl_output name=eDP-1 mode=3200x1800 refresh=59982 scale=1 done=2
 xdg_output position=0,0 size=3200x1800 name=eDP-1 description=Sharp Corporation 0x141C (eDP-1)
-toplevel configure serial=1870 w=300 h=200
+toplevel configure serial=1861 w=300 h=200
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-discarded frame=1 at=202897.565292
-discarded frame=2 at=202897.565299
-presented frame=3 seq=7966764 t=202897.578334000 dt=0.000 refresh=16671668 flags=0x7 sync_output=1 latency=13.591
-discarded frame=4 at=202897.589974
-discarded frame=5 at=202897.589991
-presented frame=6 seq=7966765 t=202897.595006000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=5.228
-discarded frame=7 at=202897.606705
-discarded frame=8 at=202897.606721
-presented frame=9 seq=7966766 t=202897.611678000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=5.169
-discarded frame=10 at=202897.623364
-discarded frame=11 at=202897.623381
-presented frame=12 seq=7966767 t=202897.628351000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=5.228
-discarded frame=13 at=202897.640131
-discarded frame=14 at=202897.640148
-presented frame=15 seq=7966768 t=202897.645026000 dt=16.675 refresh=16671668 flags=0x7 sync_output=1 latency=5.149
-discarded frame=16 at=202897.656839
-discarded frame=17 at=202897.656855
-presented frame=18 seq=7966769 t=202897.661696000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=5.114
-discarded frame=19 at=202897.673543
-discarded frame=20 at=202897.673561
-presented frame=21 seq=7966770 t=202897.678365000 dt=16.669 refresh=16671668 flags=0x7 sync_output=1 latency=5.087
-discarded frame=22 at=202897.690893
-discarded frame=23 at=202897.690929
-presented frame=24 seq=7966771 t=202897.695036000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.750
-discarded frame=25 at=202897.707434
-discarded frame=26 at=202897.707471
-presented frame=27 seq=7966772 t=202897.711713000 dt=16.677 refresh=16671668 flags=0x7 sync_output=1 latency=4.916
-discarded frame=28 at=202897.724043
-discarded frame=29 at=202897.724082
-presented frame=30 seq=7966773 t=202897.728384000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.988
-discarded frame=31 at=202897.739787
-discarded frame=32 at=202897.739802
-presented frame=33 seq=7966774 t=202897.745050000 dt=16.666 refresh=16671668 flags=0x7 sync_output=1 latency=5.456
-discarded frame=34 at=202897.756457
-discarded frame=35 at=202897.756475
-presented frame=36 seq=7966775 t=202897.761729000 dt=16.679 refresh=16671668 flags=0x7 sync_output=1 latency=5.466
-discarded frame=37 at=202897.773266
-discarded frame=38 at=202897.773286
-presented frame=39 seq=7966776 t=202897.778399000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=5.369
-discarded frame=40 at=202897.790477
-discarded frame=41 at=202897.790515
-presented frame=42 seq=7966777 t=202897.795068000 dt=16.669 refresh=16671668 flags=0x7 sync_output=1 latency=5.164
-discarded frame=43 at=202897.807276
-discarded frame=44 at=202897.807313
-presented frame=45 seq=7966778 t=202897.811744000 dt=16.676 refresh=16671668 flags=0x7 sync_output=1 latency=5.058
-discarded frame=46 at=202897.823846
-discarded frame=47 at=202897.823884
-presented frame=48 seq=7966779 t=202897.828412000 dt=16.668 refresh=16671668 flags=0x7 sync_output=1 latency=5.109
-discarded frame=49 at=202897.840012
-discarded frame=50 at=202897.840027
-presented frame=51 seq=7966780 t=202897.845090000 dt=16.678 refresh=16671668 flags=0x7 sync_output=1 latency=5.283
-discarded frame=52 at=202897.856530
-discarded frame=53 at=202897.856546
-presented frame=54 seq=7966781 t=202897.861762000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=5.427
-discarded frame=55 at=202897.873358
-discarded frame=56 at=202897.873375
-presented frame=57 seq=7966782 t=202897.878430000 dt=16.668 refresh=16671668 flags=0x7 sync_output=1 latency=5.351
-discarded frame=58 at=202897.890732
-discarded frame=59 at=202897.890769
-presented frame=60 seq=7966783 t=202897.895101000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=5.017
-discarded frame=61 at=202897.907337
-discarded frame=62 at=202897.907373
-presented frame=63 seq=7966784 t=202897.911778000 dt=16.677 refresh=16671668 flags=0x7 sync_output=1 latency=5.086
-discarded frame=64 at=202897.923954
-discarded frame=65 at=202897.923992
-presented frame=66 seq=7966785 t=202897.928448000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=5.088
-discarded frame=67 at=202897.940211
-discarded frame=68 at=202897.940227
-presented frame=69 seq=7966786 t=202897.945114000 dt=16.666 refresh=16671668 flags=0x7 sync_output=1 latency=5.302
-discarded frame=70 at=202897.956547
-discarded frame=71 at=202897.956564
-presented frame=72 seq=7966787 t=202897.961786000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=5.493
-discarded frame=73 at=202897.973859
-discarded frame=74 at=202897.973897
-presented frame=75 seq=7966788 t=202897.978462000 dt=16.676 refresh=16671668 flags=0x7 sync_output=1 latency=5.201
-discarded frame=76 at=202897.990584
-discarded frame=77 at=202897.990622
-presented frame=78 seq=7966789 t=202897.995138000 dt=16.676 refresh=16671668 flags=0x7 sync_output=1 latency=5.146
-discarded frame=79 at=202898.007324
-discarded frame=80 at=202898.007363
-presented frame=81 seq=7966790 t=202898.011805000 dt=16.667 refresh=16671668 flags=0x7 sync_output=1 latency=5.130
-discarded frame=82 at=202898.024052
-discarded frame=83 at=202898.024088
-presented frame=84 seq=7966791 t=202898.028483000 dt=16.678 refresh=16671668 flags=0x7 sync_output=1 latency=5.083
-discarded frame=85 at=202898.040312
-discarded frame=86 at=202898.040340
-presented frame=87 seq=7966792 t=202898.045150000 dt=16.667 refresh=16671668 flags=0x7 sync_output=1 latency=5.290
-discarded frame=88 at=202898.056614
-discarded frame=89 at=202898.056631
-presented frame=90 seq=7966793 t=202898.061824000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=5.465
-presentation summary frames=90 presented=30 discarded=60 pending=0 seq_monotonic=1 seq_first=7966764 seq_last=7966793 refresh=16671668 flags=0x7 dt_mean=16.672 dt_max=16.679 latency_mean=5.473 sync_output=30 clock_id=1 t_monotonic=1
+discarded frame=1 at=204794.125318
+discarded frame=2 at=204794.125325
+presented frame=3 seq=8080190 t=204794.131887000 dt=0.000 refresh=16671668 flags=0x7 sync_output=1 latency=7.153
+discarded frame=4 at=204794.143524
+discarded frame=5 at=204794.143550
+presented frame=6 seq=8080191 t=204794.148557000 dt=16.670 refresh=16671668 flags=0x7 sync_output=1 latency=5.223
+discarded frame=7 at=204794.160293
+discarded frame=8 at=204794.160319
+presented frame=9 seq=8080192 t=204794.165230000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=5.144
+discarded frame=10 at=204794.177018
+discarded frame=11 at=204794.177047
+presented frame=12 seq=8080193 t=204794.181905000 dt=16.675 refresh=16671668 flags=0x7 sync_output=1 latency=5.213
+discarded frame=13 at=204794.193609
+discarded frame=14 at=204794.193634
+presented frame=15 seq=8080194 t=204794.198578000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=5.247
+discarded frame=16 at=204794.210259
+discarded frame=17 at=204794.210285
+presented frame=18 seq=8080195 t=204794.215250000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=5.193
+discarded frame=19 at=204794.226990
+discarded frame=20 at=204794.227032
+presented frame=21 seq=8080196 t=204794.231917000 dt=16.667 refresh=16671668 flags=0x7 sync_output=1 latency=5.131
+discarded frame=22 at=204794.244245
+discarded frame=23 at=204794.244303
+presented frame=24 seq=8080197 t=204794.248588000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=4.936
+discarded frame=25 at=204794.260744
+discarded frame=26 at=204794.260803
+presented frame=27 seq=8080198 t=204794.265260000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=5.064
+discarded frame=28 at=204794.277448
+discarded frame=29 at=204794.277506
+presented frame=30 seq=8080199 t=204794.281932000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=5.082
+discarded frame=31 at=204794.293410
+discarded frame=32 at=204794.293437
+presented frame=33 seq=8080200 t=204794.298611000 dt=16.679 refresh=16671668 flags=0x7 sync_output=1 latency=5.390
+discarded frame=34 at=204794.310026
+discarded frame=35 at=204794.310053
+presented frame=36 seq=8080201 t=204794.315276000 dt=16.665 refresh=16671668 flags=0x7 sync_output=1 latency=5.464
+discarded frame=37 at=204794.327347
+discarded frame=38 at=204794.327406
+presented frame=39 seq=8080202 t=204794.331948000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=5.200
+discarded frame=40 at=204794.344135
+discarded frame=41 at=204794.344191
+presented frame=42 seq=8080203 t=204794.348619000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=5.079
+discarded frame=43 at=204794.360722
+discarded frame=44 at=204794.360782
+presented frame=45 seq=8080204 t=204794.365290000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=5.116
+discarded frame=46 at=204794.377417
+discarded frame=47 at=204794.377475
+presented frame=48 seq=8080205 t=204794.381964000 dt=16.674 refresh=16671668 flags=0x7 sync_output=1 latency=5.145
+discarded frame=49 at=204794.393768
+discarded frame=50 at=204794.393814
+presented frame=51 seq=8080206 t=204794.398635000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=5.294
+discarded frame=52 at=204794.410414
+discarded frame=53 at=204794.410465
+presented frame=54 seq=8080207 t=204794.415308000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=5.385
+discarded frame=55 at=204794.427525
+discarded frame=56 at=204794.427583
+presented frame=57 seq=8080208 t=204794.431979000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=5.042
+discarded frame=58 at=204794.444147
+discarded frame=59 at=204794.444205
+presented frame=60 seq=8080209 t=204794.448650000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=5.104
+discarded frame=61 at=204794.460767
+discarded frame=62 at=204794.460844
+presented frame=63 seq=8080210 t=204794.465330000 dt=16.680 refresh=16671668 flags=0x7 sync_output=1 latency=5.102
+discarded frame=64 at=204794.477445
+discarded frame=65 at=204794.477502
+presented frame=66 seq=8080211 t=204794.481998000 dt=16.668 refresh=16671668 flags=0x7 sync_output=1 latency=5.144
+discarded frame=67 at=204794.494094
+discarded frame=68 at=204794.494119
+presented frame=69 seq=8080212 t=204794.498669000 dt=16.671 refresh=16671668 flags=0x7 sync_output=1 latency=5.078
+discarded frame=70 at=204794.510141
+discarded frame=71 at=204794.510168
+presented frame=72 seq=8080213 t=204794.515342000 dt=16.673 refresh=16671668 flags=0x7 sync_output=1 latency=5.457
+discarded frame=73 at=204794.526827
+discarded frame=74 at=204794.526854
+presented frame=75 seq=8080214 t=204794.532010000 dt=16.668 refresh=16671668 flags=0x7 sync_output=1 latency=5.444
+discarded frame=76 at=204794.543957
+discarded frame=77 at=204794.544033
+presented frame=78 seq=8080215 t=204794.548690000 dt=16.680 refresh=16671668 flags=0x7 sync_output=1 latency=5.232
+discarded frame=79 at=204794.560511
+discarded frame=80 at=204794.560571
+presented frame=81 seq=8080216 t=204794.565357000 dt=16.667 refresh=16671668 flags=0x7 sync_output=1 latency=5.385
+discarded frame=82 at=204794.577474
+discarded frame=83 at=204794.577531
+presented frame=84 seq=8080217 t=204794.582029000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=5.205
+discarded frame=85 at=204794.594252
+discarded frame=86 at=204794.594308
+presented frame=87 seq=8080218 t=204794.598705000 dt=16.676 refresh=16671668 flags=0x7 sync_output=1 latency=5.109
+discarded frame=88 at=204794.610160
+discarded frame=89 at=204794.610187
+presented frame=90 seq=8080219 t=204794.615377000 dt=16.672 refresh=16671668 flags=0x7 sync_output=1 latency=5.485
+presentation summary frames=90 presented=30 discarded=60 pending=0 seq_monotonic=1 seq_first=8080190 seq_last=8080219 refresh=16671668 flags=0x7 dt_mean=16.672 dt_max=16.680 latency_mean=5.275 sync_output=30 clock_id=1 t_monotonic=1

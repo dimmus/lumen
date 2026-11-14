@@ -1,1 +1,1 @@
-response 1
+error org.freedesktop.portal.Screenshot.Screenshot: No such interface “org.freedesktop.portal.Screenshot” on object at path /org/freedesktop/portal/desktop

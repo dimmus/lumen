@@ -3,27 +3,27 @@ constraints mapped 480x320
 constraint requested lock persistent
 enter 240.00,160.00
 locked
-relative 3.56,-1.78 unaccel 10.00,-5.00 t=203035447684
-relative 12.82,-6.41 unaccel 10.00,-5.00 t=203035455840
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035463834
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035471776
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035479836
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035487835
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035495845
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035503850
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035511856
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035519862
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035527849
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035535878
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035543895
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035551907
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035559923
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035567921
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035575918
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035583916
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035591924
-relative 20.00,-10.00 unaccel 10.00,-5.00 t=203035599912
-relative 150.00,40.00 unaccel 150.00,40.00 t=203036120250
+relative 3.56,-1.78 unaccel 10.00,-5.00 t=204931811739
+relative 12.84,-6.42 unaccel 10.00,-5.00 t=204931819855
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931827855
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931835888
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931843905
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931851892
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931859912
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931867907
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931875945
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931883915
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931891858
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931899947
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931907912
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931915960
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931923917
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931931981
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931939930
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931947981
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931955971
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=204931963969
+relative 150.00,40.00 unaccel 150.00,40.00 t=204932487272
 focus out
 unlocked
 leave
@@ -41,9 +41,9 @@ focus in
 enter 240.00,160.00
 locked
 unlocked
-relative 0.62,0.00 unaccel 2.00,0.00 t=203042785021
+relative 0.62,0.00 unaccel 2.00,0.00 t=204939156862
 motion 240.62,160.00
-relative 1.77,0.00 unaccel 2.00,0.00 t=203042793169
+relative 1.77,0.00 unaccel 2.00,0.00 t=204939165031
 motion 242.39,160.00
-relative 2.00,0.00 unaccel 2.00,0.00 t=203042801109
+relative 2.00,0.00 unaccel 2.00,0.00 t=204939172951
 motion 244.39,160.00

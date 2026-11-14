@@ -1,7 +1,7 @@
-sni name=org.kde.StatusNotifierItem-2258975-1 unique=:1.2666
-sni registered watcher=:1.2650
-sni token 9887c247249efaa048082ecfce9340ad
-sni activate x=3107 y=28 token=9887c247249efaa048082ecfce9340ad
+sni name=org.kde.StatusNotifierItem-2302719-1 unique=:1.2796
+sni registered watcher=:1.2780
+sni token 35953b8dd86d90d2fb969bd40bbb8de9
+sni activate x=3107 y=28 token=35953b8dd86d90d2fb969bd40bbb8de9
 sni scroll delta=120 orientation=vertical
 sni menu about-to-show id=0
 sni menu get-layout parent=0 depth=-1
@@ -10,5 +10,5 @@ sni menu event id=1 type=clicked
 sni menu clicked id=1 label=_Open
 sni menu event id=0 type=closed
 sni watcher gone
-sni registered watcher=:1.2669
+sni registered watcher=:1.2799
 sni exit

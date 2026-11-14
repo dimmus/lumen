@@ -6,49 +6,48 @@
 [INFO] config: ui: theme "one-dark" density default font-size 16 px
 [INFO] shell.workspaces: ext-workspace: 2 workspaces
 [INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
-[DEBUG] ui.host.surface: pixel path: vulkan in 326608 µs
+[DEBUG] ui.host.surface: pixel path: vulkan in 327022 µs
 [INFO] shell: panel requested on output eDP-1 (3200x1800+0+0)
 [INFO] shell: key bindings: the compositor's (zlm v7 actions)
 [INFO] shell.idle: blanking the outputs after 600 s without input
 [INFO] shell: connected to $WAYLAND_DISPLAY; panel requested
 [INFO] shell.panel: workspaces [1* 2] output=eDP-1
 [DEBUG] shell.panel: layout apps x=4 w=64
-[DEBUG] ui.host.surface: first frame 3200×32 (vulkan): geometry+swapchain+acquire 5414 µs, tick 7721 µs (describe 70 reconcile 73 layout 256 emit 7270), render+present 1984 µs
+[DEBUG] ui.host.surface: first frame 3200×32 (vulkan): geometry+swapchain+acquire 5506 µs, tick 7389 µs (describe 74 reconcile 59 layout 215 emit 7000), render+present 2042 µs
 [INFO] shell.panel: configure w=3200 h=32
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
 [INFO] shell.panel: panel drawn 3200×32 output=eDP-1
 [INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 1 dirs) in 0.45 ms; terminal foot.desktop
-[INFO] shell.notify: notifications and tray on the user bus as :1.2620 (next id 1, do not disturb off)
+[INFO] shell.notify: notifications and tray on the user bus as :1.2751 (next id 513, do not disturb off)
 [INFO] shell.bridge: snapshot toplevels=0
 [DEBUG] shell.bridge: focus handle=none
 [DEBUG] shell.idle: output power on (eDP-1)
 [INFO] shell.bus: bus name org.freedesktop.Notifications: owned
 [INFO] shell.bus: bus name org.kde.StatusNotifierWatcher: owned
 [INFO] shell.tray: tray: watcher and host (org.kde.StatusNotifierWatcher)
-[INFO] shell.bus: bus name org.kde.StatusNotifierHost-2253677: owned
+[INFO] shell.bus: bus name org.kde.StatusNotifierHost-2296411: owned
 [INFO] shell.apps: apps: 2 GPUs, no switcheroo-control (org.freedesktop.DBus.Error.ServiceUnknown): apps that prefer the non-default one get DRI_PRIME=1
+[INFO] shell.background: background 3200x1800 px, rendered in 24.8 ms
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
-[INFO] shell.background: background 3200x1800 px, rendered in 25.4 ms
 [DEBUG] shell.bridge: add handle=0 count=1
 [DEBUG] shell.bridge: title handle=0 app_id=lumen-probe title="probe parent"
 [DEBUG] shell.bridge: focus handle=0
-[DEBUG] shell.bridge: workspace handle=0 workspace=0x55e40d77c5e0
+[DEBUG] shell.bridge: workspace handle=0 workspace=0x55fd5ca235e0
+[DEBUG] shell.bridge: add handle=1 count=2
+[DEBUG] shell.bridge: title handle=1 app_id=lumen-probe title="probe dialog"
+[DEBUG] shell.bridge: state handle=1 state=5
+[DEBUG] shell.bridge: parent handle=1 parent=0
+[DEBUG] shell.bridge: focus handle=1
+[DEBUG] shell.bridge: workspace handle=1 workspace=0x55fd5ca235e0
 [INFO] shell.panel: workspaces [1*+ 2] output=eDP-1
 [DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="probe parent"
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
 [INFO] shell.icon: icon theme Adwaita (3 themes in the chain; png=1 svg=1)
 [DEBUG] shell.icon: icon lumen-probe 16px -> (not found)
-[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
-[DEBUG] shell.bridge: add handle=1 count=2
-[DEBUG] shell.bridge: title handle=1 app_id=lumen-probe title="probe dialog"
-[DEBUG] shell.bridge: state handle=1 state=5
-[DEBUG] shell.bridge: parent handle=1 parent=0
-[DEBUG] shell.bridge: focus handle=1
-[DEBUG] shell.bridge: workspace handle=1 workspace=0x55e40d77c5e0
-[DEBUG] shell.panel: draw entries=1 hidden=0 focused=-1 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=-1 damage=1(full) repaint=1
 [DEBUG] shell.bridge: remove handle=0 count=1
 [DEBUG] shell.bridge: parent handle=1 parent=-1
 [DEBUG] shell.bridge: state handle=1 state=0
@@ -62,7 +61,7 @@
 [DEBUG] shell.bridge: title handle=0 app_id=gtk4-demo title="Dialogs"
 [INFO] shell.bridge: icon handle=0 name=- buffers=1
 [DEBUG] shell.bridge: focus handle=0
-[DEBUG] shell.bridge: workspace handle=0 workspace=0x55e40d77c5e0
+[DEBUG] shell.bridge: workspace handle=0 workspace=0x55fd5ca235e0
 [INFO] shell.panel: workspaces [1*+ 2] output=eDP-1
 [DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="Dialogs"
 [DEBUG] shell.panel: layout apps x=4 w=64
@@ -74,7 +73,7 @@
 [INFO] shell.bridge: icon handle=1 name=- buffers=1
 [DEBUG] shell.bridge: parent handle=1 parent=0
 [DEBUG] shell.bridge: focus handle=1
-[DEBUG] shell.bridge: workspace handle=1 workspace=0x55e40d77c5e0
+[DEBUG] shell.bridge: workspace handle=1 workspace=0x55fd5ca235e0
 [DEBUG] shell.panel: draw entries=1 hidden=0 focused=-1 damage=1 repaint=1
 [DEBUG] shell.bridge: remove handle=1 count=1
 [DEBUG] shell.bridge: focus handle=0
@@ -89,7 +88,7 @@
 [DEBUG] shell.bridge: title handle=0 app_id=foot title="foot"
 [INFO] shell.bridge: icon handle=0 name=foot buffers=0
 [DEBUG] shell.bridge: focus handle=0
-[DEBUG] shell.bridge: workspace handle=0 workspace=0x55e40d77c5e0
+[DEBUG] shell.bridge: workspace handle=0 workspace=0x55fd5ca235e0
 [INFO] shell.panel: workspaces [1*+ 2] output=eDP-1
 [DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="foot"
 [DEBUG] shell.panel: layout apps x=4 w=64
@@ -99,7 +98,7 @@
 [DEBUG] shell.bridge: add handle=1 count=2
 [DEBUG] shell.bridge: title handle=1 app_id=lumen-probe title="probe icon"
 [DEBUG] shell.bridge: focus handle=1
-[DEBUG] shell.bridge: workspace handle=1 workspace=0x55e40d77c5e0
+[DEBUG] shell.bridge: workspace handle=1 workspace=0x55fd5ca235e0
 [DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="foot"
 [DEBUG] shell.panel: layout idx=1 x=354 w=220 handle=1 title="probe icon"
 [DEBUG] shell.panel: layout apps x=4 w=64
@@ -118,7 +117,7 @@
 [DEBUG] shell.bridge: add handle=1 count=2
 [DEBUG] shell.bridge: title handle=1 app_id=lumen-probe title="probe bell"
 [DEBUG] shell.bridge: focus handle=1
-[DEBUG] shell.bridge: workspace handle=1 workspace=0x55e40d77c5e0
+[DEBUG] shell.bridge: workspace handle=1 workspace=0x55fd5ca235e0
 [DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="foot"
 [DEBUG] shell.panel: layout idx=1 x=354 w=220 handle=1 title="probe bell"
 [DEBUG] shell.panel: layout apps x=4 w=64
@@ -144,7 +143,7 @@
 [DEBUG] shell.bridge: add handle=0 count=1
 [DEBUG] shell.bridge: title handle=0 app_id=lumen-probe title="probe exported"
 [DEBUG] shell.bridge: focus handle=0
-[DEBUG] shell.bridge: workspace handle=0 workspace=0x55e40d77c5e0
+[DEBUG] shell.bridge: workspace handle=0 workspace=0x55fd5ca235e0
 [INFO] shell.panel: workspaces [1*+ 2] output=eDP-1
 [DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="probe exported"
 [DEBUG] shell.panel: layout apps x=4 w=64
@@ -155,12 +154,12 @@
 [DEBUG] shell.bridge: state handle=1 state=5
 [DEBUG] shell.bridge: parent handle=1 parent=0
 [DEBUG] shell.bridge: focus handle=1
-[DEBUG] shell.bridge: workspace handle=1 workspace=0x55e40d77c5e0
+[DEBUG] shell.bridge: workspace handle=1 workspace=0x55fd5ca235e0
 [DEBUG] shell.panel: draw entries=1 hidden=0 focused=-1 damage=1 repaint=1
 [DEBUG] shell.bridge: add handle=2 count=3
 [DEBUG] shell.bridge: title handle=2 app_id=lumen-probe title="probe exported"
 [DEBUG] shell.bridge: focus handle=2
-[DEBUG] shell.bridge: workspace handle=2 workspace=0x55e40d77c5e0
+[DEBUG] shell.bridge: workspace handle=2 workspace=0x55fd5ca235e0
 [DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="probe exported"
 [DEBUG] shell.panel: layout idx=1 x=354 w=220 handle=2 title="probe exported"
 [DEBUG] shell.panel: layout apps x=4 w=64
@@ -170,7 +169,7 @@
 [DEBUG] shell.bridge: title handle=3 app_id=lumen-probe title="probe imported"
 [DEBUG] shell.bridge: parent handle=3 parent=2
 [DEBUG] shell.bridge: focus handle=3
-[DEBUG] shell.bridge: workspace handle=3 workspace=0x55e40d77c5e0
+[DEBUG] shell.bridge: workspace handle=3 workspace=0x55fd5ca235e0
 [DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="probe exported"
 [DEBUG] shell.panel: layout idx=1 x=354 w=220 handle=2 title="probe exported"
 [DEBUG] shell.panel: layout idx=2 x=578 w=220 handle=3 title="probe imported"
@@ -183,11 +182,6 @@
 [DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
 [DEBUG] shell.bridge: remove handle=2 count=2
 [DEBUG] shell.bridge: parent handle=3 parent=-1
-[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=1 title="probe imported"
-[DEBUG] shell.panel: layout idx=1 x=354 w=220 handle=3 title="probe imported"
-[DEBUG] shell.panel: layout apps x=4 w=64
-[DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
-[DEBUG] shell.panel: draw entries=2 hidden=0 focused=1 damage=1(full) repaint=1
 [DEBUG] shell.bridge: remove handle=1 count=1
 [DEBUG] shell.bridge: remove handle=3 count=0
 [DEBUG] shell.bridge: focus handle=none
@@ -198,14 +192,18 @@
 [DEBUG] shell.bridge: add handle=0 count=1
 [DEBUG] shell.bridge: title handle=0 app_id=lumen-probe title="probe shortcuts inhibit"
 [DEBUG] shell.bridge: focus handle=0
-[DEBUG] shell.bridge: workspace handle=0 workspace=0x55e40d77c5e0
+[DEBUG] shell.bridge: workspace handle=0 workspace=0x55fd5ca235e0
 [INFO] shell.panel: workspaces [1*+ 2] output=eDP-1
 [DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="probe shortcuts inhibit"
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
 [DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
-[DEBUG] shell.bridge: action shell.launcher serial=2248
-[DEBUG] ui.host.surface: pixel path: vulkan in 1 µs
+[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="probe shortcuts inhibit"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
+[DEBUG] shell.bridge: action shell.launcher serial=2241
+[DEBUG] ui.host.surface: pixel path: vulkan in 2 µs
 [INFO] shell.launcher: launcher: open (19 applications, 420x512, 14 rows)
 [DEBUG] shell: launcher on output eDP-1
 [DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1 repaint=1
@@ -220,7 +218,7 @@
 [DEBUG] shell.icon: icon org.gtk.gtk4.NodeEditor 16px -> /usr/share/icons/hicolor/scalable/apps/org.gtk.gtk4.NodeEditor.svg
 [DEBUG] shell.icon: icon nvtop 16px -> /usr/share/icons/hicolor/scalable/apps/nvtop.svg
 [DEBUG] shell.icon: icon org.gtk.PrintEditor4 16px -> /usr/share/icons/hicolor/scalable/apps/org.gtk.PrintEditor4.svg
-[DEBUG] ui.host.surface: first frame 420×512 (vulkan): geometry+swapchain+acquire 473 µs, tick 10463 µs (describe 9090 reconcile 109 layout 529 emit 718), render+present 579 µs
+[DEBUG] ui.host.surface: first frame 420×512 (vulkan): geometry+swapchain+acquire 583 µs, tick 10157 µs (describe 9111 reconcile 110 layout 389 emit 527), render+present 729 µs
 [DEBUG] shell.launcher: launcher: draw matches=19 selection=0 first=0 damage=1
 [DEBUG] shell.launcher: launcher: draw matches=19 selection=0 first=0 damage=1
 [DEBUG] shell.launcher: launcher: close (escape)
@@ -236,7 +234,7 @@
 [DEBUG] shell.bridge: title handle=0 app_id=foot-v2 title="foot"
 [INFO] shell.bridge: icon handle=0 name=foot-v2 buffers=0
 [DEBUG] shell.bridge: focus handle=0
-[DEBUG] shell.bridge: workspace handle=0 workspace=0x55e40d77c5e0
+[DEBUG] shell.bridge: workspace handle=0 workspace=0x55fd5ca235e0
 [INFO] shell.panel: workspaces [1*+ 2] output=eDP-1
 [DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="foot"
 [DEBUG] shell.panel: layout apps x=4 w=64

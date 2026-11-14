@@ -1,185 +1,77 @@
-2026/11/15 01:39:13 [DEBUG] - config: outputname:  (null)
-2026/11/15 01:39:13 [DEBUG] - config: max_fps:  60.000000
-2026/11/15 01:39:13 [DEBUG] - config: exec_before:  (null)
-2026/11/15 01:39:13 [DEBUG] - config: exec_after:  (null)
-2026/11/15 01:39:13 [DEBUG] - config: chooser_cmd: /home/dimmus/lumen-wt/smoke-bench-harness-green/build/test/xdg-desktop-portal-lumen --choose
-2026/11/15 01:39:13 [DEBUG] - config: chooser_type: dmenu
-2026/11/15 01:39:13 [DEBUG] - config: force_mod_linear: 0
-2026/11/15 01:39:13 [DEBUG] - dbus: connected
-2026/11/15 01:39:13 [DEBUG] - wlroots: wl_display connected
-2026/11/15 01:39:13 [DEBUG] - pipewire: pw_loop created
-2026/11/15 01:39:13 [DEBUG] - pipewire: establishing connection to core
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wl_shm  (Version: 2)
-2026/11/15 01:39:13 [DEBUG] - wlroots: |-- registered to interface wl_shm (Version 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wl_compositor  (Version: 6)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wl_subcompositor  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wl_seat  (Version: 9)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wl_output  (Version: 4)
-2026/11/15 01:39:13 [DEBUG] - wlroots: |-- registered to interface wl_output (Version 4)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wl_data_device_manager  (Version: 4)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zwp_primary_selection_device_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register xdg_wm_base  (Version: 6)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zlm_shell_v1  (Version: 7)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zxdg_decoration_manager_v1  (Version: 2)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zwlr_layer_shell_v1  (Version: 5)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wp_cursor_shape_manager_v1  (Version: 2)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zwp_linux_dmabuf_v1  (Version: 5)
-2026/11/15 01:39:13 [DEBUG] - wlroots: |-- registered to interface zwp_linux_dmabuf_v1 (Version 4)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zxdg_output_manager_v1  (Version: 3)
-2026/11/15 01:39:13 [DEBUG] - wlroots: |-- registered to interface zxdg_output_manager_v1 (Version 3)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register xdg_activation_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wp_viewporter  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wp_fractional_scale_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wp_presentation  (Version: 2)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register ext_idle_notifier_v1  (Version: 2)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zwp_idle_inhibit_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zwlr_output_power_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zwlr_output_manager_v1  (Version: 4)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register ext_session_lock_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wp_fifo_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wp_commit_timing_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wp_tearing_control_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wp_content_type_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wp_single_pixel_buffer_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wp_alpha_modifier_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register ext_background_effect_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wp_color_manager_v1  (Version: 3)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wp_linux_drm_syncobj_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zwp_text_input_manager_v3  (Version: 2)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zwp_input_method_manager_v2  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zwp_virtual_keyboard_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register xdg_wm_dialog_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register xdg_toplevel_drag_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register xdg_toplevel_icon_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register xdg_system_bell_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zxdg_exporter_v2  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zxdg_importer_v2  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zxdg_exporter_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zxdg_importer_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zwp_keyboard_shortcuts_inhibit_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register ext_data_control_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zwlr_data_control_manager_v1  (Version: 2)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zwp_pointer_constraints_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zwp_relative_pointer_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zwp_pointer_gestures_v1  (Version: 3)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register ext_foreign_toplevel_list_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: |-- registered to interface ext_foreign_toplevel_list_v1 (Version 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register ext_workspace_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register ext_output_image_capture_source_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: |-- registered to interface ext_output_image_capture_source_manager_v1 (Version 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register ext_image_copy_capture_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: |-- registered to interface ext_image_copy_capture_manager_v1 (Version 1)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register zwlr_screencopy_manager_v1  (Version: 3)
-2026/11/15 01:39:13 [DEBUG] - wlroots: |-- registered to interface zwlr_screencopy_manager_v1 (Version 3)
-2026/11/15 01:39:13 [DEBUG] - wlroots: interface to register wp_security_context_manager_v1  (Version: 1)
-2026/11/15 01:39:13 [DEBUG] - wayland: registry listeners run
-2026/11/15 01:39:13 [DEBUG] - wayland: using ext_image_copy_capture
-2026/11/15 01:39:13 [DEBUG] - wayland: xdg_output listeners run
-2026/11/15 01:39:26 [INFO] - dbus: create session method invoked
-2026/11/15 01:39:26 [INFO] - dbus: request_handle: /org/freedesktop/portal/desktop/request/1_2639/lumen_probe_create_2255766_1
-2026/11/15 01:39:26 [INFO] - dbus: session_handle: /org/freedesktop/portal/desktop/session/1_2639/lumen_probe_session_2255766_2
-2026/11/15 01:39:26 [INFO] - dbus: app_id: 
-2026/11/15 01:39:26 [INFO] - dbus: select sources method invoked
-2026/11/15 01:39:26 [INFO] - dbus: request_handle: /org/freedesktop/portal/desktop/request/1_2639/lumen_probe_select_2255766_3
-2026/11/15 01:39:26 [INFO] - dbus: session_handle: /org/freedesktop/portal/desktop/session/1_2639/lumen_probe_session_2255766_2
-2026/11/15 01:39:26 [INFO] - dbus: app_id: 
-2026/11/15 01:39:26 [DEBUG] - dbus: select sources: found matching session /org/freedesktop/portal/desktop/session/1_2639/lumen_probe_session_2255766_2
-2026/11/15 01:39:26 [INFO] - dbus: option types: 3
-2026/11/15 01:39:26 [INFO] - dbus: option multiple: 0
-2026/11/15 01:39:26 [INFO] - dbus: option cursor_mode:1
-2026/11/15 01:39:26 [INFO] - wlroots: capturable output: 5 eDP-1
-2026/11/15 01:39:26 [DEBUG] - wlroots: chooser /home/dimmus/lumen-wt/smoke-bench-harness-green/build/test/xdg-desktop-portal-lumen --choose (3)
-2026/11/15 01:39:26 [DEBUG] - wlroots: chooser called
-[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
-[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
-[INFO] portal: chooser: chose 'Monitor: eDP-1 Sharp Corporation 0x141C (eDP-1)'
-2026/11/15 01:39:27 [INFO] - xdpw: screencast instance 0x55c3494a8ad0 has 1 references
-2026/11/15 01:39:27 [INFO] - xdpw: 1 active screencast instances
-2026/11/15 01:39:27 [INFO] - wlroots: output: eDP-1
-2026/11/15 01:39:27 [INFO] - dbus: start method invoked
-2026/11/15 01:39:27 [INFO] - dbus: request_handle: /org/freedesktop/portal/desktop/request/1_2639/lumen_probe_start_2255766_4
-2026/11/15 01:39:27 [INFO] - dbus: session_handle: /org/freedesktop/portal/desktop/session/1_2639/lumen_probe_session_2255766_2
-2026/11/15 01:39:27 [INFO] - dbus: app_id: 
-2026/11/15 01:39:27 [INFO] - dbus: parent_window: 
-2026/11/15 01:39:27 [DEBUG] - dbus: start: found matching session /org/freedesktop/portal/desktop/session/1_2639/lumen_probe_session_2255766_2
-2026/11/15 01:39:27 [DEBUG] - ext: buffer constraints changed
-2026/11/15 01:39:27 [INFO] - pipewire: stream state changed to "connecting"
-2026/11/15 01:39:27 [INFO] - pipewire: node id is -1
-2026/11/15 01:39:27 [INFO] - pipewire: stream state changed to "paused"
-2026/11/15 01:39:27 [INFO] - pipewire: node id is 42
-2026/11/15 01:39:27 [DEBUG] - dbus: start: returning node 42
-2026/11/15 01:39:27 [DEBUG] - pipewire: Format negotiated:
-2026/11/15 01:39:27 [DEBUG] - pipewire: buffer_type: 0 (4)
-2026/11/15 01:39:27 [DEBUG] - pipewire: format: 8
-2026/11/15 01:39:27 [DEBUG] - pipewire: modifier: 0
-2026/11/15 01:39:27 [DEBUG] - pipewire: size: (3200, 1800)
-2026/11/15 01:39:27 [DEBUG] - pipewire: max_framerate: (59 / 1)
-2026/11/15 01:39:27 [DEBUG] - pipewire: add buffer event handle
-2026/11/15 01:39:27 [DEBUG] - pipewire: add buffer event handle
-2026/11/15 01:39:27 [INFO] - pipewire: stream state changed to "streaming"
-2026/11/15 01:39:27 [INFO] - pipewire: node id is 42
-2026/11/15 01:39:30 [DEBUG] - pipewire: remove buffer event handle
-2026/11/15 01:39:30 [DEBUG] - pipewire: remove buffer event handle
-2026/11/15 01:39:30 [INFO] - pipewire: stream state changed to "paused"
-2026/11/15 01:39:30 [INFO] - pipewire: node id is 42
-2026/11/15 01:39:30 [INFO] - dbus: session closed
-2026/11/15 01:39:30 [DEBUG] - dbus: destroying session 0x55c3494a7dd0
-2026/11/15 01:39:30 [DEBUG] - xdpw: screencast instance 0x55c3494a8ad0 now has 0 references
-2026/11/15 01:39:30 [DEBUG] - xdpw: destroying cast instance
-2026/11/15 01:39:30 [DEBUG] - pipewire: destroying stream
-2026/11/15 01:39:30 [INFO] - pipewire: stream state changed to "unconnected"
-2026/11/15 01:39:30 [INFO] - pipewire: node id is -1
-2026/11/15 01:39:30 [INFO] - dbus: create session method invoked
-2026/11/15 01:39:30 [INFO] - dbus: request_handle: /org/freedesktop/portal/desktop/request/1_2641/lumen_probe_create_2255834_1
-2026/11/15 01:39:30 [INFO] - dbus: session_handle: /org/freedesktop/portal/desktop/session/1_2641/lumen_probe_session_2255834_2
-2026/11/15 01:39:30 [INFO] - dbus: app_id: 
-2026/11/15 01:39:30 [INFO] - dbus: select sources method invoked
-2026/11/15 01:39:30 [INFO] - dbus: request_handle: /org/freedesktop/portal/desktop/request/1_2641/lumen_probe_select_2255834_3
-2026/11/15 01:39:30 [INFO] - dbus: session_handle: /org/freedesktop/portal/desktop/session/1_2641/lumen_probe_session_2255834_2
-2026/11/15 01:39:30 [INFO] - dbus: app_id: 
-2026/11/15 01:39:30 [DEBUG] - dbus: select sources: found matching session /org/freedesktop/portal/desktop/session/1_2641/lumen_probe_session_2255834_2
-2026/11/15 01:39:30 [INFO] - dbus: option types: 3
-2026/11/15 01:39:30 [INFO] - dbus: option multiple: 0
-2026/11/15 01:39:30 [INFO] - dbus: option cursor_mode:1
-2026/11/15 01:39:30 [INFO] - wlroots: capturable output: 5 eDP-1
-2026/11/15 01:39:30 [DEBUG] - wlroots: chooser /home/dimmus/lumen-wt/smoke-bench-harness-green/build/test/xdg-desktop-portal-lumen --choose (3)
-2026/11/15 01:39:30 [DEBUG] - wlroots: chooser called
-[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
-[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
-[INFO] portal: chooser: chose 'Monitor: eDP-1 Sharp Corporation 0x141C (eDP-1)'
-2026/11/15 01:39:31 [INFO] - xdpw: screencast instance 0x55c3494a8ad0 has 1 references
-2026/11/15 01:39:31 [INFO] - xdpw: 1 active screencast instances
-2026/11/15 01:39:31 [INFO] - wlroots: output: eDP-1
-2026/11/15 01:39:31 [INFO] - dbus: start method invoked
-2026/11/15 01:39:31 [INFO] - dbus: request_handle: /org/freedesktop/portal/desktop/request/1_2641/lumen_probe_start_2255834_4
-2026/11/15 01:39:31 [INFO] - dbus: session_handle: /org/freedesktop/portal/desktop/session/1_2641/lumen_probe_session_2255834_2
-2026/11/15 01:39:31 [INFO] - dbus: app_id: 
-2026/11/15 01:39:31 [INFO] - dbus: parent_window: 
-2026/11/15 01:39:31 [DEBUG] - dbus: start: found matching session /org/freedesktop/portal/desktop/session/1_2641/lumen_probe_session_2255834_2
-2026/11/15 01:39:31 [DEBUG] - ext: buffer constraints changed
-2026/11/15 01:39:31 [INFO] - pipewire: stream state changed to "connecting"
-2026/11/15 01:39:31 [INFO] - pipewire: node id is -1
-2026/11/15 01:39:31 [INFO] - pipewire: stream state changed to "paused"
-2026/11/15 01:39:31 [INFO] - pipewire: node id is 42
-2026/11/15 01:39:31 [DEBUG] - dbus: start: returning node 42
-2026/11/15 01:39:31 [DEBUG] - pipewire: Format negotiated:
-2026/11/15 01:39:31 [DEBUG] - pipewire: buffer_type: 0 (4)
-2026/11/15 01:39:31 [DEBUG] - pipewire: format: 8
-2026/11/15 01:39:31 [DEBUG] - pipewire: modifier: 0
-2026/11/15 01:39:31 [DEBUG] - pipewire: size: (3200, 1800)
-2026/11/15 01:39:31 [DEBUG] - pipewire: max_framerate: (59 / 1)
-2026/11/15 01:39:31 [DEBUG] - pipewire: add buffer event handle
-2026/11/15 01:39:31 [DEBUG] - pipewire: add buffer event handle
-2026/11/15 01:39:31 [INFO] - pipewire: stream state changed to "streaming"
-2026/11/15 01:39:31 [INFO] - pipewire: node id is 42
-2026/11/15 01:39:33 [DEBUG] - pipewire: remove buffer event handle
-2026/11/15 01:39:33 [DEBUG] - pipewire: remove buffer event handle
-2026/11/15 01:39:33 [INFO] - pipewire: stream state changed to "paused"
-2026/11/15 01:39:33 [INFO] - pipewire: node id is 42
-2026/11/15 01:39:33 [INFO] - dbus: session closed
-2026/11/15 01:39:33 [DEBUG] - dbus: destroying session 0x55c3494aa780
-2026/11/15 01:39:33 [DEBUG] - xdpw: screencast instance 0x55c3494a8ad0 now has 0 references
-2026/11/15 01:39:33 [DEBUG] - xdpw: destroying cast instance
-2026/11/15 01:39:33 [DEBUG] - pipewire: destroying stream
-2026/11/15 01:39:33 [INFO] - pipewire: stream state changed to "unconnected"
-2026/11/15 01:39:33 [INFO] - pipewire: node id is -1
+2026/11/15 02:10:50 [DEBUG] - config: outputname:  (null)
+2026/11/15 02:10:50 [DEBUG] - config: max_fps:  60.000000
+2026/11/15 02:10:50 [DEBUG] - config: exec_before:  (null)
+2026/11/15 02:10:50 [DEBUG] - config: exec_after:  (null)
+2026/11/15 02:10:50 [DEBUG] - config: chooser_cmd: /home/dimmus/lumen-wt/smoke-bench-harness-green/build/test/xdg-desktop-portal-lumen --choose
+2026/11/15 02:10:50 [DEBUG] - config: chooser_type: dmenu
+2026/11/15 02:10:50 [DEBUG] - config: force_mod_linear: 0
+2026/11/15 02:10:50 [DEBUG] - dbus: connected
+2026/11/15 02:10:50 [DEBUG] - wlroots: wl_display connected
+2026/11/15 02:10:50 [DEBUG] - pipewire: pw_loop created
+2026/11/15 02:10:50 [DEBUG] - pipewire: establishing connection to core
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wl_shm  (Version: 2)
+2026/11/15 02:10:50 [DEBUG] - wlroots: |-- registered to interface wl_shm (Version 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wl_compositor  (Version: 6)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wl_subcompositor  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wl_seat  (Version: 9)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wl_output  (Version: 4)
+2026/11/15 02:10:50 [DEBUG] - wlroots: |-- registered to interface wl_output (Version 4)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wl_data_device_manager  (Version: 4)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zwp_primary_selection_device_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register xdg_wm_base  (Version: 6)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zlm_shell_v1  (Version: 7)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zxdg_decoration_manager_v1  (Version: 2)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zwlr_layer_shell_v1  (Version: 5)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wp_cursor_shape_manager_v1  (Version: 2)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zwp_linux_dmabuf_v1  (Version: 5)
+2026/11/15 02:10:50 [DEBUG] - wlroots: |-- registered to interface zwp_linux_dmabuf_v1 (Version 4)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zxdg_output_manager_v1  (Version: 3)
+2026/11/15 02:10:50 [DEBUG] - wlroots: |-- registered to interface zxdg_output_manager_v1 (Version 3)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register xdg_activation_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wp_viewporter  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wp_fractional_scale_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wp_presentation  (Version: 2)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register ext_idle_notifier_v1  (Version: 2)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zwp_idle_inhibit_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zwlr_output_power_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zwlr_output_manager_v1  (Version: 4)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register ext_session_lock_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wp_fifo_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wp_commit_timing_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wp_tearing_control_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wp_content_type_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wp_single_pixel_buffer_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wp_alpha_modifier_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register ext_background_effect_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wp_color_manager_v1  (Version: 3)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wp_linux_drm_syncobj_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zwp_text_input_manager_v3  (Version: 2)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zwp_input_method_manager_v2  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zwp_virtual_keyboard_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register xdg_wm_dialog_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register xdg_toplevel_drag_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register xdg_toplevel_icon_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register xdg_system_bell_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zxdg_exporter_v2  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zxdg_importer_v2  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zxdg_exporter_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zxdg_importer_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zwp_keyboard_shortcuts_inhibit_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register ext_data_control_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zwlr_data_control_manager_v1  (Version: 2)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zwp_pointer_constraints_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zwp_relative_pointer_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zwp_pointer_gestures_v1  (Version: 3)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register ext_foreign_toplevel_list_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: |-- registered to interface ext_foreign_toplevel_list_v1 (Version 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register ext_workspace_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register ext_output_image_capture_source_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: |-- registered to interface ext_output_image_capture_source_manager_v1 (Version 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register ext_image_copy_capture_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: |-- registered to interface ext_image_copy_capture_manager_v1 (Version 1)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register zwlr_screencopy_manager_v1  (Version: 3)
+2026/11/15 02:10:50 [DEBUG] - wlroots: |-- registered to interface zwlr_screencopy_manager_v1 (Version 3)
+2026/11/15 02:10:50 [DEBUG] - wlroots: interface to register wp_security_context_manager_v1  (Version: 1)
+2026/11/15 02:10:50 [DEBUG] - wayland: registry listeners run
+2026/11/15 02:10:50 [DEBUG] - wayland: using ext_image_copy_capture
+2026/11/15 02:10:50 [DEBUG] - wayland: xdg_output listeners run

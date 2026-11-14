@@ -1,32 +1,32 @@
 clock_id 1
-toplevel configure serial=192 w=400 h=300
+toplevel configure serial=182 w=400 h=300
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=toplevel serial=196
-press surface=toplevel button=272 serial=197
-popup open idx=0 grab=197
-popup configure idx=0 x=10 y=30 w=200 h=100 serial=198
+pointer enter surface=toplevel serial=186
+press surface=toplevel button=272 serial=187
+popup open idx=0 grab=187
+popup configure idx=0 x=10 y=30 w=200 h=100 serial=188
 keyboard leave
 keyboard enter surface=popup0
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
 release surface=toplevel button=272
 pointer leave
-pointer enter surface=popup0 serial=204
-press surface=popup0 button=272 serial=205
-popup open idx=1 grab=205
-popup configure idx=1 x=200 y=0 w=200 h=100 serial=206
+pointer enter surface=popup0 serial=194
+press surface=popup0 button=272 serial=195
+popup open idx=1 grab=195
+popup configure idx=1 x=200 y=0 w=200 h=100 serial=196
 keyboard leave
 keyboard enter surface=popup1
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
 release surface=popup0 button=272
 pointer leave
-pointer enter surface=popup1 serial=212
-press surface=popup1 button=272 serial=213
-popup open idx=2 grab=213
-popup configure idx=2 x=200 y=0 w=200 h=100 serial=214
+pointer enter surface=popup1 serial=202
+press surface=popup1 button=272 serial=203
+popup open idx=2 grab=203
+popup configure idx=2 x=200 y=0 w=200 h=100 serial=204
 keyboard leave
 keyboard enter surface=popup2
 keyboard keys=[]

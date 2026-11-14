@@ -1,7 +1,7 @@
-configure serial=425 size=0x0 states=activated
+configure serial=415 size=0x0 states=activated
 commit size=400x300
 pointer enter x=200.0 y=150.0
 cursor shape=default
 pointer leave
-configure serial=431 size=3200x1768 states=maximized,activated
+configure serial=421 size=3200x1768 states=maximized,activated
 commit size=3200x1768

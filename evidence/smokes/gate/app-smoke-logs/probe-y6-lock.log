@@ -1,15 +1,15 @@
 wl_output bind version=4
-lock requested at=203062.475
+lock requested at=204958.867
 clock_id 1
 wl_output name=eDP-1 mode=3200x1800 refresh=59982 scale=1 done=1
 wl_output name=eDP-1 mode=3200x1800 refresh=59982 scale=1 done=2
 xdg_output position=0,0 size=3200x1800 name=eDP-1 description=Sharp Corporation 0x141C (eDP-1)
-lock configure 3200x1800 serial=2397 at=203062.475
+lock configure 3200x1800 serial=2391 at=204958.867
 keyboard enter surface=lock
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=lock serial=2401
-lock locked at=203062.531 after=0.056
+pointer enter surface=lock serial=2395
+lock locked at=204958.919 after=0.052
 pointer leave
 keyboard leave
-lock unlocked at=203065.542 (--unlock-after)
+lock unlocked at=204961.930 (--unlock-after)

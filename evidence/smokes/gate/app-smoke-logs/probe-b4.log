@@ -1,10 +1,10 @@
 clock_id 1
-toplevel configure serial=228 w=400 h=300
+toplevel configure serial=218 w=400 h=300
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=toplevel serial=232
-press surface=toplevel button=272 serial=233
-popup open idx=0 grab=232
+pointer enter surface=toplevel serial=222
+press surface=toplevel button=272 serial=223
+popup open idx=0 grab=222
 popup_done idx=0
 release surface=toplevel button=272

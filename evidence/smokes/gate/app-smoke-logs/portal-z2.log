@@ -1,3 +1,1 @@
-response 0
-uri file:///tmp/gate-r4/app-smoke-logs/Z-pictures/Screenshots/Screenshot%20from%202026-11-15%2001-39-21.png
-file /tmp/gate-r4/app-smoke-logs/Z-pictures/Screenshots/Screenshot from 2026-11-15 01-39-21.png size=200x150
+error org.freedesktop.portal.Screenshot.Screenshot: No such interface “org.freedesktop.portal.Screenshot” on object at path /org/freedesktop/portal/desktop
