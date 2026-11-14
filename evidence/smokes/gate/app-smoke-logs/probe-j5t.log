@@ -1,0 +1,28 @@
+activation activate token=4fb03f8d mapped=0
+clock_id 1
+toplevel activated=1
+toplevel configure serial=1787 w=300 h=200
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+pointer enter surface=toplevel serial=1793
+keyboard leave
+pointer leave
+toplevel activated=0
+toplevel configure serial=1802 w=300 h=200
+pointer enter surface=toplevel serial=1806
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+press surface=toplevel button=272 serial=1811
+toplevel activated=1
+toplevel configure serial=1812 w=300 h=200
+release surface=toplevel button=272
+keyboard leave
+toplevel activated=0
+toplevel configure serial=1821 w=300 h=200
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+toplevel activated=1
+toplevel configure serial=1824 w=300 h=200

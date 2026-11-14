@@ -1,0 +1,1760 @@
+[INFO] compositor.session: RLIMIT_NOFILE soft limit 524288 -> 524288
+[INFO] compositor.drm: card /dev/dri/card1 (i915): 1 connected of 2 connectors, boot VGA
+[INFO] compositor.drm: KMS device open — page-flip present path
+[INFO] compositor.drm: framebuffer hand-over at exit: CLOSEFB (no black frame between masters)
+[INFO] compositor.gfx: Vulkan device Intel(R) HD Graphics 5500 (BDW GT2) (integrated) for card 226:1: matched by primary node
+[INFO] compositor.gfx: Vulkan composite path active
+[INFO] compositor.drm: output 0 pipeline crtc=53 (index 0) primary=35 connector=93 mode=3200x1800@59982 cursor_plane=47
+[INFO] compositor.drm: CRTC allocation: 1 output, 1 TEST_ONLY, 2 steps
+[INFO] compositor.output: output 0 mode=3200x1800 refresh_mhz=59982 scale=1 (120/120) logical=3200x1800
+[INFO] compositor.output: output 0 name=eDP-1 mode=3200x1800 refresh_mhz=59982 scale=1 (120/120) logical=3200x1800+0+0 render_scale=1 identifier="Sharp Corporation 0x141C Unknown"
+[INFO] wayland: client pidfds: SO_PEERPIDFD, /proc/<pid> checks race-free
+[INFO] compositor.cursor: cursor theme=default size=24 scale=120/120 from_theme=36 builtin=0
+[INFO] compositor.cursor: hardware cursor planes=1 size=64x64 hotspot=0
+[INFO] compositor.gfx: explicit sync (linux-drm-syncobj-v1): offered; async page flips (tearing-control-v1): available
+[INFO] compositor.memory: GPU memory: DRM fdinfo of i915 (3 clients, 2 regions)
+[DEBUG] compositor.output: output global add output=0 name=eDP-1
+[DEBUG] compositor.outputcfg: heads done serial=1 heads=1 added=1 removed=0 changed=0
+[INFO] compositor.input: seat open took 54 ms: keymap 4 ms, libinput 51 ms of which 17 device opens 10 ms (slowest /dev/input/event8 1 ms)
+[INFO] compositor.input: libinput seat opened
+[DEBUG] compositor.input: input device "Video Bus": keyboard
+[DEBUG] compositor.input: input device "Lid Switch":
+[DEBUG] compositor.input: input device "Video Bus": keyboard
+[DEBUG] compositor.input: input device "Power Button": keyboard
+[DEBUG] compositor.input: input device "Power Button": keyboard
+[DEBUG] compositor.input: input device "AT Translated Set 2 keyboard": keyboard
+[INFO] compositor.input: input device "SynPS/2 Synaptics TouchPad" (touchpad): tap=on tap-button-map=lrm drag=on drag-lock=off disable-while-typing=on natural-scroll=on accel-profile=default accel-speed=0.00 left-handed=off middle-emulation=off
+[DEBUG] compositor.input: input device "SynPS/2 Synaptics TouchPad": pointer gesture
+[DEBUG] compositor.input: input device "HP WMI hotkeys": keyboard
+[INFO] compositor.input: input device "Lumen Inject Mouse" (mouse): natural-scroll=off left-handed=off middle-emulation=off
+[DEBUG] compositor.input: input device "Lumen Inject Mouse" does not support: accel
+[DEBUG] compositor.input: input device "Lumen Inject Mouse": pointer
+[INFO] compositor.input: input device "Lumen Inject Mouse" (mouse): natural-scroll=off accel-profile=default accel-speed=0.00 left-handed=off middle-emulation=off
+[DEBUG] compositor.input: input device "Lumen Inject Mouse": pointer
+[DEBUG] compositor.input: input device "Wireless hotkeys": keyboard
+[INFO] wayland: shell binary /home/dimmus/lumen-wt/smoke-bench-harness-green/build/test/lumen-shell
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=0
+[DEBUG] compositor.wm: usable area x=0 y=0 w=3200 h=1800 output=0
+[INFO] compositor.hotplug: hotplug: udev monitor on drm 226:1
+[INFO] runtime.psi: kernel memory pressure: /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/com.zhipu.zcode.server.3b44f6b5.service/memory.pressure (some 150 ms → moderate, full 100 ms → critical, per 2 s)
+[INFO] compositor.session: session 1 vt=1 can_switch_vt=1 active=1 drm=226:1 found=XDG_SESSION_ID type=tty
+[INFO] compositor: threads: ui(main)+render+worker; frame clocks armed
+[INFO] compositor.session: control socket /run/user/1000/lumen-drag-smoke.varlink (io.lumen.Compositor)
+[DEBUG] compositor.cursor: cursor shape=1 source=default hardware=1
+[INFO] config: config: generation 1 from ~/.config/lumen/config.toml (0 errors, 0 warnings; 57 bindings)
+[DEBUG] gfx: dma-fence deadline hints on composite fences (SYNC_IOC_SET_DEADLINE)
+[DEBUG] compositor.wm: configure id=1 serial=1 w=0 h=0 states=activated edges=0 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=1
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=400x300 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=400x300
+[DEBUG] compositor.output: output enter surface=1 output=0 client=1 resources=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=map nodes=1*@1400,750,400x300
+[INFO] compositor.wm: map id=1 app_id=lumen-square x=1400 y=750 w=400 h=300
+[DEBUG] compositor.wm: geometry id=1 x=1400 y=750 w=400 h=300 cause=map serial=0
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=1
+[DEBUG] compositor.liveness: ping client=1 serial=2 reason=activate
+[DEBUG] compositor.wm: focus keyboard id=1
+[DEBUG] compositor.liveness: pong client=1 serial=2 rtt_ms=0
+[DEBUG] compositor.wm: focus pointer id=1 sx=200.0 sy=150.0
+[DEBUG] compositor.drm: modeset output=0 frame=1 outputs=1
+[DEBUG] compositor.render: gpu frame=1 composite_us=5144 encode_us=19343 output=0
+[DEBUG] compositor.render: frame=1 composite=1 rects=1 area=5760000 commit=content render_us=33198 output=0 draws=0
+[INFO] compositor.texture: texture upload id=1073741824
+[DEBUG] compositor.render: frame=4 composite=1 rects=1 area=5760000 commit=deferred render_us=7260 output=0 draws=1
+[DEBUG] compositor.render: frame=4 composite=0 rects=0 area=0 commit=deferred render_us=7260 output=0 draws=0
+[DEBUG] compositor.render: gpu frame=4 composite_us=346 encode_us=10826 output=0
+[DEBUG] compositor.render: frame=4 composite=0 rects=0 area=0 commit=content render_us=7260 output=0 draws=0
+[DEBUG] compositor.wm: focus pointer none
+[DEBUG] compositor.render: frame=4 composite=0 rects=0 area=0 commit=cursor render_us=7260 output=0 draws=0
+[DEBUG] compositor.wm: focus pointer id=1 sx=200.0 sy=150.0
+[DEBUG] compositor.render: frame=4 composite=0 rects=0 area=0 commit=cursor render_us=7260 output=0 draws=0
+[DEBUG] compositor.wm: focus pointer none
+[DEBUG] compositor.wm: grab begin id=1 mode=move edges=0 source=client button=272 x=1400 y=750 w=400 h=300
+[DEBUG] compositor.cursor: cursor shape=13 source=override hardware=1
+[DEBUG] compositor.render: frame=4 composite=0 rects=0 area=0 commit=cursor render_us=7260 output=0 draws=0
+[DEBUG] compositor.wm: geometry id=1 x=1403 y=752 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1403,752,400x300
+[DEBUG] compositor.render: gpu frame=18 composite_us=194 encode_us=8080 output=0
+[DEBUG] compositor.render: frame=18 composite=1 rects=1 area=5760000 commit=content render_us=791 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1407 y=754 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1407,754,400x300
+[DEBUG] compositor.render: frame=19 composite=1 rects=1 area=123728 commit=deferred render_us=377 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1413 y=758 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1413,758,400x300
+[DEBUG] compositor.latency: present kind=content input_us=178307888201 present_us=178307924803 latency_us=36602 submit_us=178307892165 fence_us=178307900450 output=0
+[DEBUG] compositor.render: gpu frame=19 composite_us=350 encode_us=435 output=0
+[DEBUG] compositor.render: frame=20 composite=1 rects=1 area=123424 commit=content render_us=287 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1420 y=762 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1420,762,400x300
+[DEBUG] compositor.render: gpu frame=20 composite_us=337 encode_us=435 output=0
+[DEBUG] compositor.render: frame=21 composite=1 rects=1 area=131040 commit=deferred render_us=327 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178307918198 present_us=178307941476 latency_us=23278 submit_us=178307924996 fence_us=178307925847 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1423 y=764 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1423,764,400x300
+[DEBUG] compositor.render: gpu frame=21 composite_us=336 encode_us=459 output=0
+[DEBUG] compositor.render: frame=22 composite=1 rects=1 area=131040 commit=content render_us=390 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1430 y=768 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1430,768,400x300
+[DEBUG] compositor.render: gpu frame=22 composite_us=328 encode_us=461 output=0
+[DEBUG] compositor.render: frame=23 composite=1 rects=1 area=125460 commit=deferred render_us=331 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178307948217 present_us=178307974817 latency_us=26600 submit_us=178307957259 fence_us=178307958077 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1437 y=772 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1437,772,400x300
+[DEBUG] compositor.render: gpu frame=23 composite_us=330 encode_us=440 output=0
+[DEBUG] compositor.render: frame=24 composite=1 rects=1 area=133136 commit=content render_us=324 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1440 y=774 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1440,774,400x300
+[DEBUG] compositor.render: gpu frame=24 composite_us=337 encode_us=468 output=0
+[DEBUG] compositor.render: frame=25 composite=1 rects=1 area=125460 commit=deferred render_us=365 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178307988271 present_us=178308008164 latency_us=19893 submit_us=178307990724 fence_us=178307991605 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1447 y=778 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1447,778,400x300
+[DEBUG] compositor.render: gpu frame=25 composite_us=330 encode_us=440 output=0
+[DEBUG] compositor.render: frame=26 composite=1 rects=1 area=133136 commit=content render_us=404 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1453 y=782 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1453,782,400x300
+[DEBUG] compositor.render: gpu frame=26 composite_us=331 encode_us=470 output=0
+[DEBUG] compositor.render: frame=27 composite=1 rects=1 area=127204 commit=deferred render_us=342 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178308018304 present_us=178308041506 latency_us=23202 submit_us=178308024080 fence_us=178308024890 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1457 y=784 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1457,784,400x300
+[DEBUG] compositor.render: gpu frame=27 composite_us=331 encode_us=447 output=0
+[DEBUG] compositor.render: frame=28 composite=1 rects=1 area=131040 commit=content render_us=408 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1463 y=788 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1463,788,400x300
+[DEBUG] compositor.render: gpu frame=28 composite_us=329 encode_us=461 output=0
+[DEBUG] compositor.render: frame=29 composite=1 rects=1 area=125460 commit=deferred render_us=349 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178308048275 present_us=178308074856 latency_us=26581 submit_us=178308057224 fence_us=178308058032 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1470 y=792 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1470,792,400x300
+[DEBUG] compositor.render: gpu frame=29 composite_us=330 encode_us=442 output=0
+[DEBUG] compositor.render: frame=30 composite=1 rects=1 area=132822 commit=content render_us=362 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1473 y=794 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1473,794,400x300
+[DEBUG] compositor.render: gpu frame=30 composite_us=329 encode_us=466 output=0
+[DEBUG] compositor.render: frame=31 composite=1 rects=1 area=125460 commit=deferred render_us=382 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178308088268 present_us=178308108195 latency_us=19927 submit_us=178308090464 fence_us=178308091306 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1480 y=798 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1480,798,400x300
+[DEBUG] compositor.render: gpu frame=31 composite_us=328 encode_us=442 output=0
+[DEBUG] compositor.render: frame=32 composite=1 rects=1 area=132822 commit=content render_us=366 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1487 y=802 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1487,802,400x300
+[DEBUG] compositor.render: gpu frame=32 composite_us=331 encode_us=466 output=0
+[DEBUG] compositor.render: frame=33 composite=1 rects=1 area=127512 commit=deferred render_us=340 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178308118278 present_us=178308141545 latency_us=23267 submit_us=178308123853 fence_us=178308124676 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1490 y=804 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1490,804,400x300
+[DEBUG] compositor.render: gpu frame=33 composite_us=328 encode_us=449 output=0
+[DEBUG] compositor.render: frame=34 composite=1 rects=1 area=131040 commit=content render_us=404 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1497 y=808 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1497,808,400x300
+[DEBUG] compositor.render: gpu frame=34 composite_us=333 encode_us=459 output=0
+[DEBUG] compositor.render: frame=35 composite=1 rects=1 area=125460 commit=deferred render_us=341 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178308148273 present_us=178308174889 latency_us=26616 submit_us=178308157321 fence_us=178308158160 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1503 y=812 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1503,812,400x300
+[DEBUG] compositor.render: gpu frame=35 composite_us=333 encode_us=442 output=0
+[DEBUG] compositor.render: frame=36 composite=1 rects=1 area=132822 commit=content render_us=361 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1507 y=814 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1507,814,400x300
+[DEBUG] compositor.render: gpu frame=36 composite_us=332 encode_us=466 output=0
+[DEBUG] compositor.render: frame=37 composite=1 rects=1 area=125460 commit=deferred render_us=376 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178308188269 present_us=178308208227 latency_us=19958 submit_us=178308190661 fence_us=178308191508 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1513 y=818 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1513,818,400x300
+[DEBUG] compositor.render: gpu frame=37 composite_us=331 encode_us=442 output=0
+[DEBUG] compositor.render: frame=38 composite=1 rects=1 area=132822 commit=content render_us=363 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1520 y=822 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1520,822,400x300
+[DEBUG] compositor.render: gpu frame=38 composite_us=331 encode_us=466 output=0
+[DEBUG] compositor.render: frame=39 composite=1 rects=1 area=127204 commit=deferred render_us=340 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178308218268 present_us=178308241571 latency_us=23303 submit_us=178308223940 fence_us=178308224765 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1523 y=824 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1523,824,400x300
+[DEBUG] compositor.render: gpu frame=39 composite_us=331 encode_us=447 output=0
+[DEBUG] compositor.render: frame=40 composite=1 rects=1 area=131040 commit=content render_us=403 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1530 y=828 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1530,828,400x300
+[DEBUG] compositor.render: gpu frame=40 composite_us=332 encode_us=461 output=0
+[DEBUG] compositor.render: frame=41 composite=1 rects=1 area=125460 commit=deferred render_us=342 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178308248216 present_us=178308274915 latency_us=26699 submit_us=178308257398 fence_us=178308258208 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1537 y=832 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1537,832,400x300
+[DEBUG] compositor.render: gpu frame=41 composite_us=332 encode_us=440 output=0
+[DEBUG] compositor.render: frame=42 composite=1 rects=1 area=133136 commit=content render_us=363 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1540 y=834 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1540,834,400x300
+[DEBUG] compositor.render: gpu frame=42 composite_us=330 encode_us=468 output=0
+[DEBUG] compositor.render: frame=43 composite=1 rects=1 area=125460 commit=deferred render_us=343 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178308288181 present_us=178308308260 latency_us=20079 submit_us=178308290724 fence_us=178308291570 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1547 y=838 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1547,838,400x300
+[DEBUG] compositor.render: gpu frame=43 composite_us=328 encode_us=440 output=0
+[DEBUG] compositor.render: frame=44 composite=1 rects=1 area=133136 commit=content render_us=363 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1553 y=842 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1553,842,400x300
+[DEBUG] compositor.render: gpu frame=44 composite_us=330 encode_us=468 output=0
+[DEBUG] compositor.render: frame=45 composite=1 rects=1 area=127204 commit=deferred render_us=336 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178308318272 present_us=178308341605 latency_us=23333 submit_us=178308323903 fence_us=178308324727 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1557 y=844 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1557,844,400x300
+[DEBUG] compositor.render: gpu frame=45 composite_us=334 encode_us=447 output=0
+[DEBUG] compositor.render: frame=46 composite=1 rects=1 area=131040 commit=content render_us=365 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1563 y=848 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1563,848,400x300
+[DEBUG] compositor.render: gpu frame=46 composite_us=330 encode_us=461 output=0
+[DEBUG] compositor.render: frame=47 composite=1 rects=1 area=125460 commit=deferred render_us=391 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178308348215 present_us=178308374948 latency_us=26733 submit_us=178308357414 fence_us=178308358223 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1570 y=852 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1570,852,400x300
+[DEBUG] compositor.render: gpu frame=47 composite_us=330 encode_us=442 output=0
+[DEBUG] compositor.render: frame=48 composite=1 rects=1 area=132822 commit=content render_us=362 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1573 y=854 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1573,854,400x300
+[DEBUG] compositor.render: gpu frame=48 composite_us=329 encode_us=466 output=0
+[DEBUG] compositor.render: frame=49 composite=1 rects=1 area=125460 commit=deferred render_us=379 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178308388270 present_us=178308408292 latency_us=20022 submit_us=178308390637 fence_us=178308391479 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1580 y=858 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1580,858,400x300
+[DEBUG] compositor.render: gpu frame=49 composite_us=328 encode_us=442 output=0
+[DEBUG] compositor.render: frame=50 composite=1 rects=1 area=132822 commit=content render_us=396 output=0 draws=1
+[DEBUG] compositor.wm: geometry id=1 x=1587 y=862 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1587,862,400x300
+[DEBUG] compositor.render: gpu frame=50 composite_us=330 encode_us=466 output=0
+[DEBUG] compositor.render: frame=51 composite=1 rects=1 area=127512 commit=deferred render_us=337 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178308418270 present_us=178308441636 latency_us=23366 submit_us=178308424049 fence_us=178308424840 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1590 y=864 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1590,864,400x300
+[DEBUG] compositor.render: gpu frame=51 composite_us=330 encode_us=449 output=0
+[DEBUG] compositor.render: frame=52 composite=1 rects=1 area=131040 commit=content render_us=403 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178308448213 present_us=178308458308 latency_us=10095 submit_us=178308455395 fence_us=178308456229 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1597 y=868 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1597,868,400x300
+[DEBUG] compositor.render: gpu frame=52 composite_us=329 encode_us=458 output=0
+[DEBUG] compositor.render: frame=53 composite=1 rects=1 area=129270 commit=content render_us=386 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178308468271 present_us=178308474980 latency_us=6709 submit_us=178308472268 fence_us=178308473096 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1600,870,400x300
+[DEBUG] compositor.render: gpu frame=53 composite_us=332 encode_us=454 output=0
+[DEBUG] compositor.render: frame=54 composite=1 rects=1 area=125460 commit=content render_us=337 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178308478171 present_us=178308491649 latency_us=13478 submit_us=178308488900 fence_us=178308489726 output=0
+[DEBUG] compositor.render: gpu frame=54 composite_us=330 encode_us=440 output=0
+[DEBUG] compositor.wm: grab end id=1 mode=move reason=release x=1600 y=870 w=400 h=300
+[DEBUG] compositor.wm: focus pointer id=1 sx=200.0 sy=150.0
+[DEBUG] compositor.cursor: cursor shape=1 source=client-shape hardware=1
+[DEBUG] compositor.render: frame=54 composite=0 rects=0 area=0 commit=cursor render_us=337 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178308598692 present_us=178308608359 latency_us=9667 submit_us=178308605088 fence_us=0 output=0
+[DEBUG] compositor.cursor: cursor shape=23 source=client-shape hardware=1
+[DEBUG] compositor.render: frame=54 composite=0 rects=0 area=0 commit=cursor render_us=337 output=0 draws=0
+[DEBUG] compositor.liveness: ping client=1 serial=10 reason=press
+[DEBUG] compositor.wm: focus pointer none
+[DEBUG] compositor.wm: grab begin id=1 mode=resize edges=10 source=client button=272 x=1600 y=870 w=400 h=300
+[DEBUG] compositor.liveness: pong client=1 serial=10 rtt_ms=0
+[DEBUG] compositor.wm: configure id=1 serial=12 w=400 h=300 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=12
+[DEBUG] compositor.wm: configure id=1 serial=13 w=406 h=304 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.render: frame=54 composite=0 rects=0 area=0 commit=cursor render_us=337 output=0 draws=0
+[DEBUG] compositor.wm: ack id=1 serial=13
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=406x304 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=406x304
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=406 h=304 cause=commit serial=13
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,406x304
+[DEBUG] compositor.latency: present kind=cursor input_us=178309183899 present_us=178309191881 latency_us=7982 submit_us=178309189212 fence_us=0 output=0
+[DEBUG] compositor.wm: configure id=1 serial=14 w=412 h=308 states=activated,resizing edges=10 watchdog=0
+[INFO] compositor.texture: texture retire-queued id=1073741824
+[DEBUG] compositor.wm: ack id=1 serial=14
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=412x308 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=412x308
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=412 h=308 cause=commit serial=14
+[INFO] compositor.texture: texture upload id=1073741825
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,412x308
+[INFO] compositor.texture: texture retire-applied id=1073741824
+[DEBUG] compositor.render: gpu frame=64 composite_us=351 encode_us=452 output=0
+[DEBUG] compositor.render: frame=64 composite=1 rects=1 area=125154 commit=content render_us=913 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309203883 present_us=178309208553 latency_us=4670 submit_us=178309206240 fence_us=178309207106 output=0
+[DEBUG] compositor.wm: configure id=1 serial=15 w=415 h=310 states=activated,resizing edges=10 watchdog=0
+[INFO] compositor.texture: texture retire-queued id=1073741825
+[DEBUG] compositor.wm: ack id=1 serial=15
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=415x310 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=415x310
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=415 h=310 cause=commit serial=15
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,415x310
+[INFO] compositor.texture: texture upload id=1073741826
+[INFO] compositor.texture: texture retire-applied id=1073741825
+[DEBUG] compositor.render: gpu frame=65 composite_us=352 encode_us=452 output=0
+[DEBUG] compositor.render: frame=65 composite=1 rects=1 area=126896 commit=content render_us=622 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309214077 present_us=178309225218 latency_us=11141 submit_us=178309222276 fence_us=178309223174 output=0
+[DEBUG] compositor.wm: configure id=1 serial=16 w=421 h=314 states=activated,resizing edges=10 watchdog=0
+[INFO] compositor.texture: texture retire-queued id=1073741826
+[DEBUG] compositor.wm: ack id=1 serial=16
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=421x314 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=421x314
+[INFO] compositor.texture: texture upload id=1073741827
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=421 h=314 cause=commit serial=16
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,421x314
+[INFO] compositor.texture: texture retire-applied id=1073741826
+[DEBUG] compositor.render: gpu frame=66 composite_us=357 encode_us=463 output=0
+[DEBUG] compositor.render: frame=66 composite=1 rects=1 area=128650 commit=content render_us=607 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309233915 present_us=178309241898 latency_us=7983 submit_us=178309238528 fence_us=178309239471 output=0
+[DEBUG] compositor.wm: configure id=1 serial=17 w=427 h=318 states=activated,resizing edges=10 watchdog=0
+[INFO] compositor.texture: texture retire-queued id=1073741827
+[DEBUG] compositor.wm: ack id=1 serial=17
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=427x318 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=427x318
+[INFO] compositor.texture: texture upload id=1073741828
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=427 h=318 cause=commit serial=17
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,427x318
+[INFO] compositor.texture: texture retire-applied id=1073741827
+[DEBUG] compositor.render: gpu frame=67 composite_us=364 encode_us=475 output=0
+[DEBUG] compositor.render: frame=67 composite=1 rects=1 area=132194 commit=content render_us=628 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309253916 present_us=178309258563 latency_us=4647 submit_us=178309255212 fence_us=178309256156 output=0
+[DEBUG] compositor.wm: configure id=1 serial=18 w=430 h=320 states=activated,resizing edges=10 watchdog=0
+[INFO] compositor.texture: texture retire-queued id=1073741828
+[DEBUG] compositor.wm: ack id=1 serial=18
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=430x320 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=430x320
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=430 h=320 cause=commit serial=18
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,430x320
+[INFO] compositor.texture: texture upload id=1073741829
+[INFO] compositor.texture: texture retire-applied id=1073741828 (trace ends here)
+[DEBUG] compositor.render: gpu frame=68 composite_us=407 encode_us=476 output=0
+[DEBUG] compositor.render: frame=68 composite=1 rects=1 area=135786 commit=content render_us=515 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309263919 present_us=178309275241 latency_us=11322 submit_us=178309271727 fence_us=178309272748 output=0
+[DEBUG] compositor.wm: configure id=1 serial=19 w=436 h=324 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=19
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=436x324 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=436x324
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=436 h=324 cause=commit serial=19
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,436x324
+[DEBUG] compositor.render: gpu frame=69 composite_us=390 encode_us=481 output=0
+[DEBUG] compositor.render: frame=69 composite=1 rects=1 area=137600 commit=content render_us=921 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309283919 present_us=178309291907 latency_us=7988 submit_us=178309288912 fence_us=178309289860 output=0
+[DEBUG] compositor.wm: configure id=1 serial=20 w=442 h=328 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=20
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=442x328 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=442x328
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=442 h=328 cause=commit serial=20
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,442x328
+[DEBUG] compositor.render: gpu frame=70 composite_us=383 encode_us=496 output=0
+[DEBUG] compositor.render: frame=70 composite=1 rects=1 area=141264 commit=content render_us=543 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309303914 present_us=178309308580 latency_us=4666 submit_us=178309305105 fence_us=178309306080 output=0
+[DEBUG] compositor.wm: configure id=1 serial=21 w=445 h=330 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=21
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=445x330 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=445x330
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=445 h=330 cause=commit serial=21
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,445x330
+[DEBUG] compositor.render: gpu frame=71 composite_us=180 encode_us=179 output=0
+[DEBUG] compositor.render: frame=71 composite=1 rects=1 area=144976 commit=content render_us=521 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309313919 present_us=178309325258 latency_us=11339 submit_us=178309321727 fence_us=178309322279 output=0
+[DEBUG] compositor.wm: configure id=1 serial=22 w=451 h=334 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=22
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=451x334 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=451x334
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=451 h=334 cause=commit serial=22
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,451x334
+[DEBUG] compositor.render: gpu frame=72 composite_us=212 encode_us=258 output=0
+[DEBUG] compositor.render: frame=72 composite=1 rects=1 area=146850 commit=content render_us=550 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309333918 present_us=178309341927 latency_us=8009 submit_us=178309338448 fence_us=178309338964 output=0
+[DEBUG] compositor.wm: configure id=1 serial=23 w=457 h=338 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=23
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=457x338 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=457x338
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=457 h=338 cause=commit serial=23
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,457x338
+[DEBUG] compositor.render: gpu frame=73 composite_us=406 encode_us=532 output=0
+[DEBUG] compositor.render: frame=73 composite=1 rects=1 area=150634 commit=content render_us=635 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309353915 present_us=178309358594 latency_us=4679 submit_us=178309355123 fence_us=178309356163 output=0
+[DEBUG] compositor.wm: configure id=1 serial=24 w=460 h=340 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=24
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=460x340 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=460x340
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=460 h=340 cause=commit serial=24
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,460x340
+[DEBUG] compositor.render: gpu frame=74 composite_us=193 encode_us=177 output=0
+[DEBUG] compositor.render: frame=74 composite=1 rects=1 area=154466 commit=content render_us=537 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309363918 present_us=178309375269 latency_us=11351 submit_us=178309371748 fence_us=178309372271 output=0
+[DEBUG] compositor.wm: configure id=1 serial=25 w=466 h=344 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=25
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=466x344 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=466x344
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=466 h=344 cause=commit serial=25
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,466x344
+[DEBUG] compositor.render: gpu frame=75 composite_us=248 encode_us=478 output=0
+[DEBUG] compositor.render: frame=75 composite=1 rects=1 area=156400 commit=content render_us=1528 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309383920 present_us=178309391943 latency_us=8023 submit_us=178309389801 fence_us=178309390567 output=0
+[DEBUG] compositor.wm: configure id=1 serial=26 w=469 h=346 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=26
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=469x346 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=469x346
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=469 h=346 cause=commit serial=26
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,469x346
+[DEBUG] compositor.render: gpu frame=76 composite_us=444 encode_us=556 output=0
+[DEBUG] compositor.render: frame=76 composite=1 rects=1 area=160304 commit=content render_us=1494 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309393956 present_us=178309408618 latency_us=14662 submit_us=178309405679 fence_us=178309406706 output=0
+[DEBUG] compositor.wm: configure id=1 serial=27 w=475 h=350 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=27
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=475x350 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=475x350
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=475 h=350 cause=commit serial=27
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,475x350
+[DEBUG] compositor.render: gpu frame=77 composite_us=209 encode_us=180 output=0
+[DEBUG] compositor.render: frame=77 composite=1 rects=1 area=162274 commit=content render_us=602 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309413929 present_us=178309425287 latency_us=11358 submit_us=178309421222 fence_us=178309421754 output=0
+[DEBUG] compositor.wm: configure id=1 serial=28 w=481 h=354 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=28
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=481x354 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=481x354
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=481 h=354 cause=commit serial=28
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,481x354
+[DEBUG] compositor.render: gpu frame=78 composite_us=276 encode_us=554 output=0
+[DEBUG] compositor.render: frame=78 composite=1 rects=1 area=166250 commit=content render_us=1526 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309433919 present_us=178309441956 latency_us=8037 submit_us=178309439935 fence_us=178309440788 output=0
+[DEBUG] compositor.wm: configure id=1 serial=29 w=487 h=358 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=29
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=487x358 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=487x358
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=487 h=358 cause=commit serial=29
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,487x358
+[DEBUG] compositor.render: gpu frame=79 composite_us=214 encode_us=189 output=0
+[DEBUG] compositor.render: frame=79 composite=1 rects=1 area=170274 commit=content render_us=1314 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309453917 present_us=178309458626 latency_us=4709 submit_us=178309456269 fence_us=178309456815 output=0
+[DEBUG] compositor.wm: configure id=1 serial=30 w=490 h=360 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=30
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=490x360 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=490x360
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=490 h=360 cause=commit serial=30
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,490x360
+[DEBUG] compositor.render: gpu frame=80 composite_us=247 encode_us=303 output=0
+[DEBUG] compositor.render: frame=80 composite=1 rects=1 area=174346 commit=content render_us=653 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309463920 present_us=178309475298 latency_us=11378 submit_us=178309472079 fence_us=178309472654 output=0
+[DEBUG] compositor.wm: configure id=1 serial=31 w=496 h=364 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=31
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=496x364 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=496x364
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=496 h=364 cause=commit serial=31
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,496x364
+[DEBUG] compositor.render: gpu frame=81 composite_us=474 encode_us=614 output=0
+[DEBUG] compositor.render: frame=81 composite=1 rects=1 area=176400 commit=content render_us=1530 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309483919 present_us=178309491972 latency_us=8053 submit_us=178309489969 fence_us=178309491108 output=0
+[DEBUG] compositor.wm: configure id=1 serial=32 w=502 h=368 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=32
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=502x368 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=502x368
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=502 h=368 cause=commit serial=32
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,502x368
+[DEBUG] compositor.render: gpu frame=82 composite_us=473 encode_us=628 output=0
+[DEBUG] compositor.render: frame=82 composite=1 rects=1 area=180544 commit=content render_us=751 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309503920 present_us=178309508645 latency_us=4725 submit_us=178309505379 fence_us=178309506618 output=0
+[DEBUG] compositor.wm: configure id=1 serial=33 w=505 h=370 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=33
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=505x370 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=505x370
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=505 h=370 cause=commit serial=33
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,505x370
+[DEBUG] compositor.render: gpu frame=83 composite_us=479 encode_us=638 output=0
+[DEBUG] compositor.render: frame=83 composite=1 rects=1 area=184736 commit=content render_us=1906 output=0 draws=1
+[DEBUG] compositor.wm: configure id=1 serial=34 w=511 h=374 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=34
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=511x374 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=511x374
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=511 h=374 cause=commit serial=34
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,511x374
+[DEBUG] compositor.render: gpu frame=84 composite_us=493 encode_us=688 output=0
+[DEBUG] compositor.render: frame=84 composite=1 rects=1 area=195804 commit=deferred render_us=727 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309513916 present_us=178309541994 latency_us=28078 submit_us=178309523502 fence_us=178309524658 output=0
+[DEBUG] compositor.wm: configure id=1 serial=35 w=517 h=378 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=35
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=517x378 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=517x378
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=517 h=378 cause=commit serial=35
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,517x378
+[DEBUG] compositor.render: gpu frame=85 composite_us=510 encode_us=660 output=0
+[DEBUG] compositor.render: frame=85 composite=1 rects=1 area=191114 commit=content render_us=2062 output=0 draws=1
+[DEBUG] compositor.wm: configure id=1 serial=36 w=520 h=380 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=36
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=520x380 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=520x380
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=520 h=380 cause=commit serial=36
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,520x380
+[DEBUG] compositor.render: gpu frame=86 composite_us=519 encode_us=683 output=0
+[DEBUG] compositor.render: frame=86 composite=1 rects=1 area=195426 commit=deferred render_us=654 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309553960 present_us=178309575337 latency_us=21377 submit_us=178309556814 fence_us=178309558018 output=0
+[DEBUG] compositor.wm: configure id=1 serial=37 w=526 h=384 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=37
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=526x384 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=526x384
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=526 h=384 cause=commit serial=37
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,526x384
+[DEBUG] compositor.render: gpu frame=87 composite_us=511 encode_us=686 output=0
+[DEBUG] compositor.render: frame=87 composite=1 rects=1 area=197600 commit=content render_us=652 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309583923 present_us=178309592005 latency_us=8082 submit_us=178309586895 fence_us=178309588233 output=0
+[DEBUG] compositor.wm: configure id=1 serial=38 w=529 h=386 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=38
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=529x386 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=529x386
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=529 h=386 cause=commit serial=38
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,529x386
+[DEBUG] compositor.render: gpu frame=88 composite_us=537 encode_us=695 output=0
+[DEBUG] compositor.render: frame=88 composite=1 rects=1 area=201984 commit=content render_us=1741 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309593983 present_us=178309608675 latency_us=14692 submit_us=178309604760 fence_us=178309606037 output=0
+[DEBUG] compositor.wm: configure id=1 serial=39 w=535 h=390 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=39
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=535x390 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=535x390
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=535 h=390 cause=commit serial=39
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,535x390
+[DEBUG] compositor.render: gpu frame=89 composite_us=274 encode_us=226 output=0
+[DEBUG] compositor.render: frame=89 composite=1 rects=1 area=204194 commit=content render_us=655 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309613927 present_us=178309625350 latency_us=11423 submit_us=178309619960 fence_us=178309620656 output=0
+[DEBUG] compositor.wm: configure id=1 serial=40 w=541 h=394 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=40
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=541x394 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=541x394
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=541 h=394 cause=commit serial=40
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,541x394
+[DEBUG] compositor.render: gpu frame=90 composite_us=302 encode_us=279 output=0
+[DEBUG] compositor.render: frame=90 composite=1 rects=1 area=208650 commit=content render_us=1759 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309633915 present_us=178309642019 latency_us=8104 submit_us=178309638033 fence_us=178309638593 output=0
+[DEBUG] compositor.wm: configure id=1 serial=41 w=544 h=396 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=41
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=544x396 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=544x396
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=544 h=396 cause=commit serial=41
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,544x396
+[DEBUG] compositor.render: gpu frame=91 composite_us=283 encode_us=248 output=0
+[DEBUG] compositor.render: frame=91 composite=1 rects=1 area=213154 commit=content render_us=680 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309643920 present_us=178309658693 latency_us=14773 submit_us=178309653457 fence_us=178309654169 output=0
+[DEBUG] compositor.wm: configure id=1 serial=42 w=550 h=400 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=42
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=550x400 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=550x400
+[DEBUG] compositor.wm: geometry id=1 x=1600 y=870 w=550 h=400 cause=commit serial=42
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1600,870,550x400
+[DEBUG] compositor.render: gpu frame=92 composite_us=330 encode_us=289 output=0
+[DEBUG] compositor.render: frame=92 composite=1 rects=1 area=215424 commit=content render_us=1816 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178309663917 present_us=178309675368 latency_us=11451 submit_us=178309671505 fence_us=178309672103 output=0
+[DEBUG] compositor.render: gpu frame=93 composite_us=270 encode_us=266 output=0
+[DEBUG] compositor.render: frame=93 composite=1 rects=1 area=220000 commit=content render_us=617 output=0 draws=1
+[DEBUG] compositor.wm: grab end id=1 mode=resize reason=release x=1600 y=870 w=550 h=400
+[DEBUG] compositor.wm: focus pointer id=1 sx=547.0 sy=397.0
+[DEBUG] compositor.wm: configure id=1 serial=44 w=550 h=400 states=activated edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=44
+[DEBUG] compositor.cursor: cursor shape=21 source=client-shape hardware=1
+[DEBUG] compositor.render: frame=93 composite=0 rects=0 area=0 commit=cursor render_us=617 output=0 draws=0
+[DEBUG] compositor.wm: focus pointer none
+[DEBUG] compositor.wm: grab begin id=1 mode=resize edges=5 source=client button=272 x=1600 y=870 w=550 h=400
+[DEBUG] compositor.wm: configure id=1 serial=47 w=550 h=400 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=47
+[DEBUG] compositor.wm: configure id=1 serial=48 w=553 h=402 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.render: frame=93 composite=0 rects=0 area=0 commit=cursor render_us=617 output=0 draws=0
+[DEBUG] compositor.wm: ack id=1 serial=48
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=553x402 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=553x402
+[DEBUG] compositor.wm: geometry id=1 x=1597 y=868 w=553 h=402 cause=commit serial=48
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1597,868,553x402
+[DEBUG] compositor.latency: present kind=cursor input_us=178310363078 present_us=178310375594 latency_us=12516 submit_us=178310369738 fence_us=0 output=0
+[DEBUG] compositor.wm: configure id=1 serial=49 w=559 h=406 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=49
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=559x406 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=559x406
+[DEBUG] compositor.wm: geometry id=1 x=1591 y=864 w=559 h=406 cause=commit serial=49
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1591,864,559x406
+[DEBUG] compositor.render: gpu frame=103 composite_us=462 encode_us=779 output=0
+[DEBUG] compositor.render: frame=103 composite=1 rects=1 area=224624 commit=content render_us=1732 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310383198 present_us=178310392265 latency_us=9067 submit_us=178310388238 fence_us=178310389523 output=0
+[DEBUG] compositor.wm: configure id=1 serial=50 w=562 h=408 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=50
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=562x408 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=562x408
+[DEBUG] compositor.wm: geometry id=1 x=1588 y=862 w=562 h=408 cause=commit serial=50
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1588,862,562x408
+[DEBUG] compositor.render: gpu frame=104 composite_us=597 encode_us=802 output=0
+[DEBUG] compositor.render: frame=104 composite=1 rects=1 area=231650 commit=content render_us=1853 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310393071 present_us=178310408938 latency_us=15867 submit_us=178310404804 fence_us=178310406219 output=0
+[DEBUG] compositor.wm: configure id=1 serial=51 w=568 h=412 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=51
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=568x412 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=568x412
+[DEBUG] compositor.wm: geometry id=1 x=1582 y=858 w=568 h=412 cause=commit serial=51
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1582,858,568x412
+[DEBUG] compositor.render: gpu frame=105 composite_us=277 encode_us=260 output=0
+[DEBUG] compositor.render: frame=105 composite=1 rects=1 area=234016 commit=content render_us=736 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310413102 present_us=178310425603 latency_us=12501 submit_us=178310420094 fence_us=178310420841 output=0
+[DEBUG] compositor.wm: configure id=1 serial=52 w=574 h=416 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=52
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=574x416 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=574x416
+[DEBUG] compositor.wm: geometry id=1 x=1576 y=854 w=574 h=416 cause=commit serial=52
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1576,854,574x416
+[DEBUG] compositor.render: gpu frame=106 composite_us=507 encode_us=825 output=0
+[DEBUG] compositor.render: frame=106 composite=1 rects=1 area=238784 commit=content render_us=1863 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310433122 present_us=178310442278 latency_us=9156 submit_us=178310438142 fence_us=178310439544 output=0
+[DEBUG] compositor.wm: configure id=1 serial=53 w=577 h=418 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=53
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=577x418 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=577x418
+[DEBUG] compositor.wm: geometry id=1 x=1573 y=852 w=577 h=418 cause=commit serial=53
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1573,852,577x418
+[DEBUG] compositor.render: gpu frame=107 composite_us=621 encode_us=840 output=0
+[DEBUG] compositor.render: frame=107 composite=1 rects=1 area=243600 commit=content render_us=1464 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310443074 present_us=178310458953 latency_us=15879 submit_us=178310454065 fence_us=178310455519 output=0
+[DEBUG] compositor.wm: configure id=1 serial=54 w=583 h=422 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=54
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=583x422 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=583x422
+[DEBUG] compositor.wm: geometry id=1 x=1567 y=848 w=583 h=422 cause=commit serial=54
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1567,848,583x422
+[DEBUG] compositor.render: gpu frame=108 composite_us=622 encode_us=847 output=0
+[DEBUG] compositor.render: frame=108 composite=1 rects=1 area=246026 commit=content render_us=2161 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310463101 present_us=178310475624 latency_us=12523 submit_us=178310471633 fence_us=178310473100 output=0
+[DEBUG] compositor.wm: configure id=1 serial=55 w=589 h=426 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=55
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=589x426 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=589x426
+[DEBUG] compositor.wm: geometry id=1 x=1561 y=844 w=589 h=426 cause=commit serial=55
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1561,844,589x426
+[DEBUG] compositor.render: gpu frame=109 composite_us=639 encode_us=866 output=0
+[DEBUG] compositor.render: frame=109 composite=1 rects=1 area=250914 commit=content render_us=2126 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310483085 present_us=178310492298 latency_us=9213 submit_us=178310487844 fence_us=178310489382 output=0
+[DEBUG] compositor.wm: configure id=1 serial=56 w=592 h=428 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=56
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=592x428 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=592x428
+[DEBUG] compositor.wm: geometry id=1 x=1558 y=842 w=592 h=428 cause=commit serial=56
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1558,842,592x428
+[DEBUG] compositor.render: gpu frame=110 composite_us=638 encode_us=885 output=0
+[DEBUG] compositor.render: frame=110 composite=1 rects=1 area=255850 commit=content render_us=967 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310493117 present_us=178310508968 latency_us=15851 submit_us=178310503232 fence_us=178310504862 output=0
+[DEBUG] compositor.wm: configure id=1 serial=57 w=598 h=432 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=57
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=598x432 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=598x432
+[DEBUG] compositor.wm: geometry id=1 x=1552 y=838 w=598 h=432 cause=commit serial=57
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1552,838,598x432
+[DEBUG] compositor.render: gpu frame=111 composite_us=658 encode_us=891 output=0
+[DEBUG] compositor.render: frame=111 composite=1 rects=1 area=258336 commit=content render_us=1746 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310513099 present_us=178310525638 latency_us=12539 submit_us=178310520609 fence_us=178310522198 output=0
+[DEBUG] compositor.wm: configure id=1 serial=58 w=604 h=436 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=58
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=604x436 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=604x436
+[DEBUG] compositor.wm: geometry id=1 x=1546 y=834 w=604 h=436 cause=commit serial=58
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1546,834,604x436
+[DEBUG] compositor.render: gpu frame=112 composite_us=668 encode_us=906 output=0
+[DEBUG] compositor.render: frame=112 composite=1 rects=1 area=263344 commit=content render_us=1144 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310533083 present_us=178310542312 latency_us=9229 submit_us=178310536676 fence_us=178310538270 output=0
+[DEBUG] compositor.wm: configure id=1 serial=59 w=610 h=440 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=59
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=610x440 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=610x440
+[DEBUG] compositor.wm: geometry id=1 x=1540 y=830 w=610 h=440 cause=commit serial=59
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1540,830,610x440
+[DEBUG] compositor.render: gpu frame=113 composite_us=666 encode_us=937 output=0
+[DEBUG] compositor.render: frame=113 composite=1 rects=1 area=268400 commit=content render_us=2011 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310553123 present_us=178310558979 latency_us=5856 submit_us=178310556117 fence_us=178310557760 output=0
+[DEBUG] compositor.wm: configure id=1 serial=60 w=613 h=442 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=60
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=613x442 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=613x442
+[DEBUG] compositor.wm: geometry id=1 x=1537 y=828 w=613 h=442 cause=commit serial=60
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1537,828,613x442
+[DEBUG] compositor.render: gpu frame=114 composite_us=339 encode_us=299 output=0
+[DEBUG] compositor.render: frame=114 composite=1 rects=1 area=273504 commit=content render_us=1527 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310563089 present_us=178310575654 latency_us=12565 submit_us=178310572191 fence_us=178310572970 output=0
+[DEBUG] compositor.wm: configure id=1 serial=61 w=619 h=446 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=61
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=619x446 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=619x446
+[DEBUG] compositor.wm: geometry id=1 x=1531 y=824 w=619 h=446 cause=commit serial=61
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1531,824,619x446
+[DEBUG] compositor.render: gpu frame=115 composite_us=438 encode_us=907 output=0
+[DEBUG] compositor.render: frame=115 composite=1 rects=1 area=276074 commit=content render_us=1229 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310583088 present_us=178310592328 latency_us=9240 submit_us=178310588608 fence_us=178310589991 output=0
+[DEBUG] compositor.wm: configure id=1 serial=62 w=625 h=450 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=62
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=625x450 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=625x450
+[DEBUG] compositor.wm: geometry id=1 x=1525 y=820 w=625 h=450 cause=commit serial=62
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1525,820,625x450
+[DEBUG] compositor.render: gpu frame=116 composite_us=702 encode_us=967 output=0
+[DEBUG] compositor.render: frame=116 composite=1 rects=1 area=281250 commit=content render_us=1913 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310603117 present_us=178310608996 latency_us=5879 submit_us=178310605865 fence_us=178310607588 output=0
+[DEBUG] compositor.wm: configure id=1 serial=63 w=628 h=452 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=63
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=628x452 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=628x452
+[DEBUG] compositor.wm: geometry id=1 x=1522 y=818 w=628 h=452 cause=commit serial=63
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1522,818,628x452
+[DEBUG] compositor.render: gpu frame=117 composite_us=308 encode_us=313 output=0
+[DEBUG] compositor.render: frame=117 composite=1 rects=1 area=286474 commit=content render_us=841 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310613084 present_us=178310625672 latency_us=12588 submit_us=178310621589 fence_us=178310622457 output=0
+[DEBUG] compositor.wm: configure id=1 serial=64 w=634 h=456 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=64
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=634x456 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=634x456
+[DEBUG] compositor.wm: geometry id=1 x=1516 y=814 w=634 h=456 cause=commit serial=64
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1516,814,634x456
+[DEBUG] compositor.render: gpu frame=118 composite_us=451 encode_us=941 output=0
+[DEBUG] compositor.render: frame=118 composite=1 rects=1 area=289104 commit=content render_us=1147 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310633083 present_us=178310642344 latency_us=9261 submit_us=178310638571 fence_us=178310640000 output=0
+[DEBUG] compositor.wm: configure id=1 serial=65 w=640 h=460 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=65
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=640x460 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=640x460
+[DEBUG] compositor.wm: geometry id=1 x=1510 y=810 w=640 h=460 cause=commit serial=65
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1510,810,640x460
+[DEBUG] compositor.render: gpu frame=119 composite_us=722 encode_us=1010 output=0
+[DEBUG] compositor.render: frame=119 composite=1 rects=1 area=294400 commit=content render_us=1996 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310653126 present_us=178310659019 latency_us=5893 submit_us=178310655962 fence_us=178310657825 output=0
+[DEBUG] compositor.wm: configure id=1 serial=66 w=643 h=462 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=66
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=643x462 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=643x462
+[DEBUG] compositor.wm: geometry id=1 x=1507 y=808 w=643 h=462 cause=commit serial=66
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1507,808,643x462
+[DEBUG] compositor.render: gpu frame=120 composite_us=768 encode_us=1028 output=0
+[DEBUG] compositor.render: frame=120 composite=1 rects=1 area=299744 commit=content render_us=855 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310663083 present_us=178310675686 latency_us=12603 submit_us=178310671558 fence_us=178310673580 output=0
+[DEBUG] compositor.wm: configure id=1 serial=67 w=649 h=466 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=67
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=649x466 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=649x466
+[DEBUG] compositor.wm: geometry id=1 x=1501 y=804 w=649 h=466 cause=commit serial=67
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1501,804,649x466
+[DEBUG] compositor.render: gpu frame=121 composite_us=752 encode_us=1041 output=0
+[DEBUG] compositor.render: frame=121 composite=1 rects=1 area=302434 commit=content render_us=1138 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310683084 present_us=178310692360 latency_us=9276 submit_us=178310688415 fence_us=178310690272 output=0
+[DEBUG] compositor.wm: configure id=1 serial=68 w=655 h=470 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=68
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=655x470 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=655x470
+[DEBUG] compositor.wm: geometry id=1 x=1495 y=800 w=655 h=470 cause=commit serial=68
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1495,800,655x470
+[DEBUG] compositor.render: gpu frame=122 composite_us=759 encode_us=1056 output=0
+[DEBUG] compositor.render: frame=122 composite=1 rects=1 area=307850 commit=content render_us=1996 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310703121 present_us=178310709034 latency_us=5913 submit_us=178310705892 fence_us=178310707771 output=0
+[DEBUG] compositor.wm: configure id=1 serial=69 w=658 h=472 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=69
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=658x472 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=658x472
+[DEBUG] compositor.wm: geometry id=1 x=1492 y=798 w=658 h=472 cause=commit serial=69
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1492,798,658x472
+[DEBUG] compositor.render: gpu frame=123 composite_us=776 encode_us=1075 output=0
+[DEBUG] compositor.render: frame=123 composite=1 rects=1 area=313314 commit=content render_us=1136 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310713083 present_us=178310725703 latency_us=12620 submit_us=178310721832 fence_us=178310723750 output=0
+[DEBUG] compositor.wm: configure id=1 serial=70 w=664 h=476 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=70
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=664x476 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=664x476
+[DEBUG] compositor.wm: geometry id=1 x=1486 y=794 w=664 h=476 cause=commit serial=70
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1486,794,664x476
+[DEBUG] compositor.render: gpu frame=124 composite_us=780 encode_us=1082 output=0
+[DEBUG] compositor.render: frame=124 composite=1 rects=1 area=316064 commit=content render_us=1113 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310733084 present_us=178310742376 latency_us=9292 submit_us=178310738458 fence_us=178310740446 output=0
+[DEBUG] compositor.wm: configure id=1 serial=71 w=670 h=480 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=71
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=670x480 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=670x480
+[DEBUG] compositor.wm: geometry id=1 x=1480 y=790 w=670 h=480 cause=commit serial=71
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1480,790,670x480
+[DEBUG] compositor.render: gpu frame=125 composite_us=794 encode_us=1104 output=0
+[DEBUG] compositor.render: frame=125 composite=1 rects=1 area=321600 commit=content render_us=2042 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310753117 present_us=178310759051 latency_us=5934 submit_us=178310755937 fence_us=178310757850 output=0
+[DEBUG] compositor.wm: configure id=1 serial=72 w=673 h=482 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=72
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=673x482 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=673x482
+[DEBUG] compositor.wm: geometry id=1 x=1477 y=788 w=673 h=482 cause=commit serial=72
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1477,788,673x482
+[DEBUG] compositor.render: gpu frame=126 composite_us=384 encode_us=356 output=0
+[DEBUG] compositor.render: frame=126 composite=1 rects=1 area=327184 commit=content render_us=899 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310763084 present_us=178310775721 latency_us=12637 submit_us=178310771528 fence_us=178310772525 output=0
+[DEBUG] compositor.wm: configure id=1 serial=73 w=679 h=486 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=73
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=679x486 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=679x486
+[DEBUG] compositor.wm: geometry id=1 x=1471 y=784 w=679 h=486 cause=commit serial=73
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1471,784,679x486
+[DEBUG] compositor.render: gpu frame=127 composite_us=477 encode_us=570 output=0
+[DEBUG] compositor.render: frame=127 composite=1 rects=1 area=329994 commit=content render_us=1260 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310783084 present_us=178310792392 latency_us=9308 submit_us=178310788557 fence_us=178310789616 output=0
+[DEBUG] compositor.wm: configure id=1 serial=74 w=685 h=490 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=74
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=685x490 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=685x490
+[DEBUG] compositor.wm: geometry id=1 x=1465 y=780 w=685 h=490 cause=commit serial=74
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1465,780,685x490
+[DEBUG] compositor.render: gpu frame=128 composite_us=817 encode_us=1150 output=0
+[DEBUG] compositor.render: frame=128 composite=1 rects=1 area=335650 commit=content render_us=2212 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310803118 present_us=178310809064 latency_us=5946 submit_us=178310806067 fence_us=178310808046 output=0
+[DEBUG] compositor.wm: configure id=1 serial=75 w=688 h=492 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=75
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=688x492 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=688x492
+[DEBUG] compositor.wm: geometry id=1 x=1462 y=778 w=688 h=492 cause=commit serial=75
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1462,778,688x492
+[DEBUG] compositor.render: gpu frame=129 composite_us=383 encode_us=381 output=0
+[DEBUG] compositor.render: frame=129 composite=1 rects=1 area=341354 commit=content render_us=981 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310813066 present_us=178310825737 latency_us=12671 submit_us=178310821318 fence_us=178310822339 output=0
+[DEBUG] compositor.wm: configure id=1 serial=76 w=694 h=496 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=76
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=694x496 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=694x496
+[DEBUG] compositor.wm: geometry id=1 x=1456 y=774 w=694 h=496 cause=commit serial=76
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1456,774,694x496
+[DEBUG] compositor.render: gpu frame=130 composite_us=492 encode_us=529 output=0
+[DEBUG] compositor.render: frame=130 composite=1 rects=1 area=344224 commit=content render_us=1332 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310833085 present_us=178310842409 latency_us=9324 submit_us=178310838414 fence_us=178310839454 output=0
+[DEBUG] compositor.wm: configure id=1 serial=77 w=700 h=500 states=activated,resizing edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=77
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=700x500 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=700x500
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=700 h=500 cause=commit serial=77
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,700x500
+[DEBUG] compositor.render: gpu frame=131 composite_us=835 encode_us=1190 output=0
+[DEBUG] compositor.render: frame=131 composite=1 rects=1 area=350000 commit=content render_us=1220 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178310853113 present_us=178310859077 latency_us=5964 submit_us=178310854927 fence_us=178310857084 output=0
+[DEBUG] compositor.render: gpu frame=132 composite_us=872 encode_us=1214 output=0
+[DEBUG] compositor.render: frame=132 composite=1 rects=1 area=355824 commit=content render_us=1081 output=0 draws=1
+[DEBUG] compositor.wm: grab end id=1 mode=resize reason=release x=1450 y=770 w=700 h=500
+[DEBUG] compositor.wm: focus pointer id=1 sx=3.0 sy=3.0
+[DEBUG] compositor.wm: configure id=1 serial=79 w=700 h=500 states=activated edges=5 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=79
+[DEBUG] compositor.cursor: cursor shape=23 source=client-shape hardware=1
+[DEBUG] compositor.render: frame=132 composite=0 rects=0 area=0 commit=cursor render_us=1081 output=0 draws=0
+[DEBUG] compositor.liveness: ping client=1 serial=81 reason=press
+[DEBUG] compositor.wm: focus pointer none
+[DEBUG] compositor.wm: grab begin id=1 mode=resize edges=10 source=client button=272 x=1450 y=770 w=700 h=500
+[DEBUG] compositor.liveness: pong client=1 serial=81 rtt_ms=0
+[DEBUG] compositor.wm: configure id=1 serial=83 w=700 h=500 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=83
+[DEBUG] compositor.wm: configure id=1 serial=84 w=683 h=487 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.render: frame=132 composite=0 rects=0 area=0 commit=cursor render_us=1081 output=0 draws=0
+[DEBUG] compositor.wm: ack id=1 serial=84
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=683x487 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=683x487
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=683 h=487 cause=commit serial=84
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,683x487
+[DEBUG] compositor.latency: present kind=cursor input_us=178311549136 present_us=178311559302 latency_us=10166 submit_us=178311554139 fence_us=0 output=0
+[DEBUG] compositor.wm: configure id=1 serial=85 w=650 h=460 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=85
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=650x460 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=650x460
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=650 h=460 cause=commit serial=85
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,650x460
+[DEBUG] compositor.render: gpu frame=144 composite_us=856 encode_us=1215 output=0
+[DEBUG] compositor.render: frame=144 composite=1 rects=1 area=355824 commit=content render_us=1724 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311569127 present_us=178311575974 latency_us=6847 submit_us=178311572382 fence_us=178311574635 output=0
+[DEBUG] compositor.wm: configure id=1 serial=86 w=633 h=447 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=86
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=633x447 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=633x447
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=633 h=447 cause=commit serial=86
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,633x447
+[DEBUG] compositor.render: gpu frame=145 composite_us=388 encode_us=421 output=0
+[DEBUG] compositor.render: frame=145 composite=1 rects=1 area=350000 commit=content render_us=1001 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311579057 present_us=178311592644 latency_us=13587 submit_us=178311588207 fence_us=178311589234 output=0
+[DEBUG] compositor.wm: configure id=1 serial=87 w=600 h=420 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=87
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=600x420 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=600x420
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=600 h=420 cause=commit serial=87
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,600x420
+[DEBUG] compositor.render: gpu frame=146 composite_us=436 encode_us=580 output=0
+[DEBUG] compositor.render: frame=146 composite=1 rects=1 area=332621 commit=content render_us=2326 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311599075 present_us=178311609317 latency_us=10242 submit_us=178311606256 fence_us=178311607310 output=0
+[DEBUG] compositor.wm: configure id=1 serial=88 w=567 h=393 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=88
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=567x393 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=567x393
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=567 h=393 cause=commit serial=88
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,567x393
+[DEBUG] compositor.render: gpu frame=147 composite_us=681 encode_us=1028 output=0
+[DEBUG] compositor.render: frame=147 composite=1 rects=1 area=299000 commit=content render_us=866 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311619082 present_us=178311625991 latency_us=6909 submit_us=178311621572 fence_us=178311623459 output=0
+[DEBUG] compositor.wm: configure id=1 serial=89 w=550 h=380 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=89
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=550x380 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=550x380
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=550 h=380 cause=commit serial=89
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,550x380
+[DEBUG] compositor.render: gpu frame=148 composite_us=312 encode_us=310 output=0
+[DEBUG] compositor.render: frame=148 composite=1 rects=1 area=282951 commit=content render_us=810 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311629083 present_us=178311642666 latency_us=13583 submit_us=178311638115 fence_us=178311638932 output=0
+[DEBUG] compositor.wm: configure id=1 serial=90 w=517 h=353 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=90
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=517x353 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=517x353
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=517 h=353 cause=commit serial=90
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,517x353
+[DEBUG] compositor.render: gpu frame=149 composite_us=397 encode_us=870 output=0
+[DEBUG] compositor.render: frame=149 composite=1 rects=1 area=252000 commit=content render_us=1892 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311649076 present_us=178311659339 latency_us=10263 submit_us=178311655809 fence_us=178311657120 output=0
+[DEBUG] compositor.wm: configure id=1 serial=91 w=483 h=327 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=91
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=483x327 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=483x327
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=483 h=327 cause=commit serial=91
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,483x327
+[DEBUG] compositor.render: gpu frame=150 composite_us=514 encode_us=772 output=0
+[DEBUG] compositor.render: frame=150 composite=1 rects=1 area=222831 commit=content render_us=1210 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311669090 present_us=178311676006 latency_us=6916 submit_us=178311671795 fence_us=178311673102 output=0
+[DEBUG] compositor.wm: configure id=1 serial=92 w=467 h=313 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=92
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=467x313 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=467x313
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=467 h=313 cause=commit serial=92
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,467x313
+[DEBUG] compositor.render: gpu frame=151 composite_us=444 encode_us=726 output=0
+[DEBUG] compositor.render: frame=151 composite=1 rects=1 area=209000 commit=content render_us=650 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311679083 present_us=178311692681 latency_us=13598 submit_us=178311687989 fence_us=178311689334 output=0
+[DEBUG] compositor.wm: configure id=1 serial=93 w=433 h=287 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=93
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=433x287 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=433x287
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=433 h=287 cause=commit serial=93
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,433x287
+[DEBUG] compositor.render: gpu frame=152 composite_us=221 encode_us=216 output=0
+[DEBUG] compositor.render: frame=152 composite=1 rects=1 area=182501 commit=content render_us=622 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311699035 present_us=178311709352 latency_us=10317 submit_us=178311704525 fence_us=178311705119 output=0
+[DEBUG] compositor.wm: configure id=1 serial=94 w=400 h=260 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=94
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=400x260 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=400x260
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=400 h=260 cause=commit serial=94
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,400x260
+[DEBUG] compositor.render: gpu frame=153 composite_us=216 encode_us=279 output=0
+[DEBUG] compositor.render: frame=153 composite=1 rects=1 area=157941 commit=content render_us=577 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311719075 present_us=178311726023 latency_us=6948 submit_us=178311721154 fence_us=178311721695 output=0
+[DEBUG] compositor.wm: configure id=1 serial=95 w=383 h=247 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=95
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=383x247 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=383x247
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=383 h=247 cause=commit serial=95
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,383x247
+[DEBUG] compositor.render: gpu frame=154 composite_us=321 encode_us=512 output=0
+[DEBUG] compositor.render: frame=154 composite=1 rects=1 area=146171 commit=content render_us=560 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311729078 present_us=178311742698 latency_us=13620 submit_us=178311738046 fence_us=178311738970 output=0
+[DEBUG] compositor.wm: configure id=1 serial=96 w=350 h=220 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=96
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=350x220 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=350x220
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=350 h=220 cause=commit serial=96
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,350x220
+[DEBUG] compositor.render: gpu frame=155 composite_us=284 encode_us=449 output=0
+[DEBUG] compositor.render: frame=155 composite=1 rects=1 area=124271 commit=content render_us=1274 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311749078 present_us=178311759372 latency_us=10294 submit_us=178311755487 fence_us=178311756264 output=0
+[DEBUG] compositor.wm: configure id=1 serial=97 w=317 h=193 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=97
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=317x193 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=317x193
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=317 h=193 cause=commit serial=97
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,317x193
+[DEBUG] compositor.render: gpu frame=156 composite_us=256 encode_us=368 output=0
+[DEBUG] compositor.render: frame=156 composite=1 rects=1 area=104000 commit=content render_us=1151 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311769114 present_us=178311776039 latency_us=6925 submit_us=178311772152 fence_us=178311772824 output=0
+[DEBUG] compositor.wm: configure id=1 serial=98 w=300 h=180 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=98
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=300x180 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=300x180
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=300 h=180 cause=commit serial=98
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,300x180
+[DEBUG] compositor.render: gpu frame=157 composite_us=217 encode_us=339 output=0
+[DEBUG] compositor.render: frame=157 composite=1 rects=1 area=94601 commit=content render_us=431 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311779088 present_us=178311792714 latency_us=13626 submit_us=178311787947 fence_us=178311788614 output=0
+[DEBUG] compositor.wm: configure id=1 serial=99 w=267 h=153 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=99
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=267x153 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=267x153
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=267 h=153 cause=commit serial=99
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,267x153
+[DEBUG] compositor.render: gpu frame=158 composite_us=193 encode_us=286 output=0
+[DEBUG] compositor.render: frame=158 composite=1 rects=1 area=77000 commit=content render_us=410 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311799078 present_us=178311809382 latency_us=10304 submit_us=178311804558 fence_us=178311805132 output=0
+[DEBUG] compositor.wm: configure id=1 serial=100 w=233 h=127 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=100
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=233x127 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=233x127
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=233 h=127 cause=commit serial=100
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,233x127
+[DEBUG] compositor.render: gpu frame=159 composite_us=169 encode_us=227 output=0
+[DEBUG] compositor.render: frame=159 composite=1 rects=1 area=61181 commit=content render_us=410 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311819091 present_us=178311826059 latency_us=6968 submit_us=178311821291 fence_us=178311821789 output=0
+[DEBUG] compositor.wm: configure id=1 serial=101 w=217 h=113 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=101
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=217x113 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=217x113
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=217 h=113 cause=commit serial=101
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,217x113
+[DEBUG] compositor.render: gpu frame=160 composite_us=133 encode_us=202 output=0
+[DEBUG] compositor.render: frame=160 composite=1 rects=1 area=54000 commit=content render_us=598 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311829189 present_us=178311842729 latency_us=13540 submit_us=178311838132 fence_us=178311838553 output=0
+[DEBUG] compositor.wm: configure id=1 serial=102 w=183 h=90 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=102
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=183x90 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=183x90
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=183 h=90 cause=commit serial=102
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,183x90
+[DEBUG] compositor.render: gpu frame=161 composite_us=118 encode_us=159 output=0
+[DEBUG] compositor.render: frame=161 composite=1 rects=1 area=40851 commit=content render_us=556 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311849078 present_us=178311859398 latency_us=10320 submit_us=178311855337 fence_us=178311855702 output=0
+[DEBUG] compositor.wm: configure id=1 serial=103 w=150 h=90 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=103
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=150x90 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=150x90
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=150 h=90 cause=commit serial=103
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,150x90
+[DEBUG] compositor.render: gpu frame=162 composite_us=98 encode_us=122 output=0
+[DEBUG] compositor.render: frame=162 composite=1 rects=1 area=29591 commit=content render_us=736 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311869116 present_us=178311876071 latency_us=6955 submit_us=178311872358 fence_us=178311872675 output=0
+[DEBUG] compositor.wm: configure id=1 serial=104 w=133 h=90 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=104
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=133x90 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=133x90
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=133 h=90 cause=commit serial=104
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,133x90
+[DEBUG] compositor.render: gpu frame=163 composite_us=88 encode_us=104 output=0
+[DEBUG] compositor.render: frame=163 composite=1 rects=1 area=24521 commit=content render_us=648 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311879082 present_us=178311892747 latency_us=13665 submit_us=178311889152 fence_us=178311889409 output=0
+[DEBUG] compositor.wm: configure id=1 serial=105 w=120 h=90 states=activated,resizing edges=10 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=105
+[DEBUG] compositor.surface: surface geometry surface=1 buffer=120x90 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=120x90
+[DEBUG] compositor.wm: geometry id=1 x=1450 y=770 w=120 h=90 cause=commit serial=105
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=commit nodes=1*@1450,770,120x90
+[DEBUG] compositor.render: gpu frame=164 composite_us=85 encode_us=77 output=0
+[DEBUG] compositor.render: frame=164 composite=1 rects=1 area=16470 commit=content render_us=850 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311899080 present_us=178311909417 latency_us=10337 submit_us=178311905840 fence_us=178311906063 output=0
+[DEBUG] compositor.render: gpu frame=165 composite_us=79 encode_us=66 output=0
+[DEBUG] compositor.render: frame=165 composite=1 rects=1 area=13500 commit=content render_us=720 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178311919176 present_us=178311926086 latency_us=6910 submit_us=178311922470 fence_us=178311922667 output=0
+[DEBUG] compositor.render: frame=165 composite=0 rects=0 area=0 commit=cursor render_us=720 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178311929077 present_us=178311942763 latency_us=13686 submit_us=178311939131 fence_us=0 output=0
+[DEBUG] compositor.render: frame=165 composite=0 rects=0 area=0 commit=cursor render_us=720 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178311949203 present_us=178311959433 latency_us=10230 submit_us=178311956294 fence_us=0 output=0
+[DEBUG] compositor.render: frame=165 composite=0 rects=0 area=0 commit=cursor render_us=720 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178311969202 present_us=178311976102 latency_us=6900 submit_us=178311973044 fence_us=0 output=0
+[DEBUG] compositor.render: frame=165 composite=0 rects=0 area=0 commit=cursor render_us=720 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178311989199 present_us=178311992778 latency_us=3579 submit_us=178311989533 fence_us=0 output=0
+[DEBUG] compositor.render: frame=165 composite=0 rects=0 area=0 commit=cursor render_us=720 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178311999203 present_us=178312009452 latency_us=10249 submit_us=178312006353 fence_us=0 output=0
+[DEBUG] compositor.render: frame=165 composite=0 rects=0 area=0 commit=cursor render_us=720 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178312019201 present_us=178312026118 latency_us=6917 submit_us=178312022917 fence_us=0 output=0
+[DEBUG] compositor.render: frame=165 composite=0 rects=0 area=0 commit=cursor render_us=720 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178312039200 present_us=178312042790 latency_us=3590 submit_us=178312039717 fence_us=0 output=0
+[DEBUG] compositor.render: frame=165 composite=0 rects=0 area=0 commit=cursor render_us=720 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178312049207 present_us=178312059461 latency_us=10254 submit_us=178312057325 fence_us=0 output=0
+[DEBUG] compositor.render: frame=165 composite=0 rects=0 area=0 commit=cursor render_us=720 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178312069198 present_us=178312076139 latency_us=6941 submit_us=178312073987 fence_us=0 output=0
+[DEBUG] compositor.render: frame=165 composite=0 rects=0 area=0 commit=cursor render_us=720 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178312089198 present_us=178312092806 latency_us=3608 submit_us=178312090593 fence_us=0 output=0
+[DEBUG] compositor.render: frame=165 composite=0 rects=0 area=0 commit=cursor render_us=720 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178312099202 present_us=178312109479 latency_us=10277 submit_us=178312107298 fence_us=0 output=0
+[DEBUG] compositor.render: frame=165 composite=0 rects=0 area=0 commit=cursor render_us=720 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178312119204 present_us=178312126153 latency_us=6949 submit_us=178312123994 fence_us=0 output=0
+[DEBUG] compositor.render: frame=165 composite=0 rects=0 area=0 commit=cursor render_us=720 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178312139203 present_us=178312142822 latency_us=3619 submit_us=178312140604 fence_us=0 output=0
+[DEBUG] compositor.wm: grab end id=1 mode=resize reason=release x=1450 y=770 w=120 h=90
+[DEBUG] compositor.wm: configure id=1 serial=106 w=120 h=90 states=activated edges=10 watchdog=0
+[DEBUG] compositor.cursor: cursor shape=1 source=default hardware=1
+[DEBUG] compositor.render: frame=165 composite=0 rects=0 area=0 commit=cursor render_us=720 output=0 draws=0
+[DEBUG] compositor.wm: ack id=1 serial=106
+[DEBUG] compositor.latency: present kind=cursor input_us=178312259667 present_us=178312276196 latency_us=16529 submit_us=178312274295 fence_us=0 output=0
+[DEBUG] compositor.wm: focus pointer id=1 sx=60.0 sy=45.0
+[DEBUG] compositor.render: frame=165 composite=0 rects=0 area=0 commit=cursor render_us=720 output=0 draws=0
+[DEBUG] compositor.wm: focus pointer none
+[DEBUG] compositor.wm: grab begin id=1 mode=move edges=0 source=keybinding button=272 x=1450 y=770 w=120 h=90
+[DEBUG] compositor.cursor: cursor shape=13 source=override hardware=1
+[DEBUG] compositor.render: frame=165 composite=0 rects=0 area=0 commit=cursor render_us=720 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178312816880 present_us=178312826374 latency_us=9494 submit_us=178312824278 fence_us=0 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1446 y=768 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1446,768,120x90
+[DEBUG] compositor.render: frame=188 composite=1 rects=1 area=12604 commit=content render_us=220 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178312887392 present_us=178312893068 latency_us=5676 submit_us=178312891565 fence_us=178312891771 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1443 y=765 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1443,765,120x90
+[DEBUG] compositor.render: gpu frame=188 composite_us=79 encode_us=64 output=0
+[DEBUG] compositor.render: frame=189 composite=1 rects=1 area=12065 commit=content render_us=337 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178312907430 present_us=178312909735 latency_us=2305 submit_us=178312908506 fence_us=178312908674 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1441 y=764 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1441,764,120x90
+[DEBUG] compositor.render: gpu frame=189 composite_us=80 encode_us=63 output=0
+[DEBUG] compositor.render: gpu frame=190 composite_us=83 encode_us=61 output=0
+[DEBUG] compositor.render: frame=190 composite=1 rects=1 area=11750 commit=content render_us=340 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178312917440 present_us=178312926406 latency_us=8966 submit_us=178312924903 fence_us=178312925116 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1437 y=761 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1437,761,120x90
+[DEBUG] compositor.render: frame=191 composite=1 rects=1 area=11844 commit=content render_us=342 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178312937432 present_us=178312943078 latency_us=5646 submit_us=178312941618 fence_us=178312941787 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1434 y=759 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1434,759,120x90
+[DEBUG] compositor.render: gpu frame=191 composite_us=83 encode_us=63 output=0
+[DEBUG] compositor.render: frame=192 composite=1 rects=1 area=12065 commit=content render_us=415 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178312957430 present_us=178312959750 latency_us=2320 submit_us=178312958289 fence_us=178312958458 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1432 y=758 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1432,758,120x90
+[DEBUG] compositor.render: gpu frame=192 composite_us=81 encode_us=63 output=0
+[DEBUG] compositor.render: gpu frame=193 composite_us=79 encode_us=61 output=0
+[DEBUG] compositor.render: frame=193 composite=1 rects=1 area=11625 commit=content render_us=342 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178312967439 present_us=178312976422 latency_us=8983 submit_us=178312974945 fence_us=178312975157 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1428 y=755 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1428,755,120x90
+[DEBUG] compositor.render: frame=194 composite=1 rects=1 area=11844 commit=content render_us=339 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178312987339 present_us=178312993094 latency_us=5755 submit_us=178312991440 fence_us=178312991621 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1424 y=753 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1424,753,120x90
+[DEBUG] compositor.render: gpu frame=194 composite_us=84 encode_us=62 output=0
+[DEBUG] compositor.render: frame=195 composite=1 rects=1 area=12160 commit=content render_us=387 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313007427 present_us=178313009766 latency_us=2339 submit_us=178313008257 fence_us=178313008426 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1423 y=752 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1423,752,120x90
+[DEBUG] compositor.render: gpu frame=195 composite_us=85 encode_us=62 output=0
+[DEBUG] compositor.render: gpu frame=196 composite_us=80 encode_us=61 output=0
+[DEBUG] compositor.render: frame=196 composite=1 rects=1 area=11625 commit=content render_us=362 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313017434 present_us=178313026444 latency_us=9010 submit_us=178313024857 fence_us=178313025046 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1419 y=749 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1419,749,120x90
+[DEBUG] compositor.render: frame=197 composite=1 rects=1 area=11750 commit=content render_us=333 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313037430 present_us=178313043111 latency_us=5681 submit_us=178313041643 fence_us=178313041843 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1415 y=747 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1415,747,120x90
+[DEBUG] compositor.render: gpu frame=197 composite_us=85 encode_us=62 output=0
+[DEBUG] compositor.render: frame=198 composite=1 rects=1 area=12160 commit=content render_us=369 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313057430 present_us=178313059783 latency_us=2353 submit_us=178313058222 fence_us=178313058417 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1413 y=745 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1413,745,120x90
+[DEBUG] compositor.render: gpu frame=198 composite_us=82 encode_us=63 output=0
+[DEBUG] compositor.render: gpu frame=199 composite_us=84 encode_us=63 output=0
+[DEBUG] compositor.render: frame=199 composite=1 rects=1 area=11844 commit=content render_us=335 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313067307 present_us=178313076459 latency_us=9152 submit_us=178313074908 fence_us=178313075109 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1410 y=743 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1410,743,120x90
+[DEBUG] compositor.render: frame=200 composite=1 rects=1 area=11750 commit=content render_us=333 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313087427 present_us=178313093127 latency_us=5700 submit_us=178313091655 fence_us=178313091855 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1406 y=740 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1406,740,120x90
+[DEBUG] compositor.render: gpu frame=200 composite_us=81 encode_us=62 output=0
+[DEBUG] compositor.render: frame=201 composite=1 rects=1 area=12065 commit=content render_us=373 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313107429 present_us=178313109799 latency_us=2370 submit_us=178313108254 fence_us=178313108456 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1404 y=739 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1404,739,120x90
+[DEBUG] compositor.render: gpu frame=201 composite_us=84 encode_us=62 output=0
+[DEBUG] compositor.render: gpu frame=202 composite_us=84 encode_us=62 output=0
+[DEBUG] compositor.render: frame=202 composite=1 rects=1 area=11844 commit=content render_us=329 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313117437 present_us=178313126477 latency_us=9040 submit_us=178313124923 fence_us=178313125131 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1401 y=737 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1401,737,120x90
+[DEBUG] compositor.render: frame=203 composite=1 rects=1 area=11625 commit=content render_us=283 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313137322 present_us=178313143150 latency_us=5828 submit_us=178313141403 fence_us=178313141607 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1397 y=734 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1397,734,120x90
+[DEBUG] compositor.render: gpu frame=203 composite_us=80 encode_us=61 output=0
+[DEBUG] compositor.render: gpu frame=204 composite_us=81 encode_us=62 output=0
+[DEBUG] compositor.render: frame=204 composite=1 rects=1 area=12065 commit=content render_us=299 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313157322 present_us=178313159814 latency_us=2492 submit_us=178313157977 fence_us=178313158167 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1395 y=733 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1395,733,120x90
+[DEBUG] compositor.render: frame=205 composite=1 rects=1 area=11844 commit=content render_us=221 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313167316 present_us=178313176491 latency_us=9175 submit_us=178313174552 fence_us=178313174765 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1391 y=731 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1391,731,120x90
+[DEBUG] compositor.render: gpu frame=205 composite_us=78 encode_us=62 output=0
+[DEBUG] compositor.render: frame=206 composite=1 rects=1 area=11718 commit=content render_us=174 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313187283 present_us=178313193162 latency_us=5879 submit_us=178313191334 fence_us=178313191556 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1388 y=728 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1388,728,120x90
+[DEBUG] compositor.render: gpu frame=206 composite_us=80 encode_us=61 output=0
+[DEBUG] compositor.render: frame=207 composite=1 rects=1 area=12065 commit=content render_us=156 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313207260 present_us=178313209832 latency_us=2572 submit_us=178313208085 fence_us=178313208306 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1386 y=727 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1386,727,120x90
+[DEBUG] compositor.render: gpu frame=207 composite_us=78 encode_us=61 output=0
+[DEBUG] compositor.render: frame=208 composite=1 rects=1 area=11750 commit=content render_us=109 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313217254 present_us=178313226504 latency_us=9250 submit_us=178313224514 fence_us=178313224733 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1382 y=724 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1382,724,120x90
+[DEBUG] compositor.render: gpu frame=208 composite_us=77 encode_us=61 output=0
+[DEBUG] compositor.render: frame=209 composite=1 rects=1 area=11844 commit=content render_us=108 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313237243 present_us=178313243178 latency_us=5935 submit_us=178313241166 fence_us=178313241385 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1379 y=722 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1379,722,120x90
+[DEBUG] compositor.render: gpu frame=209 composite_us=78 encode_us=60 output=0
+[DEBUG] compositor.render: frame=210 composite=1 rects=1 area=12065 commit=content render_us=104 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313257243 present_us=178313259852 latency_us=2609 submit_us=178313257838 fence_us=178313258069 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1377 y=721 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1377,721,120x90
+[DEBUG] compositor.render: gpu frame=210 composite_us=79 encode_us=61 output=0
+[DEBUG] compositor.render: frame=211 composite=1 rects=1 area=11625 commit=content render_us=102 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313267247 present_us=178313276520 latency_us=9273 submit_us=178313274503 fence_us=178313274727 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1373 y=718 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1373,718,120x90
+[DEBUG] compositor.render: gpu frame=211 composite_us=86 encode_us=61 output=0
+[DEBUG] compositor.render: frame=212 composite=1 rects=1 area=11844 commit=content render_us=117 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313287245 present_us=178313293192 latency_us=5947 submit_us=178313291222 fence_us=178313291447 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1369 y=716 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1369,716,120x90
+[DEBUG] compositor.render: gpu frame=212 composite_us=85 encode_us=60 output=0
+[DEBUG] compositor.render: frame=213 composite=1 rects=1 area=12160 commit=content render_us=107 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313307244 present_us=178313309864 latency_us=2620 submit_us=178313307864 fence_us=178313308093 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1368 y=715 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1368,715,120x90
+[DEBUG] compositor.render: gpu frame=213 composite_us=81 encode_us=62 output=0
+[DEBUG] compositor.render: frame=214 composite=1 rects=1 area=11625 commit=content render_us=104 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313317247 present_us=178313326534 latency_us=9287 submit_us=178313324527 fence_us=178313324757 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1364 y=712 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1364,712,120x90
+[DEBUG] compositor.render: gpu frame=214 composite_us=88 encode_us=60 output=0
+[DEBUG] compositor.render: frame=215 composite=1 rects=1 area=11750 commit=content render_us=104 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313337244 present_us=178313343208 latency_us=5964 submit_us=178313341246 fence_us=178313341487 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1360 y=710 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1360,710,120x90
+[DEBUG] compositor.render: gpu frame=215 composite_us=90 encode_us=60 output=0
+[DEBUG] compositor.render: frame=216 composite=1 rects=1 area=12160 commit=content render_us=105 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313357234 present_us=178313359878 latency_us=2644 submit_us=178313357880 fence_us=178313358101 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1358 y=708 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1358,708,120x90
+[DEBUG] compositor.render: gpu frame=216 composite_us=80 encode_us=61 output=0
+[DEBUG] compositor.render: frame=217 composite=1 rects=1 area=11844 commit=content render_us=104 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313367248 present_us=178313376554 latency_us=9306 submit_us=178313374575 fence_us=178313374797 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1355 y=706 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1355,706,120x90
+[DEBUG] compositor.render: gpu frame=217 composite_us=79 encode_us=60 output=0
+[DEBUG] compositor.render: frame=218 composite=1 rects=1 area=11750 commit=content render_us=102 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313387244 present_us=178313393230 latency_us=5986 submit_us=178313391332 fence_us=178313391554 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1351 y=703 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1351,703,120x90
+[DEBUG] compositor.render: gpu frame=218 composite_us=85 encode_us=60 output=0
+[DEBUG] compositor.render: frame=219 composite=1 rects=1 area=12065 commit=content render_us=100 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313407243 present_us=178313409894 latency_us=2651 submit_us=178313408008 fence_us=178313408225 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1349 y=702 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1349,702,120x90
+[DEBUG] compositor.render: gpu frame=219 composite_us=86 encode_us=61 output=0
+[DEBUG] compositor.render: frame=220 composite=1 rects=1 area=11844 commit=content render_us=99 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313417247 present_us=178313426567 latency_us=9320 submit_us=178313424737 fence_us=178313424955 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1346 y=700 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1346,700,120x90
+[DEBUG] compositor.render: gpu frame=220 composite_us=77 encode_us=61 output=0
+[DEBUG] compositor.render: frame=221 composite=1 rects=1 area=11625 commit=content render_us=104 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313437243 present_us=178313443238 latency_us=5995 submit_us=178313441452 fence_us=178313441685 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1342 y=697 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1342,697,120x90
+[DEBUG] compositor.render: gpu frame=221 composite_us=85 encode_us=60 output=0
+[DEBUG] compositor.render: frame=222 composite=1 rects=1 area=12065 commit=content render_us=107 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313457243 present_us=178313459910 latency_us=2667 submit_us=178313458089 fence_us=178313458314 output=0
+[DEBUG] compositor.wm: geometry id=1 x=1340 y=696 w=120 h=90 cause=move serial=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=move nodes=1*@1340,696,120x90
+[DEBUG] compositor.render: gpu frame=222 composite_us=84 encode_us=62 output=0
+[DEBUG] compositor.render: frame=223 composite=1 rects=1 area=11844 commit=content render_us=98 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178313467248 present_us=178313476585 latency_us=9337 submit_us=178313474767 fence_us=178313474985 output=0
+[DEBUG] compositor.render: gpu frame=223 composite_us=76 encode_us=60 output=0
+[DEBUG] compositor.wm: grab end id=1 mode=move reason=release x=1340 y=696 w=120 h=90
+[DEBUG] compositor.wm: focus pointer id=1 sx=60.0 sy=45.0
+[DEBUG] compositor.cursor: cursor shape=1 source=client-shape hardware=1
+[DEBUG] compositor.render: frame=223 composite=0 rects=0 area=0 commit=cursor render_us=98 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178313587428 present_us=178313593289 latency_us=5861 submit_us=178313591552 fence_us=0 output=0
+[DEBUG] compositor.wm: configure id=2 serial=114 w=0 h=0 states=activated edges=0 watchdog=0
+[DEBUG] compositor.wm: ack id=2 serial=114
+[DEBUG] compositor.surface: surface geometry surface=2 buffer=400x300 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=400x300
+[DEBUG] compositor.output: output enter surface=2 output=0 client=2 resources=0
+[DEBUG] compositor.scene: tree root=2 kind=toplevel id=2 cause=map nodes=2*@1400,750,400x300
+[INFO] compositor.wm: map id=2 app_id=lumen-square x=1400 y=750 w=400 h=300
+[DEBUG] compositor.wm: geometry id=2 x=1400 y=750 w=400 h=300 cause=map serial=0
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=2
+[DEBUG] compositor.liveness: ping client=2 serial=116 reason=activate
+[DEBUG] compositor.wm: focus keyboard id=2
+[DEBUG] compositor.liveness: pong client=2 serial=116 rtt_ms=0
+[DEBUG] compositor.wm: configure id=1 serial=117 w=120 h=90 states=- edges=0 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=117
+[DEBUG] compositor.render: frame=230 composite=1 rects=2 area=131102 commit=content render_us=454 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=230 composite_us=342 encode_us=468 output=0
+[DEBUG] compositor.wm: focus pointer id=2 sx=30.0 sy=18.0
+[DEBUG] compositor.render: frame=230 composite=0 rects=0 area=0 commit=cursor render_us=454 output=0 draws=0
+[DEBUG] compositor.wm: focus pointer id=1 sx=20.0 sy=20.0
+[DEBUG] compositor.render: frame=230 composite=0 rects=0 area=0 commit=cursor render_us=454 output=0 draws=0
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=1
+[DEBUG] compositor.liveness: ping client=1 serial=123 reason=activate
+[DEBUG] compositor.wm: focus keyboard id=1
+[DEBUG] compositor.wm: raise id=1 index=1
+[DEBUG] compositor.liveness: pong client=1 serial=123 rtt_ms=0
+[DEBUG] compositor.wm: configure id=1 serial=125 w=120 h=90 states=activated edges=0 watchdog=0
+[DEBUG] compositor.wm: configure id=2 serial=126 w=0 h=0 states=- edges=0 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=125
+[DEBUG] compositor.wm: ack id=2 serial=126
+[DEBUG] compositor.render: frame=238 composite=1 rects=2 area=130800 commit=content render_us=141 output=0 draws=2
+[DEBUG] compositor.render: gpu frame=238 composite_us=90 encode_us=457 output=0
+[DEBUG] compositor.wm: focus pointer none
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.wm: focus pointer id=1 sx=90.0 sy=72.0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.wm: focus pointer none
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316476717 present_us=178316494219 latency_us=17502 submit_us=178316477041 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316506736 present_us=178316510892 latency_us=4156 submit_us=178316508436 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316516753 present_us=178316527562 latency_us=10809 submit_us=178316524191 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316536790 present_us=178316544236 latency_us=7446 submit_us=178316542905 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316556801 present_us=178316560904 latency_us=4103 submit_us=178316558521 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316566809 present_us=178316577585 latency_us=10776 submit_us=178316574363 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316586802 present_us=178316594254 latency_us=7452 submit_us=178316590888 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316606706 present_us=178316610928 latency_us=4222 submit_us=178316607543 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316616805 present_us=178316627593 latency_us=10788 submit_us=178316624338 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316626726 present_us=178316644265 latency_us=17539 submit_us=178316627276 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316656798 present_us=178316660943 latency_us=4145 submit_us=178316658685 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316666801 present_us=178316677611 latency_us=10810 submit_us=178316674933 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316676720 present_us=178316694286 latency_us=17566 submit_us=178316677282 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316706795 present_us=178316710954 latency_us=4159 submit_us=178316708829 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316716807 present_us=178316727632 latency_us=10825 submit_us=178316725567 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316726706 present_us=178316744297 latency_us=17591 submit_us=178316727281 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316756795 present_us=178316760971 latency_us=4176 submit_us=178316758844 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316766796 present_us=178316777649 latency_us=10853 submit_us=178316775582 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316776705 present_us=178316794315 latency_us=17610 submit_us=178316777283 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316806798 present_us=178316810984 latency_us=4186 submit_us=178316808852 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316816717 present_us=178316827660 latency_us=10943 submit_us=178316825501 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316836795 present_us=178316844330 latency_us=7535 submit_us=178316843084 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316856791 present_us=178316861001 latency_us=4210 submit_us=178316858845 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316866796 present_us=178316877676 latency_us=10880 submit_us=178316875575 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316886797 present_us=178316894350 latency_us=7553 submit_us=178316892213 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316906697 present_us=178316911023 latency_us=4326 submit_us=178316908870 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316916794 present_us=178316927689 latency_us=10895 submit_us=178316925628 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316926703 present_us=178316944366 latency_us=17663 submit_us=178316927368 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316956703 present_us=178316961039 latency_us=4336 submit_us=178316958876 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316966799 present_us=178316977706 latency_us=10907 submit_us=178316975686 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178316976704 present_us=178316994380 latency_us=17676 submit_us=178316977408 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317006800 present_us=178317011054 latency_us=4254 submit_us=178317008868 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317016797 present_us=178317027727 latency_us=10930 submit_us=178317025563 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317026645 present_us=178317044396 latency_us=17751 submit_us=178317027395 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317056791 present_us=178317061072 latency_us=4281 submit_us=178317058893 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317066806 present_us=178317077737 latency_us=10931 submit_us=178317075704 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317076703 present_us=178317094412 latency_us=17709 submit_us=178317077419 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317106799 present_us=178317111081 latency_us=4282 submit_us=178317108986 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317116803 present_us=178317127753 latency_us=10950 submit_us=178317125717 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317126703 present_us=178317144429 latency_us=17726 submit_us=178317127433 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317156802 present_us=178317161100 latency_us=4298 submit_us=178317159035 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317166797 present_us=178317177774 latency_us=10977 submit_us=178317175739 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317176705 present_us=178317194445 latency_us=17740 submit_us=178317177457 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317206795 present_us=178317211115 latency_us=4320 submit_us=178317209050 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317216794 present_us=178317227788 latency_us=10994 submit_us=178317225752 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317226642 present_us=178317244460 latency_us=17818 submit_us=178317227474 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317256798 present_us=178317261131 latency_us=4333 submit_us=178317259061 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317266799 present_us=178317277802 latency_us=11003 submit_us=178317275765 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317276701 present_us=178317294475 latency_us=17774 submit_us=178317277484 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317306806 present_us=178317311152 latency_us=4346 submit_us=178317309094 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317316803 present_us=178317327825 latency_us=11022 submit_us=178317325782 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317326703 present_us=178317344494 latency_us=17791 submit_us=178317327500 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317356797 present_us=178317361169 latency_us=4372 submit_us=178317359094 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317366797 present_us=178317377835 latency_us=11038 submit_us=178317375800 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317376705 present_us=178317394513 latency_us=17808 submit_us=178317377518 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317406798 present_us=178317411182 latency_us=4384 submit_us=178317409101 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317416802 present_us=178317427856 latency_us=11054 submit_us=178317425955 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317426708 present_us=178317444525 latency_us=17817 submit_us=178317427528 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317456804 present_us=178317461198 latency_us=4394 submit_us=178317459129 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317466798 present_us=178317477873 latency_us=11075 submit_us=178317475842 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317476709 present_us=178317494539 latency_us=17830 submit_us=178317477547 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317506801 present_us=178317511215 latency_us=4414 submit_us=178317509101 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317516800 present_us=178317527889 latency_us=11089 submit_us=178317525830 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317526705 present_us=178317544559 latency_us=17854 submit_us=178317527562 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317556801 present_us=178317561226 latency_us=4425 submit_us=178317559155 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317566799 present_us=178317577899 latency_us=11100 submit_us=178317575841 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317576707 present_us=178317594577 latency_us=17870 submit_us=178317577583 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317606796 present_us=178317611245 latency_us=4449 submit_us=178317609072 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317616802 present_us=178317627920 latency_us=11118 submit_us=178317625917 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317626707 present_us=178317644586 latency_us=17879 submit_us=178317627627 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317656798 present_us=178317661261 latency_us=4463 submit_us=178317659096 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317666806 present_us=178317677934 latency_us=11128 submit_us=178317675902 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317676704 present_us=178317694609 latency_us=17905 submit_us=178317677643 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317706799 present_us=178317711279 latency_us=4480 submit_us=178317709137 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317716803 present_us=178317727948 latency_us=11145 submit_us=178317725942 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317726707 present_us=178317744625 latency_us=17918 submit_us=178317727660 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317756796 present_us=178317761291 latency_us=4495 submit_us=178317759119 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317766805 present_us=178317777966 latency_us=11161 submit_us=178317775930 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317776709 present_us=178317794635 latency_us=17926 submit_us=178317777675 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317806797 present_us=178317811308 latency_us=4511 submit_us=178317809223 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317816798 present_us=178317827977 latency_us=11179 submit_us=178317825970 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317826709 present_us=178317844657 latency_us=17948 submit_us=178317827692 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317856711 present_us=178317861325 latency_us=4614 submit_us=178317859237 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317866805 present_us=178317877994 latency_us=11189 submit_us=178317875943 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317876707 present_us=178317894668 latency_us=17961 submit_us=178317877703 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317906800 present_us=178317911340 latency_us=4540 submit_us=178317909218 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317916798 present_us=178317928017 latency_us=11219 submit_us=178317925967 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317926708 present_us=178317944688 latency_us=17980 submit_us=178317927677 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317956803 present_us=178317961359 latency_us=4556 submit_us=178317959198 fence_us=0 output=0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178317966807 present_us=178317978034 latency_us=11227 submit_us=178317975903 fence_us=0 output=0
+[DEBUG] compositor.wm: focus pointer id=2 sx=200.0 sy=150.0
+[DEBUG] compositor.render: frame=238 composite=0 rects=0 area=0 commit=cursor render_us=141 output=0 draws=0
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=2
+[DEBUG] compositor.liveness: ping client=2 serial=135 reason=activate
+[DEBUG] compositor.wm: focus keyboard id=2
+[DEBUG] compositor.wm: raise id=2 index=1
+[DEBUG] compositor.wm: focus pointer none
+[DEBUG] compositor.wm: grab begin id=2 mode=move edges=0 source=keybinding button=272 x=1400 y=750 w=400 h=300
+[DEBUG] compositor.liveness: pong client=2 serial=135 rtt_ms=0
+[DEBUG] compositor.wm: configure id=1 serial=137 w=120 h=90 states=- edges=0 watchdog=0
+[DEBUG] compositor.wm: configure id=2 serial=138 w=0 h=0 states=activated edges=0 watchdog=0
+[DEBUG] compositor.cursor: cursor shape=13 source=override hardware=1
+[DEBUG] compositor.wm: ack id=1 serial=137
+[DEBUG] compositor.wm: ack id=2 serial=138
+[DEBUG] compositor.render: frame=371 composite=1 rects=2 area=130800 commit=content render_us=166 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178318591820 present_us=178318594897 latency_us=3077 submit_us=178318592702 fence_us=178318593610 output=0
+[DEBUG] compositor.render: gpu frame=371 composite_us=353 encode_us=458 output=0
+[DEBUG] compositor.wm: geometry id=2 x=1403 y=751 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=2 kind=toplevel id=2 cause=move nodes=2*@1403,751,400x300
+[DEBUG] compositor.render: frame=374 composite=1 rects=1 area=121303 commit=content render_us=144 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178318652178 present_us=178318661584 latency_us=9406 submit_us=178318658513 fence_us=178318659387 output=0
+[DEBUG] compositor.wm: geometry id=2 x=1408 y=754 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=2 kind=toplevel id=2 cause=move nodes=2*@1408,754,400x300
+[DEBUG] compositor.render: gpu frame=374 composite_us=339 encode_us=429 output=0
+[DEBUG] compositor.render: frame=375 composite=1 rects=1 area=124032 commit=content render_us=147 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178318672171 present_us=178318678252 latency_us=6081 submit_us=178318675220 fence_us=178318676100 output=0
+[DEBUG] compositor.wm: geometry id=2 x=1410 y=755 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=2 kind=toplevel id=2 cause=move nodes=2*@1410,755,400x300
+[DEBUG] compositor.render: gpu frame=375 composite_us=339 encode_us=435 output=0
+[DEBUG] compositor.render: frame=376 composite=1 rects=1 area=123728 commit=content render_us=382 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178318682254 present_us=178318694925 latency_us=12671 submit_us=178318692563 fence_us=178318693413 output=0
+[DEBUG] compositor.wm: geometry id=2 x=1415 y=758 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=2 kind=toplevel id=2 cause=move nodes=2*@1415,758,400x300
+[DEBUG] compositor.render: gpu frame=376 composite_us=329 encode_us=438 output=0
+[DEBUG] compositor.render: frame=377 composite=1 rects=1 area=123728 commit=content render_us=341 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178318702333 present_us=178318711595 latency_us=9262 submit_us=178318708821 fence_us=178318709669 output=0
+[DEBUG] compositor.wm: geometry id=2 x=1420 y=760 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=2 kind=toplevel id=2 cause=move nodes=2*@1420,760,400x300
+[DEBUG] compositor.render: gpu frame=377 composite_us=332 encode_us=435 output=0
+[DEBUG] compositor.render: frame=378 composite=1 rects=1 area=125050 commit=content render_us=348 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178318722330 present_us=178318728269 latency_us=5939 submit_us=178318725388 fence_us=178318726244 output=0
+[DEBUG] compositor.wm: geometry id=2 x=1423 y=761 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=2 kind=toplevel id=2 cause=move nodes=2*@1423,761,400x300
+[DEBUG] compositor.render: gpu frame=378 composite_us=333 encode_us=440 output=0
+[DEBUG] compositor.render: frame=379 composite=1 rects=1 area=123624 commit=content render_us=387 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178318732213 present_us=178318744939 latency_us=12726 submit_us=178318742248 fence_us=178318743096 output=0
+[DEBUG] compositor.wm: geometry id=2 x=1428 y=764 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=2 kind=toplevel id=2 cause=move nodes=2*@1428,764,400x300
+[DEBUG] compositor.render: gpu frame=379 composite_us=331 encode_us=438 output=0
+[DEBUG] compositor.render: frame=380 composite=1 rects=1 area=124032 commit=content render_us=342 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178318752208 present_us=178318761615 latency_us=9407 submit_us=178318758779 fence_us=178318759629 output=0
+[DEBUG] compositor.wm: geometry id=2 x=1433 y=766 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=2 kind=toplevel id=2 cause=move nodes=2*@1433,766,400x300
+[DEBUG] compositor.render: gpu frame=380 composite_us=331 encode_us=435 output=0
+[DEBUG] compositor.render: frame=381 composite=1 rects=1 area=125050 commit=content render_us=375 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178318772322 present_us=178318778288 latency_us=5966 submit_us=178318775372 fence_us=178318776227 output=0
+[DEBUG] compositor.wm: geometry id=2 x=1435 y=768 w=400 h=300 cause=move serial=0
+[DEBUG] compositor.scene: tree root=2 kind=toplevel id=2 cause=move nodes=2*@1435,768,400x300
+[DEBUG] compositor.render: gpu frame=381 composite_us=331 encode_us=442 output=0
+[DEBUG] compositor.render: frame=382 composite=1 rects=1 area=123728 commit=content render_us=373 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178318782218 present_us=178318794962 latency_us=12744 submit_us=178318792192 fence_us=178318793049 output=0
+[DEBUG] compositor.wm: grab end id=2 mode=move reason=destroyed x=1435 y=768 w=400 h=300
+[DEBUG] compositor.scene: tree root=2 kind=toplevel id=2 cause=unmap nodes=-
+[INFO] compositor.wm: unmap id=2 reason=destroyed
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=1
+[DEBUG] compositor.liveness: ping client=1 serial=139 reason=activate
+[DEBUG] compositor.wm: focus keyboard id=1
+[DEBUG] compositor.liveness: pong client=1 serial=139 rtt_ms=0
+[DEBUG] compositor.wm: configure id=1 serial=140 w=120 h=90 states=activated edges=0 watchdog=0
+[DEBUG] compositor.cursor: cursor shape=1 source=default hardware=1
+[DEBUG] compositor.wm: ack id=1 serial=140
+[DEBUG] compositor.render: gpu frame=382 composite_us=329 encode_us=435 output=0
+[DEBUG] compositor.render: gpu frame=383 composite_us=170 encode_us=429 output=0
+[DEBUG] compositor.render: frame=383 composite=1 rects=1 area=121404 commit=content render_us=163 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178318802126 present_us=178318811633 latency_us=9507 submit_us=178318808266 fence_us=178318808960 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178318822144 present_us=178318828302 latency_us=6158 submit_us=178318824637 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178318832305 present_us=178318844973 latency_us=12668 submit_us=178318841574 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178318852335 present_us=178318861646 latency_us=9311 submit_us=178318860366 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178318872327 present_us=178318878322 latency_us=5995 submit_us=178318876083 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178318882321 present_us=178318894994 latency_us=12673 submit_us=178318891546 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178318902333 present_us=178318911659 latency_us=9326 submit_us=178318908363 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178318922330 present_us=178318928334 latency_us=6004 submit_us=178318924985 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178318932206 present_us=178318945008 latency_us=12802 submit_us=178318941702 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178318942198 present_us=178318961683 latency_us=19485 submit_us=178318944784 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178318972319 present_us=178318978349 latency_us=6030 submit_us=178318976185 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178318982331 present_us=178318995023 latency_us=12692 submit_us=178318991845 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178318992214 present_us=178319011697 latency_us=19483 submit_us=178318994853 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319022227 present_us=178319028362 latency_us=6135 submit_us=178319026058 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319032282 present_us=178319045037 latency_us=12755 submit_us=178319041861 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319042218 present_us=178319061710 latency_us=19492 submit_us=178319044786 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319072324 present_us=178319078380 latency_us=6056 submit_us=178319076178 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319092317 present_us=178319095058 latency_us=2741 submit_us=178319092821 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319102230 present_us=178319111724 latency_us=9494 submit_us=178319109646 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319122318 present_us=178319128402 latency_us=6084 submit_us=178319126270 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319142318 present_us=178319145069 latency_us=2751 submit_us=178319142856 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319152321 present_us=178319161740 latency_us=9419 submit_us=178319159656 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319172327 present_us=178319178410 latency_us=6083 submit_us=178319176286 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319192319 present_us=178319195086 latency_us=2767 submit_us=178319192859 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319202323 present_us=178319211758 latency_us=9435 submit_us=178319209673 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319222329 present_us=178319228428 latency_us=6099 submit_us=178319226339 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319242318 present_us=178319245103 latency_us=2785 submit_us=178319242889 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319252322 present_us=178319261774 latency_us=9452 submit_us=178319259687 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319272320 present_us=178319278450 latency_us=6130 submit_us=178319276308 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319292316 present_us=178319295123 latency_us=2807 submit_us=178319292903 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319302320 present_us=178319311788 latency_us=9468 submit_us=178319309605 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319322322 present_us=178319328467 latency_us=6145 submit_us=178319326337 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319342317 present_us=178319345139 latency_us=2822 submit_us=178319342933 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319352319 present_us=178319361809 latency_us=9490 submit_us=178319359729 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319372320 present_us=178319378476 latency_us=6156 submit_us=178319376394 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319392313 present_us=178319395151 latency_us=2838 submit_us=178319392955 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319402320 present_us=178319411825 latency_us=9505 submit_us=178319409741 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319422320 present_us=178319428492 latency_us=6172 submit_us=178319426365 fence_us=0 output=0
+[DEBUG] compositor.render: frame=383 composite=0 rects=0 area=0 commit=cursor render_us=163 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178319442314 present_us=178319445166 latency_us=2852 submit_us=178319442956 fence_us=0 output=0
+[DEBUG] compositor.wm: configure id=3 serial=143 w=0 h=0 states=activated edges=0 watchdog=0
+[DEBUG] compositor.wm: ack id=3 serial=143
+[DEBUG] compositor.surface: surface geometry surface=3 buffer=400x300 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=400x300
+[DEBUG] compositor.output: output enter surface=3 output=0 client=3 resources=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=map nodes=3*@1400,750,400x300
+[INFO] compositor.wm: map id=3 app_id=lumen-square x=1400 y=750 w=400 h=300
+[DEBUG] compositor.wm: geometry id=3 x=1400 y=750 w=400 h=300 cause=map serial=0
+[DEBUG] compositor.selection: selection offer kind=clipboard client=3 offer=0 mimes=0 cause=focus
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=3
+[DEBUG] compositor.liveness: ping client=3 serial=145 reason=activate
+[DEBUG] compositor.wm: focus keyboard id=3
+[DEBUG] compositor.liveness: pong client=3 serial=145 rtt_ms=0
+[DEBUG] compositor.wm: configure id=1 serial=146 w=120 h=90 states=- edges=0 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=146
+[DEBUG] compositor.render: frame=431 composite=1 rects=1 area=138330 commit=content render_us=473 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=431 composite_us=180 encode_us=215 output=0
+[DEBUG] compositor.wm: focus pointer id=3 sx=200.0 sy=150.0
+[DEBUG] compositor.render: frame=431 composite=0 rects=0 area=0 commit=cursor render_us=473 output=0 draws=0
+[DEBUG] compositor.dnd: toplevel-drag attach toplevel=3 x=200 y=150 dragging=0
+[DEBUG] compositor.dnd: dnd start client=3 source=19 origin=3 icon=0 button=272 actions=1 mimes=1
+[DEBUG] compositor.wm: focus pointer none
+[DEBUG] compositor.dnd: dnd focus surface=3 client=3 sx=200.0 sy=150.0 offer=4278190080
+[DEBUG] compositor.wm: toplevel-drag attach id=3 offset=200,150 x=1400 y=750
+[DEBUG] compositor.cursor: cursor shape=14 source=override hardware=1
+[DEBUG] compositor.render: frame=431 composite=0 rects=0 area=0 commit=cursor render_us=473 output=0 draws=0
+[DEBUG] compositor.dnd: dnd focus none
+[DEBUG] compositor.wm: geometry id=3 x=1408 y=755 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1408,755,400x300
+[DEBUG] compositor.render: frame=438 composite=1 rects=1 area=124440 commit=content render_us=181 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178320622086 present_us=178320628880 latency_us=6794 submit_us=178320626231 fence_us=178320626676 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1416 y=761 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1416,761,400x300
+[DEBUG] compositor.render: gpu frame=438 composite_us=175 encode_us=220 output=0
+[DEBUG] compositor.render: frame=439 composite=1 rects=1 area=129376 commit=content render_us=143 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178320642056 present_us=178320645553 latency_us=3497 submit_us=178320642483 fence_us=178320643386 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1420 y=763 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1420,763,400x300
+[DEBUG] compositor.render: gpu frame=439 composite_us=341 encode_us=462 output=0
+[DEBUG] compositor.render: frame=440 composite=1 rects=1 area=126896 commit=content render_us=339 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178320652140 present_us=178320662226 latency_us=10086 submit_us=178320659658 fence_us=178320660518 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1428 y=769 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1428,769,400x300
+[DEBUG] compositor.render: gpu frame=440 composite_us=330 encode_us=448 output=0
+[DEBUG] compositor.render: frame=441 composite=1 rects=1 area=126896 commit=content render_us=368 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178320672141 present_us=178320678894 latency_us=6753 submit_us=178320676189 fence_us=178320677056 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1436 y=774 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1436,774,400x300
+[DEBUG] compositor.render: gpu frame=441 composite_us=332 encode_us=448 output=0
+[DEBUG] compositor.render: frame=442 composite=1 rects=1 area=129376 commit=content render_us=328 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178320692135 present_us=178320695567 latency_us=3432 submit_us=178320693604 fence_us=178320694476 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1440 y=777 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1440,777,400x300
+[DEBUG] compositor.render: gpu frame=442 composite_us=331 encode_us=455 output=0
+[DEBUG] compositor.render: frame=443 composite=1 rects=1 area=126896 commit=content render_us=367 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178320702140 present_us=178320712237 latency_us=10097 submit_us=178320710352 fence_us=178320711214 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1448 y=782 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1448,782,400x300
+[DEBUG] compositor.render: gpu frame=443 composite_us=330 encode_us=447 output=0
+[DEBUG] compositor.render: frame=444 composite=1 rects=1 area=126896 commit=content render_us=332 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178320722135 present_us=178320728909 latency_us=6774 submit_us=178320726959 fence_us=178320727819 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1456 y=787 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1456,787,400x300
+[DEBUG] compositor.render: gpu frame=444 composite_us=331 encode_us=445 output=0
+[DEBUG] compositor.render: frame=445 composite=1 rects=1 area=128960 commit=content render_us=329 output=0 draws=2
+[DEBUG] compositor.latency: present kind=content input_us=178320742063 present_us=178320745582 latency_us=3519 submit_us=178320743508 fence_us=178320744381 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1460 y=790 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1460,790,400x300
+[DEBUG] compositor.render: gpu frame=445 composite_us=330 encode_us=455 output=0
+[DEBUG] compositor.render: frame=446 composite=1 rects=1 area=126896 commit=content render_us=359 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178320752146 present_us=178320762254 latency_us=10108 submit_us=178320760357 fence_us=178320761218 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1468 y=795 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1468,795,400x300
+[DEBUG] compositor.render: gpu frame=446 composite_us=332 encode_us=445 output=0
+[DEBUG] compositor.render: frame=447 composite=1 rects=1 area=126896 commit=content render_us=331 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178320772116 present_us=178320778926 latency_us=6810 submit_us=178320776971 fence_us=178320777838 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1476 y=801 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1476,801,400x300
+[DEBUG] compositor.render: gpu frame=447 composite_us=335 encode_us=447 output=0
+[DEBUG] compositor.render: frame=448 composite=1 rects=1 area=129376 commit=content render_us=324 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178320792135 present_us=178320795598 latency_us=3463 submit_us=178320793534 fence_us=178320794406 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1480 y=803 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1480,803,400x300
+[DEBUG] compositor.render: gpu frame=448 composite_us=333 encode_us=454 output=0
+[DEBUG] compositor.render: frame=449 composite=1 rects=1 area=126896 commit=content render_us=334 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178320802138 present_us=178320812269 latency_us=10131 submit_us=178320810380 fence_us=178320811241 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1488 y=809 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1488,809,400x300
+[DEBUG] compositor.render: gpu frame=449 composite_us=330 encode_us=448 output=0
+[DEBUG] compositor.render: frame=450 composite=1 rects=1 area=126896 commit=content render_us=328 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178320822141 present_us=178320828941 latency_us=6800 submit_us=178320826988 fence_us=178320827853 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1496 y=814 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1496,814,400x300
+[DEBUG] compositor.render: gpu frame=450 composite_us=334 encode_us=447 output=0
+[DEBUG] compositor.render: frame=451 composite=1 rects=1 area=129376 commit=content render_us=325 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178320842133 present_us=178320845615 latency_us=3482 submit_us=178320843572 fence_us=178320844443 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1500 y=817 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1500,817,400x300
+[DEBUG] compositor.render: gpu frame=451 composite_us=329 encode_us=454 output=0
+[DEBUG] compositor.render: frame=452 composite=1 rects=1 area=126896 commit=content render_us=328 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178320852148 present_us=178320862286 latency_us=10138 submit_us=178320860413 fence_us=178320861273 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1508 y=822 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1508,822,400x300
+[DEBUG] compositor.render: gpu frame=452 composite_us=330 encode_us=447 output=0
+[DEBUG] compositor.render: frame=453 composite=1 rects=1 area=126896 commit=content render_us=390 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178320872138 present_us=178320878958 latency_us=6820 submit_us=178320877063 fence_us=178320877868 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1516 y=827 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1516,827,400x300
+[DEBUG] compositor.render: gpu frame=453 composite_us=334 encode_us=445 output=0
+[DEBUG] compositor.render: frame=454 composite=1 rects=1 area=128960 commit=content render_us=324 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178320892137 present_us=178320895632 latency_us=3495 submit_us=178320893559 fence_us=178320894434 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1520 y=830 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1520,830,400x300
+[DEBUG] compositor.render: gpu frame=454 composite_us=333 encode_us=455 output=0
+[DEBUG] compositor.render: frame=455 composite=1 rects=1 area=126896 commit=content render_us=333 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178320902134 present_us=178320912302 latency_us=10168 submit_us=178320910405 fence_us=178320911262 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1528 y=835 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1528,835,400x300
+[DEBUG] compositor.render: gpu frame=455 composite_us=328 encode_us=445 output=0
+[DEBUG] compositor.render: frame=456 composite=1 rects=1 area=126896 commit=content render_us=374 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178320922139 present_us=178320928973 latency_us=6834 submit_us=178320927063 fence_us=178320927884 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1536 y=841 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1536,841,400x300
+[DEBUG] compositor.render: gpu frame=456 composite_us=333 encode_us=448 output=0
+[DEBUG] compositor.render: frame=457 composite=1 rects=1 area=129376 commit=content render_us=329 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178320942032 present_us=178320945648 latency_us=3616 submit_us=178320943649 fence_us=178320944521 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1540 y=843 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1540,843,400x300
+[DEBUG] compositor.render: gpu frame=457 composite_us=333 encode_us=455 output=0
+[DEBUG] compositor.render: frame=458 composite=1 rects=1 area=126896 commit=content render_us=333 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178320952139 present_us=178320962324 latency_us=10185 submit_us=178320960427 fence_us=178320961256 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1548 y=849 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1548,849,400x300
+[DEBUG] compositor.render: gpu frame=458 composite_us=328 encode_us=447 output=0
+[DEBUG] compositor.render: frame=459 composite=1 rects=1 area=126896 commit=content render_us=329 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178320972023 present_us=178320978990 latency_us=6967 submit_us=178320976837 fence_us=178320977703 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1556 y=854 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1556,854,400x300
+[DEBUG] compositor.render: gpu frame=459 composite_us=334 encode_us=448 output=0
+[DEBUG] compositor.render: frame=460 composite=1 rects=1 area=129376 commit=content render_us=325 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178320992137 present_us=178320995666 latency_us=3529 submit_us=178320993628 fence_us=178320994502 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1560 y=857 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1560,857,400x300
+[DEBUG] compositor.render: gpu frame=460 composite_us=332 encode_us=455 output=0
+[DEBUG] compositor.render: frame=461 composite=1 rects=1 area=126896 commit=content render_us=333 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178321002139 present_us=178321012334 latency_us=10195 submit_us=178321010441 fence_us=178321011303 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1568 y=862 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1568,862,400x300
+[DEBUG] compositor.render: gpu frame=461 composite_us=331 encode_us=448 output=0
+[DEBUG] compositor.render: frame=462 composite=1 rects=1 area=126896 commit=content render_us=376 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178321022141 present_us=178321029006 latency_us=6865 submit_us=178321027105 fence_us=178321027921 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1576 y=867 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1576,867,400x300
+[DEBUG] compositor.render: gpu frame=462 composite_us=334 encode_us=445 output=0
+[DEBUG] compositor.render: frame=463 composite=1 rects=1 area=128960 commit=content render_us=330 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178321042136 present_us=178321045682 latency_us=3546 submit_us=178321043646 fence_us=178321044516 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1580 y=870 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1580,870,400x300
+[DEBUG] compositor.render: gpu frame=463 composite_us=333 encode_us=455 output=0
+[DEBUG] compositor.render: frame=464 composite=1 rects=1 area=126896 commit=content render_us=333 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178321052148 present_us=178321062350 latency_us=10202 submit_us=178321060474 fence_us=178321061332 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1588 y=875 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1588,875,400x300
+[DEBUG] compositor.render: gpu frame=464 composite_us=330 encode_us=445 output=0
+[DEBUG] compositor.render: frame=465 composite=1 rects=1 area=126896 commit=content render_us=363 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178321072138 present_us=178321079021 latency_us=6883 submit_us=178321077135 fence_us=178321078001 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1596 y=881 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1596,881,400x300
+[DEBUG] compositor.render: gpu frame=465 composite_us=334 encode_us=447 output=0
+[DEBUG] compositor.render: frame=466 composite=1 rects=1 area=129376 commit=content render_us=329 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178321092139 present_us=178321095699 latency_us=3560 submit_us=178321093763 fence_us=178321094635 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1600 y=883 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1600,883,400x300
+[DEBUG] compositor.render: gpu frame=466 composite_us=333 encode_us=454 output=0
+[DEBUG] compositor.render: frame=467 composite=1 rects=1 area=126896 commit=content render_us=329 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178321102138 present_us=178321112367 latency_us=10229 submit_us=178321110470 fence_us=178321111336 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1608 y=889 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1608,889,400x300
+[DEBUG] compositor.render: gpu frame=467 composite_us=334 encode_us=448 output=0
+[DEBUG] compositor.render: frame=468 composite=1 rects=1 area=126896 commit=content render_us=361 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178321122148 present_us=178321129038 latency_us=6890 submit_us=178321127159 fence_us=178321128027 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1616 y=894 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1616,894,400x300
+[DEBUG] compositor.render: gpu frame=468 composite_us=335 encode_us=447 output=0
+[DEBUG] compositor.render: frame=469 composite=1 rects=1 area=129376 commit=content render_us=330 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178321142146 present_us=178321145714 latency_us=3568 submit_us=178321143733 fence_us=178321144605 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1620 y=897 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1620,897,400x300
+[DEBUG] compositor.render: gpu frame=469 composite_us=331 encode_us=454 output=0
+[DEBUG] compositor.render: frame=470 composite=1 rects=1 area=126896 commit=content render_us=330 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178321152139 present_us=178321162380 latency_us=10241 submit_us=178321160481 fence_us=178321161342 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1628 y=902 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1628,902,400x300
+[DEBUG] compositor.render: gpu frame=470 composite_us=330 encode_us=448 output=0
+[DEBUG] compositor.render: frame=471 composite=1 rects=1 area=126896 commit=content render_us=363 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178321172143 present_us=178321179057 latency_us=6914 submit_us=178321177187 fence_us=178321178055 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1636 y=907 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1636,907,400x300
+[DEBUG] compositor.render: gpu frame=471 composite_us=333 encode_us=445 output=0
+[DEBUG] compositor.render: frame=472 composite=1 rects=1 area=128960 commit=content render_us=330 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178321192113 present_us=178321195730 latency_us=3617 submit_us=178321193729 fence_us=178321194603 output=0
+[DEBUG] compositor.wm: geometry id=3 x=1640 y=910 w=400 h=300 cause=toplevel-drag serial=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=move nodes=3*@1640,910,400x300
+[DEBUG] compositor.render: gpu frame=472 composite_us=335 encode_us=454 output=0
+[DEBUG] compositor.render: frame=473 composite=1 rects=1 area=126896 commit=content render_us=330 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=178321202142 present_us=178321212398 latency_us=10256 submit_us=178321210484 fence_us=178321211341 output=0
+[DEBUG] compositor.render: gpu frame=473 composite_us=329 encode_us=445 output=0
+[DEBUG] compositor.dnd: dnd cancelled source=19 cause=no_target
+[DEBUG] compositor.wm: toplevel-drag detach id=3
+[DEBUG] compositor.dnd: dnd end reason=no_target
+[DEBUG] compositor.wm: focus pointer id=3 sx=200.0 sy=150.0
+[DEBUG] compositor.cursor: cursor shape=1 source=client-shape hardware=1
+[DEBUG] compositor.render: frame=473 composite=0 rects=0 area=0 commit=cursor render_us=330 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=178321322606 present_us=178321329107 latency_us=6501 submit_us=178321326718 fence_us=0 output=0
+[DEBUG] compositor.scene: tree root=1 kind=toplevel id=1 cause=unmap nodes=-
+[INFO] compositor.wm: unmap id=1 reason=destroyed
+[DEBUG] compositor.wm: focus pointer none
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=3 cause=unmap nodes=-
+[INFO] compositor.wm: unmap id=3 reason=destroyed
+[DEBUG] compositor.wm: focus keyboard id=0
+[DEBUG] compositor.latency: latency summary n=330 p50_us=9287 p95_us=19927 max_us=36602

@@ -1,0 +1,4 @@
+focus parent
+focus none
+focus dialog
+dialog mapped modal=1

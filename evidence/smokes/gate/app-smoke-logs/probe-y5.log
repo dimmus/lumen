@@ -1,0 +1,3 @@
+toplevel identifier=c186f9e21e82a38a09d491d24cd54dbb app_id=org.freedesktop.weston.simple-shm title=simple-shm
+toplevel identifier=c1fec4bdc94f5228d21eb7122acc4781 app_id=lumen-probe title=lumen-probe-solid
+capture no source
