@@ -1,6 +1,6 @@
 ti created version=2
 clock_id 1
-toplevel configure serial=1984 w=500 h=300
+toplevel configure serial=1990 w=500 h=300
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
@@ -17,29 +17,28 @@ key code=48 state=1
 key code=48 state=0
 key code=33 state=1
 key code=33 state=0
-pointer enter surface=toplevel serial=2009
+pointer enter surface=toplevel serial=2015
 keyboard leave
 ti leave
-toplevel configure serial=2016 w=500 h=300
+toplevel configure serial=2022 w=500 h=300
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
 ti enter surface=toplevel
 ti enable commits=3
-toplevel configure serial=2022 w=500 h=300
+toplevel configure serial=2028 w=500 h=300
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
 key code=32 state=1
 key code=32 state=0
 pointer leave
 keyboard leave
 ti leave
-toplevel configure serial=2032 w=500 h=300
-toplevel configure serial=2036 w=500 h=300
+toplevel configure serial=2041 w=500 h=300
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
 ti enter surface=toplevel
 ti enable commits=4
-pointer enter surface=toplevel serial=2044
-toplevel configure serial=2045 w=500 h=300
+pointer enter surface=toplevel serial=2049
+toplevel configure serial=2050 w=500 h=300
 keyboard modifiers depressed=0 latched=0 locked=0 group=0

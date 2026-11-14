@@ -1,4 +1,11 @@
-== postcheck 2026-11-14T22:27:14+0500 ==
-0.26 0.28 0.21 1/341 2090181
+== postcheck 2026-11-15T01:42:03+0500 ==
+0.31 0.33 0.35 1/336 2259423
 ok: no lumen-compositor
-active session: 1
+ok: no smoke running
+1766725 python3 scripts/uinput-mouse.py --output 3200x1800
+SESSION  UID USER   SEAT  LEADER  CLASS   TTY  IDLE SINCE
+      1 1000 dimmus seat0 489     user    tty1 yes  11h ago
+      2 1000 dimmus -     544     manager -    no   -
+     24 1000 dimmus -     2068800 user    -    no   -
+
+3 sessions listed.

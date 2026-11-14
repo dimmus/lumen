@@ -1,11 +1,11 @@
 clock_id 1
-toplevel configure serial=879 w=400 h=300
+toplevel configure serial=885 w=400 h=300
 selection offer none
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=toplevel serial=883
-press surface=toplevel button=272 serial=884
-selection set serial=884
+pointer enter surface=toplevel serial=889
+press surface=toplevel button=272 serial=890
+selection set serial=890
 wl_data_device#3: error 1: wl_data_source@30 has already been used
 protocol-error interface=wl_data_device code=1
