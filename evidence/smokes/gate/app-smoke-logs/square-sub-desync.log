@@ -1,106 +1,103 @@
-configure serial=93 size=0x0 states=activated
+configure serial=95 size=0x0 states=activated
 sub commit size=400x32
 commit size=400x300
 pointer enter x=397.0 y=297.0
 cursor shape=se_resize
 press button=272 x=397.0 y=297.0 -> resize edges=10
 pointer leave
-configure serial=98 size=400x300 states=resizing,activated
+configure serial=100 size=400x300 states=resizing,activated
 commit size=400x300
-configure serial=99 size=403x302 states=resizing,activated
+configure serial=101 size=403x302 states=resizing,activated
 sub commit size=403x32
 commit size=403x302
-configure serial=100 size=409x306 states=resizing,activated
-sub commit size=409x32
-commit size=409x306
-configure serial=101 size=412x308 states=resizing,activated
+configure serial=102 size=406x304 states=resizing,activated
+sub commit size=406x32
+commit size=406x304
+configure serial=103 size=412x308 states=resizing,activated
 sub commit size=412x32
 commit size=412x308
-configure serial=102 size=418x312 states=resizing,activated
+configure serial=104 size=418x312 states=resizing,activated
 sub commit size=418x32
 commit size=418x312
-configure serial=103 size=421x314 states=resizing,activated
+configure serial=105 size=421x314 states=resizing,activated
 sub commit size=421x32
 commit size=421x314
-configure serial=104 size=427x318 states=resizing,activated
+configure serial=106 size=427x318 states=resizing,activated
 sub commit size=427x32
 commit size=427x318
-configure serial=105 size=433x322 states=resizing,activated
+configure serial=107 size=433x322 states=resizing,activated
 sub commit size=433x32
 commit size=433x322
-configure serial=106 size=436x324 states=resizing,activated
+configure serial=108 size=436x324 states=resizing,activated
 sub commit size=436x32
 commit size=436x324
-configure serial=107 size=442x328 states=resizing,activated
+configure serial=109 size=442x328 states=resizing,activated
 sub commit size=442x32
 commit size=442x328
-configure serial=108 size=445x330 states=resizing,activated
-sub commit size=445x32
-commit size=445x330
-configure serial=109 size=451x334 states=resizing,activated
-sub commit size=451x32
-commit size=451x334
-configure serial=110 size=454x336 states=resizing,activated
+configure serial=110 size=448x332 states=resizing,activated
+sub commit size=448x32
+commit size=448x332
+configure serial=111 size=454x336 states=resizing,activated
 sub commit size=454x32
 commit size=454x336
-configure serial=111 size=460x340 states=resizing,activated
-sub commit size=460x32
-commit size=460x340
-configure serial=112 size=466x344 states=resizing,activated
-sub commit size=466x32
-commit size=466x344
-configure serial=113 size=469x346 states=resizing,activated
+configure serial=112 size=457x338 states=resizing,activated
+sub commit size=457x32
+commit size=457x338
+configure serial=113 size=463x342 states=resizing,activated
+sub commit size=463x32
+commit size=463x342
+configure serial=114 size=469x346 states=resizing,activated
 sub commit size=469x32
 commit size=469x346
-configure serial=114 size=475x350 states=resizing,activated
-sub commit size=475x32
-commit size=475x350
-configure serial=115 size=481x354 states=resizing,activated
-sub commit size=481x32
-commit size=481x354
-configure serial=116 size=484x356 states=resizing,activated
+configure serial=115 size=472x348 states=resizing,activated
+sub commit size=472x32
+commit size=472x348
+configure serial=116 size=478x352 states=resizing,activated
+sub commit size=478x32
+commit size=478x352
+configure serial=117 size=484x356 states=resizing,activated
 sub commit size=484x32
 commit size=484x356
-configure serial=117 size=490x360 states=resizing,activated
-sub commit size=490x32
-commit size=490x360
-configure serial=118 size=496x364 states=resizing,activated
+configure serial=118 size=487x358 states=resizing,activated
+sub commit size=487x32
+commit size=487x358
+configure serial=119 size=496x364 states=resizing,activated
 sub commit size=496x32
 commit size=496x364
-configure serial=119 size=502x368 states=resizing,activated
-sub commit size=502x32
-commit size=502x368
-configure serial=120 size=508x372 states=resizing,activated
-sub commit size=508x32
-commit size=508x372
-configure serial=121 size=511x374 states=resizing,activated
+configure serial=120 size=499x366 states=resizing,activated
+sub commit size=499x32
+commit size=499x366
+configure serial=121 size=505x370 states=resizing,activated
+sub commit size=505x32
+commit size=505x370
+configure serial=122 size=511x374 states=resizing,activated
 sub commit size=511x32
 commit size=511x374
-configure serial=122 size=517x378 states=resizing,activated
-sub commit size=517x32
-commit size=517x378
-configure serial=123 size=523x382 states=resizing,activated
-sub commit size=523x32
-commit size=523x382
-configure serial=124 size=526x384 states=resizing,activated
+configure serial=123 size=514x376 states=resizing,activated
+sub commit size=514x32
+commit size=514x376
+configure serial=124 size=520x380 states=resizing,activated
+sub commit size=520x32
+commit size=520x380
+configure serial=125 size=526x384 states=resizing,activated
 sub commit size=526x32
 commit size=526x384
-configure serial=125 size=532x388 states=resizing,activated
-sub commit size=532x32
-commit size=532x388
-configure serial=126 size=538x392 states=resizing,activated
-sub commit size=538x32
-commit size=538x392
-configure serial=127 size=541x394 states=resizing,activated
+configure serial=126 size=529x386 states=resizing,activated
+sub commit size=529x32
+commit size=529x386
+configure serial=127 size=535x390 states=resizing,activated
+sub commit size=535x32
+commit size=535x390
+configure serial=128 size=541x394 states=resizing,activated
 sub commit size=541x32
 commit size=541x394
-configure serial=128 size=547x398 states=resizing,activated
-sub commit size=547x32
-commit size=547x398
-configure serial=129 size=550x400 states=resizing,activated
+configure serial=129 size=544x396 states=resizing,activated
+sub commit size=544x32
+commit size=544x396
+configure serial=130 size=550x400 states=resizing,activated
 sub commit size=550x32
 commit size=550x400
 pointer enter x=547.0 y=397.0
 cursor shape=se_resize
-configure serial=131 size=550x400 states=activated
+configure serial=132 size=550x400 states=activated
 commit size=550x400

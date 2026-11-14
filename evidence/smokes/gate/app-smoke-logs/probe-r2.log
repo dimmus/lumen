@@ -24,6 +24,9 @@ modifiers depressed=0 latched=0 locked=0 group=0
 repeat rate=30 delay=600
 enter
 axis vertical 30.00 source=0 discrete=2
+relative 15.00,0.00 unaccel 10.00,0.00
+relative 15.00,0.00 unaccel 10.00,0.00
+relative 15.00,0.00 unaccel 10.00,0.00
 repeat rate=25 delay=600
 keymap size=35758 layouts=1 names=English (US)
 modifiers depressed=0 latched=0 locked=0 group=0

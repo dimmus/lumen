@@ -1,8 +1,8 @@
 wl_output bind version=4
-lock requested at=179305.536
+lock requested at=191163.115
 clock_id 1
 wl_output name=eDP-1 mode=3200x1800 refresh=59982 scale=1 done=1
 wl_output name=eDP-1 mode=3200x1800 refresh=59982 scale=1 done=2
 xdg_output position=0,0 size=3200x1800 name=eDP-1 description=Sharp Corporation 0x141C (eDP-1)
-lock locked at=179306.552 after=1.016
-lock unlocked at=179308.057 (--unlock-after)
+lock locked at=191164.141 after=1.026
+lock unlocked at=191165.645 (--unlock-after)

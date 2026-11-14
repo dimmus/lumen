@@ -1,13 +1,23 @@
 focus in
 constraints mapped 480x320
 constraint requested confine persistent
-enter 240.00,176.00
+enter 244.39,176.00
 motion 100.00,100.00
 confined
-relative 300.00,200.00 unaccel 300.00,200.00 t=179412363224
+relative 300.00,200.00 unaccel 300.00,200.00 t=191269922078
 motion 240.00,160.00
-relative -1755.00,-1035.00 unaccel -1755.00,-1035.00 t=179413192268
+relative 28.00,0.00 unaccel 30.00,0.00 t=191270323036
+motion 240.00,160.00
+relative 53.00,0.00 unaccel 30.00,0.00 t=191270331093
+motion 240.00,160.00
+relative 60.00,0.00 unaccel 30.00,0.00 t=191270339066
+motion 240.00,160.00
+relative 60.00,0.00 unaccel 30.00,0.00 t=191270347082
+motion 240.00,160.00
+relative 60.00,0.00 unaccel 30.00,0.00 t=191270355066
+motion 240.00,160.00
+relative -1755.00,-1035.00 unaccel -1755.00,-1035.00 t=191270755080
 motion 40.00,40.00
 unconfined
-relative 1.00,1.00 unaccel 1.00,1.00 t=179414200240
+relative 1.00,1.00 unaccel 1.00,1.00 t=191271781081
 leave
