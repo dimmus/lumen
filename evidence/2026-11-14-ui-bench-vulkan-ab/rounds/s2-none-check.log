@@ -1,0 +1,31 @@
+lumen-ui-bench  backend=none  frames=36000  warmup=120  period-us=1000  scale=1.00  pin=3  git=ab-none-check  preset=test
+host: 7.2.15-arch1-1 x86_64, 4 cpus, Intel(R) Core(TM) i7-5500U CPU @ 2.40GHz
+S2: theme one-dark.lxtheme, icons Lucide (librsvg)
+
+S2  shell panel on components  (301 nodes, 1920x1080, 36000 frames after 120 warm-up)
+  stage                 samples     p50 us     p95 us     p99 us     max us
+  update                  36000      0.059      0.132      0.379     11.972
+  tick_idle               35400      0.167      0.217      0.519     13.443
+  tick                      600     25.493     64.128     70.492     74.137
+  reconcile                 600      3.447     11.368     13.258     13.945
+  layout                    600     17.362     42.437     45.965     48.294
+  emit                      600      3.775      9.007     14.689     22.967
+  order                     600      0.429      0.852      1.036      1.767
+  encode                    600      0.257      0.698      1.068      1.527
+  emit_order_encode         600      4.433     10.654     16.109     23.975
+  frame                     600     26.313     66.521     72.581     76.234
+  layout_emit_order_encode      600     21.965     52.705     57.365     61.089
+  update_frame              600     26.681     68.075     73.829     77.512
+  update_idle             35400      0.227      0.304      0.719     13.756
+  counters   frames_produced=600 frames_idle=35400 frames_described=0 primitives=10 (built 141) surfaces=0 refs=10 batches=2 instance_bytes=672 damage_rects=1 damage_px=1357 (0.07%) overflow_drops=0 raster_px=0 draw_calls=0 gpu_disjoint=0
+  layout     per produced frame: measures max 9 (9.0 avg), measure hits max 2, arranges max 5 (5.0 avg); nodes emitted 7; damage 1-1 rect(s), max 1357 px (0.065% of the surface)
+  memory     allocations=0 (0.000/frame, 0 B)  mallinfo2.uordblks delta=0 B  RssAnon=12164 kB  steady: page faults 241 minor 0 major, 0 preemptions
+  text       document 0 B, 0 lines, 0 glyphs, layout storage 0 KiB; first frame 25034.6 us (layout 18995.9 us, 26 shaping calls, 86 glyphs rasterised, 28152 B uploaded)
+  text       steady: shaping_calls=600 (max 1/frame) rasterized=13 (max 1/frame, 13 frames) upload_bytes=1024 (max 90/frame, 1 rects, 13 frames) sprites=8/frame (max) glyphs=0 lines_drawn=0 sprite_batches=1 per_page=1 pages=1 sprite_draws_per_page=0
+  gates      G2 pass (change frame p50 26.7 p95 68.1 us (<= 150) over 600 frames (>= 600); between p95 0.30 us; damage 1 rect(s), 0.07% of the surface (<= 2%)) G5 pass (0 heap allocations in 36000 steady frames, mallinfo2 delta 0 B)
+
+S2 flex solve cost, 301-node panel tree (sizeof(ui_node) 64 B; 0 allocations; us)
+  dirty         p50        p95        p99   measures       hits   arranges    skipped
+  cold       108.78     111.37     112.25       1170          0        301          0
+  warm         1.66       1.67       1.68          0         10          1         10
+  leaf        11.10      11.15      13.33          5        121          3         37

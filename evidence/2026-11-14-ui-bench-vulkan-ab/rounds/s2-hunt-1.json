@@ -1,0 +1,41 @@
+[
+  {
+    "host": {"kernel": "7.2.15-arch1-1", "cpus": 4, "cpu": "Intel(R) Core(TM) i7-5500U CPU @ 2.40GHz", "arch": "x86_64", "hostname": "iritur"},
+    "driver": "vulkan",
+    "git": "ab-hunt1",
+    "preset": "test",
+    "scenario": "S2",
+    "title": "shell panel on components",
+    "backend": "vulkan",
+    "frames": 36000,
+    "warmup": 120,
+    "period_us": 1000,
+    "scale": 1.000,
+    "view": {"width": 1920, "height": 1080},
+    "stages": {
+      "update": {"p50": 0.063, "p95": 0.764, "p99": 1.248, "max": 344.411, "samples": 36000},
+      "tick_idle": {"p50": 0.175, "p95": 1.610, "p99": 3.167, "max": 163.677, "samples": 35400},
+      "tick": {"p50": 70.340, "p95": 83.171, "p99": 97.893, "max": 113.721, "samples": 600},
+      "describe": {"p50": 0.000, "p95": 0.000, "p99": 0.000, "max": 0.000, "samples": 0},
+      "reconcile": {"p50": 12.155, "p95": 14.063, "p99": 15.965, "max": 21.792, "samples": 600},
+      "layout": {"p50": 44.945, "p95": 56.010, "p99": 64.283, "max": 80.993, "samples": 600},
+      "emit": {"p50": 10.161, "p95": 12.381, "p99": 19.714, "max": 28.334, "samples": 600},
+      "order": {"p50": 0.926, "p95": 1.534, "p99": 2.050, "max": 2.412, "samples": 600},
+      "encode": {"p50": 0.795, "p95": 1.308, "p99": 1.785, "max": 2.066, "samples": 600},
+      "emit_order_encode": {"p50": 12.026, "p95": 14.432, "p99": 20.922, "max": 30.423, "samples": 600},
+      "frame": {"p50": 72.563, "p95": 85.381, "p99": 100.845, "max": 116.810, "samples": 600},
+      "raster": {"p50": 0.000, "p95": 0.000, "p99": 0.000, "max": 0.000, "samples": 0},
+      "submit": {"p50": 116.901, "p95": 136.302, "p99": 167.064, "max": 250.391, "samples": 600},
+      "gpu": {"p50": 84.080, "p95": 85.600, "p99": 89.360, "max": 94.800, "samples": 600},
+      "layout_emit_order_encode": {"p50": 57.289, "p95": 69.387, "p99": 81.107, "max": 96.433, "samples": 600},
+      "update_frame": {"p50": 73.715, "p95": 86.882, "p99": 103.731, "max": 119.523, "samples": 600},
+      "update_idle": {"p50": 0.244, "p95": 2.296, "p99": 4.269, "max": 346.757, "samples": 35400}
+    },
+    "counters": {"frames_produced": 600, "frames_idle": 35400, "frames_described": 0, "nodes": 301, "primitives": 10, "primitives_built": 141, "primitives_total": 6000, "surfaces": 0, "refs": 10, "batches": 2, "instance_bytes": 672, "damage_rects": 1, "damage_px": 1357, "damage_fraction": 0.00065, "overflow_drops": 0, "raster_px": 0, "draw_calls": 2, "gpu_disjoint": 0, "measures_max": 9, "measures_total": 5400, "measure_hits_max": 2, "arranges_max": 5, "arranges_total": 3000, "nodes_emitted": 7, "damage_rects_min": 1},
+    "memory": {"allocations": 0, "allocated_bytes": 0, "allocations_per_steady_frame": 0.000000, "mallinfo2_uordblks_delta": 1072, "rss_anon_kb": 19536, "minor_faults": 205, "major_faults": 0, "involuntary_switches": 0},
+    "gpu": {"device": "Intel(R) HD Graphics 5500 (BDW GT2)", "api": "1.3", "software": false, "timing": "timestamp", "pipeline_cache": true, "pipeline_cache_bytes_loaded": 284920, "pipeline_setup_cold_us": 66.0, "pipeline_setup_again_us": 61.0},
+    "text": {"doc_bytes": 0, "doc_lines": 0, "doc_glyphs": 0, "layout_storage_bytes": 0, "first_frame_us": 25113.2, "first_layout_us": 19084.6, "first_shaping_calls": 26, "first_rasterized": 86, "first_upload_bytes": 28152, "shaping_calls": 600, "shaping_calls_max": 1, "rasterized": 13, "rasterized_max": 1, "raster_frames": 13, "upload_bytes": 1024, "upload_bytes_max": 90, "upload_rects_max": 1, "upload_frames": 13, "sprites_max": 8, "sprites_total": 4800, "glyphs_max": 0, "lines_drawn_max": 0, "sprite_batches_max": 1, "sprite_batches_per_page_max": 1, "pages_max": 1, "sprite_draws_per_page_max": 1},
+    "layout_solve": {"nodes": 301, "node_bytes": 64, "allocations": 0, "cold": {"p50": 109.73, "p95": 112.41, "p99": 118.31, "samples": 3000, "measures": 1170, "hits": 0, "arranges": 301, "skipped": 0}, "warm": {"p50": 1.66, "p95": 1.68, "p99": 1.69, "samples": 3000, "measures": 0, "hits": 10, "arranges": 1, "skipped": 10}, "leaf": {"p50": 11.14, "p95": 11.19, "p99": 13.40, "samples": 3000, "measures": 5, "hits": 121, "arranges": 3, "skipped": 37}},
+    "gates": {"G2": "pass", "G5": "fail"}
+  }
+]
