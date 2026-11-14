@@ -1,9 +1,0 @@
-clock_id 1
-layer configure serial=126 w=300 h=100
-keyboard enter surface=layer
-keyboard keys=[]
-keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=layer serial=131
-layer unmapped
-pointer leave
-keyboard leave

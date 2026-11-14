@@ -1,3 +1,0 @@
-constraints size=3200x1800 shm=1,0 dmabuf= device=0:0
-frame 1 timeout
-capture summary frames=8 ready=0 failed=0 full=0 damage_px_mean=0 stopped=0

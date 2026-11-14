@@ -1,8 +1,0 @@
-configure serial=4 size=0x0 states=activated
-commit size=400x300
-pointer enter x=168.0 y=118.0
-cursor shape=default
-configure serial=13 size=0x0 states=activated
-commit size=400x300
-pointer enter x=168.0 y=118.0
-cursor shape=default
