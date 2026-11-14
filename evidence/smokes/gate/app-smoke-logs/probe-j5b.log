@@ -1,0 +1,4 @@
+activation activate token=1abcfdf2 mapped=0
+clock_id 1
+toplevel activated=1
+toplevel configure serial=1797 w=300 h=200

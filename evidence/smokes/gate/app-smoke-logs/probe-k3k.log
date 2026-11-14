@@ -1,0 +1,9 @@
+clock_id 1
+toplevel configure serial=1881 w=300 h=200
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+toplevel configure serial=1885 w=300 h=200
+toplevel configure serial=1886 w=300 h=200
+key code=48 state=1
+key code=48 state=0

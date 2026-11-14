@@ -1,0 +1,40 @@
+clock_id 1
+toplevel configure serial=1890 w=360 h=240
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+keyboard leave
+toplevel configure serial=1899 w=360 h=240
+keyboard enter surface=toplevel
+keyboard keys=[28]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+pointer enter surface=toplevel serial=1920
+toplevel configure serial=1921 w=360 h=240
+key code=28 state=0
+key code=48 state=1
+key code=48 state=0
+pointer leave
+keyboard leave
+toplevel configure serial=1932 w=360 h=240
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+pointer enter surface=toplevel serial=1943
+toplevel configure serial=1944 w=360 h=240
+pointer leave
+keyboard leave
+toplevel configure serial=1947 w=360 h=240
+toplevel configure serial=1948 w=360 h=240
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+pointer enter surface=toplevel serial=1952
+toplevel configure serial=1953 w=360 h=240
+pointer leave
+keyboard leave
+toplevel configure serial=1960 w=360 h=240
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+pointer enter surface=toplevel serial=1965
+toplevel configure serial=1966 w=360 h=240
