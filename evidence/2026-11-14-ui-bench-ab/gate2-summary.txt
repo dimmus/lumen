@@ -1,0 +1,6 @@
+gate-none exit=0 == 0 failure(s), 0 warning(s)
+gate-cpu exit=0 == 0 failure(s), 9 warning(s)
+gate-gl exit=1 == 3 failure(s), 4 warning(s)
+gate-vulkan exit=1 == 2 failure(s), 2 warning(s)
+gate-client exit=0 == 0 failure(s), 0 warning(s)
+schedutil
