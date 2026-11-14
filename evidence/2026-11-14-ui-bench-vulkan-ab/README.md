@@ -96,3 +96,9 @@ rounds (bounded), re-probing; if the pole is not reached it exits 2 — the run 
 comparable to the baseline, exactly like a quiet-CPU hold that cannot be verified.
 The baselines stay the fast-pole numbers they were recorded as; a slow-mode run is
 never called a regression and never called green.
+
+Three consecutive held `--backend vulkan` gate runs after the change (commit
+b5eac2b, 22:10–22:15): probe settled on the first try each time; S2 frame p50
+36.06 / 40.16 / 35.88 µs against the 36.74 µs baseline — `0 failure(s), 4 warning(s)`
+(the open G5 driver-growth rows), exit 0 each. Full outputs:
+`gate-vulkan-{1,2,3}.out`, result JSONs under `gate-results/`.

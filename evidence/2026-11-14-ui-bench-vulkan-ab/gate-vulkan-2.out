@@ -1,0 +1,155 @@
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+== quiet CPU: PM-QoS latency 10 us held, cpu3 governor schedutil -> performance
+== host warm-up: probe 1 S2 frame p50 35.971 us (settles at <= 42.25)
+== lumen-ui-bench: backend=vulkan warmup=120 pin=3 -> tests/bench/results/iritur-08fd3c-vulkan/20261114-b5eac2b-2.json
+lumen-ui-bench  backend=vulkan  frames=600  warmup=120  period-us=1000  scale=1.00  pin=3  git=b5eac2b  preset=test
+host: 7.2.15-arch1-1 x86_64, 4 cpus, Intel(R) Core(TM) i7-5500U CPU @ 2.40GHz
+vulkan: Intel(R) HD Graphics 5500 (BDW GT2) | api 1.3 | gpu timing timestamps | pipeline setup 90.7 us, again 59.3 us (284920 cache bytes read)
+
+S1  idle window  (15 nodes, 640x480, 600 frames after 120 warm-up)
+  stage                 samples     p50 us     p95 us     p99 us     max us
+  update                    600      0.023      0.024      0.038      0.065
+  tick_idle                 600      0.179      0.204      0.236      2.009
+  update_idle               600      0.202      0.228      0.269      2.058
+  counters   frames_produced=0 frames_idle=600 frames_described=0 primitives=0 (built 86) surfaces=0 refs=0 batches=0 instance_bytes=0 damage_rects=0 damage_px=0 (0.00%) overflow_drops=0 raster_px=0 draw_calls=0 gpu_disjoint=0
+  memory     allocations=0 (0.000/frame, 0 B)  mallinfo2.uordblks delta=0 B  RssAnon=11456 kB  steady: page faults 0 minor 0 major, 0 preemptions
+  gates      G1 pass (0 frames produced, 0 primitives emitted over 600 idle ticks) G5 pass (0 heap allocations in 600 steady frames, mallinfo2 delta 0 B)
+lumen-ui-bench  backend=vulkan  frames=36000  warmup=120  period-us=1000  scale=1.00  pin=3  git=b5eac2b  preset=test
+host: 7.2.15-arch1-1 x86_64, 4 cpus, Intel(R) Core(TM) i7-5500U CPU @ 2.40GHz
+vulkan: Intel(R) HD Graphics 5500 (BDW GT2) | api 1.3 | gpu timing timestamps | pipeline setup 63.3 us, again 56.8 us (284920 cache bytes read)
+S2: theme one-dark.lxtheme, icons Lucide (librsvg)
+
+S2  shell panel on components  (301 nodes, 1920x1080, 36000 frames after 120 warm-up)
+  stage                 samples     p50 us     p95 us     p99 us     max us
+  update                  36000      0.062      0.391      1.008    429.100
+  tick_idle               35400      0.177      0.757      2.824      9.828
+  tick                      600     38.737     75.218     94.772    307.252
+  reconcile                 600      5.647     13.610     16.839     22.375
+  layout                    600     26.293     48.690     62.628    295.700
+  emit                      600      5.456     11.019     21.747     27.810
+  order                     600      0.626      1.207      1.485      2.565
+  encode                    600      0.441      0.981      1.405      1.718
+  emit_order_encode         600      6.581     12.847     23.023     29.643
+  frame                     600     40.158     77.553     97.328    308.687
+  submit                    600     65.705    131.683    171.885    331.502
+  gpu                       600     78.080     85.200     89.360     94.960
+  layout_emit_order_encode      600     32.909     60.959     76.896    303.037
+  update_frame              600     40.701     79.146     99.770    309.091
+  update_idle             35400      0.244      0.997      3.792    432.293
+  counters   frames_produced=600 frames_idle=35400 frames_described=0 primitives=10 (built 141) surfaces=0 refs=10 batches=2 instance_bytes=672 damage_rects=1 damage_px=1357 (0.07%) overflow_drops=0 raster_px=0 draw_calls=2 gpu_disjoint=0
+  layout     per produced frame: measures max 9 (9.0 avg), measure hits max 2, arranges max 5 (5.0 avg); nodes emitted 7; damage 1-1 rect(s), max 1357 px (0.065% of the surface)
+  memory     allocations=0 (0.000/frame, 0 B)  mallinfo2.uordblks delta=1072 B  RssAnon=19536 kB  steady: page faults 201 minor 0 major, 1 preemptions
+  text       document 0 B, 0 lines, 0 glyphs, layout storage 0 KiB; first frame 26449.4 us (layout 20426.2 us, 26 shaping calls, 86 glyphs rasterised, 28152 B uploaded)
+  text       steady: shaping_calls=600 (max 1/frame) rasterized=13 (max 1/frame, 13 frames) upload_bytes=1024 (max 90/frame, 1 rects, 13 frames) sprites=8/frame (max) glyphs=0 lines_drawn=0 sprite_batches=1 per_page=1 pages=1 sprite_draws_per_page=1
+  gates      G2 pass (change frame p50 40.7 p95 79.1 us (<= 150) over 600 frames (>= 600); between p95 1.00 us; damage 1 rect(s), 0.07% of the surface (<= 2%)) G5 FAIL (0 heap allocations in 36000 steady frames, mallinfo2 delta 1072 B)
+
+S2 flex solve cost, 301-node panel tree (sizeof(ui_node) 64 B; 0 allocations; us)
+  dirty         p50        p95        p99   measures       hits   arranges    skipped
+  cold       109.92     112.61     116.98       1170          0        301          0
+  warm         1.66       1.67       1.71          0         10          1         10
+  leaf        11.16      11.19      13.38          5        121          3         37
+lumen-ui-bench  backend=vulkan  frames=1800  warmup=120  period-us=1000  scale=1.00  pin=3  git=b5eac2b  preset=test
+host: 7.2.15-arch1-1 x86_64, 4 cpus, Intel(R) Core(TM) i7-5500U CPU @ 2.40GHz
+vulkan: Intel(R) HD Graphics 5500 (BDW GT2) | api 1.3 | gpu timing timestamps | pipeline setup 77.5 us, again 44.2 us (284920 cache bytes read)
+
+S3  drifting rounded quads  (10651 nodes, 1919x1080, 1800 frames after 120 warm-up)
+  stage                 samples     p50 us     p95 us     p99 us     max us
+  update                   1800    110.177    117.856    120.985    137.049
+  tick                     1800    449.327    466.739    569.541    720.335
+  layout                   1800    101.469    111.411    124.697    178.933
+  emit                     1800    342.995    356.216    442.105    548.138
+  order                    1800     31.351     32.533     41.133     47.596
+  encode                   1800     75.630     85.095     90.370    109.641
+  emit_order_encode        1800    453.507    467.280    549.191    672.120
+  frame                    1800    558.608    576.648    675.238    844.566
+  submit                   1800    140.242    156.791    176.368    209.095
+  gpu                      1800   4608.960   5459.600   5521.120   6043.120
+  layout_emit_order_encode     1800    556.333    574.162    670.706    839.575
+  update_frame             1800    669.723    687.545    772.852    963.600
+  counters   frames_produced=1800 frames_idle=0 frames_described=0 primitives=10001 (built 10001) surfaces=0 refs=10001 batches=1 instance_bytes=800080 damage_rects=0 damage_px=0 (0.00%) overflow_drops=0 raster_px=0 draw_calls=1 gpu_disjoint=0
+  layout     per produced frame: measures max 0 (0.0 avg), measure hits max 0, arranges max 1 (1.0 avg); nodes emitted 10651; damage 0-0 rect(s), max 0 px (0.000% of the surface)
+  memory     allocations=0 (0.000/frame, 0 B)  mallinfo2.uordblks delta=0 B  RssAnon=12924 kB  steady: page faults 14 minor 0 major, 16 preemptions
+  gates      G3 pass (emit+order+encode p95 467.3 us (<= 1000) over 1800 frames, 1 batch(es) (<= 8), 800080 instance bytes (<= 819200)) G5 pass (0 heap allocations in 1800 steady frames, mallinfo2 delta 0 B)
+lumen-ui-bench  backend=vulkan  frames=1800  warmup=120  period-us=1000  scale=1.00  pin=3  git=b5eac2b  preset=test
+host: 7.2.15-arch1-1 x86_64, 4 cpus, Intel(R) Core(TM) i7-5500U CPU @ 2.40GHz
+vulkan: Intel(R) HD Graphics 5500 (BDW GT2) | api 1.3 | gpu timing timestamps | pipeline setup 82.5 us, again 47.7 us (284920 cache bytes read)
+
+S4  scrolling text wall  (2 nodes, 1920x1080, 1800 frames after 120 warm-up)
+  stage                 samples     p50 us     p95 us     p99 us     max us
+  update                   1800      0.476      0.807      1.242      3.611
+  tick                     1800    119.768    130.150    150.457    241.915
+  layout                   1800      0.523      0.701      1.008      4.966
+  emit                     1800    118.161    128.417    148.196    235.378
+  order                    1800     20.212     20.711     26.649     39.139
+  encode                   1800     11.803     13.284     17.757     28.518
+  emit_order_encode        1800    150.301    162.893    181.861    291.658
+  frame                    1800    152.041    164.842    183.659    298.523
+  submit                   1800     56.448     71.924     89.179    203.303
+  gpu                      1800   2961.440   2989.360   3002.320   3496.080
+  layout_emit_order_encode     1800    150.839    163.598    182.400    293.740
+  update_frame             1800    152.537    165.437    184.246    301.826
+  counters   frames_produced=1800 frames_idle=0 frames_described=0 primitives=2014 (built 1918) surfaces=0 refs=2014 batches=2 instance_bytes=128912 damage_rects=0 damage_px=0 (0.00%) overflow_drops=0 raster_px=0 draw_calls=2 gpu_disjoint=0
+  layout     per produced frame: measures max 0 (0.0 avg), measure hits max 0, arranges max 0 (0.0 avg); nodes emitted 2; damage 0-0 rect(s), max 0 px (0.000% of the surface)
+  memory     allocations=0 (0.000/frame, 0 B)  mallinfo2.uordblks delta=1072 B  RssAnon=23704 kB  steady: page faults 31 minor 0 major, 1 preemptions
+  text       document 139375 B, 2000 lines, 99771 glyphs, layout storage 7904 KiB; first frame 62138.2 us (layout 58927.3 us, 3673 shaping calls, 402 glyphs rasterised, 39904 B uploaded)
+  text       steady: shaping_calls=0 (max 0/frame) rasterized=45 (max 4/frame, 33 frames) upload_bytes=3740 (max 318/frame, 2 rects, 33 frames) sprites=2096/frame (max) glyphs=2499 lines_drawn=50 sprite_batches=1 per_page=1 pages=1 sprite_draws_per_page=1
+  gates      G4 pass (layout+emit+order+encode p50 150.8 p95 163.6 us (<= 2000) over 1800 frames, 0 shaping calls (0), 1 sprite batch(es) per page (<= 1), 1 draw per page) G5 FAIL (0 heap allocations in 1800 steady frames, mallinfo2 delta 1072 B)
+
+S4 reshape cost by invalidation size (inline on this thread; us)
+  size          bytes  lines  glyphs  shapes  first p50   cold p50   cold p95   warm p50   warm p95 rewrap p50 rewrap p95
+  label            14      1      10       2       11.0        9.8       12.2        2.1        2.1        0.2        0.2
+  line             76      1      50       9      303.4       28.9       31.6        9.9       10.1        0.4        0.4
+  paragraph       669      2     507      46      507.0      211.9      223.2       85.9       90.9        2.8        2.9
+  page           6879    100    4990     320     2306.1     2002.3     2011.8     1040.4     1043.2       42.6       43.3
+  document     139375   2000   99771    3673    36688.5    36047.1    36185.3    22215.1    22273.7      919.0      941.4
+
+== compare against tests/bench/baseline/iritur-08fd3c-vulkan.json
+  ok   S1  update             p50     0.022 ->     0.023 us   +4.5 %, p95     0.024 ->     0.024 us   +0.0 %
+  ok   S1  tick_idle          p50     0.178 ->     0.179 us   +0.6 %, p95     0.445 ->     0.204 us  -54.2 %
+  ok   S1  update_idle        p50     0.201 ->     0.202 us   +0.5 %, p95     0.467 ->     0.228 us  -51.2 %
+  ok   S2  update             p50     0.060 ->     0.062 us   +3.3 %, p95     0.182 ->     0.391 us +114.8 %
+  ok   S2  tick_idle          p50     0.170 ->     0.177 us   +4.1 %, p95     0.324 ->     0.757 us +133.6 %
+  ok   S2  tick               p50    35.538 ->    38.737 us   +9.0 %, p95    71.000 ->    75.218 us   +5.9 %
+  ok   S2  reconcile          p50     5.171 ->     5.647 us   +9.2 %, p95    12.629 ->    13.610 us   +7.8 %
+  ok   S2  layout             p50    23.914 ->    26.293 us   +9.9 %, p95    45.522 ->    48.690 us   +7.0 %
+  ok   S2  emit               p50     5.064 ->     5.456 us   +7.7 %, p95    10.558 ->    11.019 us   +4.4 %
+  ok   S2  order              p50     0.558 ->     0.626 us  +12.2 %, p95     0.983 ->     1.207 us  +22.8 %
+  ok   S2  encode             p50     0.429 ->     0.441 us   +2.8 %, p95     0.887 ->     0.981 us  +10.6 %
+  ok   S2  emit_order_encode  p50     6.040 ->     6.581 us   +9.0 %, p95    12.394 ->    12.847 us   +3.7 %
+  ok   S2  frame              p50    36.737 ->    40.158 us   +9.3 %, p95    73.167 ->    77.553 us   +6.0 %
+  ok   S2  submit             p50    61.466 ->    65.705 us   +6.9 %, p95   120.009 ->   131.683 us   +9.7 %
+  ok   S2  gpu                p50    76.880 ->    78.080 us   +1.6 %, p95    84.800 ->    85.200 us   +0.5 %
+  ok   S2  layout_emit_order_encode p50    30.251 ->    32.909 us   +8.8 %, p95    57.809 ->    60.959 us   +5.4 %
+  ok   S2  update_frame       p50    37.175 ->    40.701 us   +9.5 %, p95    74.406 ->    79.146 us   +6.4 %
+  ok   S2  update_idle        p50     0.237 ->     0.244 us   +3.0 %, p95     0.436 ->     0.997 us +128.7 %
+  ok   S3  update             p50   110.299 ->   110.177 us   -0.1 %, p95   117.715 ->   117.856 us   +0.1 %
+  ok   S3  tick               p50   467.145 ->   449.327 us   -3.8 %, p95   490.661 ->   466.739 us   -4.9 %
+  ok   S3  layout             p50   111.293 ->   101.469 us   -8.8 %, p95   123.697 ->   111.411 us   -9.9 %
+  ok   S3  emit               p50   350.813 ->   342.995 us   -2.2 %, p95   368.762 ->   356.216 us   -3.4 %
+  ok   S3  order              p50    31.027 ->    31.351 us   +1.0 %, p95    37.302 ->    32.533 us  -12.8 %
+  ok   S3  encode             p50    79.440 ->    75.630 us   -4.8 %, p95    90.588 ->    85.095 us   -6.1 %
+  ok   S3  emit_order_encode  p50   464.916 ->   453.507 us   -2.5 %, p95   486.478 ->   467.280 us   -3.9 %
+  ok   S3  frame              p50   579.436 ->   558.608 us   -3.6 %, p95   607.782 ->   576.648 us   -5.1 %
+  ok   S3  submit             p50   145.990 ->   140.242 us   -3.9 %, p95   168.046 ->   156.791 us   -6.7 %
+  ok   S3  gpu                p50  4630.720 ->  4608.960 us   -0.5 %, p95  5477.680 ->  5459.600 us   -0.3 %
+  ok   S3  layout_emit_order_encode p50   577.137 ->   556.333 us   -3.6 %, p95   604.727 ->   574.162 us   -5.1 %
+  ok   S3  update_frame       p50   690.596 ->   669.723 us   -3.0 %, p95   719.420 ->   687.545 us   -4.4 %
+  ok   S4  update             p50     0.451 ->     0.476 us   +5.5 %, p95     0.802 ->     0.807 us   +0.6 %
+  ok   S4  tick               p50   120.901 ->   119.768 us   -0.9 %, p95   136.546 ->   130.150 us   -4.7 %
+  ok   S4  layout             p50     0.545 ->     0.523 us   -4.0 %, p95     0.765 ->     0.701 us   -8.4 %
+  ok   S4  emit               p50   119.234 ->   118.161 us   -0.9 %, p95   134.247 ->   128.417 us   -4.3 %
+  ok   S4  order              p50    20.220 ->    20.212 us   -0.0 %, p95    21.103 ->    20.711 us   -1.9 %
+  ok   S4  encode             p50    11.313 ->    11.803 us   +4.3 %, p95    13.626 ->    13.284 us   -2.5 %
+  ok   S4  emit_order_encode  p50   150.884 ->   150.301 us   -0.4 %, p95   167.260 ->   162.893 us   -2.6 %
+  ok   S4  frame              p50   152.677 ->   152.041 us   -0.4 %, p95   169.829 ->   164.842 us   -2.9 %
+  ok   S4  submit             p50    56.104 ->    56.448 us   +0.6 %, p95    76.532 ->    71.924 us   -6.0 %
+  ok   S4  gpu                p50  2960.720 ->  2961.440 us   +0.0 %, p95  2998.000 ->  2989.360 us   -0.3 %
+  ok   S4  layout_emit_order_encode p50   151.456 ->   150.839 us   -0.4 %, p95   168.311 ->   163.598 us   -2.8 %
+  ok   S4  update_frame       p50   153.196 ->   152.537 us   -0.4 %, p95   170.501 ->   165.437 us   -3.0 %
+WARN: S2: mallinfo2 delta 1072 B over the steady frames (the baseline's own driver-side growth: 1072 B; open, G5)
+WARN: S2: gate G5 still fails (open in the baseline too)
+WARN: S4: mallinfo2 delta 1072 B over the steady frames (the baseline's own driver-side growth: 1072 B; open, G5)
+WARN: S4: gate G5 still fails (open in the baseline too)
+== 0 failure(s), 4 warning(s)
+EXIT=0

@@ -1,0 +1,1005 @@
+[
+  {
+    "host": {
+      "kernel": "7.2.15-arch1-1",
+      "cpus": 4,
+      "cpu": "Intel(R) Core(TM) i7-5500U CPU @ 2.40GHz",
+      "arch": "x86_64",
+      "hostname": "iritur"
+    },
+    "driver": "vulkan",
+    "git": "b5eac2b",
+    "preset": "test",
+    "scenario": "S1",
+    "title": "idle window",
+    "backend": "vulkan",
+    "frames": 600,
+    "warmup": 120,
+    "period_us": 1000,
+    "scale": 1.0,
+    "view": {
+      "width": 640,
+      "height": 480
+    },
+    "stages": {
+      "update": {
+        "p50": 0.022,
+        "p95": 0.03,
+        "p99": 0.064,
+        "max": 0.279,
+        "samples": 600
+      },
+      "tick_idle": {
+        "p50": 0.175,
+        "p95": 0.257,
+        "p99": 1.526,
+        "max": 3.633,
+        "samples": 600
+      },
+      "tick": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "describe": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "reconcile": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "layout": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "emit": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "order": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "encode": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "emit_order_encode": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "frame": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "raster": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "submit": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "gpu": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "layout_emit_order_encode": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "update_frame": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "update_idle": {
+        "p50": 0.198,
+        "p95": 0.284,
+        "p99": 1.583,
+        "max": 3.684,
+        "samples": 600
+      }
+    },
+    "counters": {
+      "frames_produced": 0,
+      "frames_idle": 600,
+      "frames_described": 0,
+      "nodes": 15,
+      "primitives": 0,
+      "primitives_built": 86,
+      "primitives_total": 0,
+      "surfaces": 0,
+      "refs": 0,
+      "batches": 0,
+      "instance_bytes": 0,
+      "damage_rects": 0,
+      "damage_px": 0,
+      "damage_fraction": 0.0,
+      "overflow_drops": 0,
+      "raster_px": 0,
+      "draw_calls": 0,
+      "gpu_disjoint": 0,
+      "measures_max": 0,
+      "measures_total": 0,
+      "measure_hits_max": 0,
+      "arranges_max": 0,
+      "arranges_total": 0,
+      "nodes_emitted": 0,
+      "damage_rects_min": 0
+    },
+    "memory": {
+      "allocations": 0,
+      "allocated_bytes": 0,
+      "allocations_per_steady_frame": 0.0,
+      "mallinfo2_uordblks_delta": 0,
+      "rss_anon_kb": 11456,
+      "minor_faults": 0,
+      "major_faults": 0,
+      "involuntary_switches": 0
+    },
+    "gpu": {
+      "device": "Intel(R) HD Graphics 5500 (BDW GT2)",
+      "api": "1.3",
+      "software": false,
+      "timing": "timestamp",
+      "pipeline_cache": true,
+      "pipeline_cache_bytes_loaded": 284920,
+      "pipeline_setup_cold_us": 70.5,
+      "pipeline_setup_again_us": 61.6
+    },
+    "gates": {
+      "G1": "pass",
+      "G5": "pass"
+    }
+  },
+  {
+    "host": {
+      "kernel": "7.2.15-arch1-1",
+      "cpus": 4,
+      "cpu": "Intel(R) Core(TM) i7-5500U CPU @ 2.40GHz",
+      "arch": "x86_64",
+      "hostname": "iritur"
+    },
+    "driver": "vulkan",
+    "git": "b5eac2b",
+    "preset": "test",
+    "scenario": "S2",
+    "title": "shell panel on components",
+    "backend": "vulkan",
+    "frames": 36000,
+    "warmup": 120,
+    "period_us": 1000,
+    "scale": 1.0,
+    "view": {
+      "width": 1920,
+      "height": 1080
+    },
+    "stages": {
+      "update": {
+        "p50": 0.06,
+        "p95": 0.236,
+        "p99": 0.712,
+        "max": 3.461,
+        "samples": 36000
+      },
+      "tick_idle": {
+        "p50": 0.172,
+        "p95": 0.539,
+        "p99": 1.522,
+        "max": 10.885,
+        "samples": 35400
+      },
+      "tick": {
+        "p50": 34.927,
+        "p95": 72.811,
+        "p99": 89.245,
+        "max": 106.296,
+        "samples": 600
+      },
+      "describe": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "reconcile": {
+        "p50": 4.858,
+        "p95": 13.181,
+        "p99": 15.417,
+        "max": 18.3,
+        "samples": 600
+      },
+      "layout": {
+        "p50": 23.807,
+        "p95": 47.076,
+        "p99": 55.278,
+        "max": 69.986,
+        "samples": 600
+      },
+      "emit": {
+        "p50": 4.977,
+        "p95": 10.603,
+        "p99": 19.066,
+        "max": 28.089,
+        "samples": 600
+      },
+      "order": {
+        "p50": 0.545,
+        "p95": 1.096,
+        "p99": 1.44,
+        "max": 2.397,
+        "samples": 600
+      },
+      "encode": {
+        "p50": 0.406,
+        "p95": 0.79,
+        "p99": 1.086,
+        "max": 1.78,
+        "samples": 600
+      },
+      "emit_order_encode": {
+        "p50": 5.937,
+        "p95": 12.443,
+        "p99": 19.908,
+        "max": 30.056,
+        "samples": 600
+      },
+      "frame": {
+        "p50": 36.06,
+        "p95": 74.849,
+        "p99": 92.055,
+        "max": 109.142,
+        "samples": 600
+      },
+      "raster": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "submit": {
+        "p50": 60.648,
+        "p95": 123.96,
+        "p99": 171.958,
+        "max": 244.487,
+        "samples": 600
+      },
+      "gpu": {
+        "p50": 76.8,
+        "p95": 84.96,
+        "p99": 88.24,
+        "max": 99.12,
+        "samples": 600
+      },
+      "layout_emit_order_encode": {
+        "p50": 30.06,
+        "p95": 58.954,
+        "p99": 73.747,
+        "max": 86.395,
+        "samples": 600
+      },
+      "update_frame": {
+        "p50": 36.481,
+        "p95": 76.058,
+        "p99": 94.594,
+        "max": 111.536,
+        "samples": 600
+      },
+      "update_idle": {
+        "p50": 0.236,
+        "p95": 0.77,
+        "p99": 2.167,
+        "max": 11.254,
+        "samples": 35400
+      }
+    },
+    "counters": {
+      "frames_produced": 600,
+      "frames_idle": 35400,
+      "frames_described": 0,
+      "nodes": 301,
+      "primitives": 10,
+      "primitives_built": 141,
+      "primitives_total": 6000,
+      "surfaces": 0,
+      "refs": 10,
+      "batches": 2,
+      "instance_bytes": 672,
+      "damage_rects": 1,
+      "damage_px": 1357,
+      "damage_fraction": 0.00065,
+      "overflow_drops": 0,
+      "raster_px": 0,
+      "draw_calls": 2,
+      "gpu_disjoint": 0,
+      "measures_max": 9,
+      "measures_total": 5400,
+      "measure_hits_max": 2,
+      "arranges_max": 5,
+      "arranges_total": 3000,
+      "nodes_emitted": 7,
+      "damage_rects_min": 1
+    },
+    "memory": {
+      "allocations": 0,
+      "allocated_bytes": 0,
+      "allocations_per_steady_frame": 0.0,
+      "mallinfo2_uordblks_delta": 1072,
+      "rss_anon_kb": 19536,
+      "minor_faults": 204,
+      "major_faults": 0,
+      "involuntary_switches": 0
+    },
+    "gpu": {
+      "device": "Intel(R) HD Graphics 5500 (BDW GT2)",
+      "api": "1.3",
+      "software": false,
+      "timing": "timestamp",
+      "pipeline_cache": true,
+      "pipeline_cache_bytes_loaded": 284920,
+      "pipeline_setup_cold_us": 77.6,
+      "pipeline_setup_again_us": 42.7
+    },
+    "text": {
+      "doc_bytes": 0,
+      "doc_lines": 0,
+      "doc_glyphs": 0,
+      "layout_storage_bytes": 0,
+      "first_frame_us": 25101.1,
+      "first_layout_us": 19031.2,
+      "first_shaping_calls": 26,
+      "first_rasterized": 86,
+      "first_upload_bytes": 28152,
+      "shaping_calls": 600,
+      "shaping_calls_max": 1,
+      "rasterized": 13,
+      "rasterized_max": 1,
+      "raster_frames": 13,
+      "upload_bytes": 1024,
+      "upload_bytes_max": 90,
+      "upload_rects_max": 1,
+      "upload_frames": 13,
+      "sprites_max": 8,
+      "sprites_total": 4800,
+      "glyphs_max": 0,
+      "lines_drawn_max": 0,
+      "sprite_batches_max": 1,
+      "sprite_batches_per_page_max": 1,
+      "pages_max": 1,
+      "sprite_draws_per_page_max": 1
+    },
+    "layout_solve": {
+      "nodes": 301,
+      "node_bytes": 64,
+      "allocations": 0,
+      "cold": {
+        "p50": 108.53,
+        "p95": 221.73,
+        "p99": 232.12,
+        "samples": 3000,
+        "measures": 1170,
+        "hits": 0,
+        "arranges": 301,
+        "skipped": 0
+      },
+      "warm": {
+        "p50": 3.29,
+        "p95": 3.69,
+        "p99": 3.8,
+        "samples": 3000,
+        "measures": 0,
+        "hits": 10,
+        "arranges": 1,
+        "skipped": 10
+      },
+      "leaf": {
+        "p50": 11.12,
+        "p95": 11.18,
+        "p99": 13.41,
+        "samples": 3000,
+        "measures": 5,
+        "hits": 121,
+        "arranges": 3,
+        "skipped": 37
+      }
+    },
+    "gates": {
+      "G2": "pass",
+      "G5": "fail"
+    }
+  },
+  {
+    "host": {
+      "kernel": "7.2.15-arch1-1",
+      "cpus": 4,
+      "cpu": "Intel(R) Core(TM) i7-5500U CPU @ 2.40GHz",
+      "arch": "x86_64",
+      "hostname": "iritur"
+    },
+    "driver": "vulkan",
+    "git": "b5eac2b",
+    "preset": "test",
+    "scenario": "S3",
+    "title": "drifting rounded quads",
+    "backend": "vulkan",
+    "frames": 1800,
+    "warmup": 120,
+    "period_us": 1000,
+    "scale": 1.0,
+    "view": {
+      "width": 1919,
+      "height": 1080
+    },
+    "stages": {
+      "update": {
+        "p50": 110.177,
+        "p95": 117.355,
+        "p99": 120.477,
+        "max": 139.742,
+        "samples": 1800
+      },
+      "tick_idle": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "tick": {
+        "p50": 446.78,
+        "p95": 461.942,
+        "p99": 486.123,
+        "max": 774.209,
+        "samples": 1800
+      },
+      "describe": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "reconcile": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "layout": {
+        "p50": 98.623,
+        "p95": 106.273,
+        "p99": 116.492,
+        "max": 211.634,
+        "samples": 1800
+      },
+      "emit": {
+        "p50": 345.134,
+        "p95": 357.883,
+        "p99": 374.396,
+        "max": 579.652,
+        "samples": 1800
+      },
+      "order": {
+        "p50": 31.383,
+        "p95": 32.499,
+        "p99": 42.101,
+        "max": 47.622,
+        "samples": 1800
+      },
+      "encode": {
+        "p50": 74.816,
+        "p95": 82.948,
+        "p99": 89.599,
+        "max": 107.794,
+        "samples": 1800
+      },
+      "emit_order_encode": {
+        "p50": 455.075,
+        "p95": 467.159,
+        "p99": 483.602,
+        "max": 709.447,
+        "samples": 1800
+      },
+      "frame": {
+        "p50": 556.604,
+        "p95": 570.954,
+        "p99": 596.254,
+        "max": 896.66,
+        "samples": 1800
+      },
+      "raster": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "submit": {
+        "p50": 139.603,
+        "p95": 156.106,
+        "p99": 172.74,
+        "max": 253.824,
+        "samples": 1800
+      },
+      "gpu": {
+        "p50": 4623.2,
+        "p95": 5490.24,
+        "p99": 6602.8,
+        "max": 6750.0,
+        "samples": 1800
+      },
+      "layout_emit_order_encode": {
+        "p50": 554.486,
+        "p95": 568.164,
+        "p99": 591.135,
+        "max": 891.341,
+        "samples": 1800
+      },
+      "update_frame": {
+        "p50": 667.489,
+        "p95": 682.143,
+        "p99": 708.247,
+        "max": 1031.296,
+        "samples": 1800
+      },
+      "update_idle": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      }
+    },
+    "counters": {
+      "frames_produced": 1800,
+      "frames_idle": 0,
+      "frames_described": 0,
+      "nodes": 10651,
+      "primitives": 10001,
+      "primitives_built": 10001,
+      "primitives_total": 18001800,
+      "surfaces": 0,
+      "refs": 10001,
+      "batches": 1,
+      "instance_bytes": 800080,
+      "damage_rects": 0,
+      "damage_px": 0,
+      "damage_fraction": 0.0,
+      "overflow_drops": 0,
+      "raster_px": 0,
+      "draw_calls": 1,
+      "gpu_disjoint": 0,
+      "measures_max": 0,
+      "measures_total": 0,
+      "measure_hits_max": 0,
+      "arranges_max": 1,
+      "arranges_total": 1800,
+      "nodes_emitted": 10651,
+      "damage_rects_min": 0
+    },
+    "memory": {
+      "allocations": 0,
+      "allocated_bytes": 0,
+      "allocations_per_steady_frame": 0.0,
+      "mallinfo2_uordblks_delta": 0,
+      "rss_anon_kb": 12840,
+      "minor_faults": 10,
+      "major_faults": 0,
+      "involuntary_switches": 20
+    },
+    "gpu": {
+      "device": "Intel(R) HD Graphics 5500 (BDW GT2)",
+      "api": "1.3",
+      "software": false,
+      "timing": "timestamp",
+      "pipeline_cache": true,
+      "pipeline_cache_bytes_loaded": 284920,
+      "pipeline_setup_cold_us": 75.8,
+      "pipeline_setup_again_us": 59.1
+    },
+    "gates": {
+      "G3": "pass",
+      "G5": "pass"
+    }
+  },
+  {
+    "host": {
+      "kernel": "7.2.15-arch1-1",
+      "cpus": 4,
+      "cpu": "Intel(R) Core(TM) i7-5500U CPU @ 2.40GHz",
+      "arch": "x86_64",
+      "hostname": "iritur"
+    },
+    "driver": "vulkan",
+    "git": "b5eac2b",
+    "preset": "test",
+    "scenario": "S4",
+    "title": "scrolling text wall",
+    "backend": "vulkan",
+    "frames": 1800,
+    "warmup": 120,
+    "period_us": 1000,
+    "scale": 1.0,
+    "view": {
+      "width": 1920,
+      "height": 1080
+    },
+    "stages": {
+      "update": {
+        "p50": 0.451,
+        "p95": 0.85,
+        "p99": 1.782,
+        "max": 6.59,
+        "samples": 1800
+      },
+      "tick_idle": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "tick": {
+        "p50": 120.731,
+        "p95": 134.664,
+        "p99": 158.798,
+        "max": 254.352,
+        "samples": 1800
+      },
+      "describe": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "reconcile": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "layout": {
+        "p50": 0.517,
+        "p95": 0.776,
+        "p99": 1.47,
+        "max": 4.485,
+        "samples": 1800
+      },
+      "emit": {
+        "p50": 119.156,
+        "p95": 132.519,
+        "p99": 156.81,
+        "max": 247.452,
+        "samples": 1800
+      },
+      "order": {
+        "p50": 20.225,
+        "p95": 21.039,
+        "p99": 28.347,
+        "max": 44.481,
+        "samples": 1800
+      },
+      "encode": {
+        "p50": 11.45,
+        "p95": 13.674,
+        "p99": 18.522,
+        "max": 24.669,
+        "samples": 1800
+      },
+      "emit_order_encode": {
+        "p50": 151.022,
+        "p95": 166.619,
+        "p99": 193.041,
+        "max": 305.788,
+        "samples": 1800
+      },
+      "frame": {
+        "p50": 152.742,
+        "p95": 169.083,
+        "p99": 195.269,
+        "max": 312.929,
+        "samples": 1800
+      },
+      "raster": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      },
+      "submit": {
+        "p50": 55.88,
+        "p95": 78.418,
+        "p99": 114.305,
+        "max": 189.698,
+        "samples": 1800
+      },
+      "gpu": {
+        "p50": 2961.92,
+        "p95": 2986.48,
+        "p99": 3004.32,
+        "max": 3485.68,
+        "samples": 1800
+      },
+      "layout_emit_order_encode": {
+        "p50": 151.55,
+        "p95": 167.476,
+        "p99": 193.712,
+        "max": 308.251,
+        "samples": 1800
+      },
+      "update_frame": {
+        "p50": 153.264,
+        "p95": 169.856,
+        "p99": 196.794,
+        "max": 315.657,
+        "samples": 1800
+      },
+      "update_idle": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "samples": 0
+      }
+    },
+    "counters": {
+      "frames_produced": 1800,
+      "frames_idle": 0,
+      "frames_described": 0,
+      "nodes": 2,
+      "primitives": 2014,
+      "primitives_built": 1918,
+      "primitives_total": 3553815,
+      "surfaces": 0,
+      "refs": 2014,
+      "batches": 2,
+      "instance_bytes": 128912,
+      "damage_rects": 0,
+      "damage_px": 0,
+      "damage_fraction": 0.0,
+      "overflow_drops": 0,
+      "raster_px": 0,
+      "draw_calls": 2,
+      "gpu_disjoint": 0,
+      "measures_max": 0,
+      "measures_total": 0,
+      "measure_hits_max": 0,
+      "arranges_max": 0,
+      "arranges_total": 0,
+      "nodes_emitted": 2,
+      "damage_rects_min": 0
+    },
+    "memory": {
+      "allocations": 0,
+      "allocated_bytes": 0,
+      "allocations_per_steady_frame": 0.0,
+      "mallinfo2_uordblks_delta": 1072,
+      "rss_anon_kb": 25660,
+      "minor_faults": 32,
+      "major_faults": 0,
+      "involuntary_switches": 1
+    },
+    "gpu": {
+      "device": "Intel(R) HD Graphics 5500 (BDW GT2)",
+      "api": "1.3",
+      "software": false,
+      "timing": "timestamp",
+      "pipeline_cache": true,
+      "pipeline_cache_bytes_loaded": 284920,
+      "pipeline_setup_cold_us": 63.6,
+      "pipeline_setup_again_us": 57.3
+    },
+    "text": {
+      "doc_bytes": 139375,
+      "doc_lines": 2000,
+      "doc_glyphs": 99771,
+      "layout_storage_bytes": 8094023,
+      "first_frame_us": 61900.3,
+      "first_layout_us": 58601.7,
+      "first_shaping_calls": 3673,
+      "first_rasterized": 402,
+      "first_upload_bytes": 39904,
+      "shaping_calls": 0,
+      "shaping_calls_max": 0,
+      "rasterized": 45,
+      "rasterized_max": 4,
+      "raster_frames": 33,
+      "upload_bytes": 3740,
+      "upload_bytes_max": 318,
+      "upload_rects_max": 2,
+      "upload_frames": 33,
+      "sprites_max": 2096,
+      "sprites_total": 3687809,
+      "glyphs_max": 2499,
+      "lines_drawn_max": 50,
+      "sprite_batches_max": 1,
+      "sprite_batches_per_page_max": 1,
+      "pages_max": 1,
+      "sprite_draws_per_page_max": 1
+    },
+    "reshape": [
+      {
+        "size": "label",
+        "bytes": 14,
+        "lines": 1,
+        "glyphs": 10,
+        "shaping_calls": 2,
+        "first": {
+          "p50": 11.1,
+          "p95": 18.3
+        },
+        "cold": {
+          "p50": 9.7,
+          "p95": 12.2,
+          "samples": 300
+        },
+        "warm": {
+          "p50": 2.1,
+          "p95": 2.2,
+          "samples": 300
+        },
+        "rewrap": {
+          "p50": 0.2,
+          "p95": 0.2,
+          "samples": 600
+        }
+      },
+      {
+        "size": "line",
+        "bytes": 76,
+        "lines": 1,
+        "glyphs": 50,
+        "shaping_calls": 9,
+        "first": {
+          "p50": 303.4,
+          "p95": 321.0
+        },
+        "cold": {
+          "p50": 28.9,
+          "p95": 31.8,
+          "samples": 300
+        },
+        "warm": {
+          "p50": 9.9,
+          "p95": 10.0,
+          "samples": 300
+        },
+        "rewrap": {
+          "p50": 0.4,
+          "p95": 0.4,
+          "samples": 600
+        }
+      },
+      {
+        "size": "paragraph",
+        "bytes": 669,
+        "lines": 2,
+        "glyphs": 507,
+        "shaping_calls": 46,
+        "first": {
+          "p50": 509.0,
+          "p95": 528.7
+        },
+        "cold": {
+          "p50": 212.4,
+          "p95": 222.9,
+          "samples": 100
+        },
+        "warm": {
+          "p50": 85.7,
+          "p95": 91.0,
+          "samples": 100
+        },
+        "rewrap": {
+          "p50": 2.8,
+          "p95": 3.0,
+          "samples": 200
+        }
+      },
+      {
+        "size": "page",
+        "bytes": 6879,
+        "lines": 100,
+        "glyphs": 4990,
+        "shaping_calls": 320,
+        "first": {
+          "p50": 2301.2,
+          "p95": 2319.5
+        },
+        "cold": {
+          "p50": 2000.5,
+          "p95": 2016.5,
+          "samples": 30
+        },
+        "warm": {
+          "p50": 973.6,
+          "p95": 979.5,
+          "samples": 30
+        },
+        "rewrap": {
+          "p50": 40.7,
+          "p95": 42.8,
+          "samples": 60
+        }
+      },
+      {
+        "size": "document",
+        "bytes": 139375,
+        "lines": 2000,
+        "glyphs": 99771,
+        "shaping_calls": 3673,
+        "first": {
+          "p50": 36168.8,
+          "p95": 38120.5
+        },
+        "cold": {
+          "p50": 35869.6,
+          "p95": 36141.6,
+          "samples": 7
+        },
+        "warm": {
+          "p50": 21970.3,
+          "p95": 22159.3,
+          "samples": 7
+        },
+        "rewrap": {
+          "p50": 922.5,
+          "p95": 938.3,
+          "samples": 14
+        }
+      }
+    ],
+    "gates": {
+      "G4": "pass",
+      "G5": "fail"
+    }
+  }
+]
