@@ -1,0 +1,89 @@
+[DEBUG] wayland.client.dmabuf: feedback 1: main device 0xe280, 2 table entries, 1 tranches
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] shell.bridge: capabilities flags=0x0 version=7
+[INFO] shell.bridge: session lock unlocked
+[INFO] shell.bridge: configuration generation 1 (0 bytes)
+[INFO] config: ui: theme "one-dark" density default font-size 16 px
+[INFO] shell.workspaces: ext-workspace: 2 workspaces
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[DEBUG] ui.host.surface: pixel path: vulkan in 70310 µs
+[INFO] shell: panel requested on output eDP-1 (3200x1800+0+0)
+[INFO] shell: key bindings: the compositor's (zlm v7 actions)
+[INFO] shell.idle: blanking the outputs after 600 s without input
+[INFO] shell: connected to $WAYLAND_DISPLAY; panel requested
+[INFO] shell.panel: workspaces [1* 2] output=eDP-1
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] ui.host.surface: first frame 3200×32 (vulkan): geometry+swapchain+acquire 5589 µs, tick 7216 µs (describe 67 reconcile 62 layout 221 emit 6830), render+present 2038 µs
+[INFO] shell.panel: configure w=3200 h=32
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[INFO] shell.panel: panel drawn 3200×32 output=eDP-1
+[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 1 dirs) in 0.48 ms; terminal foot.desktop
+[INFO] shell.notify: notifications and tray on the user bus as :1.2925 (next id 641, do not disturb off)
+[INFO] shell.bridge: snapshot toplevels=0
+[DEBUG] shell.bridge: focus handle=none
+[DEBUG] shell.idle: output power on (eDP-1)
+[INFO] shell.bus: bus name org.freedesktop.Notifications: owned
+[INFO] shell.bus: bus name org.kde.StatusNotifierWatcher: owned
+[INFO] shell.tray: tray: watcher and host (org.kde.StatusNotifierWatcher)
+[INFO] shell.bus: bus name org.kde.StatusNotifierHost-2385580: owned
+[INFO] shell.apps: apps: 2 GPUs, no switcheroo-control (org.freedesktop.DBus.Error.ServiceUnknown): apps that prefer the non-default one get DRI_PRIME=1
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
+[INFO] shell.background: background 3200x1800 px, rendered in 27.3 ms
+[INFO] shell.bridge: configuration generation 2 (341 bytes)
+[INFO] config: ui: theme "one-dark" density default font-size 16 px
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[DEBUG] shell.bridge: add handle=0 count=1
+[DEBUG] shell.bridge: title handle=0 app_id=lumen-probe title="lumen-probe keyboard"
+[DEBUG] shell.bridge: focus handle=0
+[DEBUG] shell.bridge: workspace handle=0 workspace=0x564e5bfa55e0
+[INFO] shell.panel: workspaces [1*+ 2] output=eDP-1
+[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="lumen-probe keyboard"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
+[INFO] shell.icon: icon theme Adwaita (3 themes in the chain; png=1 svg=1)
+[DEBUG] shell.icon: icon lumen-probe 16px -> (not found)
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
+[DEBUG] shell.bridge: remove handle=0 count=0
+[DEBUG] shell.bridge: focus handle=none
+[INFO] shell.panel: workspaces [1* 2] output=eDP-1
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
+[DEBUG] shell.bridge: add handle=0 count=1
+[DEBUG] shell.bridge: title handle=0 app_id=lumen-probe title="lumen-probe keyboard"
+[DEBUG] shell.bridge: focus handle=0
+[DEBUG] shell.bridge: workspace handle=0 workspace=0x564e5bfa55e0
+[INFO] shell.panel: workspaces [1*+ 2] output=eDP-1
+[DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="lumen-probe keyboard"
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
+[INFO] shell.bridge: configuration generation 3 (341 bytes)
+[INFO] config: ui: theme "one-dark" density default font-size 16 px
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1 repaint=1
+[INFO] config: notice: Lumen configuration not used: 1 error, 0 warnings — config.toml:1: expected ']'; the configuration is not used
+[INFO] shell.notify: notify id=641 app="Lumen" (the shell's own) summary="Lumen configuration not used"
+[DEBUG] shell.icon: icon dialog-error 48px -> /usr/share/icons/AdwaitaLegacy/48x48/legacy/dialog-error.png
+[DEBUG] ui.host.surface: pixel path: vulkan in 1 µs
+[INFO] shell.notify: notifications: shown (1 card, overlay layer)
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1 repaint=1
+[DEBUG] shell.notify: notifications: draw cards=1 more=0 360x105
+[DEBUG] shell.notify: notifications: card id=641 box=0,0,360,105 close=334,6,20,20 buttons=-
+[DEBUG] ui.host.surface: first frame 360×105 (vulkan): geometry+swapchain+acquire 724 µs, tick 1618 µs (describe 412 reconcile 51 layout 340 emit 794), render+present 7000 µs
+[INFO] shell.bridge: configuration generation 6 (370 bytes)
+[INFO] config: ui: theme "one-dark" density default font-size 16 px
+[INFO] config: notice: Lumen configuration: 2 errors, 0 warnings — config.toml:4: input.keyboard.repeat-rate: 5000 is outside 0..1000; keeping 30
+[INFO] shell.notify: notify id=641 (replaced) app="Lumen" (the shell's own) summary="Lumen configuration"
+[DEBUG] shell.notify: notifications: draw cards=1 more=0 360x105
+[DEBUG] shell.notify: notifications: card id=641 box=0,0,360,105 close=334,6,20,20 buttons=-
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1 repaint=1
+[INFO] shell.bridge: configuration generation 7 (0 bytes)
+[INFO] config: ui: theme "one-dark" density default font-size 16 px
+[INFO] shell.notify: notify id=641 closed reason=3 (CloseNotification)
+[INFO] shell.notify: notifications: hidden (2 frames)
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1 repaint=1
+[DEBUG] shell.bridge: remove handle=0 count=0
+[DEBUG] shell.bridge: focus handle=none
+[INFO] shell: signal 15: exiting

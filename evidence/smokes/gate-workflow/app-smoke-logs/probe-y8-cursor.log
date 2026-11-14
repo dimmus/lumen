@@ -1,0 +1,7 @@
+cursor enter
+cursor position 20,1780
+constraints size=24x24 shm=0 dmabuf= device=0:0
+cursor hotspot 3,1
+cursor frame 1 size=24x24 visible_px=272
+cursor position 400,300
+cursor position 420,310

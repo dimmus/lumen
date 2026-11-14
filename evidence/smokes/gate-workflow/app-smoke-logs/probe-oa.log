@@ -1,0 +1,23 @@
+configure w=0 h=0 states=activated
+mapped
+keyboard enter keys=0
+keyboard leave
+configure w=0 h=0 states=-
+keyboard enter keys=0
+configure w=0 h=0 states=activated
+key 56 pressed
+key 56 released
+key 56 pressed
+key 42 pressed
+key 42 released
+key 56 released
+keyboard leave
+configure w=0 h=0 states=-
+configure w=0 h=0 states=suspended
+configure w=0 h=0 states=-
+keyboard enter keys=1
+configure w=0 h=0 states=activated
+key 56 released
+key 56 pressed
+keyboard leave
+configure w=0 h=0 states=-
