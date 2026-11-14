@@ -82,9 +82,14 @@ That signature — memory-bound work halved at constant core clock, everything s
 or register-bound untouched, GPU activity required (`none` immune), relaxed by
 sustained load — is the package's uncore/ring domain dwelling in a low state and
 ramping back under load. The knob that would pin it (MSR 0x620,
-`UNCORE_RATIO_LIMIT`) refuses writes on this machine (EIO, `ab-ring` rounds in
-`rounds/s2-ring-*`), so it cannot be held the way the CPU governor is; there is no
-turbostat on the host to read the live ratio either.
+`UNCORE_RATIO_LIMIT`) was first recorded here as refusing writes (EIO); that was
+wrong — no transcript of the refusal exists in `ab-vulkan.log` or `rounds/s2-ring-*`,
+and a direct test on this host (2026-11-14) reads 0x620 as 0x71b on all four CPUs
+(min ratio 7 — a floor allowed to dwell low — max ratio 27) and writes the same
+8 bytes back with no error (kernel lockdown `[none]`). Whether the hardware honors
+a *raised* min ratio is untested (the value was not changed on the owner's host),
+so holding the state via the MSR is an open, untried avenue — not a closed one;
+there is no turbostat on the host to read the live ratio either.
 
 ## What the gate does about it
 

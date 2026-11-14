@@ -20,8 +20,10 @@ rounds) left the next rounds fast: 37.3, 36.1.
 Hunt (back-to-back rounds, no sysfs writes between; first block after a 3.5 min gap):
   72.6  70.0  57.4  38.8  36.3  38.8  37.1  39.4  37.9  36.4  41.5  39.9  39.5  40.7
 
-Ring reversal attempt (s2-ring-*; the 0x620 write refused with EIO, so all rounds
-ran unpinned — the alternation collapsed to E/E/E/E):
+Ring reversal attempt (s2-ring-*; all rounds ran unpinned — the author's EIO belief
+about the 0x620 write left no transcript and does not reproduce (2026-11-14 direct
+test: reads 0x71b on all four CPUs, same-value write succeeds) — the alternation
+collapsed to E/E/E/E):
   e1 71.2  e2 35.9  f1 36.4  f2 35.2  e3 36.1
 
 Idle-gap control (s2-idle-*; 240 s untouched idle, then round 1, then round 2):
