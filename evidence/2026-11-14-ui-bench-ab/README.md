@@ -100,8 +100,9 @@ the follow-up task starts.
 
 ## Final gates (after the recalibration)
 
-`gate-final-summary.txt` (+ the gl re-run above): `none` 0/0, `cpu` 0 failures / 9 warns,
-`gl` 0 failures / 7 warns, `vulkan` 0 failures / 4 warns, `client-cpu` 0/0 — every backend
-exits 0; the remaining warns are the open G5 driver-growth rows (the bench binary's own
-G5 verdict says fail for them; the script reports that as "still fails, open in the
-baseline too", as it does for every open gate).
+`gate-final-summary.txt` (the gl re-run's full output is committed as `gate-final-gl.out`,
+re-run 2026-11-14 after the quiet-CPU hold verification landed): `none` 0/0, `cpu` 0
+failures / 9 warns, `gl` 0 failures / 7 warns, `vulkan` 0 failures / 4 warns, `client-cpu`
+0/0 — every backend exits 0; the remaining warns are the open G5 driver-growth rows (the
+bench binary's own G5 verdict says fail for them; the script reports that as "still fails,
+open in the baseline too", as it does for every open gate).
