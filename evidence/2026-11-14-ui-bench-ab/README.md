@@ -63,8 +63,10 @@ Reproduce the pinning by hand (what `ui-bench.sh`'s `quiet_cpu_start` now does):
     # … bench; then release the holder (kill it) and restore schedutil.
 
 The QoS request is global and ends when its fd closes. A VM guest has neither deep idle
-states nor a governor file and is left alone; without passwordless sudo the script says
-so and runs unheld (numbers then carry the host's mode, not only the code's).
+states nor a governor file and is left alone; a hold that cannot be verified in effect
+(no passwordless sudo, a holder that died, a governor that did not take) fails the run
+instead of measuring — numbers produced unheld carry the host's mode, not only the
+code's, and the held baselines would then fail them on noise.
 
 The five `iritur-08fd3c-*` baselines are re-recorded under that regime; the timing gate
 is green on `none`, `cpu`, `gl`, `vulkan` and `client-cpu` (`gate2-summary.txt`).
