@@ -3,26 +3,26 @@ Setting codec option: crf=20
 Setting codec option: preset=superfast
 Setting codec option: tune=zerolatency
 Using video filter: null
-[libx264 @ 0x7ff1d8001e40] using SAR=1/1
-[libx264 @ 0x7ff1d8001e40] MB rate (22600000000) > level limit (16711680)
-[libx264 @ 0x7ff1d8001e40] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
-[libx264 @ 0x7ff1d8001e40] profile High, level 6.2, 4:2:0, 8-bit
-[libx264 @ 0x7ff1d8001e40] 264 - core 165 r3222 b35605a - H.264/MPEG-4 AVC codec - Copyleft 2003-2025 - http://www.videolan.org/x264.html - options: cabac=1 ref=1 deblock=1:0:0 analyse=0x3:0x3 me=dia subme=1 psy=1 psy_rd=1.00:0.00 mixed_ref=0 me_range=16 chroma_me=1 trellis=0 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=0 threads=4 lookahead_threads=4 sliced_threads=1 slices=4 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=0 weightp=1 keyint=250 keyint_min=25 scenecut=40 intra_refresh=0 rc=crf mbtree=0 crf=20.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+[libx264 @ 0x7fb9c8001e40] using SAR=1/1
+[libx264 @ 0x7fb9c8001e40] MB rate (22600000000) > level limit (16711680)
+[libx264 @ 0x7fb9c8001e40] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2
+[libx264 @ 0x7fb9c8001e40] profile High, level 6.2, 4:2:0, 8-bit
+[libx264 @ 0x7fb9c8001e40] 264 - core 165 r3222 b35605a - H.264/MPEG-4 AVC codec - Copyleft 2003-2025 - http://www.videolan.org/x264.html - options: cabac=1 ref=1 deblock=1:0:0 analyse=0x3:0x3 me=dia subme=1 psy=1 psy_rd=1.00:0.00 mixed_ref=0 me_range=16 chroma_me=1 trellis=0 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=0 threads=4 lookahead_threads=4 sliced_threads=1 slices=4 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=0 weightp=1 keyint=250 keyint_min=25 scenecut=40 intra_refresh=0 rc=crf mbtree=0 crf=20.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
 Output #0, matroska, to 'Y7.mkv':
   Stream #0:0: Video: h264, yuv420p(pc), 3200x1800 [SAR 1:1 DAR 16:9], q=2-31
     Side data:
       CPB properties: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
-[Source @ 0x7ff1d8004180] Changing video frame properties on the fly is not supported by all filters.
-[Source @ 0x7ff1d8004180] filter context - w: 3200 h: 1800 fmt: 121 csp: gbr range: unknown alpha: unspecified, incoming frame - w: 3200 h: 1800 fmt: 121 csp: unknown range: unknown alpha: unspecified pts_time: 0
-[libx264 @ 0x7ff1d8001e40] frame I:1     Avg QP: 2.03  size:  1879
-[libx264 @ 0x7ff1d8001e40] frame P:58    Avg QP: 8.01  size:  1010
-[libx264 @ 0x7ff1d8001e40] mb I  I16..4: 99.9%  0.0%  0.1%
-[libx264 @ 0x7ff1d8001e40] mb P  I16..4:  0.7%  0.0%  0.1%  P16..4:  0.1%  0.0%  0.0%  0.0%  0.0%    skip:99.1%
-[libx264 @ 0x7ff1d8001e40] 8x8 transform intra:0.1% inter:0.0%
-[libx264 @ 0x7ff1d8001e40] coded y,uvDC,uvAC intra: 1.2% 3.9% 3.4% inter: 0.0% 0.0% 0.0%
-[libx264 @ 0x7ff1d8001e40] i16 v,h,dc,p: 94%  3%  3%  0%
-[libx264 @ 0x7ff1d8001e40] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 57%  9% 10%  0% 11%  0%  0%  0% 14%
-[libx264 @ 0x7ff1d8001e40] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 28% 46% 25%  0%  1%  0%  0%  0%  0%
-[libx264 @ 0x7ff1d8001e40] i8c dc,h,v,p: 93%  4%  3%  0%
-[libx264 @ 0x7ff1d8001e40] Weighted P-Frames: Y:0.0% UV:0.0%
-[libx264 @ 0x7ff1d8001e40] kb/s:8199593.00
+[Source @ 0x7fb9c8004180] Changing video frame properties on the fly is not supported by all filters.
+[Source @ 0x7fb9c8004180] filter context - w: 3200 h: 1800 fmt: 121 csp: gbr range: unknown alpha: unspecified, incoming frame - w: 3200 h: 1800 fmt: 121 csp: unknown range: unknown alpha: unspecified pts_time: 0
+[libx264 @ 0x7fb9c8001e40] frame I:1     Avg QP: 2.03  size:  1879
+[libx264 @ 0x7fb9c8001e40] frame P:58    Avg QP: 8.01  size:  1010
+[libx264 @ 0x7fb9c8001e40] mb I  I16..4: 99.9%  0.0%  0.1%
+[libx264 @ 0x7fb9c8001e40] mb P  I16..4:  0.7%  0.0%  0.1%  P16..4:  0.1%  0.0%  0.0%  0.0%  0.0%    skip:99.1%
+[libx264 @ 0x7fb9c8001e40] 8x8 transform intra:0.1% inter:0.0%
+[libx264 @ 0x7fb9c8001e40] coded y,uvDC,uvAC intra: 1.2% 3.9% 3.4% inter: 0.0% 0.0% 0.0%
+[libx264 @ 0x7fb9c8001e40] i16 v,h,dc,p: 94%  3%  3%  0%
+[libx264 @ 0x7fb9c8001e40] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 57%  9% 10%  0% 11%  0%  0%  0% 14%
+[libx264 @ 0x7fb9c8001e40] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 28% 46% 25%  0%  1%  0%  0%  0%  0%
+[libx264 @ 0x7fb9c8001e40] i8c dc,h,v,p: 93%  4%  3%  0%
+[libx264 @ 0x7fb9c8001e40] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x7fb9c8001e40] kb/s:8199593.00

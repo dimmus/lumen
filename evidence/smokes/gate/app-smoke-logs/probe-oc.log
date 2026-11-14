@@ -42,6 +42,7 @@ configure w=420 h=310 states=resizing,activated
 configure w=420 h=310 states=activated
 key 56 pressed
 keyboard leave
+configure w=420 h=310 states=-
 configure w=420 h=310 states=suspended
 keyboard enter keys=0
 configure w=420 h=310 states=activated

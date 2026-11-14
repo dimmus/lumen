@@ -6,39 +6,42 @@
 [INFO] config: ui: theme "one-dark" density default font-size 16 px
 [INFO] shell.workspaces: ext-workspace: 2 workspaces
 [INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
-[DEBUG] ui.host.surface: pixel path: vulkan in 73652 µs
+[DEBUG] ui.host.surface: pixel path: vulkan in 64833 µs
 [INFO] shell: panel requested on output eDP-1 (3200x1800+0+0)
 [INFO] shell: key bindings: the compositor's (zlm v7 actions)
 [INFO] shell.idle: blanking the outputs after 600 s without input
 [INFO] shell: connected to $WAYLAND_DISPLAY; panel requested
 [INFO] shell.panel: workspaces [1* 2] output=eDP-1
 [DEBUG] shell.panel: layout apps x=4 w=64
-[DEBUG] ui.host.surface: first frame 3200×32 (vulkan): geometry+swapchain+acquire 5147 µs, tick 7458 µs (describe 85 reconcile 95 layout 224 emit 7011), render+present 1925 µs
+[DEBUG] ui.host.surface: first frame 3200×32 (vulkan): geometry+swapchain+acquire 5391 µs, tick 7730 µs (describe 94 reconcile 83 layout 273 emit 7236), render+present 1984 µs
 [INFO] shell.panel: configure w=3200 h=32
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
 [INFO] shell.panel: panel drawn 3200×32 output=eDP-1
-[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 1 dirs) in 0.45 ms; terminal foot.desktop
-[INFO] shell.notify: notifications and tray on the user bus as :1.2260 (next id 257, do not disturb off)
+[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 1 dirs) in 0.48 ms; terminal foot.desktop
+[INFO] shell.notify: notifications and tray on the user bus as :1.2392 (next id 385, do not disturb off)
 [INFO] shell.bridge: snapshot toplevels=0
 [DEBUG] shell.bridge: focus handle=none
 [DEBUG] shell.idle: output power on (eDP-1)
 [INFO] shell.bus: bus name org.freedesktop.Notifications: owned
 [INFO] shell.bus: bus name org.kde.StatusNotifierWatcher: owned
 [INFO] shell.tray: tray: watcher and host (org.kde.StatusNotifierWatcher)
-[INFO] shell.bus: bus name org.kde.StatusNotifierHost-2077479: owned
+[INFO] shell.bus: bus name org.kde.StatusNotifierHost-2135213: owned
 [INFO] shell.apps: apps: 2 GPUs, no switcheroo-control (org.freedesktop.DBus.Error.ServiceUnknown): apps that prefer the non-default one get DRI_PRIME=1
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
+[INFO] shell.background: background 3200x1800 px, rendered in 27.2 ms
 [DEBUG] shell.bridge: add handle=0 count=1
 [DEBUG] shell.bridge: title handle=0 app_id=lumen-probe title="lumen-probe-i1"
 [DEBUG] shell.bridge: focus handle=0
-[DEBUG] shell.bridge: workspace handle=0 workspace=0x55ec41a1c5e0
+[DEBUG] shell.bridge: workspace handle=0 workspace=0x561ccc6e05e0
 [INFO] shell.panel: workspaces [1*+ 2] output=eDP-1
 [DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="lumen-probe-i1"
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
 [INFO] shell.icon: icon theme Adwaita (3 themes in the chain; png=1 svg=1)
 [DEBUG] shell.icon: icon lumen-probe 16px -> (not found)
-[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=2(full) repaint=1
-[INFO] shell.background: background 3200x1800 px, rendered in 30.3 ms
+[DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1(full) repaint=1
 [DEBUG] shell.bridge: flags handle=0 flags=1
 [DEBUG] shell.panel: draw entries=1 hidden=0 focused=0 damage=1 repaint=1
 [DEBUG] shell.bridge: flags handle=0 flags=0

@@ -4,20 +4,20 @@ constraint requested confine persistent
 enter 244.39,176.00
 motion 100.00,100.00
 confined
-relative 300.00,200.00 unaccel 300.00,200.00 t=191269922078
+relative 300.00,200.00 unaccel 300.00,200.00 t=195290938255
 motion 240.00,160.00
-relative 28.00,0.00 unaccel 30.00,0.00 t=191270323036
+relative 28.00,0.00 unaccel 30.00,0.00 t=195291335458
 motion 240.00,160.00
-relative 53.00,0.00 unaccel 30.00,0.00 t=191270331093
+relative 53.00,0.00 unaccel 30.00,0.00 t=195291343622
 motion 240.00,160.00
-relative 60.00,0.00 unaccel 30.00,0.00 t=191270339066
+relative 60.00,0.00 unaccel 30.00,0.00 t=195291351516
 motion 240.00,160.00
-relative 60.00,0.00 unaccel 30.00,0.00 t=191270347082
+relative 60.00,0.00 unaccel 30.00,0.00 t=195291359608
 motion 240.00,160.00
-relative 60.00,0.00 unaccel 30.00,0.00 t=191270355066
+relative 60.00,0.00 unaccel 30.00,0.00 t=195291367532
 motion 240.00,160.00
-relative -1755.00,-1035.00 unaccel -1755.00,-1035.00 t=191270755080
+relative -1755.00,-1035.00 unaccel -1755.00,-1035.00 t=195291769176
 motion 40.00,40.00
 unconfined
-relative 1.00,1.00 unaccel 1.00,1.00 t=191271781081
+relative 1.00,1.00 unaccel 1.00,1.00 t=195292782290
 leave

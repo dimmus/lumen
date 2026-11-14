@@ -18,8 +18,8 @@ im key code=48 state=1
 im forwarded code=48 state=1
 im key code=48 state=0
 im forwarded code=48 state=0
-pointer enter surface=im-popup serial=2005
-press surface=im-popup button=272 serial=2006
+pointer enter surface=im-popup serial=2000
+press surface=im-popup button=272 serial=2001
 release surface=im-popup button=272
 im key code=33 state=1
 im forwarded code=33 state=1
@@ -61,8 +61,8 @@ im key code=57 state=1
 im commit "αα"
 im done n=11 active=1 surrounding="αα" cursor=4 purpose=13 hint=0
 im popup rect x=0 y=-13 w=6 h=13
-im key code=57 state=0
 im done n=12 active=1 surrounding="αα" cursor=4 purpose=13 hint=0
+im key code=57 state=0
 im key code=45 state=1
 im forwarded code=45 state=1
 im done n=13 active=1 surrounding="αα" cursor=4 purpose=13 hint=0

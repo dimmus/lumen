@@ -6,45 +6,45 @@
 [INFO] config: ui: theme "one-dark" density default font-size 16 px
 [INFO] shell.workspaces: ext-workspace: 2 workspaces
 [INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
-[DEBUG] ui.host.surface: pixel path: vulkan in 65216 µs
+[DEBUG] ui.host.surface: pixel path: vulkan in 65050 µs
 [INFO] shell: panel requested on output eDP-1 (3200x1800+0+0)
 [INFO] shell: key bindings: the compositor's (zlm v7 actions)
 [INFO] shell.idle: blanking the outputs after 600 s without input
 [INFO] shell: connected to $WAYLAND_DISPLAY; panel requested
 [INFO] shell.panel: workspaces [1* 2] output=eDP-1
 [DEBUG] shell.panel: layout apps x=4 w=64
-[DEBUG] ui.host.surface: first frame 3200×32 (vulkan): geometry+swapchain+acquire 5387 µs, tick 7247 µs (describe 77 reconcile 72 layout 175 emit 6885), render+present 1979 µs
+[DEBUG] ui.host.surface: first frame 3200×32 (vulkan): geometry+swapchain+acquire 5414 µs, tick 7264 µs (describe 62 reconcile 54 layout 172 emit 6935), render+present 2023 µs
 [INFO] shell.panel: configure w=3200 h=32
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
 [INFO] shell.panel: panel drawn 3200×32 output=eDP-1
-[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 1 dirs) in 0.49 ms; terminal foot.desktop
-[INFO] shell.notify: notifications and tray on the user bus as :1.2314 (next id 65, do not disturb off)
+[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 1 dirs) in 0.46 ms; terminal foot.desktop
+[INFO] shell.notify: notifications and tray on the user bus as :1.2444 (next id 65, do not disturb off)
 [INFO] shell.bridge: snapshot toplevels=0
 [DEBUG] shell.bridge: focus handle=none
 [DEBUG] shell.idle: output power on (eDP-1)
 [INFO] shell.bus: bus name org.freedesktop.Notifications: owned
 [INFO] shell.bus: bus name org.kde.StatusNotifierWatcher: owned
 [INFO] shell.tray: tray: watcher and host (org.kde.StatusNotifierWatcher)
-[INFO] shell.bus: bus name org.kde.StatusNotifierHost-2088558: owned
-[INFO] shell.tray: tray: item registered org.kde.StatusNotifierItem-2088278-1/StatusNotifierItem (by :1.2311)
+[INFO] shell.bus: bus name org.kde.StatusNotifierHost-2147238: owned
+[INFO] shell.tray: tray: item registered org.kde.StatusNotifierItem-2146959-1/StatusNotifierItem (by :1.2441)
 [INFO] shell.apps: apps: 2 GPUs, no switcheroo-control (org.freedesktop.DBus.Error.ServiceUnknown): apps that prefer the non-default one get DRI_PRIME=1
-[INFO] shell.tray: tray: item org.kde.StatusNotifierItem-2088278-1/StatusNotifierItem id="lumen-probe" title="Smoke item" status=Active icon=- (pixmap) menu=/MenuBar
+[INFO] shell.tray: tray: item org.kde.StatusNotifierItem-2146959-1/StatusNotifierItem id="lumen-probe" title="Smoke item" status=Active icon=- (pixmap) menu=/MenuBar
+[INFO] shell.background: background 3200x1800 px, rendered in 25.6 ms
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout tray key=1 x=3108 w=24 output=eDP-1
 [DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
-[INFO] shell.background: background 3200x1800 px, rendered in 28.4 ms
 [INFO] shell.notify: notify id=65 app="smoke" urgency=normal timeout=1000 actions=0 summary="n7 after restart" popup
-[DEBUG] ui.host.surface: pixel path: vulkan in 2 µs
+[DEBUG] ui.host.surface: pixel path: vulkan in 4 µs
 [INFO] shell.notify: notifications: shown (1 card, top layer)
 [DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
 [DEBUG] shell.notify: notifications: card id=65 box=0,0,360,67 close=334,6,20,20 buttons=-
-[DEBUG] ui.host.surface: first frame 360×67 (vulkan): geometry+swapchain+acquire 754 µs, tick 557 µs (describe 60 reconcile 42 layout 208 emit 238), render+present 6379 µs
+[DEBUG] ui.host.surface: first frame 360×67 (vulkan): geometry+swapchain+acquire 1419 µs, tick 686 µs (describe 141 reconcile 57 layout 235 emit 234), render+present 577 µs
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
 [INFO] shell.notify: notify id=65 closed reason=1 (expired)
 [INFO] shell.notify: notifications: hidden (1 frame)
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
-[INFO] shell.tray: tray: item org.kde.StatusNotifierItem-2088278-1/StatusNotifierItem left the bus
+[INFO] shell.tray: tray: item org.kde.StatusNotifierItem-2146959-1/StatusNotifierItem left the bus
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1

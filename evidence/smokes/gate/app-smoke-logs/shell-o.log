@@ -6,35 +6,35 @@
 [INFO] config: ui: theme "one-dark" density default font-size 16 px
 [INFO] shell.workspaces: ext-workspace: 2 workspaces
 [INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
-[DEBUG] ui.host.surface: pixel path: vulkan in 62714 µs
+[DEBUG] ui.host.surface: pixel path: vulkan in 69826 µs
 [INFO] shell: panel requested on output eDP-1 (3200x1800+0+0)
 [INFO] shell: key bindings: the compositor's (zlm v7 actions)
 [INFO] shell.idle: blanking the outputs after 600 s without input
 [INFO] shell: connected to $WAYLAND_DISPLAY; panel requested
 [INFO] shell.panel: workspaces [1* 2] output=eDP-1
 [DEBUG] shell.panel: layout apps x=4 w=64
-[DEBUG] ui.host.surface: first frame 3200×32 (vulkan): geometry+swapchain+acquire 5234 µs, tick 7361 µs (describe 73 reconcile 74 layout 241 emit 6900), render+present 2001 µs
+[DEBUG] ui.host.surface: first frame 3200×32 (vulkan): geometry+swapchain+acquire 5418 µs, tick 7456 µs (describe 77 reconcile 82 layout 237 emit 7020), render+present 2037 µs
 [INFO] shell.panel: configure w=3200 h=32
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
 [INFO] shell.panel: panel drawn 3200×32 output=eDP-1
-[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 1 dirs) in 0.47 ms; terminal foot.desktop
-[INFO] shell.notify: notifications and tray on the user bus as :1.2294 (next id 321, do not disturb off)
+[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 1 dirs) in 0.46 ms; terminal foot.desktop
+[INFO] shell.notify: notifications and tray on the user bus as :1.2424 (next id 449, do not disturb off)
 [INFO] shell.bridge: snapshot toplevels=0
 [DEBUG] shell.bridge: focus handle=none
 [DEBUG] shell.idle: output power on (eDP-1)
 [INFO] shell.bus: bus name org.freedesktop.Notifications: owned
 [INFO] shell.bus: bus name org.kde.StatusNotifierWatcher: owned
 [INFO] shell.tray: tray: watcher and host (org.kde.StatusNotifierWatcher)
-[INFO] shell.bus: bus name org.kde.StatusNotifierHost-2086695: owned
+[INFO] shell.bus: bus name org.kde.StatusNotifierHost-2145370: owned
 [INFO] shell.apps: apps: 2 GPUs, no switcheroo-control (org.freedesktop.DBus.Error.ServiceUnknown): apps that prefer the non-default one get DRI_PRIME=1
-[INFO] shell.background: background 3200x1800 px, rendered in 25.7 ms
+[INFO] shell.background: background 3200x1800 px, rendered in 25.5 ms
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
 [DEBUG] shell.bridge: add handle=0 count=1
 [DEBUG] shell.bridge: title handle=0 app_id=oa title="oa"
 [DEBUG] shell.bridge: focus handle=0
-[DEBUG] shell.bridge: workspace handle=0 workspace=0x564cb06355e0
+[DEBUG] shell.bridge: workspace handle=0 workspace=0x56331f9f65e0
 [INFO] shell.panel: workspaces [1*+ 2] output=eDP-1
 [DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="oa"
 [DEBUG] shell.panel: layout apps x=4 w=64
@@ -45,7 +45,7 @@
 [DEBUG] shell.bridge: add handle=1 count=2
 [DEBUG] shell.bridge: title handle=1 app_id=ob title="ob"
 [DEBUG] shell.bridge: focus handle=1
-[DEBUG] shell.bridge: workspace handle=1 workspace=0x564cb06355e0
+[DEBUG] shell.bridge: workspace handle=1 workspace=0x56331f9f65e0
 [DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="oa"
 [DEBUG] shell.panel: layout idx=1 x=354 w=220 handle=1 title="ob"
 [DEBUG] shell.panel: layout apps x=4 w=64
@@ -55,7 +55,7 @@
 [DEBUG] shell.bridge: add handle=2 count=3
 [DEBUG] shell.bridge: title handle=2 app_id=oc title="oc"
 [DEBUG] shell.bridge: focus handle=2
-[DEBUG] shell.bridge: workspace handle=2 workspace=0x564cb06355e0
+[DEBUG] shell.bridge: workspace handle=2 workspace=0x56331f9f65e0
 [DEBUG] shell.panel: layout idx=0 x=130 w=220 handle=0 title="oa"
 [DEBUG] shell.panel: layout idx=1 x=354 w=220 handle=1 title="ob"
 [DEBUG] shell.panel: layout idx=2 x=578 w=220 handle=2 title="oc"
@@ -63,7 +63,7 @@
 [DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
 [DEBUG] shell.icon: icon oc 16px -> (not found)
 [DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
-[DEBUG] shell.bridge: held action switcher.next serial=2724
+[DEBUG] shell.bridge: held action switcher.next serial=2643
 [DEBUG] shell.switcher: switcher: hold switcher.next windows=3 selection=1 "ob" dispatch_latency=0 ms
 [DEBUG] shell.bridge: hold released
 [INFO] shell.switcher: switcher: activate (released, never shown) "ob"
@@ -74,15 +74,15 @@
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
 [DEBUG] shell.panel: draw entries=3 hidden=0 focused=1 damage=1(full) repaint=1
-[DEBUG] shell.bridge: held action switcher.next serial=2736
-[DEBUG] shell.switcher: switcher: hold switcher.next windows=3 selection=1 "oc" dispatch_latency=0 ms
+[DEBUG] shell.bridge: held action switcher.next serial=2655
+[DEBUG] shell.switcher: switcher: hold switcher.next windows=3 selection=1 "oc" dispatch_latency=1 ms
 [DEBUG] ui.host.surface: pixel path: vulkan in 1 µs
 [INFO] shell.switcher: switcher: open (3 windows, 400x156, 3 columns)
 [DEBUG] shell.switcher: switcher: view open delay=150 ms
 [DEBUG] shell.icon: icon ob 64px -> (not found)
 [DEBUG] shell.icon: icon oc 64px -> (not found)
 [DEBUG] shell.icon: icon oa 64px -> (not found)
-[DEBUG] ui.host.surface: first frame 400×156 (vulkan): geometry+swapchain+acquire 448 µs, tick 742 µs (describe 306 reconcile 67 layout 127 emit 236), render+present 134 µs
+[DEBUG] ui.host.surface: first frame 400×156 (vulkan): geometry+swapchain+acquire 610 µs, tick 291 µs (describe 147 reconcile 24 layout 51 emit 63), render+present 122 µs
 [DEBUG] shell.switcher: switcher: draw selection=1 first=0 damage=1
 [DEBUG] shell.bridge: hold key keysym=0xff09 mods=0x4 binding=switcher.next
 [DEBUG] shell.switcher: switcher: draw selection=2 first=0 damage=2
@@ -96,17 +96,17 @@
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
 [DEBUG] shell.panel: draw entries=3 hidden=0 focused=0 damage=1(full) repaint=1
-[DEBUG] shell.bridge: held action switcher.next serial=2750
+[DEBUG] shell.bridge: held action switcher.next serial=2669
 [DEBUG] shell.switcher: switcher: hold switcher.next windows=3 selection=1 "ob" dispatch_latency=0 ms
-[DEBUG] ui.host.surface: pixel path: vulkan in 1 µs
+[DEBUG] ui.host.surface: pixel path: vulkan in 2 µs
 [INFO] shell.switcher: switcher: open (3 windows, 400x156, 3 columns)
 [DEBUG] shell.switcher: switcher: view open delay=150 ms
-[DEBUG] ui.host.surface: first frame 400×156 (vulkan): geometry+swapchain+acquire 416 µs, tick 234 µs (describe 96 reconcile 21 layout 49 emit 57), render+present 115 µs
+[DEBUG] ui.host.surface: first frame 400×156 (vulkan): geometry+swapchain+acquire 396 µs, tick 424 µs (describe 82 reconcile 64 layout 123 emit 141), render+present 374 µs
 [DEBUG] shell.switcher: switcher: draw selection=1 first=0 damage=1
 [DEBUG] shell.bridge: hold key keysym=0xff1b mods=0x4 binding=
 [INFO] shell.switcher: switcher: close (1 frame)
 [INFO] shell.switcher: switcher: nothing (escape, shown)
-[DEBUG] shell.bridge: held action switcher.previous serial=2760
+[DEBUG] shell.bridge: held action switcher.previous serial=2679
 [DEBUG] shell.switcher: switcher: hold switcher.previous windows=3 selection=2 "oc" dispatch_latency=0 ms
 [DEBUG] shell.bridge: hold released
 [INFO] shell.switcher: switcher: activate (released, never shown) "oc"
@@ -152,7 +152,6 @@
 [DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
 [DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
 [DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
-[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
 [DEBUG] shell.bridge: state handle=2 state=4
 [DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
 [DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
@@ -183,16 +182,12 @@
 [DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
 [DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
 [DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
-[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
-[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
-[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
-[DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1 repaint=1
-[DEBUG] shell.bridge: held action switcher.next serial=2848
-[DEBUG] shell.switcher: switcher: hold switcher.next windows=3 selection=1 "oa" dispatch_latency=0 ms
+[DEBUG] shell.bridge: held action switcher.next serial=2767
+[DEBUG] shell.switcher: switcher: hold switcher.next windows=3 selection=1 "oa" dispatch_latency=1 ms
 [DEBUG] ui.host.surface: pixel path: vulkan in 4 µs
 [INFO] shell.switcher: switcher: open (3 windows, 400x156, 3 columns)
 [DEBUG] shell.switcher: switcher: view open delay=150 ms
-[DEBUG] ui.host.surface: first frame 400×156 (vulkan): geometry+swapchain+acquire 723 µs, tick 265 µs (describe 77 reconcile 71 layout 91 emit 15), render+present 98 µs
+[DEBUG] ui.host.surface: first frame 400×156 (vulkan): geometry+swapchain+acquire 667 µs, tick 265 µs (describe 77 reconcile 46 layout 81 emit 47), render+present 221 µs
 [DEBUG] shell.switcher: switcher: draw selection=1 first=0 damage=1
 [DEBUG] shell.bridge: hold cancelled
 [INFO] shell.switcher: switcher: close (1 frame)
@@ -207,12 +202,12 @@
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
 [DEBUG] shell.panel: draw entries=3 hidden=0 focused=2 damage=1(full) repaint=1
-[DEBUG] shell.bridge: held action switcher.next serial=2872
-[DEBUG] shell.switcher: switcher: hold switcher.next windows=3 selection=1 "oa" dispatch_latency=1 ms
+[DEBUG] shell.bridge: held action switcher.next serial=2792
+[DEBUG] shell.switcher: switcher: hold switcher.next windows=3 selection=1 "oa" dispatch_latency=0 ms
 [DEBUG] ui.host.surface: pixel path: vulkan in 3 µs
 [INFO] shell.switcher: switcher: open (3 windows, 400x156, 3 columns)
 [DEBUG] shell.switcher: switcher: view open delay=150 ms
-[DEBUG] ui.host.surface: first frame 400×156 (vulkan): geometry+swapchain+acquire 724 µs, tick 262 µs (describe 72 reconcile 59 layout 78 emit 38), render+present 245 µs
+[DEBUG] ui.host.surface: first frame 400×156 (vulkan): geometry+swapchain+acquire 733 µs, tick 264 µs (describe 68 reconcile 45 layout 100 emit 36), render+present 245 µs
 [DEBUG] shell.switcher: switcher: draw selection=1 first=0 damage=1
 [DEBUG] shell.bridge: focus handle=0
 [DEBUG] shell.bridge: hold cancelled
