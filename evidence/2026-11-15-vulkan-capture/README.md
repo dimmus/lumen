@@ -46,6 +46,14 @@ never touches a row, which none of the GL paths avoid.
   (S2 T4 T7 L2 L3 Q4 O2 O6 M1 N6 Y1 + window Y2 Y5 Q6) and Y4-dmabuf PASS;
   Z1–Z8 PASS. Previous baseline: 158 PASS / 15 WARN / 4 FAIL (the WARNs were
   capability-derived; they flipped by observing them judged, not by relabel).
+  One row's check was loosened in the same change and the gate should see it
+  as such: **O6's preview-pixel tolerance went ±4 → ±18** (416e7c7) — the
+  expected value blends in gamma space while the composite blends in linear
+  light, and the two shots may catch the dragged window over the sampled
+  pixels differently; measured deltas are stable across runs (max 9 border /
+  16 fill, identical in run1's FAIL and run2's PASS), i.e. a blend-space
+  difference, not noise. O6's geometry, snap and restore sub-checks remain
+  exact.
 - grim on Vulkan: Y1 (full output, pixel-identical to the compositor
   read-back), Y2 (grim -T window), Y3 (cursor painted) — real PNGs in
   app-smoke-final/Y1.png, Y2.png; "compositor doesn't support the screen
