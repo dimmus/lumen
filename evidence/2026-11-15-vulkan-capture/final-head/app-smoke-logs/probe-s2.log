@@ -1,0 +1,7 @@
+clock_id 1
+preferred-scale 120
+toplevel configure serial=1858 w=400 h=300
+buffer 200x100 dst 300x150 scale120=120 buffer-scale=1
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0

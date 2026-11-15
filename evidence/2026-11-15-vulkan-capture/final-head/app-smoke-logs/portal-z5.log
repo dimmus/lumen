@@ -1,0 +1,16 @@
+create response 0 session /org/freedesktop/portal/desktop/session/1_6429/lumen_probe_session_2964543_2
+select response 0
+start response 0 streams=1
+started node=48 size=3200x1800 source_type=1
+stream state connecting
+stream state paused
+format 3200x1800 BGRx dmabuf modifier=LINEAR
+format 3200x1800 BGRx dmabuf modifier=LINEAR
+stream state streaming
+frame 1 bytes=9 dmabuf
+frame 2 bytes=9 dmabuf
+frame 3 bytes=9 dmabuf
+expect 255,0,0@1450,790 OK got=255,0,0
+screencast frames=173 seconds=3.00 fps=58.5 buffers=dmabuf
+stream state paused
+stream state unconnected

@@ -1,0 +1,1718 @@
+[INFO] compositor.session: RLIMIT_NOFILE soft limit 524288 -> 524288
+[INFO] compositor.drm: card /dev/dri/card1 (i915): 1 connected of 2 connectors, boot VGA
+[INFO] compositor.drm: KMS device open — page-flip present path
+[INFO] compositor.drm: framebuffer hand-over at exit: CLOSEFB (no black frame between masters)
+[INFO] compositor.gfx: Vulkan device Intel(R) HD Graphics 5500 (BDW GT2) (integrated) for card 226:1: matched by primary node
+[INFO] compositor.gfx: Vulkan composite path active
+[INFO] compositor.drm: output 0 pipeline crtc=53 (index 0) primary=35 connector=93 mode=3200x1800@59982 cursor_plane=47
+[INFO] compositor.drm: CRTC allocation: 1 output, 1 TEST_ONLY, 2 steps
+[INFO] compositor.output: output 0 mode=3200x1800 refresh_mhz=59982 scale=1 (120/120) logical=3200x1800
+[INFO] compositor.output: output 0 name=eDP-1 mode=3200x1800 refresh_mhz=59982 scale=1 (120/120) logical=3200x1800+0+0 render_scale=1 identifier="Sharp Corporation 0x141C Unknown"
+[INFO] wayland: client pidfds: SO_PEERPIDFD, /proc/<pid> checks race-free
+[INFO] compositor.cursor: cursor theme=default size=24 scale=120/120 from_theme=36 builtin=0
+[INFO] compositor.cursor: hardware cursor planes=1 size=64x64 hotspot=0
+[INFO] compositor.capture: capabilities read-back=1 window-capture=1 dmabuf=1
+[INFO] compositor.gfx: explicit sync (linux-drm-syncobj-v1): offered; async page flips (tearing-control-v1): available
+[INFO] compositor.memory: GPU memory: DRM fdinfo of i915 (3 clients, 2 regions)
+[DEBUG] compositor.output: output global add output=0 name=eDP-1
+[DEBUG] compositor.outputcfg: heads done serial=1 heads=1 added=1 removed=0 changed=0
+[INFO] compositor.input: seat open took 55 ms: keymap 5 ms, libinput 49 ms of which 16 device opens 10 ms (slowest /dev/input/event11 1 ms)
+[INFO] compositor.input: libinput seat opened
+[DEBUG] compositor.input: input device "Video Bus": keyboard
+[DEBUG] compositor.input: input device "Lid Switch":
+[DEBUG] compositor.input: input device "Video Bus": keyboard
+[DEBUG] compositor.input: input device "Power Button": keyboard
+[DEBUG] compositor.input: input device "Power Button": keyboard
+[DEBUG] compositor.input: input device "AT Translated Set 2 keyboard": keyboard
+[INFO] compositor.input: input device "SynPS/2 Synaptics TouchPad" (touchpad): tap=on tap-button-map=lrm drag=on drag-lock=off disable-while-typing=on natural-scroll=on accel-profile=default accel-speed=0.00 left-handed=off middle-emulation=off
+[DEBUG] compositor.input: input device "SynPS/2 Synaptics TouchPad": pointer gesture
+[DEBUG] compositor.input: input device "HP WMI hotkeys": keyboard
+[INFO] compositor.input: input device "Lumen Inject Mouse" (mouse): natural-scroll=off accel-profile=default accel-speed=0.00 left-handed=off middle-emulation=off
+[DEBUG] compositor.input: input device "Lumen Inject Mouse": pointer
+[DEBUG] compositor.input: input device "Wireless hotkeys": keyboard
+[INFO] wayland: shell binary /home/dimmus/lumen-wt/vulkan-capture-green/build/test/lumen-shell
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=0
+[DEBUG] compositor.wm: usable area x=0 y=0 w=3200 h=1800 output=0
+[INFO] compositor.hotplug: hotplug: udev monitor on drm 226:1
+[INFO] runtime.psi: kernel memory pressure: /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/com.zhipu.zcode.server.3b44f6b5.service/memory.pressure (some 150 ms → moderate, full 100 ms → critical, per 2 s)
+[INFO] compositor.session: session 1 vt=1 can_switch_vt=1 active=1 drm=226:1 found=XDG_SESSION_ID type=tty
+[INFO] compositor: threads: ui(main)+render+worker; frame clocks armed
+[INFO] compositor.session: control socket /run/user/1000/lumen-app-smoke.varlink (io.lumen.Compositor)
+[DEBUG] compositor.cursor: cursor shape=1 source=default hardware=1
+[INFO] config: config: generation 1 from built-in defaults (no ~/lumen-wt/vulkan-capture-green/app-smoke-logs/R-config/config.toml) (0 errors, 0 warnings; 57 bindings)
+[DEBUG] gfx: dma-fence deadline hints on composite fences (SYNC_IOC_SET_DEADLINE)
+[DEBUG] compositor.drm: modeset output=0 frame=1 outputs=1
+[DEBUG] compositor.render: gpu frame=1 composite_us=5137 encode_us=19376 output=0
+[DEBUG] compositor.render: frame=1 composite=1 rects=1 area=5760000 commit=content render_us=29580 output=0 draws=0
+[DEBUG] compositor.render: frame=1 composite=0 rects=0 area=0 commit=cursor render_us=29580 output=0 draws=0
+[DEBUG] compositor.output: output bind client=1 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=1 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.output: output bind client=2 output=0 version=2 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=2 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.wm: configure id=1 serial=1 w=0 h=0 states=activated edges=0 watchdog=0
+[DEBUG] compositor.wm: ack id=1 serial=1
+[DEBUG] compositor.surface: surface geometry surface=3 buffer=1x1 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=320x240 size=320x240
+[DEBUG] compositor.surface: surface solid surface=3 rgba=1.000,0.000,0.000,1.000 size=320x240 opaque=1
+[DEBUG] compositor.output: output enter surface=3 output=0 client=3 resources=0
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=1 cause=map nodes=3*@1440,780,320x240
+[INFO] compositor.wm: map id=1 app_id=lumen-probe x=1440 y=780 w=320 h=240
+[DEBUG] compositor.wm: geometry id=1 x=1440 y=780 w=320 h=240 cause=map serial=0
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=3
+[DEBUG] compositor.liveness: ping client=3 serial=2 reason=activate
+[DEBUG] compositor.wm: focus keyboard id=1
+[DEBUG] compositor.liveness: pong client=3 serial=2 rtt_ms=0
+[DEBUG] compositor.wm: focus pointer id=1 sx=160.0 sy=120.0
+[DEBUG] compositor.render: gpu frame=17 composite_us=207 encode_us=11056 output=0
+[DEBUG] compositor.render: frame=17 composite=1 rects=1 area=5760000 commit=content render_us=5197 output=0 draws=1
+[DEBUG] compositor.output: output bind client=4 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=4 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.capture: session 1 client=4 kind=output paint_cursors=0
+[DEBUG] compositor.capture: frame ready session=1 serial=1 damage=1 frame=17
+[INFO] compositor.render: screenshot 3200x1800 written to /home/dimmus/lumen-wt/vulkan-capture-green/app-smoke-logs/lumen-screenshot-1-eDP-1.ppm (output 0)
+[DEBUG] compositor.render: gpu frame=27 composite_us=5225 encode_us=9331 output=0
+[DEBUG] compositor.render: frame=27 composite=1 rects=1 area=5760000 commit=content render_us=182099 output=0 draws=1
+[DEBUG] compositor.output: output bind client=5 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=5 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.capture: session 1 client=5 kind=output paint_cursors=0
+[DEBUG] compositor.capture: frame ready session=1 serial=1 damage=1 frame=27
+[DEBUG] compositor.output: output bind client=6 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=6 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.scale: fractional preferred surface=4 scale120=120
+[DEBUG] compositor.layer: layer create surface=4 layer=overlay namespace=lumen-portal output=0
+[DEBUG] compositor.layer: layer configure surface=4 serial=4 w=3200 h=1800
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=1
+[DEBUG] compositor.layer: layer ack surface=4 serial=4
+[DEBUG] compositor.surface: content update queued surface=4 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.surface: surface geometry surface=4 buffer=3200x1800 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=3200x1800 size=3200x1800
+[DEBUG] compositor.layer: layer exclusive surface=4 edge=none zone=-1
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=1
+[DEBUG] compositor.output: output enter surface=4 output=0 client=6 resources=1
+[DEBUG] compositor.scene: tree root=4 kind=layer id=0 cause=map nodes=4*@0,0,3200x1800
+[INFO] compositor.layer: layer map surface=4 layer=overlay namespace=lumen-portal x=0 y=0 w=3200 h=1800
+[DEBUG] compositor.wm: focus keyboard-surface kind=layer surface=4
+[DEBUG] compositor.wm: focus pointer layer surface=4 sx=1600.0 sy=900.0
+[DEBUG] compositor.wm: configure id=1 serial=10 w=0 h=0 states=- edges=0 watchdog=0
+[INFO] compositor.texture: texture import id=1
+[DEBUG] compositor.render: frame=48 composite=1 rects=1 area=5760000 commit=content render_us=331 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=48 composite_us=4436 encode_us=6172 output=0
+[DEBUG] compositor.presentation: flip frame=48 t=266805.190633000 seq=11676971 refresh_ns=16671668 flags=0x7 presented=1 discarded=0 output=0
+[DEBUG] compositor.surface: content update queued surface=4 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.cursor: cursor shape=8 source=client-shape hardware=1
+[DEBUG] compositor.render: frame=48 composite=0 rects=0 area=0 commit=cursor render_us=331 output=0 draws=0
+[INFO] compositor.texture: texture import id=2
+[DEBUG] compositor.render: frame=52 composite=1 rects=1 area=5760000 commit=deferred render_us=339 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=52 composite_us=4420 encode_us=6141 output=0
+[DEBUG] compositor.render: frame=52 composite=0 rects=0 area=0 commit=content render_us=339 output=0 draws=0
+[DEBUG] compositor.render: frame=52 composite=0 rects=0 area=0 commit=cursor render_us=339 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=266805579219 present_us=266805590765 latency_us=11546 submit_us=266805579472 fence_us=0 output=0
+[DEBUG] compositor.liveness: ping client=6 serial=12 reason=press
+[DEBUG] compositor.liveness: pong client=6 serial=12 rtt_ms=0
+[DEBUG] compositor.surface: content update queued surface=4 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[INFO] compositor.texture: texture import id=1
+[DEBUG] compositor.render: frame=60 composite=1 rects=1 area=5760000 commit=content render_us=296 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=60 composite_us=4481 encode_us=6073 output=0
+[DEBUG] compositor.render: frame=60 composite=0 rects=0 area=0 commit=cursor render_us=296 output=0 draws=0
+[DEBUG] compositor.surface: content update queued surface=4 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.latency: present kind=cursor input_us=266805989034 present_us=266805990894 latency_us=1860 submit_us=266805989200 fence_us=0 output=0
+[DEBUG] compositor.render: frame=60 composite=0 rects=0 area=0 commit=cursor render_us=296 output=0 draws=0
+[INFO] compositor.texture: texture import id=2
+[DEBUG] compositor.render: frame=65 composite=1 rects=1 area=5760000 commit=deferred render_us=387 output=0 draws=1
+[DEBUG] compositor.latency: present kind=cursor input_us=266805998959 present_us=266806007560 latency_us=8601 submit_us=266806004915 fence_us=0 output=0
+[DEBUG] compositor.render: gpu frame=65 composite_us=4546 encode_us=6073 output=0
+[DEBUG] compositor.render: frame=65 composite=0 rects=0 area=0 commit=content render_us=387 output=0 draws=0
+[DEBUG] compositor.latency: present kind=content input_us=266806019104 present_us=266806024236 latency_us=5132 submit_us=266806021721 fence_us=266806017138 output=0
+[DEBUG] compositor.surface: content update queued surface=4 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.render: frame=65 composite=0 rects=0 area=0 commit=cursor render_us=387 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=266806029113 present_us=266806040905 latency_us=11792 submit_us=266806037429 fence_us=0 output=0
+[INFO] compositor.texture: texture import id=1
+[DEBUG] compositor.render: frame=68 composite=1 rects=1 area=5760000 commit=content render_us=378 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=68 composite_us=30 encode_us=6216 output=0
+[DEBUG] compositor.latency: present kind=content input_us=266806049035 present_us=266806074254 latency_us=25219 submit_us=266806053646 fence_us=266806059908 output=0
+[DEBUG] compositor.surface: content update queued surface=4 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.render: frame=68 composite=0 rects=0 area=0 commit=cursor render_us=378 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=266806079126 present_us=266806090921 latency_us=11795 submit_us=266806084437 fence_us=0 output=0
+[INFO] compositor.texture: texture import id=2
+[DEBUG] compositor.render: gpu frame=71 composite_us=26 encode_us=12 output=0
+[DEBUG] compositor.render: frame=71 composite=1 rects=1 area=3350 commit=content render_us=349 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=266806099027 present_us=266806107598 latency_us=8571 submit_us=266806100575 fence_us=266806100604 output=0
+[DEBUG] compositor.surface: content update queued surface=4 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.render: frame=71 composite=0 rects=0 area=0 commit=cursor render_us=349 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=266806109038 present_us=266806124270 latency_us=15232 submit_us=266806115740 fence_us=0 output=0
+[DEBUG] compositor.render: frame=71 composite=0 rects=0 area=0 commit=cursor render_us=349 output=0 draws=0
+[INFO] compositor.texture: texture import id=1
+[DEBUG] compositor.render: gpu frame=74 composite_us=28 encode_us=14 output=0
+[DEBUG] compositor.render: frame=74 composite=1 rects=1 area=5655 commit=deferred render_us=396 output=0 draws=1
+[DEBUG] compositor.latency: present kind=cursor input_us=266806128944 present_us=266806140940 latency_us=11996 submit_us=266806131459 fence_us=0 output=0
+[DEBUG] compositor.render: frame=74 composite=0 rects=0 area=0 commit=content render_us=396 output=0 draws=0
+[DEBUG] compositor.latency: present kind=content input_us=266806149125 present_us=266806157608 latency_us=8483 submit_us=266806149480 fence_us=266806134155 output=0
+[DEBUG] compositor.surface: content update queued surface=4 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.render: frame=74 composite=0 rects=0 area=0 commit=cursor render_us=396 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=266806159118 present_us=266806174282 latency_us=15164 submit_us=266806165105 fence_us=0 output=0
+[INFO] compositor.texture: texture import id=2
+[DEBUG] compositor.render: gpu frame=77 composite_us=35 encode_us=23 output=0
+[DEBUG] compositor.render: frame=77 composite=1 rects=1 area=10800 commit=content render_us=426 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=266806179024 present_us=266806190954 latency_us=11930 submit_us=266806187753 fence_us=266806187810 output=0
+[DEBUG] compositor.surface: content update queued surface=4 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.render: frame=77 composite=0 rects=0 area=0 commit=cursor render_us=426 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=266806199123 present_us=266806207624 latency_us=8501 submit_us=266806203906 fence_us=0 output=0
+[DEBUG] compositor.render: frame=77 composite=0 rects=0 area=0 commit=cursor render_us=426 output=0 draws=0
+[INFO] compositor.texture: texture import id=1
+[DEBUG] compositor.render: frame=80 composite=1 rects=1 area=16170 commit=deferred render_us=379 output=0 draws=1
+[DEBUG] compositor.latency: present kind=cursor input_us=266806219025 present_us=266806224296 latency_us=5271 submit_us=266806220517 fence_us=0 output=0
+[DEBUG] compositor.render: gpu frame=80 composite_us=39 encode_us=25 output=0
+[DEBUG] compositor.render: frame=80 composite=0 rects=0 area=0 commit=content render_us=379 output=0 draws=0
+[DEBUG] compositor.latency: present kind=content input_us=266806229123 present_us=266806240969 latency_us=11846 submit_us=266806237605 fence_us=266806222175 output=0
+[DEBUG] compositor.surface: content update queued surface=4 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.render: frame=80 composite=0 rects=0 area=0 commit=cursor render_us=379 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=266806249122 present_us=266806257641 latency_us=8519 submit_us=266806254045 fence_us=0 output=0
+[INFO] compositor.texture: texture import id=2
+[DEBUG] compositor.render: gpu frame=83 composite_us=48 encode_us=34 output=0
+[DEBUG] compositor.render: frame=83 composite=1 rects=1 area=24300 commit=content render_us=394 output=0 draws=1
+[DEBUG] compositor.latency: present kind=content input_us=266806268974 present_us=266806274318 latency_us=5344 submit_us=266806270099 fence_us=266806270166 output=0
+[DEBUG] compositor.surface: content update queued surface=4 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.render: frame=83 composite=0 rects=0 area=0 commit=cursor render_us=394 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=266806279125 present_us=266806290984 latency_us=11859 submit_us=266806285327 fence_us=0 output=0
+[INFO] compositor.texture: texture import id=1
+[DEBUG] compositor.render: gpu frame=85 composite_us=59 encode_us=42 output=0
+[DEBUG] compositor.render: frame=85 composite=1 rects=1 area=30000 commit=content render_us=388 output=0 draws=1
+[DEBUG] compositor.surface: content update queued surface=4 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[INFO] compositor.texture: texture import id=2
+[DEBUG] compositor.render: frame=88 composite=1 rects=1 area=5760000 commit=content render_us=480 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=88 composite_us=4903 encode_us=6631 output=0
+[DEBUG] compositor.wm: focus pointer id=1 sx=240.0 sy=190.0
+[DEBUG] compositor.scene: tree root=4 kind=layer id=0 cause=unmap nodes=-
+[INFO] compositor.layer: layer unmap surface=4 reason=destroyed
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=3
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=0
+[DEBUG] compositor.wm: configure watchdog id=1 serial=10
+[DEBUG] compositor.wm: configure id=1 serial=15 w=0 h=0 states=activated edges=0 watchdog=1
+[DEBUG] compositor.liveness: ping client=3 serial=16 reason=watchdog
+[DEBUG] compositor.cursor: cursor shape=1 source=default hardware=1
+[DEBUG] compositor.liveness: pong client=3 serial=16 rtt_ms=0
+[DEBUG] compositor.render: frame=93 composite=1 rects=1 area=5760000 commit=content render_us=159 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=93 composite_us=4880 encode_us=8059 output=0
+[DEBUG] compositor.output: output bind client=7 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=7 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.capture: session 1 client=7 kind=output paint_cursors=0
+[DEBUG] compositor.capture: frame ready session=1 serial=1 damage=1 frame=93
+[DEBUG] compositor.output: output bind client=8 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=8 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.scale: fractional preferred surface=5 scale120=120
+[DEBUG] compositor.layer: layer create surface=5 layer=overlay namespace=lumen-portal output=0
+[DEBUG] compositor.layer: layer configure surface=5 serial=17 w=3200 h=1800
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=1
+[DEBUG] compositor.layer: layer ack surface=5 serial=17
+[DEBUG] compositor.surface: content update queued surface=5 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.surface: surface geometry surface=5 buffer=3200x1800 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=3200x1800 size=3200x1800
+[DEBUG] compositor.layer: layer exclusive surface=5 edge=none zone=-1
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=1
+[DEBUG] compositor.output: output enter surface=5 output=0 client=8 resources=1
+[DEBUG] compositor.scene: tree root=5 kind=layer id=0 cause=map nodes=5*@0,0,3200x1800
+[INFO] compositor.layer: layer map surface=5 layer=overlay namespace=lumen-portal x=0 y=0 w=3200 h=1800
+[DEBUG] compositor.wm: focus keyboard-surface kind=layer surface=5
+[DEBUG] compositor.wm: focus pointer layer surface=5 sx=1680.0 sy=970.0
+[DEBUG] compositor.wm: configure watchdog id=1 serial=15
+[DEBUG] compositor.wm: configure id=1 serial=23 w=0 h=0 states=- edges=0 watchdog=1
+[INFO] compositor.texture: texture import id=3
+[DEBUG] compositor.render: frame=103 composite=1 rects=1 area=5760000 commit=content render_us=321 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=103 composite_us=4430 encode_us=6176 output=0
+[DEBUG] compositor.presentation: flip frame=103 t=266806.807820000 seq=11677068 refresh_ns=16671668 flags=0x7 presented=1 discarded=0 output=0
+[DEBUG] compositor.surface: content update queued surface=5 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.cursor: cursor shape=8 source=client-shape hardware=1
+[DEBUG] compositor.render: frame=103 composite=0 rects=0 area=0 commit=cursor render_us=321 output=0 draws=0
+[INFO] compositor.texture: texture import id=4
+[DEBUG] compositor.render: frame=107 composite=1 rects=1 area=5760000 commit=content render_us=392 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=107 composite_us=4432 encode_us=6097 output=0
+[DEBUG] compositor.liveness: ping client=8 serial=25 reason=key
+[DEBUG] compositor.wm: focus pointer id=1 sx=240.0 sy=190.0
+[DEBUG] compositor.scene: tree root=5 kind=layer id=0 cause=unmap nodes=-
+[INFO] compositor.layer: layer unmap surface=5 reason=destroyed
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=3
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=0
+[DEBUG] compositor.wm: configure watchdog id=1 serial=23
+[DEBUG] compositor.wm: configure id=1 serial=28 w=0 h=0 states=activated edges=0 watchdog=1
+[DEBUG] compositor.cursor: cursor shape=1 source=default hardware=1
+[DEBUG] compositor.render: frame=115 composite=1 rects=1 area=5760000 commit=content render_us=153 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=115 composite_us=5185 encode_us=9166 output=0
+[DEBUG] compositor.output: output bind client=9 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=9 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.capture: session 1 client=9 kind=output paint_cursors=0
+[DEBUG] compositor.capture: frame ready session=1 serial=1 damage=1 frame=115
+[DEBUG] compositor.output: output bind client=10 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=10 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.scale: fractional preferred surface=6 scale120=120
+[DEBUG] compositor.layer: layer create surface=6 layer=overlay namespace=lumen-portal output=0
+[DEBUG] compositor.layer: layer configure surface=6 serial=29 w=3200 h=1800
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=1
+[DEBUG] compositor.layer: layer ack surface=6 serial=29
+[DEBUG] compositor.surface: content update queued surface=6 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.surface: surface geometry surface=6 buffer=3200x1800 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=3200x1800 size=3200x1800
+[DEBUG] compositor.layer: layer exclusive surface=6 edge=none zone=-1
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=1
+[DEBUG] compositor.output: output enter surface=6 output=0 client=10 resources=1
+[DEBUG] compositor.scene: tree root=6 kind=layer id=0 cause=map nodes=6*@0,0,3200x1800
+[INFO] compositor.layer: layer map surface=6 layer=overlay namespace=lumen-portal x=0 y=0 w=3200 h=1800
+[DEBUG] compositor.wm: focus keyboard-surface kind=layer surface=6
+[DEBUG] compositor.wm: focus pointer layer surface=6 sx=1680.0 sy=970.0
+[DEBUG] compositor.wm: configure watchdog id=1 serial=28
+[DEBUG] compositor.wm: configure id=1 serial=35 w=0 h=0 states=- edges=0 watchdog=1
+[INFO] compositor.texture: texture import id=5
+[DEBUG] compositor.render: frame=124 composite=1 rects=1 area=5760000 commit=content render_us=336 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=124 composite_us=4779 encode_us=6739 output=0
+[DEBUG] compositor.presentation: flip frame=124 t=266807.608077000 seq=11677116 refresh_ns=16671668 flags=0x7 presented=1 discarded=0 output=0
+[DEBUG] compositor.surface: content update queued surface=6 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.cursor: cursor shape=8 source=client-shape hardware=1
+[DEBUG] compositor.render: frame=124 composite=0 rects=0 area=0 commit=cursor render_us=336 output=0 draws=0
+[INFO] compositor.texture: texture import id=6 (trace ends here)
+[DEBUG] compositor.render: frame=128 composite=1 rects=1 area=5760000 commit=content render_us=320 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=128 composite_us=4370 encode_us=6163 output=0
+[DEBUG] compositor.render: frame=128 composite=0 rects=0 area=0 commit=cursor render_us=320 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=266807997255 present_us=266808008202 latency_us=10947 submit_us=266808000756 fence_us=0 output=0
+[DEBUG] compositor.liveness: ping client=10 serial=37 reason=press
+[DEBUG] compositor.liveness: pong client=10 serial=37 rtt_ms=0
+[DEBUG] compositor.surface: content update queued surface=6 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.render: frame=135 composite=1 rects=1 area=5760000 commit=content render_us=158 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=135 composite_us=4735 encode_us=6160 output=0
+[DEBUG] compositor.scene: tree root=6 kind=layer id=0 cause=unmap nodes=-
+[INFO] compositor.layer: layer unmap surface=6 reason=destroyed
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=3
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=0
+[DEBUG] compositor.wm: configure watchdog id=1 serial=35
+[DEBUG] compositor.wm: configure id=1 serial=39 w=0 h=0 states=activated edges=0 watchdog=1
+[DEBUG] compositor.liveness: ping client=3 serial=40 reason=watchdog
+[DEBUG] compositor.cursor: cursor shape=1 source=default hardware=1
+[DEBUG] compositor.liveness: pong client=3 serial=40 rtt_ms=0
+[DEBUG] compositor.render: frame=139 composite=1 rects=1 area=5760000 commit=content render_us=182 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=139 composite_us=5011 encode_us=8348 output=0
+[DEBUG] compositor.output: output bind client=11 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=11 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.capture: session 1 client=11 kind=output paint_cursors=0
+[DEBUG] compositor.capture: frame ready session=1 serial=1 damage=1 frame=139
+[DEBUG] compositor.output: output bind client=12 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=12 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.scale: fractional preferred surface=7 scale120=120
+[DEBUG] compositor.layer: layer create surface=7 layer=overlay namespace=lumen-portal output=0
+[DEBUG] compositor.layer: layer configure surface=7 serial=41 w=3200 h=1800
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=1
+[DEBUG] compositor.layer: layer ack surface=7 serial=41
+[DEBUG] compositor.surface: content update queued surface=7 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.surface: surface geometry surface=7 buffer=3200x1800 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=3200x1800 size=3200x1800
+[DEBUG] compositor.layer: layer exclusive surface=7 edge=none zone=-1
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=1
+[DEBUG] compositor.output: output enter surface=7 output=0 client=12 resources=1
+[DEBUG] compositor.scene: tree root=7 kind=layer id=0 cause=map nodes=7*@0,0,3200x1800
+[INFO] compositor.layer: layer map surface=7 layer=overlay namespace=lumen-portal x=0 y=0 w=3200 h=1800
+[DEBUG] compositor.wm: focus keyboard-surface kind=layer surface=7
+[DEBUG] compositor.wm: focus pointer layer surface=7 sx=60.0 sy=1740.0
+[DEBUG] compositor.wm: configure watchdog id=1 serial=39
+[DEBUG] compositor.wm: configure id=1 serial=46 w=0 h=0 states=- edges=0 watchdog=1
+[DEBUG] compositor.render: frame=146 composite=1 rects=1 area=5760000 commit=content render_us=330 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=146 composite_us=4798 encode_us=6995 output=0
+[DEBUG] compositor.presentation: flip frame=146 t=266808.758441000 seq=11677185 refresh_ns=16671668 flags=0x7 presented=1 discarded=0 output=0
+[DEBUG] compositor.surface: content update queued surface=7 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.cursor: cursor shape=8 source=client-shape hardware=1
+[DEBUG] compositor.render: frame=146 composite=0 rects=0 area=0 commit=cursor render_us=330 output=0 draws=0
+[DEBUG] compositor.render: frame=150 composite=1 rects=1 area=5760000 commit=content render_us=534 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=150 composite_us=4433 encode_us=6147 output=0
+[DEBUG] compositor.liveness: ping client=12 serial=48 reason=key
+[DEBUG] compositor.scene: tree root=7 kind=layer id=0 cause=unmap nodes=-
+[INFO] compositor.layer: layer unmap surface=7 reason=destroyed
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=3
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=0
+[DEBUG] compositor.wm: configure watchdog id=1 serial=46
+[DEBUG] compositor.wm: configure id=1 serial=49 w=0 h=0 states=activated edges=0 watchdog=1
+[DEBUG] compositor.cursor: cursor shape=1 source=default hardware=1
+[DEBUG] compositor.render: frame=155 composite=1 rects=1 area=5760000 commit=content render_us=168 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=155 composite_us=4943 encode_us=7973 output=0
+[DEBUG] compositor.render: frame=155 composite=0 rects=0 area=0 commit=cursor render_us=168 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=266809256266 present_us=266809258605 latency_us=2339 submit_us=266809256425 fence_us=0 output=0
+[DEBUG] compositor.output: output bind client=13 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=13 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.capture: session 1 client=13 kind=output paint_cursors=0
+[DEBUG] compositor.capture: frame ready session=1 serial=1 damage=1 frame=155
+[DEBUG] compositor.output: output bind client=14 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=14 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.scale: fractional preferred surface=8 scale120=120
+[DEBUG] compositor.layer: layer create surface=8 layer=overlay namespace=lumen-portal output=0
+[DEBUG] compositor.layer: layer configure surface=8 serial=51 w=3200 h=1800
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=1
+[DEBUG] compositor.layer: layer ack surface=8 serial=51
+[DEBUG] compositor.surface: content update queued surface=8 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.surface: surface geometry surface=8 buffer=3200x1800 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=3200x1800 size=3200x1800
+[DEBUG] compositor.layer: layer exclusive surface=8 edge=none zone=-1
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=1
+[DEBUG] compositor.output: output enter surface=8 output=0 client=14 resources=1
+[DEBUG] compositor.scene: tree root=8 kind=layer id=0 cause=map nodes=8*@0,0,3200x1800
+[INFO] compositor.layer: layer map surface=8 layer=overlay namespace=lumen-portal x=0 y=0 w=3200 h=1800
+[DEBUG] compositor.wm: focus keyboard-surface kind=layer surface=8
+[DEBUG] compositor.wm: focus pointer layer surface=8 sx=20.0 sy=1780.0
+[DEBUG] compositor.wm: configure watchdog id=1 serial=49
+[DEBUG] compositor.wm: configure id=1 serial=56 w=0 h=0 states=- edges=0 watchdog=1
+[DEBUG] compositor.render: frame=167 composite=1 rects=1 area=5760000 commit=content render_us=315 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=167 composite_us=4399 encode_us=6123 output=0
+[DEBUG] compositor.presentation: flip frame=167 t=266809.542031000 seq=11677232 refresh_ns=16671668 flags=0x7 presented=1 discarded=0 output=0
+[DEBUG] compositor.surface: content update queued surface=8 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.cursor: cursor shape=8 source=client-shape hardware=1
+[DEBUG] compositor.render: frame=167 composite=0 rects=0 area=0 commit=cursor render_us=315 output=0 draws=0
+[DEBUG] compositor.render: frame=171 composite=1 rects=1 area=5760000 commit=content render_us=538 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=171 composite_us=4330 encode_us=6123 output=0
+[DEBUG] compositor.surface: content update queued surface=8 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.render: frame=171 composite=0 rects=0 area=0 commit=cursor render_us=538 output=0 draws=0
+[DEBUG] compositor.latency: present kind=cursor input_us=266809931231 present_us=266809942161 latency_us=10930 submit_us=266809934815 fence_us=0 output=0
+[DEBUG] compositor.render: frame=176 composite=1 rects=1 area=5760000 commit=content render_us=181 output=0 draws=2
+[DEBUG] compositor.render: gpu frame=176 composite_us=38 encode_us=6622 output=0
+[DEBUG] compositor.render: frame=176 composite=0 rects=0 area=0 commit=cursor render_us=181 output=0 draws=0
+[DEBUG] compositor.surface: content update queued surface=8 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.latency: present kind=cursor input_us=266810240163 present_us=266810242255 latency_us=2092 submit_us=266810240392 fence_us=0 output=0
+[DEBUG] compositor.render: gpu frame=182 composite_us=28 encode_us=19 output=0
+[DEBUG] compositor.render: frame=182 composite=1 rects=2 area=8415 commit=content render_us=220 output=0 draws=1
+[DEBUG] compositor.liveness: ping client=14 serial=58 reason=press
+[DEBUG] compositor.wm: focus pointer none
+[DEBUG] compositor.scene: tree root=8 kind=layer id=0 cause=unmap nodes=-
+[INFO] compositor.layer: layer unmap surface=8 reason=destroyed
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=3
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=0
+[DEBUG] compositor.wm: configure watchdog id=1 serial=56
+[DEBUG] compositor.wm: configure id=1 serial=59 w=0 h=0 states=activated edges=0 watchdog=1
+[DEBUG] compositor.liveness: ping client=3 serial=60 reason=watchdog
+[DEBUG] compositor.cursor: cursor shape=1 source=default hardware=1
+[DEBUG] compositor.liveness: pong client=3 serial=60 rtt_ms=0
+[DEBUG] compositor.render: frame=185 composite=1 rects=1 area=5760000 commit=content render_us=166 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=185 composite_us=4977 encode_us=8077 output=0
+[DEBUG] compositor.wm: focus pointer id=1 sx=163.0 sy=123.0
+[DEBUG] compositor.wm: focus pointer none
+[DEBUG] compositor.render: frame=185 composite=0 rects=0 area=0 commit=cursor render_us=166 output=0 draws=0
+[DEBUG] compositor.output: output bind client=15 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.wm: configure id=2 serial=63 w=0 h=0 states=activated edges=0 watchdog=0
+[DEBUG] compositor.wm: ack id=2 serial=63
+[DEBUG] compositor.surface: surface geometry surface=9 buffer=200x120 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=200x120
+[DEBUG] compositor.output: output enter surface=9 output=0 client=15 resources=1
+[DEBUG] compositor.scene: tree root=9 kind=toplevel id=2 cause=map nodes=9*@1500,840,200x120
+[INFO] compositor.wm: map id=2 app_id=lumen-probe-animate x=1500 y=840 w=200 h=120
+[DEBUG] compositor.wm: geometry id=2 x=1500 y=840 w=200 h=120 cause=map serial=0
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=9
+[DEBUG] compositor.liveness: ping client=15 serial=65 reason=activate
+[DEBUG] compositor.wm: focus keyboard id=2
+[DEBUG] compositor.liveness: pong client=15 serial=65 rtt_ms=0
+[DEBUG] compositor.render: frame=192 composite=1 rects=1 area=5760000 commit=content render_us=353 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=192 composite_us=42 encode_us=8679 output=0
+[DEBUG] compositor.render: frame=193 composite=1 rects=1 area=5760000 commit=deferred render_us=358 output=0 draws=1
+[DEBUG] compositor.wm: configure watchdog id=1 serial=59
+[DEBUG] compositor.wm: configure id=1 serial=66 w=0 h=0 states=- edges=0 watchdog=1
+[DEBUG] compositor.render: gpu frame=193 composite_us=55 encode_us=10291 output=0
+[DEBUG] compositor.render: gpu frame=194 composite_us=27 encode_us=55 output=0
+[DEBUG] compositor.render: frame=194 composite=1 rects=1 area=24000 commit=content render_us=675 output=0 draws=1
+[DEBUG] compositor.render: frame=195 composite=1 rects=1 area=24000 commit=content render_us=233 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=195 composite_us=59 encode_us=103 output=0
+[DEBUG] compositor.render: frame=196 composite=1 rects=1 area=2560 commit=content render_us=493 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=196 composite_us=59 encode_us=29 output=0
+[DEBUG] compositor.render: frame=197 composite=1 rects=1 area=2560 commit=content render_us=246 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=197 composite_us=58 encode_us=29 output=0
+[DEBUG] compositor.render: gpu frame=198 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=198 composite=1 rects=1 area=2304 commit=content render_us=580 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=199 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=199 composite=1 rects=1 area=2304 commit=content render_us=576 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=200 composite_us=60 encode_us=27 output=0
+[DEBUG] compositor.render: frame=200 composite=1 rects=1 area=2304 commit=content render_us=620 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=201 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=201 composite=1 rects=1 area=2304 commit=content render_us=613 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=202 composite_us=58 encode_us=30 output=0
+[DEBUG] compositor.render: frame=202 composite=1 rects=1 area=2304 commit=content render_us=626 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=203 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=203 composite=1 rects=1 area=2304 commit=content render_us=575 output=0 draws=1
+[DEBUG] compositor.render: frame=204 composite=1 rects=1 area=2304 commit=content render_us=403 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=204 composite_us=57 encode_us=27 output=0
+[DEBUG] compositor.render: gpu frame=205 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=205 composite=1 rects=1 area=2304 commit=content render_us=576 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=206 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=206 composite=1 rects=1 area=2304 commit=content render_us=615 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=207 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=207 composite=1 rects=1 area=2304 commit=content render_us=601 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=208 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=208 composite=1 rects=1 area=2304 commit=content render_us=227 output=0 draws=1
+[DEBUG] compositor.render: frame=209 composite=1 rects=1 area=2304 commit=content render_us=275 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=209 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=210 composite=1 rects=1 area=2304 commit=content render_us=223 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=210 composite_us=59 encode_us=26 output=0
+[DEBUG] compositor.render: frame=211 composite=1 rects=1 area=6400 commit=deferred render_us=204 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=211 composite_us=58 encode_us=42 output=0
+[DEBUG] compositor.render: frame=212 composite=1 rects=1 area=24000 commit=content render_us=222 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=212 composite_us=108 encode_us=101 output=0
+[DEBUG] compositor.render: frame=213 composite=1 rects=1 area=24000 commit=content render_us=531 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=213 composite_us=109 encode_us=102 output=0
+[DEBUG] compositor.render: frame=214 composite=1 rects=1 area=24000 commit=content render_us=276 output=0 draws=1
+[DEBUG] compositor.output: output bind client=16 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=16 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.output: output bind client=17 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=17 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.scale: fractional preferred surface=10 scale120=120
+[DEBUG] compositor.layer: layer create surface=10 layer=overlay namespace=lumen-portal output=0
+[DEBUG] compositor.layer: layer configure surface=10 serial=67 w=560 h=194
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=1
+[DEBUG] compositor.render: gpu frame=214 composite_us=66 encode_us=106 output=0
+[DEBUG] compositor.render: frame=216 composite=1 rects=1 area=2304 commit=content render_us=218 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=216 composite_us=59 encode_us=36 output=0
+[DEBUG] compositor.render: frame=217 composite=1 rects=1 area=2560 commit=content render_us=378 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=217 composite_us=58 encode_us=29 output=0
+[DEBUG] compositor.render: frame=218 composite=1 rects=1 area=2560 commit=content render_us=214 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=218 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=219 composite=1 rects=1 area=2304 commit=content render_us=211 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=219 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=220 composite=1 rects=1 area=2304 commit=content render_us=284 output=0 draws=1
+[DEBUG] compositor.layer: layer ack surface=10 serial=67
+[DEBUG] compositor.surface: content update queued surface=10 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.surface: surface geometry surface=10 buffer=560x194 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=560x194 size=560x194
+[DEBUG] compositor.layer: layer exclusive surface=10 edge=none zone=0
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=1
+[DEBUG] compositor.output: output enter surface=10 output=0 client=17 resources=1
+[DEBUG] compositor.scene: tree root=10 kind=layer id=0 cause=map nodes=10*@1320,803,560x194
+[INFO] compositor.layer: layer map surface=10 layer=overlay namespace=lumen-portal x=1320 y=803 w=560 h=194
+[DEBUG] compositor.wm: focus keyboard-surface kind=layer surface=10
+[DEBUG] compositor.wm: configure id=2 serial=71 w=0 h=0 states=- edges=0 watchdog=0
+[DEBUG] compositor.render: gpu frame=220 composite_us=60 encode_us=27 output=0
+[DEBUG] compositor.render: frame=221 composite=1 rects=1 area=108640 commit=content render_us=283 output=0 draws=1
+[DEBUG] compositor.presentation: flip frame=221 t=266811.225904000 seq=11677333 refresh_ns=16671668 flags=0x7 presented=1 discarded=0 output=0
+[DEBUG] compositor.surface: content update queued surface=10 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.render: gpu frame=221 composite_us=325 encode_us=397 output=0
+[DEBUG] compositor.render: frame=222 composite=1 rects=1 area=108640 commit=content render_us=282 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=222 composite_us=313 encode_us=388 output=0
+[DEBUG] compositor.render: frame=223 composite=1 rects=1 area=108640 commit=content render_us=229 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=223 composite_us=58 encode_us=394 output=0
+[DEBUG] compositor.render: frame=224 composite=1 rects=1 area=2304 commit=content render_us=219 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=224 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=225 composite=1 rects=1 area=2304 commit=content render_us=230 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=225 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=226 composite=1 rects=1 area=2304 commit=content render_us=217 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=226 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: gpu frame=227 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=227 composite=1 rects=1 area=2304 commit=content render_us=353 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=228 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=228 composite=1 rects=1 area=2304 commit=content render_us=624 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=229 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=229 composite=1 rects=1 area=2304 commit=content render_us=624 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=230 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=230 composite=1 rects=1 area=2304 commit=content render_us=605 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=231 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=231 composite=1 rects=1 area=2048 commit=content render_us=667 output=0 draws=1
+[DEBUG] compositor.render: frame=232 composite=1 rects=1 area=24000 commit=content render_us=621 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=232 composite_us=110 encode_us=101 output=0
+[DEBUG] compositor.render: frame=233 composite=1 rects=1 area=24000 commit=content render_us=655 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=233 composite_us=109 encode_us=101 output=0
+[DEBUG] compositor.render: frame=234 composite=1 rects=1 area=24000 commit=content render_us=648 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=234 composite_us=60 encode_us=101 output=0
+[DEBUG] compositor.render: gpu frame=235 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=235 composite=1 rects=1 area=2304 commit=content render_us=621 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=236 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=236 composite=1 rects=1 area=2304 commit=content render_us=649 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=237 composite_us=59 encode_us=28 output=0
+[DEBUG] compositor.render: frame=237 composite=1 rects=1 area=2304 commit=content render_us=675 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=238 composite_us=60 encode_us=28 output=0
+[DEBUG] compositor.render: frame=238 composite=1 rects=1 area=2560 commit=content render_us=933 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=239 composite_us=59 encode_us=28 output=0
+[DEBUG] compositor.render: frame=239 composite=1 rects=1 area=2560 commit=content render_us=635 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=240 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=240 composite=1 rects=1 area=2304 commit=content render_us=631 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=241 composite_us=59 encode_us=26 output=0
+[DEBUG] compositor.render: frame=241 composite=1 rects=1 area=2304 commit=content render_us=583 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=242 composite_us=59 encode_us=29 output=0
+[DEBUG] compositor.render: frame=242 composite=1 rects=1 area=2304 commit=content render_us=596 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=243 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=243 composite=1 rects=1 area=2304 commit=content render_us=637 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=244 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=244 composite=1 rects=1 area=2304 commit=content render_us=594 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=245 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=245 composite=1 rects=1 area=2304 commit=content render_us=591 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=246 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=246 composite=1 rects=1 area=2304 commit=content render_us=626 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=247 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=247 composite=1 rects=1 area=2304 commit=content render_us=587 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=248 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=248 composite=1 rects=1 area=2304 commit=content render_us=587 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=249 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=249 composite=1 rects=1 area=2304 commit=content render_us=585 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=250 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=250 composite=1 rects=1 area=2304 commit=content render_us=585 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=251 composite_us=57 encode_us=27 output=0
+[DEBUG] compositor.render: frame=251 composite=1 rects=1 area=2048 commit=content render_us=619 output=0 draws=1
+[DEBUG] compositor.render: frame=252 composite=1 rects=1 area=24000 commit=content render_us=680 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=252 composite_us=109 encode_us=102 output=0
+[DEBUG] compositor.render: frame=253 composite=1 rects=1 area=24000 commit=content render_us=645 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=253 composite_us=109 encode_us=102 output=0
+[DEBUG] compositor.render: frame=254 composite=1 rects=1 area=24000 commit=content render_us=228 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=254 composite_us=60 encode_us=105 output=0
+[DEBUG] compositor.render: frame=255 composite=1 rects=1 area=2304 commit=content render_us=229 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=255 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=256 composite=1 rects=1 area=2304 commit=content render_us=224 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=256 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=257 composite=1 rects=1 area=2304 commit=content render_us=223 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=257 composite_us=59 encode_us=29 output=0
+[DEBUG] compositor.render: frame=258 composite=1 rects=1 area=2304 commit=content render_us=217 output=0 draws=1
+[DEBUG] compositor.liveness: ping client=17 serial=73 reason=key
+[DEBUG] compositor.liveness: pong client=17 serial=73 rtt_ms=0
+[DEBUG] compositor.scene: tree root=10 kind=layer id=0 cause=unmap nodes=-
+[INFO] compositor.layer: layer unmap surface=10 reason=destroyed
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=9
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=0
+[DEBUG] compositor.capture: session 1 client=1 kind=output paint_cursors=0
+[DEBUG] compositor.wm: configure watchdog id=2 serial=71
+[DEBUG] compositor.wm: configure id=2 serial=74 w=0 h=0 states=activated edges=0 watchdog=1
+[DEBUG] compositor.render: gpu frame=258 composite_us=60 encode_us=27 output=0
+[DEBUG] compositor.render: frame=259 composite=1 rects=1 area=108640 commit=content render_us=236 output=0 draws=2
+[DEBUG] compositor.render: gpu frame=259 composite_us=237 encode_us=397 output=0
+[DEBUG] compositor.render: frame=260 composite=1 rects=1 area=108640 commit=content render_us=473 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=260 composite_us=60 encode_us=389 output=0
+[DEBUG] compositor.render: frame=262 composite=1 rects=1 area=2560 commit=content render_us=224 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=262 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=1 damage=1 frame=262
+[INFO] compositor.capture: screen capture active
+[DEBUG] compositor.render: gpu frame=263 composite_us=31 encode_us=15 output=0
+[DEBUG] compositor.render: frame=263 composite=1 rects=1 area=2304 commit=content render_us=241 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=2 damage=1 frame=263
+[DEBUG] compositor.render: gpu frame=264 composite_us=32 encode_us=14 output=0
+[DEBUG] compositor.render: frame=264 composite=1 rects=1 area=2560 commit=content render_us=318 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=3 damage=1 frame=264
+[DEBUG] compositor.render: frame=265 composite=1 rects=1 area=2560 commit=content render_us=332 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=265 composite_us=59 encode_us=28 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=4 damage=1 frame=265
+[DEBUG] compositor.render: gpu frame=266 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=266 composite=1 rects=1 area=2304 commit=content render_us=443 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=5 damage=1 frame=266
+[DEBUG] compositor.render: frame=267 composite=1 rects=1 area=2304 commit=content render_us=210 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=267 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=6 damage=1 frame=267
+[DEBUG] compositor.render: frame=268 composite=1 rects=1 area=2304 commit=content render_us=206 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=268 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=7 damage=1 frame=268
+[DEBUG] compositor.render: frame=269 composite=1 rects=1 area=2304 commit=content render_us=221 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=269 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=8 damage=1 frame=269
+[DEBUG] compositor.render: gpu frame=270 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=270 composite=1 rects=1 area=2304 commit=content render_us=465 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=9 damage=1 frame=270
+[DEBUG] compositor.render: frame=271 composite=1 rects=1 area=2048 commit=content render_us=207 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=271 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=10 damage=1 frame=271
+[DEBUG] compositor.render: frame=272 composite=1 rects=1 area=24000 commit=content render_us=551 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=272 composite_us=109 encode_us=101 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=11 damage=1 frame=272
+[DEBUG] compositor.render: frame=273 composite=1 rects=1 area=24000 commit=content render_us=616 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=273 composite_us=108 encode_us=102 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=12 damage=1 frame=273
+[DEBUG] compositor.render: frame=274 composite=1 rects=1 area=24000 commit=content render_us=220 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=274 composite_us=58 encode_us=109 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=13 damage=1 frame=274
+[DEBUG] compositor.render: frame=275 composite=1 rects=1 area=2304 commit=content render_us=235 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=275 composite_us=58 encode_us=32 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=14 damage=1 frame=275
+[DEBUG] compositor.render: frame=276 composite=1 rects=1 area=2304 commit=content render_us=482 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=276 composite_us=59 encode_us=26 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=15 damage=1 frame=276
+[DEBUG] compositor.render: gpu frame=277 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=277 composite=1 rects=1 area=2304 commit=content render_us=505 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=16 damage=1 frame=277
+[DEBUG] compositor.render: gpu frame=278 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=278 composite=1 rects=1 area=2304 commit=content render_us=501 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=17 damage=1 frame=278
+[DEBUG] compositor.render: gpu frame=279 composite_us=57 encode_us=27 output=0
+[DEBUG] compositor.render: frame=279 composite=1 rects=1 area=2304 commit=content render_us=509 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=18 damage=1 frame=279
+[DEBUG] compositor.render: frame=280 composite=1 rects=1 area=2304 commit=content render_us=181 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=280 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=19 damage=1 frame=280
+[DEBUG] compositor.render: frame=281 composite=1 rects=1 area=2304 commit=content render_us=210 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=281 composite_us=57 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=20 damage=1 frame=281
+[DEBUG] compositor.render: gpu frame=282 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=282 composite=1 rects=1 area=2304 commit=content render_us=402 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=21 damage=1 frame=282
+[DEBUG] compositor.render: gpu frame=283 composite_us=58 encode_us=29 output=0
+[DEBUG] compositor.render: frame=283 composite=1 rects=1 area=2560 commit=content render_us=726 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=22 damage=1 frame=283
+[DEBUG] compositor.render: gpu frame=284 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=284 composite=1 rects=1 area=2560 commit=content render_us=520 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=23 damage=1 frame=284
+[DEBUG] compositor.render: frame=286 composite=1 rects=1 area=2304 commit=content render_us=190 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=24 damage=1 frame=286
+[DEBUG] compositor.render: gpu frame=286 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: gpu frame=287 composite_us=60 encode_us=27 output=0
+[DEBUG] compositor.render: frame=287 composite=1 rects=1 area=2304 commit=content render_us=450 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=25 damage=1 frame=287
+[DEBUG] compositor.render: gpu frame=288 composite_us=59 encode_us=31 output=0
+[DEBUG] compositor.render: frame=288 composite=1 rects=1 area=2560 commit=content render_us=796 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=26 damage=1 frame=288
+[DEBUG] compositor.render: gpu frame=289 composite_us=58 encode_us=29 output=0
+[DEBUG] compositor.render: frame=289 composite=1 rects=1 area=2560 commit=content render_us=729 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=27 damage=1 frame=289
+[DEBUG] compositor.render: gpu frame=290 composite_us=59 encode_us=28 output=0
+[DEBUG] compositor.render: frame=290 composite=1 rects=1 area=2304 commit=content render_us=448 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=28 damage=1 frame=290
+[DEBUG] compositor.render: gpu frame=291 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=291 composite=1 rects=1 area=2048 commit=content render_us=559 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=29 damage=1 frame=291
+[DEBUG] compositor.render: frame=292 composite=1 rects=1 area=24000 commit=content render_us=271 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=292 composite_us=110 encode_us=102 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=30 damage=1 frame=292
+[DEBUG] compositor.render: frame=293 composite=1 rects=1 area=24000 commit=content render_us=228 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=293 composite_us=117 encode_us=102 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=31 damage=1 frame=293
+[DEBUG] compositor.render: frame=294 composite=1 rects=1 area=24000 commit=content render_us=488 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=294 composite_us=59 encode_us=102 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=32 damage=1 frame=294
+[DEBUG] compositor.render: gpu frame=295 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=295 composite=1 rects=1 area=2304 commit=content render_us=626 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=33 damage=1 frame=295
+[DEBUG] compositor.render: gpu frame=296 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=296 composite=1 rects=1 area=2304 commit=content render_us=624 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=34 damage=1 frame=296
+[DEBUG] compositor.render: gpu frame=297 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=297 composite=1 rects=1 area=2304 commit=content render_us=624 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=35 damage=1 frame=297
+[DEBUG] compositor.render: gpu frame=298 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=298 composite=1 rects=1 area=2304 commit=content render_us=610 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=36 damage=1 frame=298
+[DEBUG] compositor.render: frame=299 composite=1 rects=1 area=2304 commit=content render_us=862 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=299 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=37 damage=1 frame=299
+[DEBUG] compositor.render: frame=300 composite=1 rects=1 area=2304 commit=content render_us=433 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=300 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=38 damage=1 frame=300
+[DEBUG] compositor.render: gpu frame=301 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=301 composite=1 rects=1 area=2304 commit=content render_us=442 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=39 damage=1 frame=301
+[DEBUG] compositor.render: gpu frame=302 composite_us=58 encode_us=35 output=0
+[DEBUG] compositor.render: frame=302 composite=1 rects=1 area=2304 commit=content render_us=545 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=40 damage=1 frame=302
+[DEBUG] compositor.render: gpu frame=303 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=303 composite=1 rects=1 area=2304 commit=content render_us=621 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=41 damage=1 frame=303
+[DEBUG] compositor.render: frame=304 composite=1 rects=1 area=2304 commit=content render_us=207 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=304 composite_us=57 encode_us=37 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=42 damage=1 frame=304
+[DEBUG] compositor.render: frame=305 composite=1 rects=1 area=2304 commit=content render_us=201 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=305 composite_us=57 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=43 damage=1 frame=305
+[DEBUG] compositor.render: frame=306 composite=1 rects=1 area=2304 commit=content render_us=201 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=306 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=44 damage=1 frame=306
+[DEBUG] compositor.render: gpu frame=307 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=307 composite=1 rects=1 area=2304 commit=content render_us=404 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=45 damage=1 frame=307
+[DEBUG] compositor.render: gpu frame=308 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=308 composite=1 rects=1 area=2304 commit=content render_us=500 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=46 damage=1 frame=308
+[DEBUG] compositor.render: gpu frame=309 composite_us=58 encode_us=29 output=0
+[DEBUG] compositor.render: frame=309 composite=1 rects=1 area=2560 commit=content render_us=837 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=47 damage=1 frame=309
+[DEBUG] compositor.render: gpu frame=310 composite_us=59 encode_us=28 output=0
+[DEBUG] compositor.render: frame=310 composite=1 rects=1 area=2560 commit=content render_us=557 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=48 damage=1 frame=310
+[DEBUG] compositor.render: frame=311 composite=1 rects=1 area=2048 commit=content render_us=199 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=311 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=49 damage=1 frame=311
+[DEBUG] compositor.render: frame=312 composite=1 rects=1 area=24000 commit=content render_us=224 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=312 composite_us=117 encode_us=102 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=50 damage=1 frame=312
+[DEBUG] compositor.render: frame=313 composite=1 rects=1 area=24000 commit=content render_us=577 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=313 composite_us=108 encode_us=101 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=51 damage=1 frame=313
+[DEBUG] compositor.render: frame=314 composite=1 rects=1 area=24000 commit=content render_us=516 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=314 composite_us=59 encode_us=101 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=52 damage=1 frame=314
+[DEBUG] compositor.render: gpu frame=315 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=315 composite=1 rects=1 area=2304 commit=content render_us=519 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=53 damage=1 frame=315
+[DEBUG] compositor.render: gpu frame=316 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=316 composite=1 rects=1 area=2304 commit=content render_us=574 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=54 damage=1 frame=316
+[DEBUG] compositor.render: frame=317 composite=1 rects=1 area=2304 commit=content render_us=202 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=317 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=55 damage=1 frame=317
+[DEBUG] compositor.render: gpu frame=318 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=318 composite=1 rects=1 area=2304 commit=content render_us=374 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=56 damage=1 frame=318
+[DEBUG] compositor.render: gpu frame=319 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=319 composite=1 rects=1 area=2304 commit=content render_us=566 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=57 damage=1 frame=319
+[DEBUG] compositor.render: gpu frame=320 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=320 composite=1 rects=1 area=2304 commit=content render_us=513 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=58 damage=1 frame=320
+[DEBUG] compositor.render: gpu frame=321 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=321 composite=1 rects=1 area=2304 commit=content render_us=509 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=59 damage=1 frame=321
+[DEBUG] compositor.render: gpu frame=322 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=322 composite=1 rects=1 area=2304 commit=content render_us=489 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=60 damage=1 frame=322
+[DEBUG] compositor.render: frame=323 composite=1 rects=1 area=2304 commit=content render_us=192 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=323 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=61 damage=1 frame=323
+[DEBUG] compositor.render: frame=324 composite=1 rects=1 area=2304 commit=content render_us=335 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=324 composite_us=57 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=62 damage=1 frame=324
+[DEBUG] compositor.render: gpu frame=325 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=325 composite=1 rects=1 area=2304 commit=content render_us=386 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=63 damage=1 frame=325
+[DEBUG] compositor.render: gpu frame=326 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=326 composite=1 rects=1 area=2304 commit=content render_us=503 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=64 damage=1 frame=326
+[DEBUG] compositor.render: frame=327 composite=1 rects=1 area=2304 commit=content render_us=200 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=327 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=65 damage=1 frame=327
+[DEBUG] compositor.render: gpu frame=328 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=328 composite=1 rects=1 area=2304 commit=content render_us=574 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=66 damage=1 frame=328
+[DEBUG] compositor.render: frame=329 composite=1 rects=1 area=2560 commit=content render_us=357 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=329 composite_us=57 encode_us=29 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=67 damage=1 frame=329
+[DEBUG] compositor.render: frame=331 composite=1 rects=1 area=2560 commit=content render_us=143 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=68 damage=1 frame=331
+[DEBUG] compositor.render: gpu frame=331 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: gpu frame=332 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=332 composite=1 rects=1 area=2048 commit=content render_us=734 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=69 damage=1 frame=332
+[DEBUG] compositor.render: gpu frame=333 composite_us=108 encode_us=101 output=0
+[DEBUG] compositor.render: frame=333 composite=1 rects=1 area=24000 commit=content render_us=734 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=70 damage=1 frame=333
+[DEBUG] compositor.render: gpu frame=334 composite_us=109 encode_us=102 output=0
+[DEBUG] compositor.render: frame=334 composite=1 rects=1 area=24000 commit=content render_us=884 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=71 damage=1 frame=334
+[DEBUG] compositor.render: frame=335 composite=1 rects=1 area=24000 commit=content render_us=485 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=72 damage=1 frame=335
+[DEBUG] compositor.render: gpu frame=335 composite_us=60 encode_us=102 output=0
+[DEBUG] compositor.render: frame=336 composite=1 rects=1 area=2560 commit=content render_us=384 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=336 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=73 damage=1 frame=336
+[DEBUG] compositor.render: frame=337 composite=1 rects=1 area=2304 commit=content render_us=430 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=337 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=74 damage=1 frame=337
+[DEBUG] compositor.render: gpu frame=338 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=338 composite=1 rects=1 area=2304 commit=content render_us=500 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=75 damage=1 frame=338
+[DEBUG] compositor.render: gpu frame=339 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=339 composite=1 rects=1 area=2304 commit=content render_us=499 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=76 damage=1 frame=339
+[DEBUG] compositor.render: gpu frame=340 composite_us=65 encode_us=28 output=0
+[DEBUG] compositor.render: frame=340 composite=1 rects=1 area=2304 commit=content render_us=543 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=77 damage=1 frame=340
+[DEBUG] compositor.render: frame=341 composite=1 rects=1 area=2304 commit=content render_us=202 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=341 composite_us=57 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=78 damage=1 frame=341
+[DEBUG] compositor.render: frame=342 composite=1 rects=1 area=2304 commit=content render_us=216 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=342 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=79 damage=1 frame=342
+[DEBUG] compositor.render: frame=343 composite=1 rects=1 area=2304 commit=content render_us=198 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=343 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=80 damage=1 frame=343
+[DEBUG] compositor.render: gpu frame=344 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=344 composite=1 rects=1 area=2304 commit=content render_us=564 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=81 damage=1 frame=344
+[DEBUG] compositor.render: gpu frame=345 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=345 composite=1 rects=1 area=2304 commit=content render_us=548 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=82 damage=1 frame=345
+[DEBUG] compositor.render: gpu frame=346 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=346 composite=1 rects=1 area=2304 commit=content render_us=567 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=83 damage=1 frame=346
+[DEBUG] compositor.render: frame=347 composite=1 rects=1 area=2304 commit=content render_us=205 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=347 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=84 damage=1 frame=347
+[DEBUG] compositor.render: frame=348 composite=1 rects=1 area=2304 commit=content render_us=211 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=348 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=85 damage=1 frame=348
+[DEBUG] compositor.render: gpu frame=349 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=349 composite=1 rects=1 area=2304 commit=content render_us=436 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=86 damage=1 frame=349
+[DEBUG] compositor.render: gpu frame=350 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=350 composite=1 rects=1 area=2304 commit=content render_us=568 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=87 damage=1 frame=350
+[DEBUG] compositor.render: gpu frame=351 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=351 composite=1 rects=1 area=2304 commit=content render_us=548 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=88 damage=1 frame=351
+[DEBUG] compositor.render: gpu frame=352 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=352 composite=1 rects=1 area=2048 commit=content render_us=493 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=89 damage=1 frame=352
+[DEBUG] compositor.render: frame=353 composite=1 rects=1 area=24000 commit=content render_us=405 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=353 composite_us=108 encode_us=102 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=90 damage=1 frame=353
+[DEBUG] compositor.render: frame=354 composite=1 rects=1 area=24000 commit=content render_us=219 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=354 composite_us=117 encode_us=101 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=91 damage=1 frame=354
+[DEBUG] compositor.render: frame=355 composite=1 rects=1 area=24000 commit=content render_us=233 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=355 composite_us=58 encode_us=111 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=92 damage=1 frame=355
+[DEBUG] compositor.render: gpu frame=356 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=356 composite=1 rects=1 area=2560 commit=content render_us=900 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=93 damage=1 frame=356
+[DEBUG] compositor.render: gpu frame=357 composite_us=58 encode_us=29 output=0
+[DEBUG] compositor.render: frame=357 composite=1 rects=1 area=2560 commit=content render_us=491 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=94 damage=1 frame=357
+[DEBUG] compositor.render: gpu frame=358 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=358 composite=1 rects=1 area=2304 commit=content render_us=551 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=95 damage=1 frame=358
+[DEBUG] compositor.render: gpu frame=359 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=359 composite=1 rects=1 area=2304 commit=content render_us=600 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=96 damage=1 frame=359
+[DEBUG] compositor.render: frame=360 composite=1 rects=1 area=2304 commit=content render_us=203 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=360 composite_us=57 encode_us=36 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=97 damage=1 frame=360
+[DEBUG] compositor.render: frame=361 composite=1 rects=1 area=2304 commit=content render_us=207 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=361 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=98 damage=1 frame=361
+[DEBUG] compositor.render: frame=362 composite=1 rects=1 area=2304 commit=content render_us=198 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=362 composite_us=57 encode_us=36 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=99 damage=1 frame=362
+[DEBUG] compositor.render: gpu frame=363 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=363 composite=1 rects=1 area=2304 commit=content render_us=516 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=100 damage=1 frame=363
+[DEBUG] compositor.render: gpu frame=364 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=364 composite=1 rects=1 area=2304 commit=content render_us=519 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=101 damage=1 frame=364
+[DEBUG] compositor.render: gpu frame=365 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=365 composite=1 rects=1 area=2304 commit=content render_us=531 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=102 damage=1 frame=365
+[DEBUG] compositor.render: frame=366 composite=1 rects=1 area=2304 commit=content render_us=228 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=366 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=103 damage=1 frame=366
+[DEBUG] compositor.render: frame=367 composite=1 rects=1 area=2304 commit=content render_us=340 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=367 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=104 damage=1 frame=367
+[DEBUG] compositor.render: frame=368 composite=1 rects=1 area=2304 commit=content render_us=202 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=368 composite_us=64 encode_us=26 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=105 damage=1 frame=368
+[DEBUG] compositor.render: gpu frame=369 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=369 composite=1 rects=1 area=2304 commit=content render_us=510 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=106 damage=1 frame=369
+[DEBUG] compositor.render: gpu frame=370 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=370 composite=1 rects=1 area=2304 commit=content render_us=475 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=107 damage=1 frame=370
+[DEBUG] compositor.render: gpu frame=371 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=371 composite=1 rects=1 area=2304 commit=content render_us=507 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=108 damage=1 frame=371
+[DEBUG] compositor.render: frame=372 composite=1 rects=1 area=2048 commit=content render_us=191 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=372 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=109 damage=1 frame=372
+[DEBUG] compositor.render: frame=373 composite=1 rects=1 area=24000 commit=content render_us=356 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=373 composite_us=108 encode_us=102 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=110 damage=1 frame=373
+[DEBUG] compositor.render: frame=374 composite=1 rects=1 area=24000 commit=content render_us=457 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=374 composite_us=108 encode_us=102 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=111 damage=1 frame=374
+[DEBUG] compositor.render: frame=375 composite=1 rects=1 area=24000 commit=content render_us=442 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=375 composite_us=59 encode_us=101 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=112 damage=1 frame=375
+[DEBUG] compositor.render: gpu frame=376 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=376 composite=1 rects=1 area=2304 commit=content render_us=440 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=113 damage=1 frame=376
+[DEBUG] compositor.render: gpu frame=377 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=377 composite=1 rects=1 area=2304 commit=content render_us=558 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=114 damage=1 frame=377
+[DEBUG] compositor.render: frame=378 composite=1 rects=1 area=2560 commit=content render_us=358 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=378 composite_us=59 encode_us=29 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=115 damage=1 frame=378
+[DEBUG] compositor.render: gpu frame=380 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=380 composite=1 rects=1 area=2560 commit=content render_us=479 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=116 damage=1 frame=380
+[DEBUG] compositor.render: gpu frame=381 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=381 composite=1 rects=1 area=2304 commit=content render_us=697 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=117 damage=1 frame=381
+[DEBUG] compositor.render: gpu frame=382 composite_us=67 encode_us=26 output=0
+[DEBUG] compositor.render: frame=382 composite=1 rects=1 area=2304 commit=content render_us=727 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=118 damage=1 frame=382
+[DEBUG] compositor.render: gpu frame=383 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=383 composite=1 rects=1 area=2304 commit=content render_us=603 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=119 damage=1 frame=383
+[DEBUG] compositor.render: frame=384 composite=1 rects=1 area=2560 commit=content render_us=415 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=384 composite_us=58 encode_us=29 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=120 damage=1 frame=384
+[DEBUG] compositor.render: frame=385 composite=1 rects=1 area=2560 commit=content render_us=350 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=385 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=121 damage=1 frame=385
+[DEBUG] compositor.render: gpu frame=386 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=386 composite=1 rects=1 area=2304 commit=content render_us=517 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=122 damage=1 frame=386
+[DEBUG] compositor.render: frame=387 composite=1 rects=1 area=2304 commit=content render_us=208 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=387 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=123 damage=1 frame=387
+[DEBUG] compositor.render: frame=388 composite=1 rects=1 area=2304 commit=content render_us=209 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=388 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=124 damage=1 frame=388
+[DEBUG] compositor.render: gpu frame=389 composite_us=57 encode_us=29 output=0
+[DEBUG] compositor.render: frame=389 composite=1 rects=1 area=2304 commit=content render_us=479 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=125 damage=1 frame=389
+[DEBUG] compositor.render: frame=390 composite=1 rects=1 area=2304 commit=content render_us=240 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=390 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=126 damage=1 frame=390
+[DEBUG] compositor.render: frame=391 composite=1 rects=1 area=2304 commit=content render_us=219 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=391 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=127 damage=1 frame=391
+[DEBUG] compositor.render: frame=392 composite=1 rects=1 area=2048 commit=content render_us=488 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=392 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=128 damage=1 frame=392
+[DEBUG] compositor.render: frame=393 composite=1 rects=1 area=24000 commit=content render_us=645 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=393 composite_us=107 encode_us=102 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=129 damage=1 frame=393
+[DEBUG] compositor.render: frame=394 composite=1 rects=1 area=24000 commit=content render_us=595 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=394 composite_us=107 encode_us=101 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=130 damage=1 frame=394
+[DEBUG] compositor.render: frame=395 composite=1 rects=1 area=24000 commit=content render_us=666 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=395 composite_us=59 encode_us=101 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=131 damage=1 frame=395
+[DEBUG] compositor.render: frame=396 composite=1 rects=1 area=2304 commit=content render_us=252 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=396 composite_us=57 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=132 damage=1 frame=396
+[DEBUG] compositor.render: frame=397 composite=1 rects=1 area=2304 commit=content render_us=380 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=397 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=133 damage=1 frame=397
+[DEBUG] compositor.render: frame=398 composite=1 rects=1 area=2304 commit=content render_us=476 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=398 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=134 damage=1 frame=398
+[DEBUG] compositor.render: gpu frame=399 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=399 composite=1 rects=1 area=2304 commit=content render_us=598 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=135 damage=1 frame=399
+[DEBUG] compositor.render: gpu frame=400 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=400 composite=1 rects=1 area=2304 commit=content render_us=561 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=136 damage=1 frame=400
+[DEBUG] compositor.render: gpu frame=401 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=401 composite=1 rects=1 area=2304 commit=content render_us=624 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=137 damage=1 frame=401
+[DEBUG] compositor.render: frame=402 composite=1 rects=1 area=2304 commit=content render_us=233 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=402 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=138 damage=1 frame=402
+[DEBUG] compositor.render: gpu frame=403 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=403 composite=1 rects=1 area=2304 commit=content render_us=351 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=139 damage=1 frame=403
+[DEBUG] compositor.render: gpu frame=404 composite_us=58 encode_us=29 output=0
+[DEBUG] compositor.render: frame=404 composite=1 rects=1 area=2560 commit=content render_us=636 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=140 damage=1 frame=404
+[DEBUG] compositor.render: gpu frame=405 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=405 composite=1 rects=1 area=2560 commit=content render_us=597 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=141 damage=1 frame=405
+[DEBUG] compositor.render: gpu frame=406 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=406 composite=1 rects=1 area=2304 commit=content render_us=560 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=142 damage=1 frame=406
+[DEBUG] compositor.render: gpu frame=407 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=407 composite=1 rects=1 area=2304 commit=content render_us=593 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=143 damage=1 frame=407
+[DEBUG] compositor.render: frame=408 composite=1 rects=1 area=2304 commit=content render_us=230 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=408 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=144 damage=1 frame=408
+[DEBUG] compositor.render: frame=409 composite=1 rects=1 area=2304 commit=content render_us=309 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=409 composite_us=57 encode_us=29 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=145 damage=1 frame=409
+[DEBUG] compositor.render: frame=410 composite=1 rects=1 area=2304 commit=content render_us=462 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=410 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=146 damage=1 frame=410
+[DEBUG] compositor.render: gpu frame=411 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=411 composite=1 rects=1 area=2304 commit=content render_us=554 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=147 damage=1 frame=411
+[DEBUG] compositor.render: gpu frame=412 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=412 composite=1 rects=1 area=2048 commit=content render_us=520 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=148 damage=1 frame=412
+[DEBUG] compositor.render: frame=413 composite=1 rects=1 area=24000 commit=content render_us=564 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=413 composite_us=108 encode_us=101 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=149 damage=1 frame=413
+[DEBUG] compositor.render: frame=414 composite=1 rects=1 area=24000 commit=content render_us=197 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=414 composite_us=116 encode_us=102 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=150 damage=1 frame=414
+[DEBUG] compositor.render: frame=415 composite=1 rects=1 area=24000 commit=content render_us=210 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=415 composite_us=59 encode_us=106 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=151 damage=1 frame=415
+[DEBUG] compositor.render: gpu frame=416 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=416 composite=1 rects=1 area=2304 commit=content render_us=390 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=152 damage=1 frame=416
+[DEBUG] compositor.render: gpu frame=417 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=417 composite=1 rects=1 area=2304 commit=content render_us=478 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=153 damage=1 frame=417
+[DEBUG] compositor.render: gpu frame=418 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=418 composite=1 rects=1 area=2304 commit=content render_us=480 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=154 damage=1 frame=418
+[DEBUG] compositor.render: gpu frame=419 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=419 composite=1 rects=1 area=2304 commit=content render_us=608 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=155 damage=1 frame=419
+[DEBUG] compositor.render: frame=420 composite=1 rects=1 area=2304 commit=content render_us=192 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=420 composite_us=57 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=156 damage=1 frame=420
+[DEBUG] compositor.render: frame=421 composite=1 rects=1 area=2304 commit=content render_us=258 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=421 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=157 damage=1 frame=421
+[DEBUG] compositor.render: gpu frame=422 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=422 composite=1 rects=1 area=2304 commit=content render_us=335 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=158 damage=1 frame=422
+[DEBUG] compositor.render: gpu frame=423 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=423 composite=1 rects=1 area=2304 commit=content render_us=308 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=159 damage=1 frame=423
+[DEBUG] compositor.render: gpu frame=424 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=424 composite=1 rects=1 area=2304 commit=content render_us=353 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=425 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=425 composite=1 rects=1 area=2304 commit=content render_us=724 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=160 damage=1 frame=425
+[DEBUG] compositor.render: gpu frame=426 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=426 composite=1 rects=1 area=2560 commit=content render_us=768 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=161 damage=1 frame=426
+[DEBUG] compositor.render: frame=427 composite=1 rects=1 area=2560 commit=content render_us=200 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=427 composite_us=57 encode_us=27 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=162 damage=1 frame=427
+[DEBUG] compositor.render: frame=428 composite=1 rects=1 area=2304 commit=content render_us=210 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=428 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.capture: frame ready session=1 serial=163 damage=1 frame=428
+[DEBUG] compositor.render: gpu frame=429 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=429 composite=1 rects=1 area=2304 commit=content render_us=399 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=164 damage=1 frame=429
+[DEBUG] compositor.render: gpu frame=431 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=431 composite=1 rects=1 area=2304 commit=content render_us=536 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=165 damage=1 frame=431
+[DEBUG] compositor.render: gpu frame=432 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=432 composite=1 rects=1 area=2304 commit=content render_us=927 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=166 damage=1 frame=432
+[DEBUG] compositor.render: frame=433 composite=1 rects=1 area=24000 commit=content render_us=317 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=167 damage=1 frame=433
+[DEBUG] compositor.render: gpu frame=433 composite_us=109 encode_us=106 output=0
+[DEBUG] compositor.render: frame=434 composite=1 rects=1 area=24000 commit=content render_us=508 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=168 damage=1 frame=434
+[DEBUG] compositor.render: gpu frame=434 composite_us=111 encode_us=101 output=0
+[DEBUG] compositor.render: gpu frame=435 composite_us=59 encode_us=103 output=0
+[DEBUG] compositor.render: frame=435 composite=1 rects=1 area=24000 commit=content render_us=678 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=169 damage=1 frame=435
+[DEBUG] compositor.render: gpu frame=436 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=436 composite=1 rects=1 area=2304 commit=content render_us=751 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=170 damage=1 frame=436
+[DEBUG] compositor.render: gpu frame=437 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=437 composite=1 rects=1 area=2304 commit=content render_us=719 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=171 damage=1 frame=437
+[DEBUG] compositor.render: gpu frame=438 composite_us=58 encode_us=29 output=0
+[DEBUG] compositor.render: frame=438 composite=1 rects=1 area=2304 commit=content render_us=747 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=172 damage=1 frame=438
+[DEBUG] compositor.render: gpu frame=439 composite_us=60 encode_us=27 output=0
+[DEBUG] compositor.render: frame=439 composite=1 rects=1 area=2304 commit=content render_us=254 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=173 damage=1 frame=439
+[DEBUG] compositor.render: gpu frame=440 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=440 composite=1 rects=1 area=2304 commit=content render_us=476 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=174 damage=1 frame=440
+[DEBUG] compositor.capture: frame failed session=1 serial=175 reason=0 state=posted
+[INFO] compositor.capture: screen capture idle
+[DEBUG] compositor.render: frame=441 composite=1 rects=1 area=2304 commit=content render_us=237 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=441 composite_us=57 encode_us=37 output=0
+[DEBUG] compositor.render: frame=442 composite=1 rects=1 area=2304 commit=content render_us=198 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=442 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: gpu frame=443 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=443 composite=1 rects=1 area=2304 commit=content render_us=538 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=444 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=444 composite=1 rects=1 area=2304 commit=content render_us=519 output=0 draws=1
+[DEBUG] compositor.render: frame=445 composite=1 rects=1 area=2304 commit=content render_us=247 output=0 draws=1
+[DEBUG] compositor.output: output bind client=18 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=18 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.output: output bind client=19 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=19 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.scale: fractional preferred surface=11 scale120=120
+[DEBUG] compositor.layer: layer create surface=11 layer=overlay namespace=lumen-portal output=0
+[DEBUG] compositor.layer: layer configure surface=11 serial=76 w=560 h=194
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=1
+[DEBUG] compositor.render: gpu frame=445 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=446 composite=1 rects=1 area=2304 commit=content render_us=284 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=446 composite_us=72 encode_us=26 output=0
+[DEBUG] compositor.render: frame=447 composite=1 rects=1 area=2304 commit=content render_us=214 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=447 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=448 composite=1 rects=1 area=2304 commit=content render_us=306 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=448 composite_us=70 encode_us=32 output=0
+[DEBUG] compositor.render: frame=449 composite=1 rects=1 area=2304 commit=content render_us=318 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=449 composite_us=60 encode_us=26 output=0
+[DEBUG] compositor.render: frame=450 composite=1 rects=1 area=2304 commit=content render_us=286 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=450 composite_us=67 encode_us=38 output=0
+[DEBUG] compositor.render: frame=451 composite=1 rects=1 area=2560 commit=content render_us=535 output=0 draws=1
+[DEBUG] compositor.layer: layer ack surface=11 serial=76
+[DEBUG] compositor.surface: content update queued surface=11 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.surface: surface geometry surface=11 buffer=560x194 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=560x194 size=560x194
+[DEBUG] compositor.layer: layer exclusive surface=11 edge=none zone=0
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=1
+[DEBUG] compositor.render: gpu frame=451 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=452 composite=1 rects=1 area=2304 commit=content render_us=213 output=0 draws=1
+[DEBUG] compositor.output: output enter surface=11 output=0 client=19 resources=1
+[DEBUG] compositor.scene: tree root=11 kind=layer id=0 cause=map nodes=11*@1320,803,560x194
+[INFO] compositor.layer: layer map surface=11 layer=overlay namespace=lumen-portal x=1320 y=803 w=560 h=194
+[DEBUG] compositor.wm: focus keyboard-surface kind=layer surface=11
+[DEBUG] compositor.surface: content update queued surface=11 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.wm: configure watchdog id=2 serial=74
+[DEBUG] compositor.wm: configure id=2 serial=80 w=0 h=0 states=- edges=0 watchdog=1
+[DEBUG] compositor.liveness: ping client=15 serial=81 reason=watchdog
+[DEBUG] compositor.liveness: pong client=15 serial=81 rtt_ms=0
+[DEBUG] compositor.render: gpu frame=452 composite_us=60 encode_us=27 output=0
+[DEBUG] compositor.render: frame=453 composite=1 rects=1 area=108640 commit=content render_us=336 output=0 draws=1
+[DEBUG] compositor.presentation: flip frame=453 t=266815.093811000 seq=11677565 refresh_ns=16671668 flags=0x7 presented=1 discarded=1 output=0
+[DEBUG] compositor.render: gpu frame=453 composite_us=313 encode_us=388 output=0
+[DEBUG] compositor.render: frame=454 composite=1 rects=1 area=108640 commit=content render_us=220 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=454 composite_us=119 encode_us=388 output=0
+[DEBUG] compositor.render: frame=455 composite=1 rects=1 area=24000 commit=content render_us=232 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=455 composite_us=59 encode_us=107 output=0
+[DEBUG] compositor.render: frame=456 composite=1 rects=1 area=2304 commit=content render_us=224 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=456 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=457 composite=1 rects=1 area=2304 commit=content render_us=363 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=457 composite_us=59 encode_us=26 output=0
+[DEBUG] compositor.render: gpu frame=458 composite_us=59 encode_us=28 output=0
+[DEBUG] compositor.render: frame=458 composite=1 rects=1 area=2304 commit=content render_us=512 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=459 composite_us=59 encode_us=26 output=0
+[DEBUG] compositor.render: frame=459 composite=1 rects=1 area=2304 commit=content render_us=611 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=460 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=460 composite=1 rects=1 area=2304 commit=content render_us=575 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=461 composite_us=59 encode_us=28 output=0
+[DEBUG] compositor.render: frame=461 composite=1 rects=1 area=2304 commit=content render_us=575 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=462 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=462 composite=1 rects=1 area=2304 commit=content render_us=617 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=463 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=463 composite=1 rects=1 area=2304 commit=content render_us=576 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=464 composite_us=59 encode_us=28 output=0
+[DEBUG] compositor.render: frame=464 composite=1 rects=1 area=2304 commit=content render_us=566 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=465 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=465 composite=1 rects=1 area=2304 commit=content render_us=604 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=466 composite_us=60 encode_us=27 output=0
+[DEBUG] compositor.render: frame=466 composite=1 rects=1 area=2304 commit=content render_us=617 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=467 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=467 composite=1 rects=1 area=2304 commit=content render_us=569 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=468 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=468 composite=1 rects=1 area=2304 commit=content render_us=622 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=469 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=469 composite=1 rects=1 area=2304 commit=content render_us=614 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=470 composite_us=58 encode_us=29 output=0
+[DEBUG] compositor.render: frame=470 composite=1 rects=1 area=2304 commit=content render_us=576 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=471 composite_us=57 encode_us=27 output=0
+[DEBUG] compositor.render: frame=471 composite=1 rects=1 area=2304 commit=content render_us=588 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=472 composite_us=60 encode_us=27 output=0
+[DEBUG] compositor.render: frame=472 composite=1 rects=1 area=2304 commit=content render_us=628 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=473 composite_us=57 encode_us=27 output=0
+[DEBUG] compositor.render: frame=473 composite=1 rects=1 area=2048 commit=content render_us=609 output=0 draws=1
+[DEBUG] compositor.render: frame=474 composite=1 rects=1 area=24000 commit=content render_us=652 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=474 composite_us=110 encode_us=101 output=0
+[DEBUG] compositor.render: frame=475 composite=1 rects=1 area=24000 commit=content render_us=673 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=475 composite_us=109 encode_us=101 output=0
+[DEBUG] compositor.render: frame=476 composite=1 rects=1 area=24000 commit=content render_us=620 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=476 composite_us=60 encode_us=102 output=0
+[DEBUG] compositor.render: gpu frame=477 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=477 composite=1 rects=1 area=2304 commit=content render_us=602 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=478 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=478 composite=1 rects=1 area=2304 commit=content render_us=688 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=479 composite_us=60 encode_us=29 output=0
+[DEBUG] compositor.render: frame=479 composite=1 rects=1 area=2560 commit=content render_us=898 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=480 composite_us=66 encode_us=28 output=0
+[DEBUG] compositor.render: frame=480 composite=1 rects=1 area=2560 commit=content render_us=528 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=481 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=481 composite=1 rects=1 area=2304 commit=content render_us=562 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=482 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=482 composite=1 rects=1 area=2304 commit=content render_us=533 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=483 composite_us=66 encode_us=26 output=0
+[DEBUG] compositor.render: frame=483 composite=1 rects=1 area=2304 commit=content render_us=534 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=484 composite_us=59 encode_us=29 output=0
+[DEBUG] compositor.render: frame=484 composite=1 rects=1 area=2304 commit=content render_us=552 output=0 draws=1
+[DEBUG] compositor.render: frame=485 composite=1 rects=1 area=2304 commit=content render_us=214 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=485 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=486 composite=1 rects=1 area=2304 commit=content render_us=197 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=486 composite_us=60 encode_us=27 output=0
+[DEBUG] compositor.render: frame=487 composite=1 rects=1 area=2304 commit=content render_us=194 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=487 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=488 composite=1 rects=1 area=2304 commit=content render_us=204 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=488 composite_us=60 encode_us=28 output=0
+[DEBUG] compositor.render: frame=489 composite=1 rects=1 area=2304 commit=content render_us=234 output=0 draws=1
+[DEBUG] compositor.liveness: ping client=19 serial=83 reason=key
+[DEBUG] compositor.liveness: pong client=19 serial=83 rtt_ms=0
+[DEBUG] compositor.surface: content update queued surface=11 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.render: gpu frame=489 composite_us=59 encode_us=28 output=0
+[DEBUG] compositor.render: frame=490 composite=1 rects=1 area=108640 commit=content render_us=250 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=490 composite_us=314 encode_us=394 output=0
+[DEBUG] compositor.render: frame=491 composite=1 rects=1 area=108640 commit=content render_us=205 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=491 composite_us=58 encode_us=389 output=0
+[DEBUG] compositor.render: frame=492 composite=1 rects=1 area=2304 commit=content render_us=376 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=492 composite_us=61 encode_us=39 output=0
+[DEBUG] compositor.render: frame=493 composite=1 rects=1 area=2048 commit=content render_us=204 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=493 composite_us=56 encode_us=27 output=0
+[DEBUG] compositor.render: frame=494 composite=1 rects=1 area=24000 commit=content render_us=215 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=494 composite_us=117 encode_us=102 output=0
+[DEBUG] compositor.render: frame=495 composite=1 rects=1 area=24000 commit=content render_us=218 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=495 composite_us=120 encode_us=102 output=0
+[DEBUG] compositor.render: frame=496 composite=1 rects=1 area=24000 commit=content render_us=596 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=496 composite_us=60 encode_us=102 output=0
+[DEBUG] compositor.render: gpu frame=497 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=497 composite=1 rects=1 area=2304 commit=content render_us=565 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=498 composite_us=59 encode_us=26 output=0
+[DEBUG] compositor.render: frame=498 composite=1 rects=1 area=2304 commit=content render_us=550 output=0 draws=1
+[DEBUG] compositor.render: frame=499 composite=1 rects=1 area=2304 commit=content render_us=228 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=499 composite_us=59 encode_us=39 output=0
+[DEBUG] compositor.render: gpu frame=500 composite_us=60 encode_us=28 output=0
+[DEBUG] compositor.render: frame=500 composite=1 rects=1 area=2560 commit=content render_us=865 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=501 composite_us=66 encode_us=28 output=0
+[DEBUG] compositor.render: frame=501 composite=1 rects=1 area=2560 commit=content render_us=561 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=502 composite_us=59 encode_us=26 output=0
+[DEBUG] compositor.render: frame=502 composite=1 rects=1 area=2304 commit=content render_us=553 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=503 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=503 composite=1 rects=1 area=2304 commit=content render_us=528 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=504 composite_us=58 encode_us=29 output=0
+[DEBUG] compositor.render: frame=504 composite=1 rects=1 area=2304 commit=content render_us=517 output=0 draws=1
+[DEBUG] compositor.render: frame=505 composite=1 rects=1 area=2304 commit=content render_us=294 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=505 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=506 composite=1 rects=1 area=2304 commit=content render_us=224 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=506 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=507 composite=1 rects=1 area=2304 commit=content render_us=236 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=507 composite_us=58 encode_us=29 output=0
+[DEBUG] compositor.render: frame=508 composite=1 rects=1 area=2304 commit=content render_us=221 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=508 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=509 composite=1 rects=1 area=2304 commit=content render_us=299 output=0 draws=1
+[DEBUG] compositor.scene: tree root=11 kind=layer id=0 cause=unmap nodes=-
+[INFO] compositor.layer: layer unmap surface=11 reason=destroyed
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=9
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=0
+[DEBUG] compositor.wm: configure watchdog id=2 serial=80
+[DEBUG] compositor.wm: configure id=2 serial=86 w=0 h=0 states=activated edges=0 watchdog=1
+[DEBUG] compositor.render: gpu frame=509 composite_us=61 encode_us=28 output=0
+[DEBUG] compositor.render: frame=510 composite=1 rects=1 area=108640 commit=content render_us=350 output=0 draws=2
+[DEBUG] compositor.capture: session 1 client=1 kind=toplevel paint_cursors=0
+[DEBUG] compositor.render: gpu frame=510 composite_us=226 encode_us=388 output=0
+[DEBUG] compositor.render: frame=511 composite=1 rects=1 area=108640 commit=content render_us=302 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=511 composite_us=65 encode_us=405 output=0
+[DEBUG] compositor.render: gpu frame=512 composite_us=60 encode_us=28 output=0
+[DEBUG] compositor.render: frame=512 composite=1 rects=1 area=2304 commit=content render_us=245 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=1 damage=1 frame=512
+[INFO] compositor.capture: screen capture active
+[DEBUG] compositor.render: gpu frame=513 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=513 composite=1 rects=1 area=2048 commit=content render_us=422 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=2 damage=1 frame=513
+[DEBUG] compositor.render: gpu frame=514 composite_us=117 encode_us=101 output=0
+[DEBUG] compositor.render: frame=514 composite=1 rects=1 area=24000 commit=content render_us=466 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=3 damage=1 frame=514
+[DEBUG] compositor.render: gpu frame=515 composite_us=119 encode_us=102 output=0
+[DEBUG] compositor.render: frame=515 composite=1 rects=1 area=24000 commit=content render_us=603 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=4 damage=1 frame=515
+[DEBUG] compositor.render: gpu frame=516 composite_us=59 encode_us=101 output=0
+[DEBUG] compositor.render: frame=516 composite=1 rects=1 area=24000 commit=content render_us=747 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=5 damage=1 frame=516
+[DEBUG] compositor.render: gpu frame=517 composite_us=57 encode_us=27 output=0
+[DEBUG] compositor.render: frame=517 composite=1 rects=1 area=2304 commit=content render_us=922 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=6 damage=1 frame=517
+[DEBUG] compositor.render: gpu frame=518 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=518 composite=1 rects=1 area=2304 commit=content render_us=865 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=7 damage=1 frame=518
+[DEBUG] compositor.render: gpu frame=519 composite_us=57 encode_us=32 output=0
+[DEBUG] compositor.render: frame=519 composite=1 rects=1 area=2304 commit=content render_us=482 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=8 damage=1 frame=519
+[DEBUG] compositor.render: gpu frame=520 composite_us=66 encode_us=26 output=0
+[DEBUG] compositor.render: frame=520 composite=1 rects=1 area=2304 commit=content render_us=428 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=9 damage=1 frame=520
+[DEBUG] compositor.render: gpu frame=521 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=521 composite=1 rects=1 area=2304 commit=content render_us=671 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=10 damage=1 frame=521
+[DEBUG] compositor.render: gpu frame=522 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=522 composite=1 rects=1 area=2304 commit=content render_us=898 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=11 damage=1 frame=522
+[DEBUG] compositor.render: gpu frame=523 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=523 composite=1 rects=1 area=2304 commit=content render_us=367 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=12 damage=1 frame=523
+[DEBUG] compositor.render: gpu frame=524 composite_us=58 encode_us=29 output=0
+[DEBUG] compositor.render: frame=524 composite=1 rects=1 area=2560 commit=content render_us=722 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=13 damage=1 frame=524
+[DEBUG] compositor.render: gpu frame=525 composite_us=58 encode_us=37 output=0
+[DEBUG] compositor.render: frame=525 composite=1 rects=1 area=2560 commit=content render_us=374 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=14 damage=1 frame=525
+[DEBUG] compositor.render: gpu frame=526 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=526 composite=1 rects=1 area=2304 commit=content render_us=378 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=15 damage=1 frame=526
+[DEBUG] compositor.render: gpu frame=527 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=527 composite=1 rects=1 area=2304 commit=content render_us=380 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=16 damage=1 frame=527
+[DEBUG] compositor.render: gpu frame=528 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=528 composite=1 rects=1 area=2304 commit=content render_us=740 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=17 damage=1 frame=528
+[DEBUG] compositor.render: gpu frame=529 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=529 composite=1 rects=1 area=2304 commit=content render_us=804 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=18 damage=1 frame=529
+[DEBUG] compositor.render: gpu frame=530 composite_us=57 encode_us=29 output=0
+[DEBUG] compositor.render: frame=530 composite=1 rects=1 area=2304 commit=content render_us=766 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=19 damage=1 frame=530
+[DEBUG] compositor.render: gpu frame=531 composite_us=57 encode_us=29 output=0
+[DEBUG] compositor.render: frame=531 composite=1 rects=1 area=2304 commit=content render_us=479 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=20 damage=1 frame=531
+[DEBUG] compositor.render: gpu frame=532 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=532 composite=1 rects=1 area=2304 commit=content render_us=426 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=21 damage=1 frame=532
+[DEBUG] compositor.render: gpu frame=533 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=533 composite=1 rects=1 area=2048 commit=content render_us=668 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=22 damage=1 frame=533
+[DEBUG] compositor.render: gpu frame=534 composite_us=108 encode_us=102 output=0
+[DEBUG] compositor.render: frame=534 composite=1 rects=1 area=24000 commit=content render_us=889 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=23 damage=1 frame=534
+[DEBUG] compositor.render: gpu frame=535 composite_us=108 encode_us=102 output=0
+[DEBUG] compositor.render: frame=535 composite=1 rects=1 area=24000 commit=content render_us=861 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=24 damage=1 frame=535
+[DEBUG] compositor.render: gpu frame=536 composite_us=59 encode_us=101 output=0
+[DEBUG] compositor.render: frame=536 composite=1 rects=1 area=24000 commit=content render_us=840 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=25 damage=1 frame=536
+[DEBUG] compositor.render: gpu frame=537 composite_us=59 encode_us=31 output=0
+[DEBUG] compositor.render: frame=537 composite=1 rects=1 area=2304 commit=content render_us=521 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=26 damage=1 frame=537
+[DEBUG] compositor.render: gpu frame=538 composite_us=63 encode_us=26 output=0
+[DEBUG] compositor.render: frame=538 composite=1 rects=1 area=2304 commit=content render_us=458 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=27 damage=1 frame=538
+[DEBUG] compositor.render: gpu frame=539 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=539 composite=1 rects=1 area=2304 commit=content render_us=694 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=28 damage=1 frame=539
+[DEBUG] compositor.render: gpu frame=540 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=540 composite=1 rects=1 area=2304 commit=content render_us=812 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=29 damage=1 frame=540
+[DEBUG] compositor.render: gpu frame=541 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=541 composite=1 rects=1 area=2304 commit=content render_us=856 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=30 damage=1 frame=541
+[DEBUG] compositor.render: gpu frame=542 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=542 composite=1 rects=1 area=2304 commit=content render_us=786 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=31 damage=1 frame=542
+[DEBUG] compositor.render: gpu frame=543 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=543 composite=1 rects=1 area=2304 commit=content render_us=423 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=32 damage=1 frame=543
+[DEBUG] compositor.render: gpu frame=544 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=544 composite=1 rects=1 area=2304 commit=content render_us=420 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=33 damage=1 frame=544
+[DEBUG] compositor.render: gpu frame=545 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=545 composite=1 rects=1 area=2304 commit=content render_us=708 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=34 damage=1 frame=545
+[DEBUG] compositor.render: gpu frame=546 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=546 composite=1 rects=1 area=2560 commit=content render_us=1100 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=35 damage=1 frame=546
+[DEBUG] compositor.render: gpu frame=547 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=547 composite=1 rects=1 area=2560 commit=content render_us=784 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=36 damage=1 frame=547
+[DEBUG] compositor.render: gpu frame=548 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=548 composite=1 rects=1 area=2304 commit=content render_us=767 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=37 damage=1 frame=548
+[DEBUG] compositor.render: gpu frame=549 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=549 composite=1 rects=1 area=2304 commit=content render_us=785 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=38 damage=1 frame=549
+[DEBUG] compositor.render: gpu frame=550 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=550 composite=1 rects=1 area=2304 commit=content render_us=460 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=39 damage=1 frame=550
+[DEBUG] compositor.render: gpu frame=551 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=551 composite=1 rects=1 area=2304 commit=content render_us=640 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=40 damage=1 frame=551
+[DEBUG] compositor.render: gpu frame=552 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=552 composite=1 rects=1 area=2304 commit=content render_us=784 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=41 damage=1 frame=552
+[DEBUG] compositor.render: gpu frame=553 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=553 composite=1 rects=1 area=2048 commit=content render_us=791 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=42 damage=1 frame=553
+[DEBUG] compositor.render: gpu frame=554 composite_us=108 encode_us=101 output=0
+[DEBUG] compositor.render: frame=554 composite=1 rects=1 area=24000 commit=content render_us=845 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=43 damage=1 frame=554
+[DEBUG] compositor.render: gpu frame=555 composite_us=107 encode_us=102 output=0
+[DEBUG] compositor.render: frame=555 composite=1 rects=1 area=24000 commit=content render_us=859 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=44 damage=1 frame=555
+[DEBUG] compositor.render: gpu frame=556 composite_us=58 encode_us=102 output=0
+[DEBUG] compositor.render: frame=556 composite=1 rects=1 area=24000 commit=content render_us=453 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=45 damage=1 frame=556
+[DEBUG] compositor.render: gpu frame=557 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=557 composite=1 rects=1 area=2304 commit=content render_us=666 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=46 damage=1 frame=557
+[DEBUG] compositor.render: gpu frame=558 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=558 composite=1 rects=1 area=2304 commit=content render_us=797 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=47 damage=1 frame=558
+[DEBUG] compositor.render: gpu frame=559 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=559 composite=1 rects=1 area=2304 commit=content render_us=796 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=48 damage=1 frame=559
+[DEBUG] compositor.render: gpu frame=560 composite_us=57 encode_us=32 output=0
+[DEBUG] compositor.render: frame=560 composite=1 rects=1 area=2304 commit=content render_us=438 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=49 damage=1 frame=560
+[DEBUG] compositor.render: gpu frame=561 composite_us=57 encode_us=27 output=0
+[DEBUG] compositor.render: frame=561 composite=1 rects=1 area=2304 commit=content render_us=797 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=50 damage=1 frame=561
+[DEBUG] compositor.render: gpu frame=562 composite_us=57 encode_us=35 output=0
+[DEBUG] compositor.render: frame=562 composite=1 rects=1 area=2304 commit=content render_us=429 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=51 damage=1 frame=562
+[DEBUG] compositor.render: gpu frame=563 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=563 composite=1 rects=1 area=2304 commit=content render_us=614 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=52 damage=1 frame=563
+[DEBUG] compositor.render: gpu frame=564 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=564 composite=1 rects=1 area=2304 commit=content render_us=744 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=53 damage=1 frame=564
+[DEBUG] compositor.render: gpu frame=565 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=565 composite=1 rects=1 area=2304 commit=content render_us=815 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=54 damage=1 frame=565
+[DEBUG] compositor.render: gpu frame=566 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=566 composite=1 rects=1 area=2304 commit=content render_us=762 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=55 damage=1 frame=566
+[DEBUG] compositor.render: gpu frame=567 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=567 composite=1 rects=1 area=2304 commit=content render_us=707 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=56 damage=1 frame=567
+[DEBUG] compositor.render: gpu frame=568 composite_us=64 encode_us=28 output=0
+[DEBUG] compositor.render: frame=568 composite=1 rects=1 area=2304 commit=content render_us=420 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=57 damage=1 frame=568
+[DEBUG] compositor.render: gpu frame=569 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=569 composite=1 rects=1 area=2304 commit=content render_us=591 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=58 damage=1 frame=569
+[DEBUG] compositor.render: gpu frame=570 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=570 composite=1 rects=1 area=2304 commit=content render_us=726 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=59 damage=1 frame=570
+[DEBUG] compositor.render: gpu frame=571 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=571 composite=1 rects=1 area=2304 commit=content render_us=827 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=60 damage=1 frame=571
+[DEBUG] compositor.render: gpu frame=572 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=572 composite=1 rects=1 area=2304 commit=content render_us=825 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=61 damage=1 frame=572
+[DEBUG] compositor.render: gpu frame=573 composite_us=59 encode_us=26 output=0
+[DEBUG] compositor.render: frame=573 composite=1 rects=1 area=2304 commit=content render_us=1102 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=62 damage=1 frame=573
+[DEBUG] compositor.render: gpu frame=574 composite_us=117 encode_us=101 output=0
+[DEBUG] compositor.render: frame=574 composite=1 rects=1 area=24000 commit=content render_us=478 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=63 damage=1 frame=574
+[DEBUG] compositor.render: gpu frame=575 composite_us=116 encode_us=102 output=0
+[DEBUG] compositor.render: frame=575 composite=1 rects=1 area=24000 commit=content render_us=621 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=64 damage=1 frame=575
+[DEBUG] compositor.render: gpu frame=576 composite_us=59 encode_us=102 output=0
+[DEBUG] compositor.render: frame=576 composite=1 rects=1 area=24000 commit=content render_us=795 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=65 damage=1 frame=576
+[DEBUG] compositor.render: gpu frame=577 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=577 composite=1 rects=1 area=2304 commit=content render_us=874 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=66 damage=1 frame=577
+[DEBUG] compositor.render: gpu frame=578 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=578 composite=1 rects=1 area=2304 commit=content render_us=819 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=67 damage=1 frame=578
+[DEBUG] compositor.render: gpu frame=579 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=579 composite=1 rects=1 area=2304 commit=content render_us=828 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=68 damage=1 frame=579
+[DEBUG] compositor.render: gpu frame=580 composite_us=57 encode_us=34 output=0
+[DEBUG] compositor.render: frame=580 composite=1 rects=1 area=2304 commit=content render_us=367 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=69 damage=1 frame=580
+[DEBUG] compositor.render: gpu frame=581 composite_us=57 encode_us=34 output=0
+[DEBUG] compositor.render: frame=581 composite=1 rects=1 area=2304 commit=content render_us=442 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=70 damage=1 frame=581
+[DEBUG] compositor.render: gpu frame=582 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=582 composite=1 rects=1 area=2304 commit=content render_us=718 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=71 damage=1 frame=582
+[DEBUG] compositor.render: gpu frame=583 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=583 composite=1 rects=1 area=2304 commit=content render_us=819 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=72 damage=1 frame=583
+[DEBUG] compositor.render: gpu frame=584 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=584 composite=1 rects=1 area=2304 commit=content render_us=793 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=73 damage=1 frame=584
+[DEBUG] compositor.render: gpu frame=585 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=585 composite=1 rects=1 area=2304 commit=content render_us=807 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=74 damage=1 frame=585
+[DEBUG] compositor.render: gpu frame=586 composite_us=57 encode_us=36 output=0
+[DEBUG] compositor.render: frame=586 composite=1 rects=1 area=2304 commit=content render_us=443 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=75 damage=1 frame=586
+[DEBUG] compositor.render: gpu frame=587 composite_us=65 encode_us=26 output=0
+[DEBUG] compositor.render: frame=587 composite=1 rects=1 area=2304 commit=content render_us=443 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=76 damage=1 frame=587
+[DEBUG] compositor.render: gpu frame=588 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=588 composite=1 rects=1 area=2304 commit=content render_us=779 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=77 damage=1 frame=588
+[DEBUG] compositor.render: gpu frame=589 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=589 composite=1 rects=1 area=2304 commit=content render_us=837 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=78 damage=1 frame=589
+[DEBUG] compositor.render: gpu frame=590 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=590 composite=1 rects=1 area=2304 commit=content render_us=854 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=79 damage=1 frame=590
+[DEBUG] compositor.render: gpu frame=591 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=591 composite=1 rects=1 area=2304 commit=content render_us=791 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=80 damage=1 frame=591
+[DEBUG] compositor.render: gpu frame=592 composite_us=57 encode_us=34 output=0
+[DEBUG] compositor.render: frame=592 composite=1 rects=1 area=2304 commit=content render_us=464 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=81 damage=1 frame=592
+[DEBUG] compositor.render: gpu frame=593 composite_us=67 encode_us=27 output=0
+[DEBUG] compositor.render: frame=593 composite=1 rects=1 area=2304 commit=content render_us=409 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=82 damage=1 frame=593
+[DEBUG] compositor.render: gpu frame=594 composite_us=116 encode_us=101 output=0
+[DEBUG] compositor.render: frame=594 composite=1 rects=1 area=24000 commit=content render_us=940 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=83 damage=1 frame=594
+[DEBUG] compositor.render: gpu frame=595 composite_us=107 encode_us=101 output=0
+[DEBUG] compositor.render: frame=595 composite=1 rects=1 area=24000 commit=content render_us=901 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=84 damage=1 frame=595
+[DEBUG] compositor.render: gpu frame=596 composite_us=59 encode_us=102 output=0
+[DEBUG] compositor.render: frame=596 composite=1 rects=1 area=24000 commit=content render_us=858 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=85 damage=1 frame=596
+[DEBUG] compositor.render: gpu frame=597 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=597 composite=1 rects=1 area=2304 commit=content render_us=885 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=86 damage=1 frame=597
+[DEBUG] compositor.render: gpu frame=598 composite_us=58 encode_us=34 output=0
+[DEBUG] compositor.render: frame=598 composite=1 rects=1 area=2304 commit=content render_us=521 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=87 damage=1 frame=598
+[DEBUG] compositor.render: gpu frame=599 composite_us=57 encode_us=36 output=0
+[DEBUG] compositor.render: frame=599 composite=1 rects=1 area=2304 commit=content render_us=464 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=88 damage=1 frame=599
+[DEBUG] compositor.render: gpu frame=600 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=600 composite=1 rects=1 area=2304 commit=content render_us=581 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=89 damage=1 frame=600
+[DEBUG] compositor.render: gpu frame=601 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=601 composite=1 rects=1 area=2304 commit=content render_us=693 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=90 damage=1 frame=601
+[DEBUG] compositor.render: gpu frame=602 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=602 composite=1 rects=1 area=2304 commit=content render_us=744 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=91 damage=1 frame=602
+[DEBUG] compositor.render: gpu frame=603 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=603 composite=1 rects=1 area=2304 commit=content render_us=772 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=92 damage=1 frame=603
+[DEBUG] compositor.render: gpu frame=604 composite_us=58 encode_us=36 output=0
+[DEBUG] compositor.render: frame=604 composite=1 rects=1 area=2304 commit=content render_us=438 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=93 damage=1 frame=604
+[DEBUG] compositor.render: gpu frame=605 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=605 composite=1 rects=1 area=2304 commit=content render_us=442 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=94 damage=1 frame=605
+[DEBUG] compositor.render: gpu frame=606 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=606 composite=1 rects=1 area=2304 commit=content render_us=769 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=95 damage=1 frame=606
+[DEBUG] compositor.render: gpu frame=607 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=607 composite=1 rects=1 area=2304 commit=content render_us=734 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=96 damage=1 frame=607
+[DEBUG] compositor.render: gpu frame=608 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=608 composite=1 rects=1 area=2304 commit=content render_us=789 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=97 damage=1 frame=608
+[DEBUG] compositor.render: gpu frame=609 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=609 composite=1 rects=1 area=2304 commit=content render_us=763 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=98 damage=1 frame=609
+[DEBUG] compositor.render: gpu frame=610 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=610 composite=1 rects=1 area=2304 commit=content render_us=407 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=99 damage=1 frame=610
+[DEBUG] compositor.render: gpu frame=611 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=611 composite=1 rects=1 area=2304 commit=content render_us=419 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=100 damage=1 frame=611
+[DEBUG] compositor.render: gpu frame=612 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: frame=612 composite=1 rects=1 area=2304 commit=content render_us=611 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=101 damage=1 frame=612
+[DEBUG] compositor.render: gpu frame=613 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=613 composite=1 rects=1 area=2304 commit=content render_us=828 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=102 damage=1 frame=613
+[DEBUG] compositor.render: gpu frame=614 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=614 composite=1 rects=1 area=2048 commit=content render_us=782 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=103 damage=1 frame=614
+[DEBUG] compositor.render: gpu frame=615 composite_us=108 encode_us=102 output=0
+[DEBUG] compositor.render: frame=615 composite=1 rects=1 area=24000 commit=content render_us=823 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=104 damage=1 frame=615
+[DEBUG] compositor.render: gpu frame=616 composite_us=108 encode_us=102 output=0
+[DEBUG] compositor.render: frame=616 composite=1 rects=1 area=24000 commit=content render_us=1080 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=105 damage=1 frame=616
+[DEBUG] compositor.render: gpu frame=617 composite_us=58 encode_us=110 output=0
+[DEBUG] compositor.render: frame=617 composite=1 rects=1 area=24000 commit=content render_us=490 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=106 damage=1 frame=617
+[DEBUG] compositor.render: gpu frame=618 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=618 composite=1 rects=1 area=2304 commit=content render_us=720 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=107 damage=1 frame=618
+[DEBUG] compositor.render: gpu frame=620 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=620 composite=1 rects=1 area=2304 commit=content render_us=766 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=108 damage=1 frame=620
+[DEBUG] compositor.render: gpu frame=621 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=621 composite=1 rects=1 area=2304 commit=content render_us=781 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=109 damage=1 frame=621
+[DEBUG] compositor.render: gpu frame=622 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=622 composite=1 rects=1 area=2304 commit=content render_us=792 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=110 damage=1 frame=622
+[DEBUG] compositor.render: gpu frame=623 composite_us=68 encode_us=28 output=0
+[DEBUG] compositor.render: frame=623 composite=1 rects=1 area=2560 commit=content render_us=674 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=111 damage=1 frame=623
+[DEBUG] compositor.render: gpu frame=624 composite_us=57 encode_us=33 output=0
+[DEBUG] compositor.render: frame=624 composite=1 rects=1 area=2560 commit=content render_us=563 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=112 damage=1 frame=624
+[DEBUG] compositor.render: gpu frame=625 composite_us=58 encode_us=28 output=0
+[DEBUG] compositor.render: frame=625 composite=1 rects=1 area=2304 commit=content render_us=658 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=113 damage=1 frame=625
+[DEBUG] compositor.render: gpu frame=626 composite_us=58 encode_us=26 output=0
+[DEBUG] compositor.render: frame=626 composite=1 rects=1 area=2304 commit=content render_us=767 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=114 damage=1 frame=626
+[DEBUG] compositor.render: gpu frame=627 composite_us=58 encode_us=35 output=0
+[DEBUG] compositor.render: frame=627 composite=1 rects=1 area=2304 commit=content render_us=426 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=115 damage=1 frame=627
+[DEBUG] compositor.render: gpu frame=628 composite_us=57 encode_us=28 output=0
+[DEBUG] compositor.render: frame=628 composite=1 rects=1 area=2304 commit=content render_us=788 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=116 damage=1 frame=628
+[DEBUG] compositor.render: gpu frame=629 composite_us=58 encode_us=34 output=0
+[DEBUG] compositor.render: frame=629 composite=1 rects=1 area=2304 commit=content render_us=416 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=117 damage=1 frame=629
+[DEBUG] compositor.render: gpu frame=630 composite_us=57 encode_us=35 output=0
+[DEBUG] compositor.render: frame=630 composite=1 rects=1 area=2304 commit=content render_us=455 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=118 damage=1 frame=630
+[DEBUG] compositor.capture: frame failed session=1 serial=119 reason=0 state=requested
+[INFO] compositor.capture: screen capture idle
+[DEBUG] compositor.render: frame=631 composite=1 rects=1 area=2304 commit=content render_us=366 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=631 composite_us=57 encode_us=31 output=0
+[DEBUG] compositor.render: frame=632 composite=1 rects=1 area=2304 commit=content render_us=195 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=632 composite_us=57 encode_us=26 output=0
+[DEBUG] compositor.render: gpu frame=633 composite_us=59 encode_us=27 output=0
+[DEBUG] compositor.render: frame=633 composite=1 rects=1 area=2304 commit=content render_us=489 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=634 composite_us=58 encode_us=27 output=0
+[DEBUG] compositor.render: frame=634 composite=1 rects=1 area=2048 commit=content render_us=558 output=0 draws=1
+[DEBUG] compositor.scene: tree root=9 kind=toplevel id=2 cause=unmap nodes=-
+[INFO] compositor.wm: unmap id=2 reason=destroyed
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=3
+[DEBUG] compositor.liveness: ping client=3 serial=88 reason=activate
+[DEBUG] compositor.wm: focus keyboard id=1
+[DEBUG] compositor.liveness: pong client=3 serial=88 rtt_ms=0
+[DEBUG] compositor.wm: configure watchdog id=1 serial=66
+[DEBUG] compositor.wm: configure id=1 serial=89 w=0 h=0 states=activated edges=0 watchdog=1
+[DEBUG] compositor.render: gpu frame=635 composite_us=97 encode_us=101 output=0
+[DEBUG] compositor.render: frame=635 composite=1 rects=1 area=24000 commit=content render_us=184 output=0 draws=1
+[DEBUG] compositor.output: output bind client=20 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=20 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.output: output bind client=21 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=21 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.scale: fractional preferred surface=12 scale120=120
+[DEBUG] compositor.layer: layer create surface=12 layer=overlay namespace=lumen-portal output=0
+[DEBUG] compositor.layer: layer configure surface=12 serial=90 w=560 h=114
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=1
+[DEBUG] compositor.layer: layer ack surface=12 serial=90
+[DEBUG] compositor.surface: content update queued surface=12 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.surface: surface geometry surface=12 buffer=560x114 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=560x114 size=560x114
+[DEBUG] compositor.layer: layer exclusive surface=12 edge=none zone=0
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=1
+[DEBUG] compositor.output: output enter surface=12 output=0 client=21 resources=1
+[DEBUG] compositor.scene: tree root=12 kind=layer id=0 cause=map nodes=12*@1320,843,560x114
+[INFO] compositor.layer: layer map surface=12 layer=overlay namespace=lumen-portal x=1320 y=843 w=560 h=114
+[DEBUG] compositor.wm: focus keyboard-surface kind=layer surface=12
+[DEBUG] compositor.render: frame=638 composite=1 rects=1 area=67200 commit=content render_us=197 output=0 draws=1
+[DEBUG] compositor.presentation: flip frame=638 t=266818.194805000 seq=11677751 refresh_ns=16671668 flags=0x7 presented=1 discarded=0 output=0
+[DEBUG] compositor.surface: content update queued surface=12 cause=commit depth=1 waits=1 fifo=0 barrier=0 target=0 sealed=0
+[DEBUG] compositor.render: gpu frame=638 composite_us=203 encode_us=247 output=0
+[DEBUG] compositor.render: frame=639 composite=1 rects=1 area=63840 commit=content render_us=204 output=0 draws=1
+[DEBUG] compositor.render: gpu frame=639 composite_us=212 encode_us=239 output=0
+[DEBUG] compositor.wm: configure watchdog id=1 serial=89
+[DEBUG] compositor.wm: configure id=1 serial=94 w=0 h=0 states=- edges=0 watchdog=1
+[DEBUG] compositor.liveness: ping client=21 serial=96 reason=key
+[DEBUG] compositor.scene: tree root=12 kind=layer id=0 cause=unmap nodes=-
+[INFO] compositor.layer: layer unmap surface=12 reason=destroyed
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=3
+[DEBUG] compositor.layer: layer arrange output=0 usable=0,0,3200x1800 surfaces=0
+[DEBUG] compositor.capture: session 1 client=20 kind=toplevel paint_cursors=0
+[DEBUG] compositor.wm: configure watchdog id=1 serial=94
+[DEBUG] compositor.wm: configure id=1 serial=97 w=0 h=0 states=activated edges=0 watchdog=1
+[DEBUG] compositor.render: gpu frame=649 composite_us=156 encode_us=239 output=0
+[DEBUG] compositor.render: frame=649 composite=1 rects=1 area=63840 commit=content render_us=154 output=0 draws=1
+[DEBUG] compositor.capture: frame ready session=1 serial=1 damage=1 frame=649
+[DEBUG] compositor.output: output bind client=22 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=22 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.wm: focus pointer none
+[DEBUG] compositor.wm: focus keyboard-surface kind=none surface=0
+[DEBUG] compositor.wm: input locked (lock surfaces only)
+[INFO] compositor.lock: session lock: unlocked -> awaiting_surfaces
+[DEBUG] compositor.lock: lock surface configure surface=13 output=0 3200x1800 serial=100
+[INFO] compositor.lock: lock surface create surface=13 output=0 3200x1800
+[DEBUG] compositor.surface: surface geometry surface=13 buffer=3200x1800 scale=1 transform=0 src=-0.00,0.00,0.00x0.00 dst=-0x0 size=3200x1800
+[DEBUG] compositor.output: output enter surface=13 output=0 client=22 resources=1
+[DEBUG] compositor.scene: tree root=13 kind=lock id=0 cause=map nodes=13*@0,0,3200x1800
+[INFO] compositor.lock: lock surface map surface=13 output=0
+[DEBUG] compositor.wm: focus keyboard-surface kind=lock surface=13
+[DEBUG] compositor.wm: focus pointer id=0 sx=20.0 sy=1780.0
+[INFO] compositor.lock: session lock: awaiting_surfaces -> locking
+[DEBUG] compositor.render: frame=653 composite=1 rects=1 area=5760000 commit=content render_us=13181 output=0 draws=1
+[INFO] compositor.lock: session lock: locking -> locked
+[DEBUG] compositor.render: gpu frame=653 composite_us=8118 encode_us=10518 output=0
+[DEBUG] compositor.wm: configure watchdog id=1 serial=97
+[DEBUG] compositor.wm: configure id=1 serial=104 w=0 h=0 states=suspended edges=0 watchdog=1
+[DEBUG] compositor.output: output leave surface=13 output=0 client=22 resources=1
+[DEBUG] compositor.wm: focus pointer none
+[DEBUG] compositor.scene: tree root=13 kind=lock id=0 cause=unmap nodes=-
+[DEBUG] compositor.wm: focus keyboard-surface kind=toplevel surface=3
+[DEBUG] compositor.wm: input unlocked
+[INFO] compositor.lock: session lock: locked -> unlocked
+[DEBUG] compositor.wm: configure watchdog id=1 serial=104
+[DEBUG] compositor.wm: configure id=1 serial=107 w=0 h=0 states=activated edges=0 watchdog=1
+[DEBUG] compositor.liveness: ping client=3 serial=108 reason=watchdog
+[DEBUG] compositor.liveness: pong client=3 serial=108 rtt_ms=0
+[DEBUG] compositor.render: gpu frame=662 composite_us=3440 encode_us=6545 output=0
+[DEBUG] compositor.render: frame=662 composite=1 rects=1 area=5760000 commit=content render_us=168 output=0 draws=1
+[DEBUG] compositor.output: output bind client=23 output=0 version=4 name=eDP-1 replayed=0
+[DEBUG] compositor.output: xdg-output create client=23 output=0 version=3 x=0 y=0 w=3200 h=1800 name=eDP-1
+[DEBUG] compositor.capture: session 1 client=23 kind=output paint_cursors=0
+[DEBUG] compositor.capture: frame ready session=1 serial=1 damage=1 frame=662
+[DEBUG] compositor.scene: tree root=3 kind=toplevel id=1 cause=unmap nodes=-
+[INFO] compositor.wm: unmap id=1 reason=destroyed
+[DEBUG] compositor.wm: focus keyboard id=0
+[DEBUG] compositor.render: frame=670 composite=1 rects=1 area=5760000 commit=content render_us=153 output=0 draws=0
+[DEBUG] compositor.render: gpu frame=670 composite_us=95 encode_us=11744 output=0
+[DEBUG] compositor.latency: latency summary n=23 p50_us=10930 p95_us=15164 max_us=25219

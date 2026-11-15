@@ -1,0 +1,15 @@
+group new g=0
+group g=0 output-enter eDP-1
+workspace new w=0
+enter g=0 w=0
+workspace new w=1
+enter g=0 w=1
+workspace new w=2
+enter g=0 w=2
+workspace w=0 name=1 coord=0 state=active caps=activate,assign
+workspace w=1 name=2 coord=1 state=- caps=activate,assign
+workspace w=2 name=3 coord=2 state=- caps=activate,assign
+ws output=eDP-1 workspaces=1*,2,3
+done n=1
+request activate w=1 name=2
+finished

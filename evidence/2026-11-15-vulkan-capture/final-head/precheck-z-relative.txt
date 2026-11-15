@@ -1,0 +1,6 @@
+2026-11-15T19:21:08+0500
+0.13 1.50 1.13 1/317 2933580
+2692863    06:58:53 python3 scripts/uinput-mouse.py --output 3200x1800
+ok: no lumen-compositor
+ok: no concurrent smoke
+injection: pointer /dev/input/event16 ('Lumen Inject Mouse', pid 2692863), relative /dev/input/event16 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')

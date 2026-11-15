@@ -1,5 +1,8 @@
 # Z7 closed (round 6, 2026-11-15) — the killer caught, the chain fixed
 
+Round 6's head. The branch's true final head — the fixes round's battery,
+prechecks and the EINVAL/Z2-Z6 disclosures — is `../final-head/`.
+
 Final head: f7640f9 on zcode/task/vulkan-capture-green. Host: the iritur
 notebook (hasvk), uinput holder live throughout (pid 2692863, event16,
 started from this tree's script — REL-capable).

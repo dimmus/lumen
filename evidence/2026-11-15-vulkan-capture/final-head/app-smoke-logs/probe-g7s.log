@@ -1,0 +1,65 @@
+clock_id 1
+toplevel configure serial=1391 w=300 h=200
+toplevel configure serial=1392 w=300 h=200
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+keyboard leave
+keyboard enter surface=second
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+toplevel configure serial=1401 w=300 h=200
+pointer enter surface=second serial=1402
+key code=125 state=1
+keyboard modifiers depressed=64 latched=0 locked=0 group=0
+pointer leave
+pointer enter surface=second serial=1406
+key code=125 state=0
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+pointer leave
+pointer enter surface=toplevel serial=1410
+key code=125 state=1
+keyboard modifiers depressed=64 latched=0 locked=0 group=0
+keyboard leave
+keyboard enter surface=toplevel
+keyboard keys=[125]
+keyboard modifiers depressed=64 latched=0 locked=0 group=0
+pointer leave
+toplevel configure serial=1418 w=300 h=200
+toplevel configure serial=1419 w=300 h=200
+pointer enter surface=toplevel serial=1420
+key code=125 state=0
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+pointer leave
+key code=125 state=1
+keyboard modifiers depressed=64 latched=0 locked=0 group=0
+keyboard leave
+toplevel configure serial=1433 w=300 h=200
+pointer enter surface=toplevel serial=1438
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+press surface=toplevel button=272 serial=1443
+dnd source start serial=1443
+pointer leave
+dnd enter surface=toplevel x=150 y=100 offer=nil mimes=[] source_actions=0
+toplevel configure serial=1447 w=300 h=200
+dnd motion x=171 y=100
+dnd motion x=193 y=100
+dnd motion x=214 y=100
+dnd motion x=235 y=100
+dnd motion x=257 y=100
+dnd motion x=278 y=100
+dnd motion x=299 y=100
+dnd leave
+dnd enter surface=second x=1 y=100 offer=nil mimes=[] source_actions=0
+dnd motion x=22 y=100
+dnd motion x=43 y=100
+dnd motion x=65 y=100
+dnd motion x=86 y=100
+dnd motion x=107 y=100
+dnd motion x=129 y=100
+dnd motion x=150 y=100
+dnd drop
+dnd leave
+pointer enter surface=second serial=1449

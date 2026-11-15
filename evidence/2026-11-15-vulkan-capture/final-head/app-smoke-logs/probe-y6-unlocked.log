@@ -1,0 +1,4 @@
+constraints size=3200x1800 shm=1,0 dmabuf=34325258,34325241 device=226:128
+frame 1 ready damage=full rects=0,0,3200x1800 area=5760000 transform=0 time=268141.657394 latency_ms=26.28
+expect 255,0,0@1450,790 OK got=255,0,0
+capture summary frames=1 ready=1 failed=0 full=1 damage_px_mean=5760000 stopped=0
