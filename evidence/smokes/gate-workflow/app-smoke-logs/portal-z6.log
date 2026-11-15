@@ -1,4 +1,4 @@
-create response 0 session /org/freedesktop/portal/desktop/session/1_6582/lumen_probe_session_3005165_2
+create response 0 session /org/freedesktop/portal/desktop/session/1_25993/lumen_probe_session_3206857_2
 select response 0
 start response 0 streams=1
 started node=48 size=0x0 source_type=2
@@ -9,6 +9,6 @@ stream state streaming
 frame 1 bytes=96000
 frame 2 bytes=96000
 frame 3 bytes=96000
-screencast frames=111 seconds=2.00 fps=56.2 buffers=memfd
+screencast frames=112 seconds=2.00 fps=56.8 buffers=memfd
 stream state paused
 stream state unconnected

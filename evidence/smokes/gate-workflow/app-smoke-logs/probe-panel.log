@@ -1,4 +1,4 @@
 clock_id 1
-layer configure serial=420 w=3200 h=32
-pointer enter surface=layer serial=428
+layer configure serial=417 w=3200 h=32
+pointer enter surface=layer serial=425
 pointer leave
