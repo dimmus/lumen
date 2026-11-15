@@ -1,0 +1,20 @@
+Nov 15 10:23:28 iritur systemd-coredump[2576029]: Process 2575731 (xdg-desktop-por) of user 1000 dumped core.
+Nov 15 10:23:31 iritur xdg-desktop-portal-lumen[2576240]: [INFO] portal: serving org.freedesktop.impl.portal.desktop.lumen (Screenshot v3, targets 0x7) on display lumen-app-smoke
+Nov 15 10:23:31 iritur xdg-desktop-portal-lumen[2576240]: [INFO] portal: PickColor app='' interactive=0 target=0
+Nov 15 10:23:31 iritur xdg-desktop-portal-lumen[2576240]: [INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+Nov 15 10:23:31 iritur xdg-desktop-portal-lumen[2576240]: [INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+Nov 15 10:23:32 iritur xdg-desktop-portal-lumen[2576240]: [INFO] portal: colour picked #FF0000
+Nov 15 10:23:32 iritur xdg-desktop-portal-lumen[2576240]: [INFO] portal: request answered 0 in 1272 ms
+Nov 15 10:23:40 iritur xdg-desktop-portal-lumen[2576240]: [INFO] portal: Screenshot app='lumen-portal-probe' interactive=0 target=2
+Nov 15 10:23:40 iritur xdg-desktop-portal-lumen[2576240]: [INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+Nov 15 10:23:40 iritur xdg-desktop-portal-lumen[2576240]: [INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+Nov 15 10:23:40 iritur xdg-desktop-portal-lumen[2576240]: [ERROR] wayland.client: connection lost: Broken pipe
+Nov 15 10:23:40 iritur xdg-desktop-portal-lumen[2576240]: [ERROR] portal.overlay: wayland:7: wl_display_read_events failed
+Nov 15 10:23:40 iritur xdg-desktop-portal-lumen[2576240]: [WARN] portal: overlay failed: the ui connection broke
+Nov 15 10:23:40 iritur xdg-desktop-portal-lumen[2576240]: [INFO] portal: request answered 2 in 79 ms
+Nov 15 10:23:41 iritur xdg-desktop-portal-lumen[2576240]: [INFO] portal: Screenshot app='lumen-portal-probe' interactive=0 target=0
+Nov 15 10:23:41 iritur xdg-desktop-portal-lumen[2576240]: [INFO] portal: the session is locked: nothing is captured
+Nov 15 10:23:41 iritur xdg-desktop-portal-lumen[2576240]: [INFO] portal: request answered 2 in 0 ms
+Nov 15 10:23:44 iritur xdg-desktop-portal-lumen[2576240]: [INFO] portal: Screenshot app='lumen-portal-probe' interactive=0 target=0
+Nov 15 10:23:44 iritur xdg-desktop-portal-lumen[2576240]: [INFO] portal: screenshot (all outputs) 3200x1800 written to /run/user/1000/lumen-portal/Screenshot-20261115-102344.png in 66 ms
+Nov 15 10:23:44 iritur xdg-desktop-portal-lumen[2576240]: [INFO] portal: request answered 0 in 115 ms uri=file:///run/user/1000/lumen-portal/Screenshot-20261115-102344.png

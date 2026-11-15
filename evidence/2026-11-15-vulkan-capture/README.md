@@ -60,19 +60,40 @@ never touches a row, which none of the GL paths avoid.
   backend-shared fixes (wl_buffer.release for captured dma-bufs; the
   constraint key), both covered by those tests.
 
-## Known flake (documented, not hidden)
+## Known flake (diagnosed 2026-11-15 evening; two of its three layers fixed here)
 
 Z7 (portal screenshot of a window) is timing-flaky when a window screencast
-ran immediately before: the portal backend's per-request overlay UI
-connection breaks ~1 frame after map ("portal.overlay: the ui connection
-broke", no compositor-side error, no protocol error either side). Passed
-2 of the last 4 full runs and the standalone reproduction; failed in a
-`--only Z` streak. The three compositor-side defects that made it fail
-deterministically (stale dma-buf fd, the stale frame-slot sample fence,
-the missing global) are fixed in 416e7c7; the residual race is in the
-portal's per-request connection churn under load, not in the capture paths
-(Z6's 114-frame window screencast and Z7's capture both pass whenever the
-overlay survives).
+ran immediately before. The evening diagnosis (evidence in `z7-flake/`,
+reproduction commands in its README) split it into three layers:
+
+1. **The portal backend SIGSEGV** (fixed in this tree): `service.cpp`'s loop
+   called `after_events()` — which can answer the request and destroy the
+   overlay — and then dereferenced `req_->ov` unchecked; a key delivered by
+   the `pump_ui` right before (Z3's Esc) made the overlay done, the very next
+   `after_events()` answered, and the loop segfaulted on the null `req_`
+   (coredump captured). Timing-dependent, ~1 run in 10.
+2. **The system-installed backend stealing the interface** (fixed in this
+   tree): with the bus name momentarily unowned — after that crash, and it
+   also happened on its own in the committed run1 (journal: a
+   `/usr/libexec/xdg-desktop-portal-lumen` instance "serving on display
+   lumen-z5r" mid-run, a previous session's display) — systemd D-Bus
+   activation handed the Screenshot interface to the installed binary, which
+   predates 416e7c7 and fails Z7's chooser ("the ui connection broke" is its
+   log line, not the build's). `portal-session.sh` now masks
+   `xdg-desktop-portal-lumen.service` for the session's duration.
+3. **Remaining, open**: even with 1–2 fixed and the build backend serving Z7,
+   the compositor kills its fresh overlay ui connection ~0.5–1 ms after the
+   accept — strace shows a stale `close()` of the socket's fd number from the
+   compositor's render thread (runs 3/4) and the meminfo-ticking worker
+   (run 11) during the Z6 screencast teardown's fd churn. ~50 % of full runs,
+   ~90 % of `--only Z` streaks; every tracer-slowed run passes (the exposure
+   window closes). The fence-dup sites now log (debug) when their input was
+   closed under them — the rejected-commit corpse that caused 170 of those
+   per failing run is fixed (`drop_consumed_fence`), but the killer close
+   itself still needs a symbolized backtrace from a failing run (debug build
+   + `catch syscall close` on the live socket fd). The earlier attribution
+   ("the portal's per-request connection churn") was wrong: the portal is
+   the victim.
 
 ## Reproducing
 
