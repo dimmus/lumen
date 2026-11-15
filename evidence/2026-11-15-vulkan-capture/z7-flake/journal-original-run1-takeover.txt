@@ -1,1 +1,0 @@
-Nov 15 09:01:37 iritur xdg-desktop-portal-lumen[2526181]: [INFO] portal: serving org.freedesktop.impl.portal.desktop.lumen (Screenshot v3, targets 0x7) on display lumen-z5r

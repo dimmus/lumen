@@ -1,8 +1,0 @@
-round1 A0 reconcile p50=4.907 p95=14.258 tick_idle p50=0.898
-round1 B1 reconcile p50=12.668 p95=13.817 tick_idle p50=3.765
-round2 A0 reconcile p50=8.104 p95=9.506 tick_idle p50=2.103
-round2 B1 reconcile p50=5.882 p95=12.321 tick_idle p50=0.415
-round3 A0 reconcile p50=8.262 p95=9.891 tick_idle p50=2.180
-round3 B1 reconcile p50=5.882 p95=12.177 tick_idle p50=0.418
-round4 A0 reconcile p50=8.585 p95=19.565 tick_idle p50=2.349
-round4 B1 reconcile p50=5.997 p95=12.728 tick_idle p50=1.425

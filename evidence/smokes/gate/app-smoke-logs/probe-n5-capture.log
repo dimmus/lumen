@@ -1,7 +1,0 @@
-constraints size=3200x1800 shm=1,0 dmabuf= device=0:0
-frame 1 ready damage=full rects=0,0,3200x1800 area=5760000 transform=0 time=203193.789784 latency_ms=29.62
-frame 2 ready damage=partial rects=2984,4,180x24 area=4320 transform=0 time=203194.906786 latency_ms=42.63
-frame 3 ready damage=partial rects=2971,4,173x24;2832,40,360x67 area=28272 transform=0 time=203194.956787 latency_ms=21.09
-frame 4 ready damage=partial rects=0,0,3200x32 area=102400 transform=0 time=203194.973485 latency_ms=16.24
-frame 5 timeout
-capture summary frames=100000 ready=4 failed=0 full=1 damage_px_mean=1473748 stopped=0

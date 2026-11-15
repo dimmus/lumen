@@ -1,7 +1,0 @@
-== 2026-11-15T01:31:15+0500 ==
-0.51 0.43 0.36 1/337 2241166
-ok: no lumen-compositor
-ok: no smoke running
-1766725 python3 scripts/uinput-mouse.py --output 3200x1800
-LUMEN_INJECT_* vars in env: 0
-          injection: pointer /dev/input/event17 ('Lumen Inject Mouse'), relative /dev/input/event17 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')

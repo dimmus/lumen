@@ -1,3 +1,0 @@
-100% tests passed out of 134
-
-Total Test time (real) =  77.37 sec

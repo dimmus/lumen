@@ -1,5 +1,0 @@
-2026-11-15T19:47:44+0500
-0.40 0.43 0.51 1/324 2966840
-2692863    07:25:29 python3 scripts/uinput-mouse.py --output 3200x1800
-ok: no lumen-compositor
-injection: pointer /dev/input/event16 ('Lumen Inject Mouse', pid 2692863), relative /dev/input/event16 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')

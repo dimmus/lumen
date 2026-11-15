@@ -1,6 +1,0 @@
-
-(gtk4-widget-factory:2951532): Gdk-WARNING **: 19:36:29.121: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
-
-(gtk4-widget-factory:2951532): GStreamer-Play-WARNING **: 19:36:29.292: GstPlay: scaletempo element not available. Audio pitch will not be preserved during trick modes
-MESA-INTEL: warning: ../mesa-26.2.6/src/intel/vulkan_hasvk/anv_formats.c:792: FINISHME: support more multi-planar formats with DRM modifiers
-MESA-INTEL: warning: ../mesa-26.2.6/src/intel/vulkan_hasvk/anv_formats.c:761: FINISHME: support YUV colorspace with DRM format modifiers

@@ -1,6 +1,0 @@
-clock_id 1
-toplevel configure serial=1889 w=3200 h=1800
-keyboard enter surface=toplevel
-keyboard keys=[]
-keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=toplevel serial=1894

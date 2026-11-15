@@ -1,9 +1,0 @@
-gate-none exit=0 | == 0 failure(s), 0 warning(s)
-gate-cpu exit=0 | == 0 failure(s), 9 warning(s)
-gate-gl exit=1 | == 1 failure(s), 6 warning(s)
-gate-vulkan exit=0 | == 0 failure(s), 4 warning(s)
-gate-client exit=0 | == 0 failure(s), 0 warning(s)
-schedutil
-gate-gl exit=0 | == 0 failure(s), 7 warning(s)   (after the 1 kB jitter slack; the run before it: S2 3024 B vs baseline 2896 B failed — driver jitter; that re-run's output was not kept)
-gate-gl exit=0 | == 0 failure(s), 6 warning(s)   (2026-11-14 again, after the quiet-CPU hold-verification fix — full output: gate-final-gl.out)
-gate-none exit=0 | == 0 failure(s), 0 warning(s) (re-run after the slack change)

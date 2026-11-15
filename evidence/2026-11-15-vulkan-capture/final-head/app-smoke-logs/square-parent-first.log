@@ -1,3 +1,0 @@
-configure serial=521 size=0x0 states=activated
-sub commit size=400x32
-commit size=400x300

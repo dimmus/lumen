@@ -1,3 +1,0 @@
-clock_id 1
-layer configure serial=431 w=3200 h=1800
-pointer enter surface=layer serial=432

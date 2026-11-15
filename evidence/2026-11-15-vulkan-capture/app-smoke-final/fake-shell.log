@@ -1,3 +1,0 @@
-[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
-wl_display#1: error 3: privileged global denied
-[ERROR] shell: zlm_shell_v1 bind rejected (is this the compositor's configured shell binary? see its 'privileged global' warning): protocol error on wl_display#1, code 3
