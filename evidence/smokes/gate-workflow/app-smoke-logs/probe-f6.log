@@ -1,10 +1,17 @@
 clock_id 1
-toplevel configure serial=431 w=400 h=300
+toplevel configure serial=814 w=400 h=300
 selection offer none
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=toplevel serial=437
 keyboard leave
-pointer leave
-toplevel configure serial=446 w=400 h=300
+toplevel configure serial=825 w=400 h=300
+pointer enter surface=toplevel serial=849
+selection offer mimes=[text/plain;charset=utf-8,text/plain,TEXT,STRING,UTF8_STRING]
+keyboard enter surface=toplevel
+keyboard keys=[]
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+press surface=toplevel button=272 serial=854
+selection received mime=text/plain;charset=utf-8 data="lumen-own-F6-3"
+toplevel configure serial=855 w=400 h=300
+release surface=toplevel button=272

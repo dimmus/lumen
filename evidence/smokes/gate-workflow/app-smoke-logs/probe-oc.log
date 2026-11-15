@@ -25,6 +25,12 @@ key 125 released
 key 125 pressed
 configure w=400 h=300 states=activated
 key 125 released
+key 125 pressed
+configure w=1600 h=1768 states=activated,tiled_left,tiled_right,tiled_top,tiled_bottom
+key 125 released
+key 125 pressed
+configure w=400 h=300 states=activated
+key 125 released
 key 56 pressed
 key 56 released
 key 56 pressed
@@ -41,7 +47,6 @@ configure w=420 h=310 states=suspended
 keyboard enter keys=0
 configure w=420 h=310 states=activated
 key 56 pressed
-key 56 released
 keyboard leave
 configure w=420 h=310 states=-
 keyboard enter keys=1

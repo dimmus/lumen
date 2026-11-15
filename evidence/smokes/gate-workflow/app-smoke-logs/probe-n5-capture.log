@@ -1,7 +1,7 @@
 constraints size=3200x1800 shm=1,0 dmabuf=34325258,34325241 device=226:128
-frame 1 ready damage=full rects=0,0,3200x1800 area=5760000 transform=0 time=237985.249540 latency_ms=25.10
-frame 2 ready damage=partial rects=2832,40,360x67;2984,4,180x24 area=28440 transform=0 time=237986.383108 latency_ms=44.41
-frame 3 ready damage=partial rects=2832,40,360x67 area=24120 transform=0 time=237986.416451 latency_ms=14.88
-frame 4 ready damage=partial rects=2832,4,360x178;0,0,3200x32 area=166480 transform=0 time=237986.433099 latency_ms=16.93
+frame 1 ready damage=full rects=0,0,3200x1800 area=5760000 transform=0 time=252733.032413 latency_ms=26.65
+frame 2 ready damage=partial rects=2984,4,180x24 area=4320 transform=0 time=252734.182721 latency_ms=36.89
+frame 3 ready damage=partial rects=2971,4,173x24;2832,40,360x67 area=28272 transform=0 time=252734.232736 latency_ms=34.94
+frame 4 ready damage=partial rects=0,0,3200x32 area=102400 transform=0 time=252734.249474 latency_ms=16.24
 frame 5 timeout
-capture summary frames=100000 ready=4 failed=0 full=1 damage_px_mean=1494760 stopped=0
+capture summary frames=100000 ready=4 failed=0 full=1 damage_px_mean=1473748 stopped=0

@@ -1,13 +1,4 @@
+activation activate token=47e552f0 mapped=0
 clock_id 1
 toplevel activated=1
-toplevel configure serial=1022 w=300 h=200
-keyboard enter surface=toplevel
-keyboard keys=[]
-keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=toplevel serial=1028
-keyboard leave
-toplevel activated=0
-toplevel configure serial=1035 w=300 h=200
-keyboard enter surface=toplevel
-keyboard keys=[]
-keyboard modifiers depressed=0 latched=0 locked=0 group=0
+toplevel configure serial=1811 w=300 h=200

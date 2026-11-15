@@ -1,42 +1,41 @@
 clock_id 1
-toplevel configure serial=1137 w=360 h=240
+toplevel configure serial=1904 w=360 h=240
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=toplevel serial=1141
-pointer leave
 keyboard leave
-toplevel configure serial=1148 w=360 h=240
+toplevel configure serial=1913 w=360 h=240
 keyboard enter surface=toplevel
 keyboard keys=[28]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=toplevel serial=1167
-toplevel configure serial=1168 w=360 h=240
+pointer enter surface=toplevel serial=1934
+toplevel configure serial=1935 w=360 h=240
 key code=28 state=0
 key code=48 state=1
 key code=48 state=0
 pointer leave
 keyboard leave
-toplevel configure serial=1179 w=360 h=240
+toplevel configure serial=1946 w=360 h=240
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=toplevel serial=1190
-toplevel configure serial=1191 w=360 h=240
+pointer enter surface=toplevel serial=1957
+toplevel configure serial=1958 w=360 h=240
 pointer leave
 keyboard leave
-toplevel configure serial=1194 w=360 h=240
-toplevel configure serial=1195 w=360 h=240
+toplevel configure serial=1961 w=360 h=240
+toplevel configure serial=1962 w=360 h=240
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=toplevel serial=1198
-toplevel configure serial=1199 w=360 h=240
+pointer enter surface=toplevel serial=1965
+toplevel configure serial=1966 w=360 h=240
 pointer leave
 keyboard leave
-toplevel configure serial=1206 w=360 h=240
+toplevel configure serial=1970 w=360 h=240
+toplevel configure serial=1974 w=360 h=240
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=toplevel serial=1211
-toplevel configure serial=1212 w=360 h=240
+pointer enter surface=toplevel serial=1979
+toplevel configure serial=1980 w=360 h=240

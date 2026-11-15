@@ -1,19 +1,15 @@
 clock_id 1
-toplevel configure serial=817 w=400 h=300
+toplevel configure serial=1555 w=400 h=300
 selection offer none
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=toplevel serial=823
-key code=29 state=1
-keyboard modifiers depressed=4 latched=0 locked=0 group=0
-key code=30 state=1
-key code=30 state=0
-key code=29 state=0
-keyboard modifiers depressed=0 latched=0 locked=0 group=0
-key code=29 state=1
-keyboard modifiers depressed=4 latched=0 locked=0 group=0
-key code=47 state=1
-key code=47 state=0
-key code=29 state=0
-keyboard modifiers depressed=0 latched=0 locked=0 group=0
+pointer enter surface=toplevel serial=1562
+press surface=toplevel button=272 serial=1563
+selection set serial=1563
+selection offer mimes=[text/plain;charset=utf-8,text/plain,UTF8_STRING]
+release surface=toplevel button=272
+pointer leave
+keyboard leave
+toplevel configure serial=1573 w=400 h=300
+selection send mime=text/plain;charset=utf-8
