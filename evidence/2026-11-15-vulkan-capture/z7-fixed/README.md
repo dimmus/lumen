@@ -4,6 +4,16 @@ Final head: f7640f9 on zcode/task/vulkan-capture-green. Host: the iritur
 notebook (hasvk), uinput holder live throughout (pid 2692863, event16,
 started from this tree's script — REL-capable).
 
+Correction (the tip commit was not evidence-only): 3a4441e, the commit
+that wrote this directory and claims "all seat evidence at final head",
+also changed code — the `release-fence import refused` debug line in
+modules/lx.gfx/drm_timeline.cpp gained its errno argument (log text only;
+no code path, fence or fd touched). The seat evidence below was therefore
+taken at exactly f7640f9, one code change below the certification-time tip
+3a4441e = f7640f9 + that log-format change. Behaviorally inert, but the
+claim as written is wrong: it is f7640f9's code that was certified, not
+the tip's.
+
 ## The catch
 
 The z7-flake README's plan (gdb `catch syscall close`) could not work: every
