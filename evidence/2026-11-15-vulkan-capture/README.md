@@ -68,7 +68,18 @@ never touches a row, which none of the GL paths avoid.
   backend-shared fixes (wl_buffer.release for captured dma-bufs; the
   constraint key), both covered by those tests.
 
-## Known flake (diagnosed 2026-11-15 evening; two of its three layers fixed here)
+## Known flake (RESOLVED in round 6 — see z7-flake/README.md's addendum and z7-fixed/)
+
+Round 6 caught the killer's close from failing runs (an LD_PRELOAD close
+auditor; tracer-slowed runs pass) and fixed the whole chain: the mailbox's
+stale-number close (b6b1f55 — syncobj mailbox, KMS-layer in-fence
+ownership, F_GETFD probe deleted) and its source, `take_sample_fence
+(!wanted)` returning the fence it had closed (f7640f9). The kernel never
+closes an IN_FENCE_FD — the consumption theory was wrong. Seat proof:
+three consecutive full-Z runs 8/8 PASS, full app-smoke 176 PASS / 0 WARN /
+1 FAIL (the PSI tmpfs clean-log row only), drag-smoke PASS.
+
+## The original three-layer diagnosis (2026-11-15 evening; superseded where round 6 proved otherwise)
 
 Z7 (portal screenshot of a window) is timing-flaky when a window screencast
 ran immediately before. The evening diagnosis (evidence in `z7-flake/`,

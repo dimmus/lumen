@@ -1,0 +1,4 @@
+2026-11-15T13:29:03+0500
+0.77 1.85 1.45 1/343 2717686
+2692863    01:06:48 python3 scripts/uinput-mouse.py --output 3200x1800
+ok: no lumen-compositor
