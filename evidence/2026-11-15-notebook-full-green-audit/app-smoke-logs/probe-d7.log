@@ -1,0 +1,2 @@
+zwlr_layer_surface_v1#24: error 1: width or height is 0 without both opposite anchors
+protocol-error interface=zwlr_layer_surface_v1 code=1

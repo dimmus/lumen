@@ -1,0 +1,134 @@
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+== quiet CPU: PM-QoS latency 10 us held, cpu3 governor schedutil -> performance
+== host warm-up: probe 1 S2 frame p50 29.439 us (settles at <= 31.38)
+== lumen-ui-bench: backend=none warmup=120 pin=3 -> tests/bench/results/iritur-08fd3c-none/20261116-c316906.json
+lumen-ui-bench  backend=none  frames=600  warmup=120  period-us=1000  scale=1.00  pin=3  git=c316906  preset=test
+host: 7.2.15-arch1-1 x86_64, 4 cpus, Intel(R) Core(TM) i7-5500U CPU @ 2.40GHz
+
+S1  idle window  (15 nodes, 640x480, 600 frames after 120 warm-up)
+  stage                 samples     p50 us     p95 us     p99 us     max us
+  update                    600      0.022      0.024      0.042      0.062
+  tick_idle                 600      0.172      0.188      0.391      1.657
+  update_idle               600      0.194      0.212      0.415      1.699
+  counters   frames_produced=0 frames_idle=600 frames_described=0 primitives=0 (built 86) surfaces=0 refs=0 batches=0 instance_bytes=0 damage_rects=0 damage_px=0 (0.00%) overflow_drops=0 raster_px=0 draw_calls=0 gpu_disjoint=0
+  memory     allocations=0 (0.000/frame, 0 B)  mallinfo2.uordblks delta=0 B  RssAnon=6328 kB  steady: page faults 1 minor 0 major, 0 preemptions
+  gates      G1 pass (0 frames produced, 0 primitives emitted over 600 idle ticks) G5 pass (0 heap allocations in 600 steady frames, mallinfo2 delta 0 B)
+lumen-ui-bench  backend=none  frames=36000  warmup=120  period-us=1000  scale=1.00  pin=3  git=c316906  preset=test
+host: 7.2.15-arch1-1 x86_64, 4 cpus, Intel(R) Core(TM) i7-5500U CPU @ 2.40GHz
+S2: theme one-dark.lxtheme, icons Lucide (librsvg)
+
+S2  shell panel on components  (301 nodes, 1920x1080, 36000 frames after 120 warm-up)
+  stage                 samples     p50 us     p95 us     p99 us     max us
+  update                  36000      0.081      0.143      0.362      2.250
+  tick_idle               35400      0.166      0.217      0.466      9.688
+  tick                      600     25.872     61.583     70.367     93.584
+  reconcile                 600      3.553     10.990     12.582     13.396
+  layout                    600     17.835     40.927     45.660     69.818
+  emit                      600      3.698      8.525     16.250     24.482
+  order                     600      0.409      0.872      1.228      1.470
+  encode                    600      0.273      0.693      0.929      1.847
+  emit_order_encode         600      4.376     10.191     17.061     26.215
+  frame                     600     26.727     63.983     72.819     95.346
+  layout_emit_order_encode      600     22.254     51.274     57.951     81.866
+  update_frame              600     27.061     65.075     74.298     96.424
+  update_idle             35400      0.246      0.316      0.699      9.998
+  counters   frames_produced=600 frames_idle=35400 frames_described=0 primitives=10 (built 141) surfaces=0 refs=10 batches=2 instance_bytes=672 damage_rects=1 damage_px=1357 (0.07%) overflow_drops=0 raster_px=0 draw_calls=0 gpu_disjoint=0
+  layout     per produced frame: measures max 9 (9.0 avg), measure hits max 2, arranges max 5 (5.0 avg); nodes emitted 7; damage 1-1 rect(s), max 1357 px (0.065% of the surface)
+  memory     allocations=0 (0.000/frame, 0 B)  mallinfo2.uordblks delta=0 B  RssAnon=12168 kB  steady: page faults 241 minor 0 major, 0 preemptions
+  text       document 0 B, 0 lines, 0 glyphs, layout storage 0 KiB; first frame 25035.1 us (layout 18981.2 us, 26 shaping calls, 86 glyphs rasterised, 28152 B uploaded)
+  text       steady: shaping_calls=600 (max 1/frame) rasterized=13 (max 1/frame, 13 frames) upload_bytes=1024 (max 90/frame, 1 rects, 13 frames) sprites=8/frame (max) glyphs=0 lines_drawn=0 sprite_batches=1 per_page=1 pages=1 sprite_draws_per_page=0
+  gates      G2 pass (change frame p50 27.1 p95 65.1 us (<= 150) over 600 frames (>= 600); between p95 0.32 us; damage 1 rect(s), 0.07% of the surface (<= 2%)) G5 pass (0 heap allocations in 36000 steady frames, mallinfo2 delta 0 B)
+
+S2 flex solve cost, 301-node panel tree (sizeof(ui_node) 64 B; 0 allocations; us)
+  dirty         p50        p95        p99   measures       hits   arranges    skipped
+  cold       108.39     110.94     112.03       1170          0        301          0
+  warm         1.66       1.67       1.71          0         10          1         10
+  leaf        11.08      11.15      13.38          5        121          3         37
+lumen-ui-bench  backend=none  frames=1800  warmup=120  period-us=1000  scale=1.00  pin=3  git=c316906  preset=test
+host: 7.2.15-arch1-1 x86_64, 4 cpus, Intel(R) Core(TM) i7-5500U CPU @ 2.40GHz
+
+S3  drifting rounded quads  (10651 nodes, 1919x1080, 1800 frames after 120 warm-up)
+  stage                 samples     p50 us     p95 us     p99 us     max us
+  update                   1800    100.596    104.644    108.779    122.643
+  tick                     1800    401.349    417.388    425.903   1207.406
+  layout                   1800     88.107     91.726     99.476    151.582
+  emit                     1800    312.451    324.900    330.103   1060.378
+  order                    1800     28.448     29.588     30.687     38.403
+  encode                   1800     67.704     70.694     77.865    103.779
+  emit_order_encode        1800    408.662    424.770    431.587   1192.858
+  frame                    1800    497.645    517.444    530.175   1340.205
+  layout_emit_order_encode     1800    496.785    516.526    529.086   1336.177
+  update_frame             1800    598.312    621.985    630.186   1462.848
+  counters   frames_produced=1800 frames_idle=0 frames_described=0 primitives=10001 (built 10001) surfaces=0 refs=10001 batches=1 instance_bytes=800080 damage_rects=0 damage_px=0 (0.00%) overflow_drops=0 raster_px=0 draw_calls=0 gpu_disjoint=0
+  layout     per produced frame: measures max 0 (0.0 avg), measure hits max 0, arranges max 1 (1.0 avg); nodes emitted 10651; damage 0-0 rect(s), max 0 px (0.000% of the surface)
+  memory     allocations=0 (0.000/frame, 0 B)  mallinfo2.uordblks delta=0 B  RssAnon=7540 kB  steady: page faults 10 minor 0 major, 0 preemptions
+  gates      G3 pass (emit+order+encode p95 424.8 us (<= 1000) over 1800 frames, 1 batch(es) (<= 8), 800080 instance bytes (<= 819200)) G5 pass (0 heap allocations in 1800 steady frames, mallinfo2 delta 0 B)
+lumen-ui-bench  backend=none  frames=1800  warmup=120  period-us=1000  scale=1.00  pin=3  git=c316906  preset=test
+host: 7.2.15-arch1-1 x86_64, 4 cpus, Intel(R) Core(TM) i7-5500U CPU @ 2.40GHz
+
+S4  scrolling text wall  (2 nodes, 1920x1080, 1800 frames after 120 warm-up)
+  stage                 samples     p50 us     p95 us     p99 us     max us
+  update                   1800      0.263      0.296      0.377      1.450
+  tick                     1800    118.307    123.557    136.779    205.609
+  layout                   1800      0.281      0.327      0.376      1.298
+  emit                     1800    117.520    122.822    135.848    203.082
+  order                    1800     20.027     20.484     20.566     38.007
+  encode                   1800     10.837     11.358     11.712     25.801
+  emit_order_encode        1800    148.227    154.626    168.088    257.440
+  frame                    1800    149.070    155.445    168.938    262.123
+  layout_emit_order_encode     1800    148.510    154.914    168.365    258.738
+  update_frame             1800    149.336    155.709    169.202    263.162
+  counters   frames_produced=1800 frames_idle=0 frames_described=0 primitives=2014 (built 1918) surfaces=0 refs=2014 batches=2 instance_bytes=128912 damage_rects=0 damage_px=0 (0.00%) overflow_drops=0 raster_px=0 draw_calls=0 gpu_disjoint=0
+  layout     per produced frame: measures max 0 (0.0 avg), measure hits max 0, arranges max 0 (0.0 avg); nodes emitted 2; damage 0-0 rect(s), max 0 px (0.000% of the surface)
+  memory     allocations=0 (0.000/frame, 0 B)  mallinfo2.uordblks delta=0 B  RssAnon=19028 kB  steady: page faults 32 minor 0 major, 0 preemptions
+  text       document 139375 B, 2000 lines, 99771 glyphs, layout storage 7904 KiB; first frame 61054.5 us (layout 57891.2 us, 3673 shaping calls, 402 glyphs rasterised, 39904 B uploaded)
+  text       steady: shaping_calls=0 (max 0/frame) rasterized=45 (max 4/frame, 33 frames) upload_bytes=3740 (max 318/frame, 2 rects, 33 frames) sprites=2096/frame (max) glyphs=2499 lines_drawn=50 sprite_batches=1 per_page=1 pages=1 sprite_draws_per_page=0
+  gates      G4 pass (layout+emit+order+encode p50 148.5 p95 154.9 us (<= 2000) over 1800 frames, 0 shaping calls (0), 1 sprite batch(es) per page (<= 1)) G5 pass (0 heap allocations in 1800 steady frames, mallinfo2 delta 0 B)
+
+S4 reshape cost by invalidation size (inline on this thread; us)
+  size          bytes  lines  glyphs  shapes  first p50   cold p50   cold p95   warm p50   warm p95 rewrap p50 rewrap p95
+  label            14      1      10       2       11.2       10.1       12.4        2.1        2.1        0.2        0.2
+  line             76      1      50       9      308.5       28.6       31.3        9.9       10.0        0.4        0.4
+  paragraph       669      2     507      46      510.2      211.6      223.4       85.3       90.1        2.8        2.9
+  page           6879    100    4990     320     2306.1     1991.5     2000.5      970.2      977.8       40.8       43.0
+  document     139375   2000   99771    3673    35788.7    35426.2    35507.1    21767.1    23611.1      922.7      946.5
+
+== compare against tests/bench/baseline/iritur-08fd3c-none.json
+  ok   S1  update             p50     0.023 ->     0.022 us   -4.3 %, p95     0.030 ->     0.024 us  -20.0 %
+  ok   S1  tick_idle          p50     0.179 ->     0.172 us   -3.9 %, p95     0.260 ->     0.188 us  -27.7 %
+  ok   S1  update_idle        p50     0.202 ->     0.194 us   -4.0 %, p95     0.297 ->     0.212 us  -28.6 %
+  ok   S2  update             p50     0.059 ->     0.081 us  +37.3 %, p95     0.147 ->     0.143 us   -2.7 %
+  ok   S2  tick_idle          p50     0.169 ->     0.166 us   -1.8 %, p95     0.267 ->     0.217 us  -18.7 %
+  ok   S2  tick               p50    26.385 ->    25.872 us   -1.9 %, p95    65.606 ->    61.583 us   -6.1 %
+  ok   S2  reconcile          p50     3.629 ->     3.553 us   -2.1 %, p95    11.652 ->    10.990 us   -5.7 %
+  ok   S2  layout             p50    18.057 ->    17.835 us   -1.2 %, p95    42.868 ->    40.927 us   -4.5 %
+  ok   S2  emit               p50     3.762 ->     3.698 us   -1.7 %, p95     9.268 ->     8.525 us   -8.0 %
+  ok   S2  order              p50     0.471 ->     0.409 us  -13.2 %, p95     0.942 ->     0.872 us   -7.4 %
+  ok   S2  encode             p50     0.291 ->     0.273 us   -6.2 %, p95     0.802 ->     0.693 us  -13.6 %
+  ok   S2  emit_order_encode  p50     4.544 ->     4.376 us   -3.7 %, p95    11.068 ->    10.191 us   -7.9 %
+  ok   S2  frame              p50    27.284 ->    26.727 us   -2.0 %, p95    67.727 ->    63.983 us   -5.5 %
+  ok   S2  layout_emit_order_encode p50    22.696 ->    22.254 us   -1.9 %, p95    52.937 ->    51.274 us   -3.1 %
+  ok   S2  update_frame       p50    27.620 ->    27.061 us   -2.0 %, p95    69.011 ->    65.075 us   -5.7 %
+  ok   S2  update_idle        p50     0.234 ->     0.246 us   +5.1 %, p95     0.368 ->     0.316 us  -14.1 %
+  ok   S3  update             p50    98.528 ->   100.596 us   +2.1 %, p95   104.909 ->   104.644 us   -0.3 %
+  ok   S3  tick               p50   399.791 ->   401.349 us   +0.4 %, p95   408.827 ->   417.388 us   +2.1 %
+  ok   S3  layout             p50    86.403 ->    88.107 us   +2.0 %, p95    91.901 ->    91.726 us   -0.2 %
+  ok   S3  emit               p50   311.953 ->   312.451 us   +0.2 %, p95   319.166 ->   324.900 us   +1.8 %
+  ok   S3  order              p50    31.497 ->    28.448 us   -9.7 %, p95    33.902 ->    29.588 us  -12.7 %
+  ok   S3  encode             p50    68.540 ->    67.704 us   -1.2 %, p95    71.460 ->    70.694 us   -1.1 %
+  ok   S3  emit_order_encode  p50   410.902 ->   408.662 us   -0.5 %, p95   420.303 ->   424.770 us   +1.1 %
+  ok   S3  frame              p50   499.542 ->   497.645 us   -0.4 %, p95   510.208 ->   517.444 us   +1.4 %
+  ok   S3  layout_emit_order_encode p50   498.782 ->   496.785 us   -0.4 %, p95   509.337 ->   516.526 us   +1.4 %
+  ok   S3  update_frame       p50   598.415 ->   598.312 us   -0.0 %, p95   611.029 ->   621.985 us   +1.8 %
+  ok   S4  update             p50     0.216 ->     0.263 us  +21.8 %, p95     0.260 ->     0.296 us  +13.8 %
+  ok   S4  tick               p50   121.903 ->   118.307 us   -2.9 %, p95   127.411 ->   123.557 us   -3.0 %
+  ok   S4  layout             p50     0.297 ->     0.281 us   -5.4 %, p95     0.383 ->     0.327 us  -14.6 %
+  ok   S4  emit               p50   120.954 ->   117.520 us   -2.8 %, p95   126.497 ->   122.822 us   -2.9 %
+  ok   S4  order              p50    20.119 ->    20.027 us   -0.5 %, p95    20.521 ->    20.484 us   -0.2 %
+  ok   S4  encode             p50    11.059 ->    10.837 us   -2.0 %, p95    11.528 ->    11.358 us   -1.5 %
+  ok   S4  emit_order_encode  p50   152.112 ->   148.227 us   -2.6 %, p95   158.447 ->   154.626 us   -2.4 %
+  ok   S4  frame              p50   153.121 ->   149.070 us   -2.6 %, p95   159.456 ->   155.445 us   -2.5 %
+  ok   S4  layout_emit_order_encode p50   152.426 ->   148.510 us   -2.6 %, p95   158.796 ->   154.914 us   -2.4 %
+  ok   S4  update_frame       p50   153.343 ->   149.336 us   -2.6 %, p95   159.663 ->   155.709 us   -2.5 %
+== 0 failure(s), 0 warning(s)

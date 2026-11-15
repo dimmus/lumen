@@ -1,0 +1,3 @@
+
+(gtk4-demo:3275074): Gdk-WARNING **: 23:55:41.026: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+** Message: 23:55:41.087: For syntax highlighting, install the “highlight” program

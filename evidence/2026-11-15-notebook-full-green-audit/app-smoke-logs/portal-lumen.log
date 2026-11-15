@@ -1,0 +1,40 @@
+[INFO] portal: serving org.freedesktop.impl.portal.desktop.lumen (Screenshot v3, targets 0x7) on display lumen-app-smoke
+[INFO] portal: Screenshot app='lumen-portal-probe' interactive=0 target=0
+[INFO] portal: screenshot (all outputs) 3200x1800 written to /run/user/1000/lumen-portal/Screenshot-20261116-000217.png in 62 ms
+[INFO] portal: request answered 0 in 109 ms uri=file:///run/user/1000/lumen-portal/Screenshot-20261116-000217.png
+[INFO] portal: Screenshot app='' interactive=1 target=0
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[INFO] portal: screenshot (area) 200x150 written to /home/dimmus/lumen-wt/notebook-full-green-audit/evidence/2026-11-15-notebook-full-green-audit/app-smoke-logs/Z-pictures/Screenshots/Screenshot from 2026-11-16 00-02-19.png in 1 ms
+[INFO] portal: request answered 0 in 1753 ms uri=file:///home/dimmus/lumen-wt/notebook-full-green-audit/evidence/2026-11-15-notebook-full-green-audit/app-smoke-logs/Z-pictures/Screenshots/Screenshot%20from%202026-11-16%2000-02-19.png
+[INFO] portal: Screenshot app='' interactive=1 target=0
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[INFO] portal: screenshot (all outputs) 3200x1800 written to /home/dimmus/lumen-wt/notebook-full-green-audit/evidence/2026-11-15-notebook-full-green-audit/app-smoke-logs/Z-pictures/Screenshots/Screenshot from 2026-11-16 00-02-20.png in 64 ms
+[INFO] portal: request answered 0 in 733 ms uri=file:///home/dimmus/lumen-wt/notebook-full-green-audit/evidence/2026-11-15-notebook-full-green-audit/app-smoke-logs/Z-pictures/Screenshots/Screenshot%20from%202026-11-16%2000-02-20.png
+[INFO] portal: Screenshot app='' interactive=1 target=0
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[INFO] portal: screenshot (output) 3200x1800 written to /home/dimmus/lumen-wt/notebook-full-green-audit/evidence/2026-11-15-notebook-full-green-audit/app-smoke-logs/Z-pictures/Screenshots/Screenshot from 2026-11-16 00-02-21.png in 64 ms
+[INFO] portal: request answered 0 in 1072 ms uri=file:///home/dimmus/lumen-wt/notebook-full-green-audit/evidence/2026-11-15-notebook-full-green-audit/app-smoke-logs/Z-pictures/Screenshots/Screenshot%20from%202026-11-16%2000-02-21.png
+[INFO] portal: Screenshot app='' interactive=1 target=0
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[INFO] portal: request answered 1 in 653 ms
+[INFO] portal: PickColor app='' interactive=0 target=0
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[INFO] portal: colour picked #FF0000
+[INFO] portal: request answered 0 in 1260 ms
+[INFO] portal: Screenshot app='lumen-portal-probe' interactive=0 target=2
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[INFO] portal: screenshot (window) 320x240 written to /home/dimmus/lumen-wt/notebook-full-green-audit/evidence/2026-11-15-notebook-full-green-audit/app-smoke-logs/Z-pictures/Screenshots/Screenshot from 2026-11-16 00-02-32.png in 1 ms
+[INFO] portal: request answered 0 in 510 ms uri=file:///home/dimmus/lumen-wt/notebook-full-green-audit/evidence/2026-11-15-notebook-full-green-audit/app-smoke-logs/Z-pictures/Screenshots/Screenshot%20from%202026-11-16%2000-02-32.png
+[INFO] portal: Screenshot app='lumen-portal-probe' interactive=0 target=0
+[INFO] portal: the session is locked: nothing is captured
+[INFO] portal: request answered 2 in 0 ms
+[INFO] portal: Screenshot app='lumen-portal-probe' interactive=0 target=0
+[INFO] portal: screenshot (all outputs) 3200x1800 written to /run/user/1000/lumen-portal/Screenshot-20261116-000235.png in 62 ms
+[INFO] portal: request answered 0 in 110 ms uri=file:///run/user/1000/lumen-portal/Screenshot-20261116-000235.png
+[INFO] portal: signal 15: exiting

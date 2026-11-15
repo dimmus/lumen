@@ -1,0 +1,2 @@
+error: /home/dimmus/lumen-wt/notebook-full-green-audit/evidence/2026-11-15-notebook-full-green-audit/app-smoke-logs/R-config/config.toml:1: expected ']'; the configuration is not used
+configuration generation 5 rejected: the configuration in use stays

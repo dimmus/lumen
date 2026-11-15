@@ -1,0 +1,4 @@
+configure w=3200 h=1800 states=fullscreen,activated
+mapped
+configure w=3200 h=1800 states=fullscreen,suspended
+configure w=3200 h=1800 states=fullscreen,activated
