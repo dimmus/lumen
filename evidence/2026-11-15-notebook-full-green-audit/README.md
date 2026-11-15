@@ -45,9 +45,12 @@ below). Every leg green; nothing red, nothing papered over.
 
 1. **ctest** — `ctest --test-dir build/test --output-on-failure -LE bench` on the merged
    tree: `100% tests passed out of 134`, exit 0. The task card says "133/133" after
-   unit-pair-green's record; this lineage carries one more non-bench test than that tree
-   (`test_kms_vkms` etc.), so the merged tree's all-green is **134/134** — the same
-   "everything green" bar, count explained. `test_kms_vkms` and
+   unit-pair-green's record; this lineage carries one more non-bench test than that tree —
+   `smoke_harness`, registered in the root `CMakeLists.txt` by smoke-bench-harness-green
+   (verified `Test Passed.` at slot 74/139 in `ctest/LastTest.log`; the `tests/` dir
+   otherwise differs from unit-pair-green's only by `tests/smoke_harness.sh` itself) — so
+   the merged tree's all-green is **134/134** — the same "everything green" bar, count
+   explained. `test_kms_vkms` and
    `test_kms_vulkan_scanout` really ran on i915 (the latter SKIPs only its vkms half:
    `LUMEN_TEST_VKMS=1` gates it). The `failed` strings in `LastTest.log` are "N tests,
    0 failed" sub-summaries and expected error-path fixtures (xkb compile-failure tests).
