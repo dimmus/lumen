@@ -55,3 +55,19 @@ The killer's close itself still needs a symbolized backtrace from a FAILING run 
 every tracer-slowed run passes (the ~1 ms exposure window after accept4 closes).
 Next step for the owner: debug build, gdb 'catch syscall close' conditioned on the
 socket's fd (read live from the accept), one unthrottled streak.
+
+## RESOLVED (round 6, same day) — see ../z7-fixed/README.md
+
+The killer's close was caught from failing runs with an LD_PRELOAD close
+auditor (tracer-slowed runs pass, so gdb could not see it):
+`release_fence_mailbox::publish`'s `close(old)` of a stale number that
+accept4 had reused for the portal's fresh UI connection — line-level via
+the publish_release_fence tail call at compositor_impl.cpp:11143. The
+stale number came from `take_sample_fence(!wanted)` returning the fence it
+had just closed; the kernel never closes an IN_FENCE_FD (mainline source —
+`sync_file_get_fence` only takes a reference), so the kernel-consumption
+theory above and the F_GETFD probe were guarding a fiction. Fixes:
+b6b1f55 (KMS-layer in-fence ownership + syncobj mailbox + probe deleted),
+f7640f9 (take_sample_fence never hands on a closed fd). Seat proof at
+final head: three consecutive full-Z runs 8/8 PASS, full app-smoke 176/0/1
+(the PSI tmpfs row only), drag-smoke PASS, zero import-refused lines.

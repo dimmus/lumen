@@ -1,0 +1,25 @@
+     injection: pointer /dev/input/event16 ('Lumen Inject Mouse'), relative /dev/input/event16 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
+┌──────────────────────────────────────────────────────────────────────────┐
+│ HANDS OFF for about 6 minutes: do not touch the mouse or keyboard; keep  │
+│ the host pointer OUTSIDE the VM window. Real input mixes with injected   │
+│ input on the same device; if any is seen, the run is reported INVALID.   │
+└──────────────────────────────────────────────────────────────────────────┘
+     starting in 3 ...     starting in 2 ...     starting in 1 ...                              1/2  compositor on lumen-app-smoke (LUMEN_LOG=debug) ...
+     output 3200x1800
+2/2  scenarios ...
+
+──────────────────────────────────────────────────────────────────────────────
+PASS  Z1 Screenshot (backend): a private PNG of the output, pixel for pixel the compositor's                                                             response 0, ('/run/user/1000/lumen-portal/Screenshot-20261115-132943.png', 3200, 1800), private 0600=True, identical to the read-back=True
+PASS  Z2 interactive Screenshot (frontend): the dragged area, its exact size, all red                                                                    response 0, ('/home/dimmus/lumen-wt/vulkan-capture-green/app-smoke-logs/Z-pictures/Screenshots/Screenshot from 2026-11-15 13-29-45.png', 200, 150), colours [(255, 0, 0)], in the pictures directory=True
+PASS  Z3 interactive: Enter → all outputs, a click → that output, Escape → cancelled (1)                                                                 enter 0 (3200, 1800), click 0 (3200, 1800), escape 1
+PASS  Z4 PickColor (frontend): the clicked window's colour                                                                                               response 0, color 255,0,0
+PASS  Z5 ScreenCast (frontend → xdg-desktop-portal-wlr → PipeWire): the output chosen in Lumen's chooser, frames at the client's pace, the right pixels  started node=48 size=3200x1800 source_type=1; format 3200x1800 BGRx dmabuf modifier=LINEAR; screencast frames=174 seconds=3.00 fps=58.7 buffers=dmabuf; expect 255,0,0@1450,790 OK got=255,0,0; chooser chooser: chose 'Monitor: eDP-1 Sharp Corporation 0x141C (eDP-1)'
+PASS  Z6 ScreenCast of a window chosen in the chooser: that window's size                                                                                chose 'Window: lumen-probe animate (79f47c1063d81bf5b3facc87f4416188)'; started node=48 size=0x0 source_type=2; format 200x120 BGRx; screencast frames=116 seconds=2.00 fps=58.4 buffers=memfd
+PASS  Z7 Screenshot of a window (target Window): its own pixels at its own size                                                                          response 0, ('/home/dimmus/lumen-wt/vulkan-capture-green/app-smoke-logs/Z-pictures/Screenshots/Screenshot from 2026-11-15 13-29-57.png', 320, 240), colours [(255, 0, 0)]
+PASS  Z8 locked: no screenshot (response 2, no file); after unlock it works                                                                              locked 2, unlocked 0
+PASS  run: no protocol error except the provoked ones (D7, E6, F7r), either side                                                                         compositor 'error in client communication' pids [] (expected []), client logs with an error: 0; D7 error seen by the probe=False, E6 error seen by the copy=False
+PASS  run: clean log, tree dumps sane, clean exit, console text                                                                                          errors+warnings=0 banned=0 empty-nodes=0 offscreen-subsurfaces/popups/layers=0 compositor exit=0 console=text
+──────────────────────────────────────────────────────────────────────────────
+logs: /home/dimmus/lumen-wt/vulkan-capture-green/app-smoke-logs
+
+VERDICT: PASS
