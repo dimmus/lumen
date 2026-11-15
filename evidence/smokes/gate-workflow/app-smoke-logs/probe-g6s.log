@@ -1,6 +1,6 @@
 clock_id 1
-toplevel configure serial=746 w=300 h=200
-toplevel configure serial=747 w=300 h=200
+toplevel configure serial=1344 w=300 h=200
+toplevel configure serial=1345 w=300 h=200
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
@@ -8,5 +8,58 @@ keyboard leave
 keyboard enter surface=second
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=second serial=754
-toplevel configure serial=755 w=300 h=200
+toplevel configure serial=1352 w=300 h=200
+pointer enter surface=second serial=1353
+key code=125 state=1
+keyboard modifiers depressed=64 latched=0 locked=0 group=0
+pointer leave
+pointer enter surface=second serial=1357
+key code=125 state=0
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+pointer leave
+pointer enter surface=toplevel serial=1361
+key code=125 state=1
+keyboard modifiers depressed=64 latched=0 locked=0 group=0
+keyboard leave
+keyboard enter surface=toplevel
+keyboard keys=[125]
+keyboard modifiers depressed=64 latched=0 locked=0 group=0
+pointer leave
+toplevel configure serial=1369 w=300 h=200
+toplevel configure serial=1370 w=300 h=200
+pointer enter surface=toplevel serial=1371
+key code=125 state=0
+keyboard modifiers depressed=0 latched=0 locked=0 group=0
+press surface=toplevel button=272 serial=1374
+dnd source start serial=1374
+pointer leave
+dnd enter surface=toplevel x=150 y=100 offer=obj mimes=[text/plain;charset=utf-8,text/plain] source_actions=3
+dnd source target mime=nil
+dnd motion x=171 y=100
+dnd motion x=193 y=100
+dnd motion x=214 y=100
+dnd motion x=235 y=100
+dnd motion x=257 y=100
+dnd motion x=278 y=100
+dnd motion x=299 y=100
+dnd leave
+dnd source target mime=nil
+dnd enter surface=second x=1 y=100 offer=obj mimes=[text/plain;charset=utf-8,text/plain] source_actions=3
+dnd source target mime=text/plain
+dnd action=2
+dnd source action=2
+dnd motion x=22 y=100
+dnd motion x=43 y=100
+dnd motion x=65 y=100
+dnd motion x=86 y=100
+dnd motion x=107 y=100
+dnd motion x=129 y=100
+dnd motion x=150 y=100
+dnd drop
+dnd source drop_performed
+dnd leave
+pointer enter surface=second serial=1378
+dnd source send mime=text/plain
+dnd received data="lumen-dnd-G6"
+dnd finish
+dnd source finished

@@ -6,38 +6,38 @@
 [INFO] config: ui: theme "one-dark" density default font-size 16 px
 [INFO] shell.workspaces: ext-workspace: 2 workspaces
 [INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
-[DEBUG] ui.host.surface: pixel path: vulkan in 62608 µs
+[DEBUG] ui.host.surface: pixel path: vulkan in 62437 µs
 [INFO] shell: panel requested on output eDP-1 (3200x1800+0+0)
 [INFO] shell: key bindings: the compositor's (zlm v7 actions)
 [INFO] shell.idle: blanking the outputs after 600 s without input
 [INFO] shell: connected to $WAYLAND_DISPLAY; panel requested
 [INFO] shell.panel: workspaces [1* 2] output=eDP-1
 [DEBUG] shell.panel: layout apps x=4 w=64
-[DEBUG] ui.host.surface: first frame 3200×32 (vulkan): geometry+swapchain+acquire 5162 µs, tick 7570 µs (describe 68 reconcile 71 layout 215 emit 7174), render+present 2054 µs
+[DEBUG] ui.host.surface: first frame 3200×32 (vulkan): geometry+swapchain+acquire 5493 µs, tick 7730 µs (describe 82 reconcile 80 layout 260 emit 7261), render+present 2055 µs
 [INFO] shell.panel: configure w=3200 h=32
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
 [INFO] shell.panel: panel drawn 3200×32 output=eDP-1
-[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 1 dirs) in 0.48 ms; terminal foot.desktop
-[INFO] shell.notify: notifications and tray on the user bus as :1.5410 (next id 1, do not disturb off)
+[INFO] shell.apps: apps: catalog 34 entries, 19 listed (34 files, 1 dirs) in 0.49 ms; terminal foot.desktop
+[INFO] shell.notify: notifications and tray on the user bus as :1.6207 (next id 1, do not disturb off)
 [INFO] shell.bridge: snapshot toplevels=0
 [DEBUG] shell.bridge: focus handle=none
 [DEBUG] shell.idle: output power on (eDP-1)
 [INFO] shell.bus: bus name org.freedesktop.Notifications: owned
 [INFO] shell.bus: bus name org.kde.StatusNotifierWatcher: owned
 [INFO] shell.tray: tray: watcher and host (org.kde.StatusNotifierWatcher)
-[INFO] shell.bus: bus name org.kde.StatusNotifierHost-2645875: owned
+[INFO] shell.bus: bus name org.kde.StatusNotifierHost-2832168: owned
 [INFO] shell.apps: apps: 2 GPUs, no switcheroo-control (org.freedesktop.DBus.Error.ServiceUnknown): apps that prefer the non-default one get DRI_PRIME=1
+[INFO] shell.background: background 3200x1800 px, rendered in 25.4 ms
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
-[INFO] shell.background: background 3200x1800 px, rendered in 27.5 ms
 [INFO] shell.notify: notify id=1 app="smoke" urgency=normal timeout=1500 actions=0 summary="n1 normal" popup
 [DEBUG] ui.host.surface: pixel path: vulkan in 2 µs
 [INFO] shell.notify: notifications: shown (1 card, top layer)
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
 [DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
 [DEBUG] shell.notify: notifications: card id=1 box=0,0,360,67 close=334,6,20,20 buttons=-
-[DEBUG] ui.host.surface: first frame 360×67 (vulkan): geometry+swapchain+acquire 282 µs, tick 336 µs (describe 41 reconcile 24 layout 95 emit 168), render+present 223 µs
+[DEBUG] ui.host.surface: first frame 360×67 (vulkan): geometry+swapchain+acquire 375 µs, tick 333 µs (describe 36 reconcile 22 layout 96 emit 173), render+present 223 µs
 [INFO] shell.notify: notify id=2 app="smoke" urgency=critical timeout=-1 actions=0 summary="n1 critical" popup
 [INFO] shell.notify: notifications: overlay layer (a critical one shown)
 [DEBUG] shell.notify: notifications: draw cards=2 more=0 360x142
@@ -60,7 +60,7 @@
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
 [DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
 [DEBUG] shell.notify: notifications: card id=3 box=0,0,360,67 close=334,6,20,20 buttons=-
-[DEBUG] ui.host.surface: first frame 360×67 (vulkan): geometry+swapchain+acquire 211 µs, tick 176 µs (describe 30 reconcile 17 layout 77 emit 47), render+present 117 µs
+[DEBUG] ui.host.surface: first frame 360×67 (vulkan): geometry+swapchain+acquire 238 µs, tick 194 µs (describe 36 reconcile 18 layout 75 emit 59), render+present 251 µs
 [INFO] shell.notify: notify id=3 (replaced) app="smoke" urgency=normal timeout=0 actions=0 summary="n2 second" popup
 [DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
 [DEBUG] shell.notify: notifications: card id=3 box=0,0,360,67 close=334,6,20,20 buttons=-
@@ -74,27 +74,28 @@
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
 [DEBUG] shell.notify: notifications: draw cards=1 more=0 360x105
 [DEBUG] shell.notify: notifications: card id=4 box=0,0,360,105 close=334,6,20,20 buttons=12,65,164,28;184,65,164,28
-[DEBUG] ui.host.surface: first frame 360×105 (vulkan): geometry+swapchain+acquire 173 µs, tick 185 µs (describe 27 reconcile 14 layout 68 emit 69), render+present 83 µs
+[DEBUG] ui.host.surface: first frame 360×105 (vulkan): geometry+swapchain+acquire 171 µs, tick 201 µs (describe 29 reconcile 15 layout 67 emit 85), render+present 86 µs
+[DEBUG] shell.notify: notifications: draw cards=1 more=0 360x105
+[DEBUG] shell.notify: notifications: card id=4 box=0,0,360,105 close=334,6,20,20 buttons=12,65,164,28;184,65,164,28
+[INFO] shell.notify: notifications: hidden (4 frames)
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[INFO] shell.notify: notify id=4 action "ok" invoked token=yes
+[INFO] shell.notify: notify id=4 closed reason=2 (dismissed)
+[DEBUG] shell.notify: CloseNotification 4: no such notification
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
 [INFO] shell.notify: notify id=5 app="smoke" urgency=normal timeout=0 actions=0 summary="n3b body click" popup
-[DEBUG] shell.notify: notifications: draw cards=2 more=0 360x180
-[DEBUG] shell.notify: notifications: card id=5 box=0,0,360,67 close=334,6,20,20 buttons=-
-[DEBUG] shell.notify: notifications: card id=4 box=0,75,360,105 close=334,81,20,20 buttons=12,140,164,28;184,140,164,28
+[DEBUG] ui.host.surface: pixel path: vulkan in 1 µs
+[INFO] shell.notify: notifications: shown (1 card, top layer)
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
-[DEBUG] shell.notify: notifications: draw cards=2 more=0 360x180
-[DEBUG] shell.notify: notifications: card id=5 box=0,0,360,67 close=334,6,20,20 buttons=-
-[DEBUG] shell.notify: notifications: card id=4 box=0,75,360,105 close=334,81,20,20 buttons=12,140,164,28;184,140,164,28
-[INFO] shell.notify: notify id=4 closed reason=1 (expired)
 [DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
 [DEBUG] shell.notify: notifications: card id=5 box=0,0,360,67 close=334,6,20,20 buttons=-
-[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
-[DEBUG] shell.notify: notify: :1.5419 left the bus: its actions are gone
+[DEBUG] ui.host.surface: first frame 360×67 (vulkan): geometry+swapchain+acquire 170 µs, tick 179 µs (describe 26 reconcile 12 layout 63 emit 73), render+present 135 µs
 [DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
 [DEBUG] shell.notify: notifications: card id=5 box=0,0,360,67 close=334,6,20,20 buttons=-
-[DEBUG] shell.panel: layout apps x=4 w=64
-[DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
-[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
+[INFO] shell.notify: notify id=5 closed reason=2 (dismissed)
+[INFO] shell.notify: notifications: hidden (4 frames)
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
 [INFO] shell.bridge: session lock locking
-[INFO] shell.notify: notifications: hidden (5 frames)
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
 [INFO] shell.bridge: session lock locked
 [INFO] shell.notify: notify id=6 app="smoke" urgency=normal timeout=2000 actions=0 summary="n4 locked" queued (locked)
@@ -105,67 +106,84 @@
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout bell x=3136 w=28 output=eDP-1
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
-[DEBUG] shell.notify: notifications: draw cards=2 more=0 360x142
+[DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
 [DEBUG] shell.notify: notifications: card id=6 box=0,0,360,67 close=334,6,20,20 buttons=-
-[DEBUG] shell.notify: notifications: card id=5 box=0,75,360,67 close=334,81,20,20 buttons=-
-[DEBUG] ui.host.surface: first frame 360×142 (vulkan): geometry+swapchain+acquire 517 µs, tick 536 µs (describe 100 reconcile 44 layout 236 emit 138), render+present 406 µs
+[DEBUG] ui.host.surface: first frame 360×67 (vulkan): geometry+swapchain+acquire 239 µs, tick 186 µs (describe 39 reconcile 16 layout 69 emit 52), render+present 104 µs
 [INFO] shell.notify: notify id=6 closed reason=1 (expired)
-[DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
-[DEBUG] shell.notify: notifications: card id=5 box=0,0,360,67 close=334,6,20,20 buttons=-
+[INFO] shell.notify: notifications: hidden (1 frame)
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
-[DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
-[DEBUG] shell.notify: notifications: card id=5 box=0,0,360,67 close=334,6,20,20 buttons=-
 [INFO] shell.bridge: screen capture active
-[DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
-[DEBUG] shell.notify: notifications: card id=5 box=0,0,360,67 close=334,6,20,20 buttons=-
 [INFO] shell.notify: notifications: do not disturb on (screen captured)
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout bell x=3116 w=28 output=eDP-1
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
 [INFO] shell.notify: notify id=7 app="smoke" urgency=normal timeout=-1 actions=0 summary="n5 quiet" history (do not disturb)
-[DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
-[DEBUG] shell.notify: notifications: card id=5 box=0,0,360,67 close=334,6,20,20 buttons=-
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout bell x=3103 w=41 output=eDP-1
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
 [INFO] shell.notify: notify id=8 app="smoke" urgency=critical timeout=-1 actions=0 summary="n5 critical" popup
-[INFO] shell.notify: notifications: overlay layer (a critical one shown)
-[DEBUG] shell.notify: notifications: draw cards=2 more=0 360x142
+[DEBUG] ui.host.surface: pixel path: vulkan in 1 µs
+[INFO] shell.notify: notifications: shown (1 card, overlay layer)
+[DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
 [DEBUG] shell.notify: notifications: card id=8 box=0,0,360,67 close=334,6,20,20 buttons=-
-[DEBUG] shell.notify: notifications: card id=5 box=0,75,360,67 close=334,81,20,20 buttons=-
+[DEBUG] ui.host.surface: first frame 360×67 (vulkan): geometry+swapchain+acquire 314 µs, tick 217 µs (describe 40 reconcile 16 layout 101 emit 49), render+present 171 µs
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
 [INFO] shell.bridge: screen capture ended
-[DEBUG] shell.notify: notifications: draw cards=2 more=0 360x142
+[DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
 [DEBUG] shell.notify: notifications: card id=8 box=0,0,360,67 close=334,6,20,20 buttons=-
-[DEBUG] shell.notify: notifications: card id=5 box=0,75,360,67 close=334,81,20,20 buttons=-
 [INFO] shell.notify: notifications: do not disturb off
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout bell x=3123 w=41 output=eDP-1
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
 [INFO] shell.notify: notify id=8 closed reason=3 (CloseNotification)
-[INFO] shell.notify: notifications: top layer (a critical one gone)
-[DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
-[DEBUG] shell.notify: notifications: card id=5 box=0,0,360,67 close=334,6,20,20 buttons=-
+[INFO] shell.notify: notifications: hidden (2 frames)
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
-[DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
-[DEBUG] shell.notify: notifications: card id=5 box=0,0,360,67 close=334,6,20,20 buttons=-
-[INFO] shell.notify: notify id=9 app="smoke" urgency=normal timeout=-1 actions=0 summary="n5b quiet" popup
-[DEBUG] shell.notify: notifications: draw cards=2 more=0 360x142
-[DEBUG] shell.notify: notifications: card id=9 box=0,0,360,67 close=334,6,20,20 buttons=-
-[DEBUG] shell.notify: notifications: card id=5 box=0,75,360,67 close=334,81,20,20 buttons=-
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
-[DEBUG] shell.notify: notifications: draw cards=2 more=0 360x142
-[DEBUG] shell.notify: notifications: card id=9 box=0,0,360,67 close=334,6,20,20 buttons=-
-[DEBUG] shell.notify: notifications: card id=5 box=0,75,360,67 close=334,81,20,20 buttons=-
-[INFO] shell.tray: tray: item registered org.kde.StatusNotifierItem-2646355-1/StatusNotifierItem (by :1.5426)
-[INFO] shell.tray: tray: item org.kde.StatusNotifierItem-2646355-1/StatusNotifierItem id="lumen-probe" title="Smoke item" status=Active icon=- (pixmap) menu=/MenuBar
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[INFO] shell.notify: notifications: do not disturb set (a middle click on the indicator)
+[INFO] shell.notify: notifications: do not disturb on
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[INFO] shell.notify: notify id=9 app="smoke" urgency=normal timeout=-1 actions=0 summary="n5b quiet" history (do not disturb)
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[INFO] shell.notify: notifications: do not disturb cleared (a middle click on the indicator)
+[INFO] shell.notify: notifications: do not disturb off
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[INFO] shell.tray: tray: item registered org.kde.StatusNotifierItem-2832457-1/StatusNotifierItem (by :1.6223)
+[INFO] shell.tray: tray: item org.kde.StatusNotifierItem-2832457-1/StatusNotifierItem id="lumen-probe" title="Smoke item" status=Active icon=- (pixmap) menu=/MenuBar
 [DEBUG] shell.panel: layout apps x=4 w=64
 [DEBUG] shell.panel: layout tray key=1 x=3095 w=24 output=eDP-1
 [DEBUG] shell.panel: layout bell x=3123 w=41 output=eDP-1
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
-[INFO] shell.notify: notify id=9 closed reason=1 (expired)
-[DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
-[DEBUG] shell.notify: notifications: card id=5 box=0,0,360,67 close=334,6,20,20 buttons=-
 [DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
-[DEBUG] shell.notify: notifications: draw cards=1 more=0 360x67
-[DEBUG] shell.notify: notifications: card id=5 box=0,0,360,67 close=334,6,20,20 buttons=-
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[DEBUG] ui.host.surface: pixel path: vulkan in 1 µs
+[DEBUG] shell.tray: tray: tooltip "Smoke item"
+[DEBUG] ui.host.surface: first frame 235×61 (vulkan): geometry+swapchain+acquire 249 µs, tick 426 µs (describe 14 reconcile 11 layout 60 emit 335), render+present 222 µs
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[DEBUG] shell.panel: layout apps x=4 w=64
+[DEBUG] shell.panel: layout tray key=1 x=3095 w=24 output=eDP-1
+[DEBUG] shell.panel: layout bell x=3123 w=41 output=eDP-1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1(full) repaint=1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[INFO] shell.tray: tray: org.kde.StatusNotifierItem-2832457-1/StatusNotifierItem Activate x=3107 y=28 token=yes
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[DEBUG] shell.tray: tray: menu of item 1 revision 1 items 5
+[DEBUG] ui.host.surface: pixel path: vulkan in 1 µs
+[INFO] shell.menu: menu tray: open (5 items, 187x121)
+[INFO] shell.icon: icon theme Adwaita (3 themes in the chain; png=1 svg=1)
+[DEBUG] shell.icon: icon application-exit 16px -> /usr/share/icons/AdwaitaLegacy/16x16/legacy/application-exit.png
+[DEBUG] ui.host.surface: first frame 187×121 (vulkan): geometry+swapchain+acquire 347 µs, tick 27802 µs (describe 4153 reconcile 38 layout 23519 emit 83), render+present 175 µs
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[INFO] shell.menu: menu tray: activate id=1 "Open"
+[INFO] shell.tray: tray: org.kde.StatusNotifierItem-2832457-1/StatusNotifierItem menu Event id=1 clicked
+[INFO] shell.menu: menu tray: closed
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1
+[DEBUG] shell.panel: draw entries=0 hidden=0 focused=-1 damage=1 repaint=1

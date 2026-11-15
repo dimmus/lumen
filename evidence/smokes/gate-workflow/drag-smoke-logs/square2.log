@@ -1,8 +1,25 @@
-configure serial=4 size=0x0 states=activated
+configure serial=115 size=0x0 states=activated
 commit size=400x300
-pointer enter x=168.0 y=118.0
+pointer enter x=30.0 y=18.0
 cursor shape=default
-configure serial=13 size=0x0 states=activated
+pointer leave
+configure serial=127 size=0x0 states=none
 commit size=400x300
-pointer enter x=168.0 y=118.0
+pointer enter x=200.0 y=150.0
+cursor shape=default
+pointer leave
+configure serial=139 size=0x0 states=activated
+commit size=400x300
+configure serial=144 size=0x0 states=activated
+commit size=400x300
+pointer enter x=200.0 y=150.0
+cursor shape=default
+press button=272 x=200.0 y=150.0 -> toplevel-drag
+pointer leave
+dnd offer mime=text/plain
+dnd enter
+dnd leave
+dnd target mime=none
+dnd cancelled
+pointer enter x=200.0 y=150.0
 cursor shape=default

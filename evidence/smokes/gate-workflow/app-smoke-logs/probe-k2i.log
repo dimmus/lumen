@@ -1,15 +1,12 @@
 inhibitor created
 clock_id 1
-toplevel configure serial=1109 w=360 h=240
+toplevel configure serial=1880 w=360 h=240
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=toplevel serial=1113
 keyboard leave
-pointer leave
-toplevel configure serial=1121 w=360 h=240
-pointer enter surface=toplevel serial=1122
+toplevel configure serial=1890 w=360 h=240
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-toplevel configure serial=1126 w=360 h=240
+toplevel configure serial=1894 w=360 h=240
