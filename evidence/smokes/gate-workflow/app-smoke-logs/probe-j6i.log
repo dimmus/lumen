@@ -1,21 +1,17 @@
 clock_id 1
 toplevel activated=1
-toplevel configure serial=1828 w=300 h=200
+toplevel configure serial=1051 w=300 h=200
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer enter surface=toplevel serial=1832
-press surface=toplevel button=272 serial=1833
-activation request serial=1833
-activation token=e3660963
-release surface=toplevel button=272
+pointer enter surface=toplevel serial=1055
 keyboard leave
 pointer leave
 toplevel activated=0
-toplevel configure serial=1842 w=300 h=200
-pointer enter surface=toplevel serial=1844
+toplevel configure serial=1063 w=300 h=200
+pointer enter surface=toplevel serial=1065
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
 toplevel activated=1
-toplevel configure serial=1849 w=300 h=200
+toplevel configure serial=1070 w=300 h=200

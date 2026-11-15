@@ -18,14 +18,10 @@ im key code=48 state=1
 im forwarded code=48 state=1
 im key code=48 state=0
 im forwarded code=48 state=0
-pointer enter surface=im-popup serial=2000
-press surface=im-popup button=272 serial=2001
-release surface=im-popup button=272
 im key code=33 state=1
 im forwarded code=33 state=1
 im key code=33 state=0
 im forwarded code=33 state=0
-pointer leave
 im deactivate
 im done n=3 active=0 surrounding="αα" cursor=4 purpose=0 hint=0
 im activate

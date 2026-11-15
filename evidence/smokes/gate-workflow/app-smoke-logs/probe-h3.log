@@ -1,8 +1,9 @@
 clock_id 1
-toplevel configure serial=1639 w=300 h=200
+toplevel configure serial=878 w=300 h=200
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
+pointer enter surface=toplevel serial=882
 wl_output bind version=4
 wl_output name=eDP-1 mode=3200x1800 refresh=59982 scale=1 done=1
 surface enter surface=toplevel output=eDP-1

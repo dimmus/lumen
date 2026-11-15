@@ -1,23 +1,13 @@
 clock_id 1
-toplevel configure serial=1501 w=300 h=200
+toplevel configure serial=795 w=300 h=200
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
+pointer enter surface=toplevel serial=799
 keyboard leave
-toplevel configure serial=1510 w=300 h=200
-pointer enter surface=toplevel serial=1519
-keyboard enter surface=toplevel
-keyboard keys=[125]
-keyboard modifiers depressed=64 latched=0 locked=0 group=0
 pointer leave
-toplevel configure serial=1528 w=300 h=200
-pointer enter surface=toplevel serial=1530
-key code=125 state=0
-keyboard modifiers depressed=0 latched=0 locked=0 group=0
-pointer leave
-keyboard leave
-toplevel configure serial=1539 w=300 h=200
-pointer enter surface=toplevel serial=1543
+toplevel configure serial=807 w=300 h=200
+pointer enter surface=toplevel serial=808
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0

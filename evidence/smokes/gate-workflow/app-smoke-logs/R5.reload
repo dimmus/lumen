@@ -1,2 +1,2 @@
-error: /home/dimmus/lumen-wt/smoke-bench-harness-green/app-smoke-logs/R-config/config.toml:1: expected ']'; the configuration is not used
+error: /home/dimmus/lumen-wt/vulkan-capture-green/app-smoke-logs/R-config/config.toml:1: expected ']'; the configuration is not used
 configuration generation 5 rejected: the configuration in use stays

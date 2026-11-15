@@ -1,8 +1,9 @@
 clock_id 1
 decoration configure mode=2
-toplevel configure serial=1671 w=300 h=200
+toplevel configure serial=905 w=300 h=200
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-ping serial=1674 ignored
-pong serial=1674 late
+ping serial=908 ignored
+pointer enter surface=toplevel serial=909
+pong serial=908 late

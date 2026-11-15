@@ -1,2 +1,15 @@
-constraints size=3200x1800 shm=1,0 dmabuf= device=0:0
-capture cannot make a dma-buf buffer
+constraints size=3200x1800 shm=1,0 dmabuf=34325258,34325241 device=226:128
+frame 1 ready damage=full rects=0,0,3200x1800 area=5760000 transform=0 time=237859.992383 latency_ms=8.95
+frame 2 ready damage=partial rects=1506,884,64x32 area=2048 transform=0 time=237860.009054 latency_ms=16.88
+frame 3 ready damage=partial rects=1514,884,64x32 area=2048 transform=0 time=237860.059046 latency_ms=44.08
+frame 4 ready damage=partial rects=1522,884,64x32 area=2048 transform=0 time=237860.109148 latency_ms=52.52
+frame 5 ready damage=partial rects=1530,884,64x32 area=2048 transform=0 time=237860.159116 latency_ms=45.82
+frame 6 ready damage=partial rects=1538,884,64x32 area=2048 transform=0 time=237860.209245 latency_ms=58.00
+frame 7 ready damage=partial rects=1546,884,64x32 area=2048 transform=0 time=237860.259280 latency_ms=48.48
+frame 8 ready damage=partial rects=1554,884,64x32 area=2048 transform=0 time=237860.325909 latency_ms=52.66
+frame 9 ready damage=partial rects=1562,884,64x32 area=2048 transform=0 time=237860.359313 latency_ms=46.90
+frame 10 ready damage=partial rects=1570,884,64x32 area=2048 transform=0 time=237860.409234 latency_ms=49.80
+frame 11 ready damage=partial rects=1578,884,64x32 area=2048 transform=0 time=237860.459270 latency_ms=50.26
+frame 12 ready damage=partial rects=1586,884,64x32 area=2048 transform=0 time=237860.509277 latency_ms=49.95
+expect 0,128,255@1455,805 OK got=0,128,255
+capture summary frames=12 ready=12 failed=0 full=1 damage_px_mean=481877 stopped=0

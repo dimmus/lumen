@@ -1,5 +1,17 @@
-toplevel identifier=ba2d594ef4bf78a8679feab32a4c32d7 app_id=q1b title=q1b
-toplevel identifier=50e08cdbb582d85b0eac9387a1573b5b app_id=q1a title=q1a
-toplevel identifier=637a5c24cf562df1ded62e6b57243232 app_id=q1c title=q1c
-toplevel identifier=62dda9a027798244dda230b2618c11e3 app_id=lumen-probe-animate title=lumen-probe animate
-capture no source
+toplevel identifier=2e2ea74d3d471a43baa4afe5f7eafecf app_id=q1a title=q1a
+toplevel identifier=a2c6f41b08b1bf624393519dc01a5295 app_id=q1b title=q1b
+toplevel identifier=6bbc282950ecf5c876d61d92126d6070 app_id=q1c title=q1c
+toplevel identifier=196f5151f65ff25917b28b57b57181ab app_id=lumen-probe-animate title=lumen-probe animate
+toplevel identifier=196f5151f65ff25917b28b57b57181ab
+constraints size=240x160 shm=1,0 dmabuf=34325258,34325241 device=226:128
+frame 1 ready damage=full rects=0,0,240x160 area=38400 transform=0 time=237930.060461 latency_ms=5.14
+frame 2 ready damage=partial rects=184,64,56x32 area=1792 transform=0 time=237930.096434 latency_ms=35.53
+frame 3 ready damage=full rects=0,0,240x160 area=38400 transform=0 time=237930.148653 latency_ms=52.34
+frame 4 ready damage=full rects=0,0,240x160 area=38400 transform=0 time=237930.198734 latency_ms=50.02
+frame 5 ready damage=partial rects=0,64,64x32 area=2048 transform=0 time=237930.248795 latency_ms=50.05
+frame 6 ready damage=partial rects=8,64,64x32 area=2048 transform=0 time=237930.298808 latency_ms=49.91
+frame 7 ready damage=partial rects=16,64,64x32 area=2048 transform=0 time=237930.348821 latency_ms=49.81
+frame 8 ready damage=partial rects=24,64,64x32 area=2048 transform=0 time=237930.398778 latency_ms=50.07
+frame 9 ready damage=partial rects=32,64,64x32 area=2048 transform=0 time=237930.448791 latency_ms=49.93
+frame 10 ready damage=partial rects=40,64,64x32 area=2048 transform=0 time=237930.498812 latency_ms=49.88
+capture summary frames=10 ready=10 failed=0 full=3 damage_px_mean=12928 stopped=0
