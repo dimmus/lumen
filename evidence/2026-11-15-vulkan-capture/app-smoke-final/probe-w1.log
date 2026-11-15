@@ -1,0 +1,49 @@
+focus in
+constraints mapped 480x320
+constraint requested lock persistent
+enter 240.00,160.00
+locked
+relative 3.56,-1.78 unaccel 10.00,-5.00 t=230262775106
+relative 12.82,-6.41 unaccel 10.00,-5.00 t=230262783266
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262791268
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262799260
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262807263
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262815266
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262823228
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262831268
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262839279
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262847287
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262855210
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262863332
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262871241
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262879326
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262887256
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262895229
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262903258
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262911343
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262919306
+relative 20.00,-10.00 unaccel 10.00,-5.00 t=230262927335
+relative 150.00,40.00 unaccel 150.00,40.00 t=230263428257
+focus out
+unlocked
+leave
+enter 240.00,160.00
+focus in
+locked
+focus out
+unlocked
+focus in
+locked
+leave
+unlocked
+focus out
+focus in
+enter 240.00,160.00
+locked
+unlocked
+relative 0.62,0.00 unaccel 2.00,0.00 t=230270100487
+motion 240.62,160.00
+relative 1.77,0.00 unaccel 2.00,0.00 t=230270108642
+motion 242.39,160.00
+relative 2.00,0.00 unaccel 2.00,0.00 t=230270116571
+motion 244.39,160.00

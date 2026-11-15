@@ -1,0 +1,45 @@
+toplevel identifier=a956b5a2cb00c6a4d24ca0911b40115d app_id=org.freedesktop.weston.simple-shm title=simple-shm
+toplevel identifier=5c194455fa991eeb113f420285b501a0 app_id=lumen-probe title=lumen-probe-solid
+toplevel identifier=a956b5a2cb00c6a4d24ca0911b40115d
+constraints size=256x256 shm=1,0 dmabuf=34325258,34325241 device=226:128
+frame 1 ready damage=full rects=0,0,256x256 area=65536 transform=0 time=230286.021494 latency_ms=7.28
+frame 2 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.038790 latency_ms=20.00
+frame 3 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.055664 latency_ms=24.82
+frame 4 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.087276 latency_ms=20.13
+frame 5 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.110889 latency_ms=34.97
+frame 6 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.143835 latency_ms=21.49
+frame 7 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.160479 latency_ms=27.58
+frame 8 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.193856 latency_ms=22.40
+frame 9 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.210483 latency_ms=28.20
+frame 10 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.243474 latency_ms=21.28
+frame 11 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.260218 latency_ms=27.79
+frame 12 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.293526 latency_ms=22.17
+frame 13 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.310238 latency_ms=27.72
+frame 14 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.343514 latency_ms=22.13
+frame 15 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.360197 latency_ms=27.90
+frame 16 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.393611 latency_ms=22.13
+frame 17 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.410261 latency_ms=27.64
+frame 18 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.443671 latency_ms=23.58
+frame 19 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.459838 latency_ms=26.17
+frame 20 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.493641 latency_ms=22.36
+frame 21 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.513925 latency_ms=31.56
+frame 22 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.547348 latency_ms=22.03
+frame 23 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.580555 latency_ms=44.10
+frame 24 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.613895 latency_ms=22.45
+frame 25 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.630508 latency_ms=27.38
+frame 26 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.664301 latency_ms=22.80
+frame 27 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.697671 latency_ms=44.14
+frame 28 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.730963 latency_ms=22.45
+frame 29 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.764353 latency_ms=44.31
+frame 30 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.797707 latency_ms=22.22
+frame 31 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.831111 latency_ms=44.62
+frame 32 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.864278 latency_ms=21.92
+frame 33 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.897763 latency_ms=44.16
+frame 34 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.931038 latency_ms=22.45
+frame 35 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.964388 latency_ms=44.26
+frame 36 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230286.997690 latency_ms=22.15
+frame 37 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230287.029244 latency_ms=42.70
+frame 38 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230287.060329 latency_ms=19.91
+frame 39 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230287.076231 latency_ms=26.93
+frame 40 ready damage=partial rects=20,20,216x216 area=46656 transform=0 time=230287.107350 latency_ms=19.99
+capture summary frames=40 ready=40 failed=0 full=1 damage_px_mean=47128 stopped=0

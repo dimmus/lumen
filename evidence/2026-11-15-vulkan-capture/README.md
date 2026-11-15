@@ -1,0 +1,87 @@
+# Vulkan capture on the notebook (hasvk) — 2026-11-15
+
+Task `vulkan-capture-green` (branch zcode/task/vulkan-capture-green, commits
+c28e3a0 + 416e7c7). Host: the `iritur` notebook (i915 HD 5500 + hasvk, eDP
+3200x1800; renderD128 = i915, renderD129 = nouveau), the Vulkan-composite host.
+
+## What was closed
+
+- SIGUSR1 debug read-back on Vulkan (`write_screenshot` branches per backend;
+  the one-shot `read_back` pooled behind a dedicated slot).
+- Window (toplevel) capture on Vulkan: the `ext_foreign_toplevel_image_…`
+  global is advertised (wire_install), sessions accepted, the engine
+  composites the capture view into the session's persistent ARGB target and
+  reads it back (shm) or GPU-copies it (dmabuf).
+- Capture dma-buf: XR24/AR24 LINEAR buffers imported once (32-entry LRU keyed
+  by wl_buffer id), copied by `vkCmdCopyImageToBuffer` that places rows at the
+  client's stride/offset — no CPU row copy, no render-thread wait; the copy's
+  sync file is the frame's fence (UI poller waits it). Pointer painting blends
+  into the mapped client buffer on a worker. Curtain fills via vkCmdFillBuffer.
+- The wire keys dma-buf constraints on the host capability (GL's EGL import,
+  Vulkan's buffer import — `vkGetPhysicalDeviceExternalBufferProperties`),
+  not on a hardcoded backend.
+
+## Read-back latency (the one number)
+
+`./build/test/test_vk_capture` — `vk_read_back_latency_at_panel_resolution`
+prints it; full-frame read-back (submit → fence → rows visible), 3200x1800,
+16 reads:
+
+- 3.33 ms median (min 3.28, max 35.74 — first-read ramp), then
+- 3.36 ms and 3.31 ms on repeat runs; 3.34 ms on the final binary.
+
+Approach vs the field: wlroots/sway (GL) blits into a LINEAR GBM bo and maps
+it on a read thread (= Lumen's GL path); weston does a blocking glReadPixels;
+Smithay/niri copy to a host-visible buffer behind a fence (= the shm path
+here); KWin blits to a host-visible image and maps. Chosen: the Smithay shape
+for shm (persistent mapped buffer, worker waits) and GPU-direct placement
+into the client's own dma-buf for screencasts — one queue submission, the CPU
+never touches a row, which none of the GL paths avoid.
+
+## Gates (all on this tree's build/test, LUMEN_SMOKE_SCALE=1, uinput holder)
+
+- app-smoke (full): **176 PASS / 1 FAIL** — app-smoke-full-run2.log. The FAIL
+  is the PSI clean-log row (`compositor.memory: critical pressure`, tmpfs —
+  red on the clean baseline too). All 15 backend-limited read-back rows
+  (S2 T4 T7 L2 L3 Q4 O2 O6 M1 N6 Y1 + window Y2 Y5 Q6) and Y4-dmabuf PASS;
+  Z1–Z8 PASS. Previous baseline: 158 PASS / 15 WARN / 4 FAIL (the WARNs were
+  capability-derived; they flipped by observing them judged, not by relabel).
+- grim on Vulkan: Y1 (full output, pixel-identical to the compositor
+  read-back), Y2 (grim -T window), Y3 (cursor painted) — real PNGs in
+  app-smoke-final/Y1.png, Y2.png; "compositor doesn't support the screen
+  capture protocol" gone.
+- drag-smoke: PASS (drag-smoke/).
+- tests-enabled ctest: 132/134 — the tolerated pair (ui_gallery,
+  test_task_model) only. test_vk_capture 12/12 on hasvk (dmabuf import/copy
+  at a padded stride, damage-limited copy, curtain, window composite into shm
+  and dma-buf, engine output job into a dma-buf, slot reuse, pooled sync
+  read-back). test_gl_capture and test_capture (CPU engine) run green in the
+  same suite — the GL/CPU paths are code-identical except the two
+  backend-shared fixes (wl_buffer.release for captured dma-bufs; the
+  constraint key), both covered by those tests.
+
+## Known flake (documented, not hidden)
+
+Z7 (portal screenshot of a window) is timing-flaky when a window screencast
+ran immediately before: the portal backend's per-request overlay UI
+connection breaks ~1 frame after map ("portal.overlay: the ui connection
+broke", no compositor-side error, no protocol error either side). Passed
+2 of the last 4 full runs and the standalone reproduction; failed in a
+`--only Z` streak. The three compositor-side defects that made it fail
+deterministically (stale dma-buf fd, the stale frame-slot sample fence,
+the missing global) are fixed in 416e7c7; the residual race is in the
+portal's per-request connection churn under load, not in the capture paths
+(Z6's 114-frame window screencast and Z7's capture both pass whenever the
+overlay survives).
+
+## Reproducing
+
+```bash
+cmake --preset release -S . -B build/test -DLUMEN_BUILD_TESTS=ON
+cmake --build build/test -j2
+ctest --test-dir build/test --output-on-failure -LE bench
+./build/test/test_vk_capture          # latency line + 12 checks
+sudo python3 scripts/uinput-mouse.py --output 3200x1800   # hold open
+LUMEN_SMOKE_SCALE=1 LUMEN_BUILD_DIR=$PWD/build/test \
+  bash scripts/app-smoke.sh --join-seat-session
+```

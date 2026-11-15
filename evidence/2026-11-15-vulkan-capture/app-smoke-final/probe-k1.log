@@ -1,0 +1,5 @@
+idle notification timeout=1500 input_only=0 version=2
+clock_id 1
+idled t=1.501 at=230153.770
+resumed t=3.082 at=230155.351
+idled t=4.583 at=230156.852
