@@ -35,7 +35,15 @@ Live proof (diagnosis run, before-fix binary = f84e2dd, `lumen-ctl --json status
 every 60 ms against the smoke's control socket): during every critical sample
 `memory.pressure == "critical"` held with `staging_bytes` **pinned at exactly
 67108864**; 53 consecutive critical samples; the rest of the run never exceeded
-35,651,584 (one 32 MiB block). All 4–9 warnings per run (this run: 4; the
+35,651,584 (one 32 MiB block). Provenance: that poll's raw TSV is **not in the tree** —
+the ad-hoc poller truncated and reused a single /tmp output path, and the after-fix run
+overwrote the diagnosis run's file (only `after-fix-health-poll.tsv` survives), so these
+figures are live-observed, not re-derivable from this repository. What is committed pins
+the same conclusion: the size-class arithmetic (`shm_upload_pool` in
+lx.compositor/protocols.cppm — a 23.04 MB fullscreen update rounds to a 32 MiB block and
+`k_max_in_flight_bytes` is 64 MiB, so two mapped blocks = 67,108,864 = exactly 100 % of
+budget, past the 90 % critical threshold) and the battery-log correlation below. All 4–9
+warnings per run (this run: 4, from its harness summary, also unretained; the
 vulkan-capture battery's final-head log: 9) land after `map id=… app_id=lumen-probe
 w=3200 h=1800` — every one follows a fullscreen probe map (correlation scripted over
 the battery log: 9/9).
