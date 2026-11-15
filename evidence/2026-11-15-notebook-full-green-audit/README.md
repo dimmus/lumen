@@ -47,8 +47,16 @@ below). Every leg green; nothing red, nothing papered over.
    tree: `100% tests passed out of 134`, exit 0. The task card says "133/133" after
    unit-pair-green's record; this lineage carries one more non-bench test than that tree —
    `smoke_harness`, registered in the root `CMakeLists.txt` by smoke-bench-harness-green
-   (verified `Test Passed.` at slot 74/139 in `ctest/LastTest.log`; the `tests/` dir
-   otherwise differs from unit-pair-green's only by `tests/smoke_harness.sh` itself) — so
+   (verified `Test Passed.` at slot 74/139 in `ctest/LastTest.log`; the load-bearing claim
+   is the ctest registry — diffing the two trees' `add_test(NAME …)` sets in the root
+   `CMakeLists.txt` leaves exactly `smoke_harness` — while the `tests/` dir itself differs
+   by 12 files, not one: `tests/smoke_harness.sh`, added by smoke-bench-harness-green,
+   plus 11 files this branch's ancestry modified relative to unit-pair-green's tree
+   (`tests/bench/baseline/iritur-08fd3c-{client-cpu,cpu,gl,none,vulkan}.json`,
+   `tests/clients/lumen-portal-probe.cpp`,
+   `tests/test_{content_update,kms_vkms,runtime_memory,shm_staging,vk_capture}.cpp`;
+   unit-pair-green's own `tests/` change, `test_task_model.cpp`, is identical in both
+   trees after the merge)) — so
    the merged tree's all-green is **134/134** — the same "everything green" bar, count
    explained. `test_kms_vkms` and
    `test_kms_vulkan_scanout` really ran on i915 (the latter SKIPs only its vkms half:
