@@ -1,6 +1,6 @@
 clock_id 1
-toplevel configure serial=1386 w=300 h=200
-toplevel configure serial=1387 w=300 h=200
+toplevel configure serial=1394 w=300 h=200
+toplevel configure serial=1395 w=300 h=200
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
@@ -8,16 +8,16 @@ keyboard leave
 keyboard enter surface=second
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-toplevel configure serial=1396 w=300 h=200
-pointer enter surface=second serial=1397
+toplevel configure serial=1404 w=300 h=200
+pointer enter surface=second serial=1405
 key code=125 state=1
 keyboard modifiers depressed=64 latched=0 locked=0 group=0
 pointer leave
-pointer enter surface=second serial=1401
+pointer enter surface=second serial=1409
 key code=125 state=0
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
 pointer leave
-pointer enter surface=toplevel serial=1405
+pointer enter surface=toplevel serial=1413
 key code=125 state=1
 keyboard modifiers depressed=64 latched=0 locked=0 group=0
 keyboard leave
@@ -25,25 +25,25 @@ keyboard enter surface=toplevel
 keyboard keys=[125]
 keyboard modifiers depressed=64 latched=0 locked=0 group=0
 pointer leave
-toplevel configure serial=1413 w=300 h=200
-toplevel configure serial=1414 w=300 h=200
-pointer enter surface=toplevel serial=1415
+toplevel configure serial=1421 w=300 h=200
+toplevel configure serial=1422 w=300 h=200
+pointer enter surface=toplevel serial=1423
 key code=125 state=0
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
 pointer leave
 key code=125 state=1
 keyboard modifiers depressed=64 latched=0 locked=0 group=0
 keyboard leave
-toplevel configure serial=1428 w=300 h=200
-pointer enter surface=toplevel serial=1433
+toplevel configure serial=1436 w=300 h=200
+pointer enter surface=toplevel serial=1441
 keyboard enter surface=toplevel
 keyboard keys=[]
 keyboard modifiers depressed=0 latched=0 locked=0 group=0
-press surface=toplevel button=272 serial=1438
-dnd source start serial=1438
+press surface=toplevel button=272 serial=1446
+dnd source start serial=1446
 pointer leave
 dnd enter surface=toplevel x=150 y=100 offer=nil mimes=[] source_actions=0
-toplevel configure serial=1442 w=300 h=200
+toplevel configure serial=1450 w=300 h=200
 dnd motion x=171 y=100
 dnd motion x=193 y=100
 dnd motion x=214 y=100
@@ -62,4 +62,4 @@ dnd motion x=129 y=100
 dnd motion x=150 y=100
 dnd drop
 dnd leave
-pointer enter surface=second serial=1444
+pointer enter surface=second serial=1452
