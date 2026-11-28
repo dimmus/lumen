@@ -379,6 +379,8 @@ void shell_send_capture_state(bool active) {
     for (auto* r : shell_resources)
         if (r && wl_resource_get_version(r) >= ZLM_SHELL_V1_CAPTURE_STATE_SINCE_VERSION)
             zlm_shell_v1_send_capture_state(r, active ? 1u : 0u);
+    // zlm_panel_v1.capture (ADR 014 phase 1): the panels show the same privacy indicator.
+    panel_capture_state(active);
 }
 
 bool shell_send_lock_requested(unsigned reason) {

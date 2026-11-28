@@ -1454,6 +1454,18 @@ if(LUMEN_BUILD_TESTS)
     add_test(NAME test_foreign_toplevel_management COMMAND test_foreign_toplevel_management)
     set_tests_properties(test_foreign_toplevel_management PROPERTIES TIMEOUT 60)
 
+    # zlm_panel_v1 (ADR 014 phase 1): the panel global's session state (capture, the
+    # configuration) and the window facts the wlr list lacks — icons, flags, workspaces,
+    # creation order over the client's own wlr handles, the deferral rule both ways, the
+    # zone-hold owner request and logout — in-process with two virtual outputs, as above.
+    add_executable(test_zlm_panel tests/test_zlm_panel.cpp)
+    target_link_libraries(test_zlm_panel PRIVATE lx.compositor)
+    lumen_apply_module_properties(test_zlm_panel)
+    lumen_link_platform(test_zlm_panel)
+    target_include_directories(test_zlm_panel PRIVATE tests "${LUMEN_GENERATED_DIR}")
+    add_test(NAME test_zlm_panel COMMAND test_zlm_panel)
+    set_tests_properties(test_zlm_panel PROPERTIES TIMEOUT 60)
+
     # ADR 012: master-stack tiling per workspace, in-process as above.
     add_executable(test_tiling tests/test_tiling.cpp)
     target_link_libraries(test_tiling PRIVATE lx.compositor)

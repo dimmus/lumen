@@ -158,6 +158,9 @@ module;
 #ifdef LUMEN_PROTOCOL_WLR_FOREIGN_TOPLEVEL_MANAGEMENT_UNSTABLE_V1
 #include "wlr-foreign-toplevel-management-unstable-v1-server-protocol.h"
 #endif
+#ifdef LUMEN_PROTOCOL_ZLM_PANEL_V1
+#include "zlm_panel_v1-server-protocol.h"
+#endif
 #ifdef LUMEN_PROTOCOL_EXT_IMAGE_CAPTURE_SOURCE_V1
 #include "ext-image-capture-source-v1-server-protocol.h"
 #endif
@@ -299,6 +302,7 @@ void install_core(protocol_context& ctx) {
         ctx.notify_session_ending = &shell_send_session_ending;
         ctx.fire_key_grab = &shell_fire_key_grab;
         ctx.send_shell_config = &shell_send_config;
+        ctx.send_panel_config = &panel_send_config;
         ctx.invalidate_seat_keymap = &seat_keymap_invalidate;
         ctx.send_shell_action = &shell_send_action;
         ctx.send_held_action = &shell_send_held_action;
@@ -751,6 +755,23 @@ void install_core(protocol_context& ctx) {
                                 .deny_sandboxed = true,
                                 .interface_desc = &zwlr_foreign_toplevel_manager_v1_interface},
                                &bind_wlr_foreign_toplevel_manager);
+#endif
+#ifdef LUMEN_PROTOCOL_ZLM_PANEL_V1
+    // zlm_panel_v1 (ADR 014 phase 1): the session state (capture, the configuration) and
+    // the window facts the wlr list lacks — icons, attention flags, stickiness, modality,
+    // workspace membership, creation order — for a panel process (wire_panel.cpp). Its
+    // toplevel events name the client's own wlr handles, so the global needs the wlr
+    // manager beside it; it is session-wide and hidden from sandboxed clients like it.
+    // The panel observer is installed even while no panel is bound: a panel binding later
+    // must still follow the windows from then on.
+    install_panel_observer(ctx);
+    if (ctx.toplevels && ctx.shell)
+        ctx.server->add_global({.interface_name = "zlm_panel_v1",
+                                .version = 1,
+                                .privileged = false,
+                                .deny_sandboxed = true,
+                                .interface_desc = &zlm_panel_v1_interface},
+                               &bind_zlm_panel);
 #endif
 #ifdef LUMEN_PROTOCOL_EXT_WORKSPACE_V1
     // ext-workspace (design-session-and-wm W.4): the workspaces of every output, which the

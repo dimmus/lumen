@@ -1,0 +1,358 @@
+# ADR 014 — The top panel as its own process: `lumen-panel`
+
+**Status:** Accepted — Phase 1 (`zlm_panel_v1`, zone-hold owners) implemented (this change; phases 2-5's "as built" notes are appended when they ship).
+**Date:** 2026-11-25
+**Scope:** `protocols/lumen/zlm_panel_v1.xml` (new), `protocols/manifest.toml`, `protocols/README.md`;
+`modules/lx.compositor/` — `wire_panel.cpp` (new), `wire.cppm`, `wire_install.cpp`, `wire_shell.cpp`,
+`wire_capture.cpp`, `wire_layer_shell.cpp`, `layer_shell.cppm`, `compositor_impl.cpp`;
+`modules/lx.shell.shared/` (new: `:user_bus`, `:view_ui`, `:menu_popup`, `:icon_theme`, `:svg`,
+`:desktop_entry`, `:workspaces`); `modules/lx.shell.panel/` (new: `:item`, `:layout`, `:toplevels`,
+`:items`, `:clock`, `:calendar_popup`, `:tray`, `:bell`, `:shell_link`, `:app`); `modules/lx.shell/`
+(`lx.shell.cppm`, `panel.cppm`, `shell_desktop.cpp`, the partitions that move); `modules/lx.config/schema.cppm`;
+`executables/lumen-panel/` (new), `executables/lumen-shell/main.cpp`; `CMakeLists.txt`,
+`cmake/LumenCXXModules.cmake`, `cmake/LumenInstallSession.cmake`; `deploy/systemd/lumen-panel.service.in`
+(new), `lumen-compositor.service.in`, `lumen-shell.service.in`; `deploy/lumen/config.toml`;
+`scripts/{run-desktop.sh,lumen-session.in,check-layer-graph.py,classify-change.py,app-smoke.sh,
+monitor-smoke.sh,session-smoke.sh,drag-smoke.sh}`; `tests/smoke_harness.sh`, `tests/test_*.cpp`;
+`docs/architecture.md`, `docs/subsystems/{shell-state-sync,ui-engine,invariants}.md`, `docs/api/README.md`,
+`docs/uml/{01,02,17,21,43,46}-*.mmd`, `README.md`; `AGENTS.md` §3.2 and §6 (owner-approved).
+**Deciders:** project owner
+**Related:** ADR-005 step 5; ADR-010 §4.9, §4.12, §7 Phase 5; ADR-011 S2, S6, C2, N1–N6; ADR-013;
+shell-state-sync.md, ui-engine.md
+
+**Context.** The owner's goal: "Toppanel should be a separate shell module that can be easely
+extendable. Modules can be added or switched off from shell in real time." Two decisions are the
+owner's and are not reopened: `lumen-panel` is a separate process (chosen over hosting the same
+items inside `lumen-shell`, knowing it costs one more UI process), and the compositor serves
+wlr-foreign-toplevel-management.
+
+What the tree carries (main e80fc1a):
+- `lx.shell:panel` is drawn by `shell_app` (86 methods, about 110 members). The `panel` class never
+  names `shell_app` and takes its data through five seams, but `panel::create` needs a
+  `policy_bridge&` (`panel.cppm:402`): the task model, logout, capture state and activation all
+  come from the privileged binding.
+- Every widget is hard-wired in one describer; any change re-describes and repaints the whole
+  strip (`request_repaint()`, `panel.cppm:1515-1523`).
+- The price of one more UI process is measured for `lumen-hello`: RssAnon 26.6–28.2 MB on the
+  vmware VM (GL tier), 10.0–12.8 MB on the notebook (Vulkan), 3.9–5.4 MB on the CPU tier
+  (`tests/bench/baseline/iritur-*-client-*.json`). The whole shell is 23.8 MB fresh, 28.4 MB idle
+  (G8). The split therefore adds about the shell's own footprint again on the VM.
+
+Prior art. GNOME Shell draws its panel in the shell process, with in-process JavaScript
+extensions. COSMIC's panel is separate from cosmic-comp and embeds its own applets through private
+`zcosmic_toplevel_*` protocols, while third-party docks get only the read-only list
+(pop-os/cosmic-comp#3002). Plasma's panel is a separate process (`plasmashell`) with in-process
+widgets; waybar and ironbar are separate processes with their modules compiled in and embed
+nothing (these two from the architect's knowledge, not checked this session). The one standard
+surface for third-party panel content is StatusNotifierItem.
+
+## Decision (Part 1) — Processes, modules, units
+
+**1.1** `lumen-panel` is a new, unprivileged process: an ordinary layer-shell client with one strip
+per output (layer `top`, anchored top/left/right, 32 px, exclusive zone 32, keyboard
+interactivity `none`, namespace `lumen-panel`). It binds no privileged global; `zlm_shell_v1`
+refuses it like any other binary.
+
+**1.2** `lumen-shell` stays the privileged session core: the policy bridge and the Alt+Tab
+switcher, the launcher and app launching, idle/lock/DPMS policy, the notification server and (for
+now) its popups, configuration diagnostics, the background, the visual bell. At the switchover it
+stops drawing the strips, the task list, the workspace indicator, the clock and calendar, the
+tray and the bell.
+
+**1.3** Modules, all Desktop layer:
+- `lx.shell.shared` (new): what both executables use — `:user_bus`, `:view_ui`, `:menu_popup`,
+  `:icon_theme`, `:svg`, `:desktop_entry`, `:workspaces`, moved out of `lx.shell`, which
+  re-exports them so no importer changes.
+- `lx.shell.panel` (new): `:item` (the contract), `:layout` (the strip solver and diff, moved
+  from `lx.shell:panel` and generalised), `:toplevels` (the window table), `:items` (apps,
+  workspaces, tasks, logout, the capture indicator), `:clock`, `:calendar_popup`, `:tray`,
+  `:bell`, `:shell_link` (the shell's D-Bus client), `:app`.
+- `lx.shell` keeps `:task_model`, `:bridge`, `:launcher`, `:app_catalog`, `:app_launch`,
+  `:idle_policy`, `:background`, `:switcher`, `:notifications`, `:notify_view`, `:visual_bell`.
+
+Edges: `lx.shell` and `lx.shell.panel` each import `lx.shell.shared`; neither imports the other;
+`lumen-panel` must not link `lx.shell` (a ctest). Both new modules join
+`scripts/check-layer-graph.py` and `cmake/LumenCXXModules.cmake` at layer 5.
+`scripts/classify-change.py` gains `modules/lx.shell.panel/`, `modules/lx.shell.shared/` and
+`executables/lumen-panel/` in `SEAT_SURFACE`: without that, a panel-only diff is "logic" and
+needs no seat smoke.
+
+**1.4** `lumen-panel.service` mirrors the shell's unit: `PartOf=`, `After=` and
+`Requisite=graphical-session.target`, `After=lumen-compositor.service`, `Type=exec`,
+`Slice=session.slice`, `Restart=on-failure`, `RestartSec=300ms`, `StartLimitBurst=5` in 30 s. At
+the switchover `lumen-compositor.service` pulls it in with `Wants=` (ADR-011 S2: nothing is
+enabled; the compositor pulls in the rest). No ordering against `lumen-shell.service`: the task
+list, workspaces and logout must work while the shell is down. `scripts/run-desktop.sh` and
+`lumen-session`'s no-manager mode start and restart it as they do the shell.
+
+## Decision (Part 2) — The data plane
+
+**2.1** Windows come from zwlr_foreign_toplevel_manager_v1 (version 3). The panel depends on four
+properties of that implementation, to be checked when dwfrun-5504f71b lands:
+- `activate` takes the policy bridge's `request_activate` path: unminimize, switch workspace, raise.
+- Handles live on for hidden windows (minimized, another workspace), and `output_enter` reflects
+  the window's output.
+- Other wire units can ask for the toplevel record of a wlr handle.
+- A hook runs after each `toplevel` event sent to a client.
+
+**2.2** `zlm_panel_v1`: one unprivileged global, hidden from sandboxed clients, version 1, no error
+enum. Its toplevel events name the client's own `zwlr_foreign_toplevel_handle_v1`:
+
+| Event | Carries |
+|---|---|
+| `created(toplevel, seq)` | creation order, which the task list keeps as the in-shell panel does (the wlr protocol specifies none) |
+| `flags(toplevel, flags)` | `not_responding` 0x1, `demands_attention` 0x2, `sticky` 0x4, `modal` 0x8 (zlm's values, plus modal) |
+| `icon(toplevel, name)`, `icon_buffer(toplevel, fd, size, scale)`, `icon_done(toplevel)` | as `zlm_policy_bridge_v1` v6: an XDG icon name, then sealed memfds of premultiplied ARGB8888 |
+| `workspace(toplevel, ext_workspace_handle_v1?)` | the client's own handle; null for a sticky window |
+| `done()` | closes each batch: the dump at bind, then one atomic change |
+
+Ordering is ADR-011 W3's rule. Bound after the wlr manager, it dumps every handle right after the
+bind; bound before, each `toplevel` event is followed by that handle's events. The client's proxy
+then always exists before an event names it (libwayland fails a client whose event names an
+object it has no proxy for). The panel draws nothing until both managers sent `done`.
+
+The same global carries the session state `zlm_shell_v1` gives the shell today: `capture(active)`,
+`config(fd, size, generation)`, `config_diagnostic(…)`, `config_done(…)` — the same bytes in the
+same sealed memfd, the same report — and two requests: `hold_exclusive_zones()` (5.4) and
+`logout()`.
+
+## Decision (Part 3) — The item contract
+
+**3.1** An item is a row in a compile-time registry: its name (also its `[panel]` key), its zone,
+whether the user may switch it off, and how it describes its subtree. Nothing is loaded at run
+time.
+
+**3.2** An item's subtree is a `reducer_node<State, Action>` in the strip's tree — `lx.ui`'s
+existing primitive. `dispatch(action)` re-describes that subtree alone on the next frame, and the
+reconciler reuses every unchanged node. `State` and `Action` are trivially copyable and
+fixed-size; reducer functions are plain function pointers, so nothing is captured. The item
+registry is a `node_observer` (`lx.ui:node`): an item's build marks its node `mark_referenced()`
+and stores the pointer, and `node_destroyed` clears it. `lx.ui` does not change.
+
+**3.3** One strip, one `lx.ui.host::surface`, one root per output. Zones are `start`, `end` and
+one `fill` (the task list: what remains between them, the "centre"). A pure solver in `:layout`
+places the enabled items. It is today's `layout_panel` generalised over items, so the default set
+yields today's geometry and the existing tests keep pinning the same numbers. `panel_diff`
+generalises the same way: a changed arrangement repaints the strip, otherwise each item whose
+revision moved repaints its own rect.
+
+**3.4** Input reaches items through the context's seat router. Popups (menus, tooltips, the
+calendar) are `popup_role` surfaces of that strip's `layer_role`. What an item may not do itself
+it asks of the strip: an xdg-activation token for the last press on that strip (a tray `Activate`,
+a history action), and the keyboard while one of its popups is open. The strip counts open
+key-taking popups and flips its layer role to `on_demand` while the count is non-zero (ADR-011 N6).
+
+**3.5** Rules: fixed-capacity tables with `overflow_action` (windows 256, tray 32, the history
+menu's 24, as today); text a retained node reads at the next reconcile lives in member storage,
+never on the stack (`panel.cppm:582-585`); one `lx.ui.host` context for the process; a steady
+frame allocates nothing (a G5-style check in the panel's test).
+
+## Decision (Part 4) — Configuration and the enable/disable surface
+
+**4.1** The panel gets the configuration as the shell does: the compositor reads and watches the
+file and hands over the bytes. ADR-011 C2 holds (one reader, one watcher). The panel applies
+`[panel]`, `[clock]` live.
+
+**4.2** New keys, all in `[panel]`: `apps`, `workspaces`, `tasks`, `clock`, `tray`, `bell`,
+`logout` — booleans, default `true`, live. `false` removes the item from every strip at the next
+frame. The privacy indicator (screen capture) is not an item the user can switch off. These are
+the only new configuration surface.
+
+**4.3** "Added" means a new built-in item: one registry row, one key, and the settings application
+shows it, since it renders every schema key (ADR-013). Third-party content today is
+StatusNotifierItem.
+
+## Decision (Part 5) — What the core exposes; the holds
+
+**5.1 Tray.** The whole `tray_service` moves to the panel: watcher, host, dbusmenu, tooltips.
+ADR-011 N5 is amended: `org.kde.StatusNotifierWatcher` and `StatusNotifierHost-<pid>` are
+`lumen-panel`'s. An item re-registers when the watcher's owner changes, as it does today when the
+shell restarts.
+
+**5.2 Notifications.** The server stays in `lumen-shell` (N1–N3 unchanged). The panel is the
+bell, over one private D-Bus interface the shell owns, `io.lumen.Shell` at `/io/lumen/Shell`
+(provisional, like `io.lumen.Compositor`): `GetState` (server owned, do-not-disturb, unread, each
+history entry's id, time, application, summary and whether it has actions), `SetDnd`,
+`ClearHistory`, `Forget(id)`, `Invoke(id, key, token)`, and a `Changed` signal after which the
+panel refetches. The token is the panel's: an activation token must be minted by the process that
+received the click, so the panel mints it and the shell emits `ActivationToken(id, token)` before
+`ActionInvoked`. Until the shell owns `org.freedesktop.Notifications` the panel shows the
+configuration notice itself and drops it when the server appears, as today.
+
+**5.3 Launcher.** On the same interface: `ToggleLauncher`, the launcher's open state, a transient
+launch-failure notice, and `PointerOutput` (the panel last pointed at, where the launcher opens
+when no window is focused).
+
+**5.4 Zone hold.** `layer_shell` holds zones for a small set of owner PIDs instead of one: the
+shell's PID at its bind, as today, the panel's at `hold_exclusive_zones()`; a logout clears the
+set. The placement hold needs no change. It ends when every live output has a reserved zone or
+750 ms pass, whoever reserved it.
+
+**5.5 Lock.** Nothing. Every layer under the lock layer is hidden and the lock dismisses popups;
+the panel keeps no lock state.
+
+## Decision (Part 6) — Realization, gates, external applets
+
+Every phase satisfies the no-degradation rule on its own. From phase 2 the new panel is opt-in:
+`lumen-shell --no-panel` (the `--no-background` precedent) hands the strip to `lumen-panel`, and
+the default session is unchanged until phase 4.
+
+| Phase | Scope | Acceptance |
+|---|---|---|
+| 0 | wlr-foreign-toplevel-management v3 (in flight) | the four properties in 2.1 hold |
+| 1 | `zlm_panel_v1`, zone-hold owners | existing smokes unchanged and green; new rows: a sandboxed client does not see the global, an unsandboxed one receives the shell's config bytes |
+| 2a | `lx.shell.shared` extracted | a move: no behaviour, pixel or smoke change |
+| 2 | panel core: tasks, workspaces, apps, logout, clock and calendar, capture indicator, notice; the keys of 4.2; `--no-panel`; the launcher link of 5.3 | default configuration: all smokes and pixels unchanged. Opt-in: every panel smoke row passes against `lumen-panel`'s log; M1–M5 pass |
+| 3 | tray, bell and history | tray and notification rows pass opt-in; strips pixel-identical (M6) |
+| 4 | switchover: `Wants=`, zone-hold owner, delete `lx.shell:panel`, `:clock`, `:calendar_popup`, `:tray`, `--no-panel`; move the smokes; ADR and doc amendments | all smokes on both hosts; M1–M6 on the final tree; the owner has accepted the measured memory total |
+| 5 | external applets | a spike first |
+
+| Gate | What | Host | Passes when |
+|---|---|---|---|
+| M1 memory | RssAnon (`smaps_rollup`) of shell and panel, fresh and idle, default against opt-in, 3 rounds each | VM, notebook | the shell's does not rise; the panel's does not exceed the default shell's; the total increase goes to the owner |
+| M2 latency | injected hover across two task entries to the first content present; 240 alternated hovers, interleaved | both | p50 within +0.5 ms and p95 within +2 ms of the default |
+| M3 frame cost | the panel's CPU per hover-switched frame (schedstat) | both | within 10 % of the default and under the 314 µs gate |
+| M4 idle | context switches in 10 s, both processes (app-smoke N8's method) | both | at most 2, as N8 |
+| M5 start-up | exec to the first presented strip, 10 starts | both | p50 within 10 ms of the default |
+| M6 pixels | the top strip in both configurations, pointer parked, blur off, scales 1 and 2 | both | identical: zero differing pixels |
+
+Evidence each diff requires (`scripts/classify-change.py`): `protocols/` and
+`modules/lx.compositor/` are seat-surface (ctest and seat smokes). `compositor_impl.cpp` is
+present-pipeline, so phase 1's zone-hold edit also needs `bench_ab`, and on the vmware VM it is
+BLOCKED-ON-HOST: that gate runs on the notebook.
+
+**External applets** are last and are not designed here beyond the gap and the spike. Nothing in
+the tree embeds a foreign surface in the strip: `wl_subcompositor.get_subsurface` can only name a
+parent on the caller's own connection, and xdg-foreign exports and parents `xdg_toplevel`s only.
+Embedding needs a new protocol and compositor work (a cross-client subsurface, or a COSMIC-style
+toplevel placed in the strip). With four applets embedded, the spike measures:
+- each applet's RssAnon against the tier floor;
+- an applet's input-to-present against a built-in item's (p50 within 2 ms);
+- the panel's own hover latency (within 0.1 ms) and `bench_ui_composite` at parity;
+- a hung applet delaying the panel by at most one frame.
+
+Any of these failing ends the phase with StatusNotifierItem as the only external surface.
+
+**Fallback.** If M1 or M2 fails on every tier the panel can run, phase 4 is not entered. The
+in-shell panel stays what ships, no unit pulls in `lumen-panel`, and the in-shell panel may adopt
+the item contract in place — which is why the contract, the solver and the tests name no host.
+
+## Alternatives considered
+
+- *The same items hosted in `lumen-shell`*: one process, about 27 MB less on the VM, one Wayland
+  hop less per event. The owner chose the separate process; it stays as the fallback.
+- *The panel binds `zlm_shell_v1`*: over-privileged by construction and against architecture §8.
+- *Varlink for the panel* (`RunAction`, `Logout`, a toplevel feed): four subscribers; window ids
+  that pair with no wlr handle; no icons; `RunAction` from the control socket carries serial 0; a
+  client is either blocking on the UI thread or a third connection and event loop; and without
+  sd-varlink there is no control socket, where zlm gives the shell a logout today.
+- *A second full Lumen toplevel protocol*: three parallel window protocols to keep correct.
+- *Shell-owned state relayed by the compositor*: the compositor would carry shell payloads
+  (AGENTS.md §3.2).
+- *A public `org.freedesktop.NotificationLog`*: a developer-facing feature nobody asked for; it can
+  be added later on the same model.
+- *Watcher in the shell, host in the panel*: splits one class in two for no visible gain.
+- *Whole-strip re-describe only* (today): its cost grows with every item added. Measured anyway (M3).
+- *A `rev` prop on `lx.ui`'s reducer*: an engine change and a golden gate for what `node_observer`
+  already gives.
+- *Items as subsurfaces*: about 0.2–0.3 MB per surface per output (ADR-010 Phase 5) and a commit
+  per item per change, for the same isolation.
+- *In-process plugin libraries or a module SDK*: a plugin crash is a panel crash, and the runtime
+  installs promise no ABI.
+
+## Consequences
+
+- ADR-011 is amended: S2 (the unit graph), S6 (zone-hold owners), N1 (the shell opens the bus
+  once its first own surface has drawn), N4 (the history menu is the panel's), N5 (the tray is the
+  panel's). ADR-005 step 5 gains a forward pointer.
+- Costs: one more UI process, about +25 MB RssAnon on the VM and +12 MB on the notebook at the
+  measured floor (confirmed by M1); one Wayland hop more per window event; the icon theme and
+  desktop-entry lookup exist in both processes; the launcher keeps a 32 px top inset while the
+  panel is down.
+- The configuration bytes now reach unsandboxed session-UID clients that bind `zlm_panel_v1`, not
+  the shell alone (architecture §9 says otherwise today). The file is the user's own, and
+  sandboxed clients never see the global.
+- AGENTS.md §5 invariants — frame pipeline, snapshot v2, dmabuf commit, import cache,
+  back-pressure, scanout, buffer lifecycle, GPU pools, present mode, KMS damage — are untouched.
+  The compositor edits are wire and hold bookkeeping, pushed on toplevel changes, never per tick.
+  New manager objects are per-request with destructor hooks. No new unbounded structure.
+- Argued deviations: G8's premise of one chrome process (the costs above), and the zone hold by
+  one PID (5.4).
+- Not built: in-process plugins; a module SDK; item order, strip height or position as settings; a
+  public notification log; external applets before the spike; any way to switch off the privacy
+  indicator.
+- Documents, in the same change as the code: `docs/architecture.md` (§1, §2 with a "Panel process"
+  section, §3, §4, §5, §8, §9, §10, §13), `shell-state-sync.md` (which also still says
+  `lx.wayland.client` is a stub), `ui-engine.md` (gate rows for the panel), `docs/invariants.md`,
+  `docs/api/README.md`, UML 01, 02, 17, 21, 43, 46, `README.md`, `deploy/lumen/config.toml`,
+  `protocols/README.md`, AGENTS.md §3.2 and §6.
+
+
+**As built — Phase 1 (2026-11-28, this change).**
+
+**§2.1's check.** The four properties the panel needs from the wlr implementation: (1, 2) held as
+landed with wlr-foreign-toplevel-management (c260220): `activate` calls
+`window_manager::activate` — the same call the zlm policy bridge's `request_activate` makes
+(`wire_wlr_foreign_toplevel.cpp`'s `activate` handler, `wire_shell.cpp`'s request); handles live
+on for hidden windows and `output_enter` reflects the window's output (the `handle_obj` tables
+track every mapped window regardless of visibility; `shown_output` names the window's output).
+(3, 4) landed in this change: (3) the cross-unit lookup — the wlr unit registers a toplevel_id →
+the client's `zwlr_foreign_toplevel_handle_v1` resolver through wire.cppm's function-pointer slot
+(`set_wlr_toplevel_handle_lookup` / `wlr_toplevel_handle_for`), following the shell bridge's
+`workspace_lookup_fn` precedent; (4) the after-each-toplevel hook —
+`wire_wlr_foreign_toplevel.cpp`'s `open()` calls `panel_toplevel_handle_ready` after sending the
+`toplevel` event, which flushes the panel objects' deferred batches.
+
+**The follow mechanism: the shell bridge's fourth observer slot.** The draft offered a fourth
+slot or a re-diff off the wlr unit's own state; the fourth slot (`shell_bridge::set_panel_observer`,
+dispatching from `emit_toplevel_created` / `_destroyed` / `_state` / `_flags` / `_icon` /
+`_workspace`) was chosen and the re-diff alternative rejected because the panel's facts —
+attention flags, icons, the modal bit, creation seq — do not exist in wlr protocol state at all,
+so a re-diff there could not serve this protocol's events; and the wlr unit only follows windows
+while some client has a manager bound, while the panel must follow from its own bind. The panel
+handler re-diffs each per-window record off the toplevel records (flags incl. `effective_modal`'s
+modal bit, the icon id, the workspace) and sends only what differs, so the extra dispatches cost
+comparisons, not events. Three slots existed before (`observer_`, `control_observer_`,
+`list_observer_` — the third landed with the wlr-foreign-toplevel merge); this is the fourth
+(`panel_observer_`).
+
+**Ordering.** The deferral rule as drafted: bound after the wlr manager, the bind dump names
+every handle (one done for the whole dump — closed even when there are no windows, so a client
+that waits for done knows the initial state is whole); bound before, a window's created is
+deferred until the wlr handle exists (`panel_toplevel_handle_ready` from the wlr unit's
+`open()`), then its events follow as one atomic change. Workspace events per ADR-011 W3: after
+the ext-workspace done that introduced the workspace (the window manager flushes dirty windows
+after the ext-workspace sync, and the bridge dispatches the panel observer there), and re-sent
+for every window after the first done of an ext-workspace manager the client bound later
+(wire_workspace.cpp's `finish_manager` calls `panel_workspaces_resent`). The icon group applies
+zlm v6's rule exactly: sent when the window has an icon and whenever it changes — a window that
+never had one gets no empty group, and a change back to the default (id 0) sends an empty name
+and no buffers.
+
+**Deviations from the draft (the as-built record):**
+- **5.4's "750 ms"** conflated the placement hold (`k_placement_hold_ns` = 750'000'000,
+  compositor_impl.cpp:1667) with the zone hold (`k_zone_hold_ns` = 5'000'000'000,
+  compositor_impl.cpp:1666). The ask fixed release/timeout semantics as unchanged: the zone hold
+  keeps its 5 s bound; the placement hold stays 750 ms; no hold timing changed.
+- **`config_diagnostic`'s key argument.** The draft's event table did not name it; the protocol
+  carries `key` separately. `shell_config_line` gained a `key` field — the report builder
+  (compositor_impl's `build_config_report`) already has `x.key` in hand — and zlm_shell's
+  `config_diagnostic` is unchanged (its event names the key inside `text`). The default choice
+  would have been sending `""`; the key was in hand, so it is sent.
+- **The bind dump closes with one done even with zero windows**, so a client that waits for done
+  knows the initial state is whole (the draft's table did not say).
+- **The flags event** mirrors zlm v2's sending rule (after created when non-zero, on change
+  including leaving the non-zero state), plus `modal` from `effective_modal` — the same modality
+  the shell is told as `toplevel_state::modal`.
+- **Over-cap binds (4 per client, 32 in all)** get an inert object at once — no error enum by
+  design, so the object just never speaks; the wlr manager's analogue sends `finished`, which
+  this protocol has no event for.
+
+**Evidence (phase 1's gates).** `tests/test_zlm_panel.cpp` (31 checks, green): the bind shape,
+the sandboxed-client rule, both bind orderings, flags, icons (sealed readable memfds),
+workspaces (null → own handles after a late bind), the zone-hold owner set (the hold survives an
+owner's destroyed strip, a new zone ends it early, a non-owner holds nothing), the inert
+over-cap bind, logout. The full tests-enabled ctest suite is green on this tree (the run's count
+is in the task's result); the baseline was green before the change. Seat smokes and the
+`lumen-ui-bench` A/B on the notebook are phase 1's remaining gate evidence, run by the task's
+gate step.

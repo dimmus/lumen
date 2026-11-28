@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol name="zlm_panel_v1">
+  <copyright>
+    Copyright © 2026 Lumen Project
+    SPDX-License-Identifier: MIT
+
+    Private session protocol for a panel process: ADR 014 phase 1. An unprivileged
+    session-wide global (hidden from sandboxed clients) that gives a bar or a panel the
+    window facts the public zwlr_foreign_toplevel_management_v1 does not carry — icons,
+    attention and not-responding flags, stickiness, modality, workspace membership and the
+    windows' creation order — and the session state zlm_shell_v1 gives the shell (the
+    capture indicator and the configuration in use). Its toplevel events name the client's
+    own zwlr_foreign_toplevel_handle_v1 objects, so one window is one object across both
+    protocols, and the window requests (activate, close, …) stay the wlr protocol's.
+  </copyright>
+
+  <interface name="zlm_panel_v1" version="1">
+    <description summary="session state and toplevel facts for a panel">
+      A panel binds this for what its task list and strip need beyond the wlr foreign
+      toplevel list, and for the session state of the shell.
+
+      The compositor sends the session state (capture, config, config_diagnostic,
+      config_done) right after bind, and the toplevel batches as the windows are created:
+      every created names one of the client's own zwlr_foreign_toplevel_handle_v1 objects,
+      which the client must have bound (the global is useless without it and nothing is
+      sent until the objects exist). Each window's batch closes with done.
+
+      Requests: hold_exclusive_zones registers the client as a zone-hold owner
+      (zlm_shell_v1's session core is one without asking; ADR 011 S6), logout asks for the
+      session's end as zlm_shell_v1.request_logout does.
+    </description>
+
+    <enum name="toplevel_flag" bitfield="true">
+      <description summary="attention flags of a toplevel">
+        The bits of zlm_policy_bridge_v1.toplevel_flag (v2), plus modal (a window in the
+        normal state that effectively blocks its parent: a modal dialog, or a dialog of
+        one). not_responding: the client did not answer a ping in time — the compositor
+        never acts on it beyond showing it. demands_attention: an activation request was
+        not granted focus. sticky: shown on every workspace of its output (workspace is
+        null).
+      </description>
+      <entry name="not_responding" value="0x1"/>
+      <entry name="demands_attention" value="0x2"/>
+      <entry name="sticky" value="0x4"/>
+      <entry name="modal" value="0x8"/>
+    </enum>
+
+    <enum name="config_severity">
+      <description summary="the severity of a configuration problem, as zlm_shell_v1's">
+        The same values zlm_shell_v1.config_severity carries.
+      </description>
+      <entry name="error" value="0" summary="a key (or the whole file) was not used"/>
+      <entry name="warning" value="1" summary="something was ignored"/>
+    </enum>
+
+    <request name="destroy" type="destructor">
+      <description summary="destroy the panel object"/>
+    </request>
+
+    <request name="hold_exclusive_zones">
+      <description summary="reserve this client's strips against the usable-area fit">
+        The client's process becomes a zone-hold owner (ADR 014 §5.4, ADR 011 S6): when a
+        mapped layer surface of it is destroyed while its output still exists (the panel
+        crashed, or was stopped to be restarted), the exclusive zone it reserved stays in
+        the output's usable area until it is released — at most five seconds, or until a
+        surface with an exclusive zone maps on that output (the restarted panel's strip).
+        Maximized windows then do not grow into the strip and shrink back a moment later.
+
+        A logout clears every owner. The hold the session core (zlm_shell_v1's shell)
+        gets at its bind needs no request. Repeat requests enter the same PID once.
+      </description>
+    </request>
+
+    <request name="logout">
+      <description summary="end the session cleanly">
+        The user asked to log out. The compositor sends xdg_toplevel.close to every window
+        so clients can exit on their own terms, waits a few seconds for them to go, then
+        stops; its teardown restores the console. Nothing is killed: a client still
+        connected at the deadline is disconnected when the compositor exits. Repeated
+        requests while a logout is in progress are ignored. A panel may ask for this
+        because the session core is down (its logout button must work while the shell is
+        down); the compositor tells the shell session_ending if one is bound.
+      </description>
+    </request>
+
+    <event name="created">
+      <description summary="a window the client's wlr list carries, in creation order">
+        The window's zlm facts, naming toplevel: one of the client's own
+        zwlr_foreign_toplevel_handle_v1 objects (its wlr manager introduced it, or
+        introduces it with this batch — see the ordering note). seq is the window's place
+        in creation order across this object, 1 for the first window: a task list keeps
+        its rows by it, which the wlr protocol (stacking order, no creation order) does
+        not give.
+
+        Sent after the window's wlr handle exists: bound after the wlr manager, the
+        client gets every window here right after the bind; bound before it, each window
+        is sent when its wlr handle is created. Followed by this window's flags, icon and
+        workspace events, and a done.
+      </description>
+      <arg name="toplevel" type="object" interface="zwlr_foreign_toplevel_handle_v1"/>
+      <arg name="seq" type="uint"/>
+    </event>
+
+    <event name="flags">
+      <description summary="the attention flags of a window changed">
+        Sent after created when the flags are non-zero, and whenever they change.
+      </description>
+      <arg name="toplevel" type="object" interface="zwlr_foreign_toplevel_handle_v1"/>
+      <arg name="flags" type="uint" enum="toplevel_flag"/>
+    </event>
+
+    <event name="icon">
+      <description summary="start of a window's icon">
+        The window's icon (xdg-toplevel-icon-v1) changed, or is being described: name is
+        an XDG icon theme name ("" for none), followed by zero or more icon_buffer events
+        and icon_done. An empty name and no buffers means the default icon (the
+        application's desktop entry icon). The client prefers the name, resolved in its
+        icon theme, and falls back to the buffers. Sent after created when the window has
+        an icon, and whenever it changes.
+      </description>
+      <arg name="toplevel" type="object" interface="zwlr_foreign_toplevel_handle_v1"/>
+      <arg name="name" type="string"/>
+    </event>
+
+    <event name="icon_buffer">
+      <description summary="one pixel buffer of a window's icon">
+        fd is a sealed memfd (read-only mapping) of size x size pixels, premultiplied
+        ARGB8888 in native byte order, stride size * 4, for the given buffer scale.
+      </description>
+      <arg name="toplevel" type="object" interface="zwlr_foreign_toplevel_handle_v1"/>
+      <arg name="fd" type="fd"/>
+      <arg name="size" type="int" summary="edge in pixels"/>
+      <arg name="scale" type="int"/>
+    </event>
+
+    <event name="icon_done">
+      <description summary="the icon is complete"/>
+      <arg name="toplevel" type="object" interface="zwlr_foreign_toplevel_handle_v1"/>
+    </event>
+
+    <event name="workspace">
+      <description summary="the workspace a window belongs to">
+        The workspace this window belongs to, as the client's own ext_workspace_handle_v1
+        (ext-workspace-v1, on an ext_workspace_manager_v1 the client bound); null for a
+        sticky window (toplevel_flag sticky: shown on every workspace of its output) and
+        while the client has no handle for that workspace. Sent after created, after
+        every change of workspace (always after the ext_workspace_manager_v1 done that
+        introduced a new workspace), and for every window again after the first done of
+        an ext_workspace_manager_v1 bound after this object.
+
+        Workspaces themselves (groups per output, names, the active one, activate and
+        assign) are ext-workspace-v1's, which the panel is a client of like any bar.
+      </description>
+      <arg name="toplevel" type="object" interface="zwlr_foreign_toplevel_handle_v1"/>
+      <arg name="workspace" type="object" interface="ext_workspace_handle_v1" allow-null="true"/>
+    </event>
+
+    <event name="capture">
+      <description summary="the screen is being captured">
+        Whether some client other than this panel is capturing the screen or a window
+        (ext-image-copy-capture-v1, wlr-screencopy): active is 1 while any such capture
+        session delivered a frame in the last two seconds, else 0. The same state and
+        timing zlm_shell_v1.capture_state gives the shell (v6). Sent on bind and on every
+        change. The panel shows a privacy indicator while it is 1; the user cannot switch
+        that item off.
+      </description>
+      <arg name="active" type="uint"/>
+    </event>
+
+    <event name="config">
+      <description summary="the session's configuration">
+        The configuration in use, as zlm_shell_v1.config (v7) gives the shell: fd is a
+        sealed, read-only memfd of size bytes — the layers concatenated, each preceded by
+        a line "# lumen-layer: PATH" so line numbers map back to the files; size 0 means
+        no file (every default). The panel parses the same bytes with the same rules and
+        applies the sections it owns ([panel] and its items). generation increases with
+        every reload that read the files.
+
+        Sent on bind and whenever a reload accepted different bytes. A reload the
+        compositor rejected (a syntax error) sends no config: the previous one stays in
+        use, and config_diagnostic and config_done say why.
+      </description>
+      <arg name="fd" type="fd"/>
+      <arg name="size" type="uint"/>
+      <arg name="generation" type="uint"/>
+    </event>
+
+    <event name="config_diagnostic">
+      <description summary="a problem the compositor found in the configuration">
+        One problem of generation, as zlm_shell_v1.config_diagnostic (v7), with the key
+        the problem is about named separately: in file (empty when it concerns no file,
+        e.g. a keymap that does not compile), at line (0: the file as a whole), about key
+        (empty when it concerns no key), text a one-line message naming the key.
+        Followed by config_done.
+      </description>
+      <arg name="generation" type="uint"/>
+      <arg name="severity" type="uint" enum="config_severity"/>
+      <arg name="file" type="string"/>
+      <arg name="line" type="uint"/>
+      <arg name="key" type="string"/>
+      <arg name="text" type="string"/>
+    </event>
+
+    <event name="config_done">
+      <description summary="the end of a generation's report">
+        Every config_diagnostic of generation was sent; errors and warnings count them
+        (also those past the ones sent). applied is 1 when generation is in use, 0 when
+        it was rejected and the previous configuration stays. Sent on bind (for the
+        generation in use) and after every reload, as zlm_shell_v1.config_done (v7).
+      </description>
+      <arg name="generation" type="uint"/>
+      <arg name="applied" type="uint"/>
+      <arg name="errors" type="uint"/>
+      <arg name="warnings" type="uint"/>
+    </event>
+
+    <event name="done">
+      <description summary="closes a batch of this object's events">
+        Every batch closes with it: the window facts that followed created (one window's
+        or, at the bind, every window's), the diagnostics that followed config, and the
+        workspace events that follow an ext-workspace manager's first done.
+      </description>
+    </event>
+  </interface>
+</protocol>

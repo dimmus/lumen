@@ -267,6 +267,23 @@ changes — event-driven, with the workspace and outputs entry points as the two
 handle is compared again. Session-wide, so hidden from sandboxed clients like ext-workspace.
 With no manager bound it costs nothing: every entry returns before iterating.
 
+**What the public wlr manager lacks is `zlm_panel_v1`'s** (ADR 014 phase 1, `wire_panel.cpp`):
+window icons (zlm v6's group — an XDG icon name, then sealed memfds of premultiplied
+ARGB8888), the attention and not-responding flags (`not_responding` 0x1, `demands_attention`
+0x2, `sticky` 0x4, `modal` 0x8 — the modality the shell is told as `toplevel_state::modal`),
+workspace membership as the client's own `ext_workspace_handle_v1` (ADR-011 W3's ordering,
+after the ext-workspace done that introduced the workspace), and the windows' creation order
+(`created(toplevel, seq)`) — every toplevel event naming one of the client's own
+`zwlr_foreign_toplevel_handle_v1` objects, deferred until it exists when the client bound the
+panel before its wlr manager. The same global carries the session state the shell gets
+(`capture`, `config` / `config_diagnostic` / `config_done` — the same sealed bytes and the
+same `shell_config_report`, the diagnostic naming the key separately) and two requests:
+`hold_exclusive_zones()` — the client's PID joins the zone hold's owners (ADR-011 S6 as
+amended) — and `logout()`, the shell's `request_logout` semantics. Session-wide, hidden from
+sandboxed clients; it follows the windows through the shell bridge's fourth observer slot
+(`set_panel_observer`), and one window is one object across both protocols: the window
+requests stay the wlr protocol's.
+
 ### Version 7: held actions (the window switcher)
 
 A binding of a **held** action (`switcher.next`, `switcher.previous`, `-app`; ADR 011 K2) is

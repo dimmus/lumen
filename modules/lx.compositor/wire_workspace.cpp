@@ -457,6 +457,10 @@ void finish_manager(manager_obj* m, bool sent) {
             wl_resource_get_client(static_cast<wl_resource*>(g_ctx->shell->bridge_resource())) ==
                 m->client)
             g_ctx->shell->resend_toplevel_workspaces();
+        // zlm_panel_v1.workspace (ADR 014 phase 1): this client bound ext-workspace after
+        // its panel — the workspace of every window again, after the done above that
+        // introduced the handles.
+        panel_workspaces_resent(m->client);
     }
 }
 
