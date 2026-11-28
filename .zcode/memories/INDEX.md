@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (61 records, generated 2026-11-28)
+# Memory index by module (62 records, generated 2026-11-28)
 
 ## (general)
 
@@ -22,6 +22,7 @@
 
 ## docs
 
+- **zlm panel adr014 phase1** (2026-11-28) — ADR-014 phase 1: zlm_panel_v1 + zone-hold owner set, d074ef0..f8cc5cd READY 2026-11-28; ctest 153→154, smokes PASS, bench in spread; noise 4/4/0; not merged at record time  [topics: protocol, observer, zone-hold, panel, session-state, review-noise]
 - **invariant gap tests** (2026-11-24) — 4 invariants-GAP tests (f936cda..976b3a1): GPU-pool row closed on hasvk; 3 rows narrowed; 2 overflow departures found; ctest 142→146; start() takes the seat, 3rd start()/process fails  [topics: invariants, overflow, memory-pressure, present-mode]
 
 ## docs/adr
@@ -54,6 +55,7 @@
 
 ## lx.compositor
 
+- **zlm panel adr014 phase1** (2026-11-28) — ADR-014 phase 1: zlm_panel_v1 + zone-hold owner set, d074ef0..f8cc5cd READY 2026-11-28; ctest 153→154, smokes PASS, bench in spread; noise 4/4/0; not merged at record time  [topics: protocol, observer, zone-hold, panel, session-state, review-noise]
 - **wlr foreign toplevel management closeout** (2026-11-25) — wlr-foreign-toplevel close-out: full semantics + artifact paths (evidence/2026-11-25-wlr-foreign-toplevel/), heaptrack-wrapper fuckup, 2026-11-26 suite drift  [topics: protocol, observer, taskbar, waybar]
 - **wlr foreign toplevel management** (2026-11-25) — zwlr_foreign_toplevel_management_v1 v3 from lx.compositor, 28db6b6..cde2e50 READY 2026-11-25; ctest 148→149 (77 cases), smokes PASS, idle A/B flat; landing owes fetch-protocols.sh on main  [topics: protocol, observer, taskbar, waybar]
 - **event loop slot leak** (2026-11-24) — Slot leak fixed (fe97caf): ~event_loop() reclaims own source-table slots via owners[]; pre-fix red 4/5 artifact-backed; ctest 142/142; closes the 3rd-start() bug; noise 3/3/0/3  [topics: event-loop, leak, destructor, source-table, compositor-restart]
@@ -166,6 +168,7 @@
 
 ## protocols
 
+- **zlm panel adr014 phase1** (2026-11-28) — ADR-014 phase 1: zlm_panel_v1 + zone-hold owner set, d074ef0..f8cc5cd READY 2026-11-28; ctest 153→154, smokes PASS, bench in spread; noise 4/4/0; not merged at record time  [topics: protocol, observer, zone-hold, panel, session-state, review-noise]
 - **wlr foreign toplevel management closeout** (2026-11-25) — wlr-foreign-toplevel close-out: full semantics + artifact paths (evidence/2026-11-25-wlr-foreign-toplevel/), heaptrack-wrapper fuckup, 2026-11-26 suite drift  [topics: protocol, observer, taskbar, waybar]
 - **wlr foreign toplevel management** (2026-11-25) — zwlr_foreign_toplevel_management_v1 v3 from lx.compositor, 28db6b6..cde2e50 READY 2026-11-25; ctest 148→149 (77 cases), smokes PASS, idle A/B flat; landing owes fetch-protocols.sh on main  [topics: protocol, observer, taskbar, waybar]
 - **toplevel drag protocol registration** (2026-11-12) — xdg-toplevel-drag-v1 manifest block (glue only); suite 133-era known-red tolerated; smoke trap LUMEN_BUILD_DIR; review dedup 578e08c≡d4e96d5  [topics: protocol, manifest]
@@ -186,6 +189,7 @@
 
 ## tests
 
+- **zlm panel adr014 phase1** (2026-11-28) — ADR-014 phase 1: zlm_panel_v1 + zone-hold owner set, d074ef0..f8cc5cd READY 2026-11-28; ctest 153→154, smokes PASS, bench in spread; noise 4/4/0; not merged at record time  [topics: protocol, observer, zone-hold, panel, session-state, review-noise]
 - **scene container warn and drop** (2026-11-25) — The warn warn_and_drop promises, landed 2026-11-25 (e8b2500): warn-once per episode, remove() re-arms; pinned + red-proven; 143/143 twice; A/B 6x vulkan clean; 2nd sub-us A/B mover.  [topics: overflow-caps, logging, bench-ab]
 - **settings written banner escalation** (2026-11-25) — banner escalates from `written` too (1bc8b2e, READY): repaint() gates on != memory_only; probe 'state=1 banner=0' at base; (f')/(g') legs red at :468; ctest 141/141; noise 3/3/0/3  [topics: banner, save-state, settings, review-noise]
 - **text layout line cap reject** (2026-11-25) — line cap honours reject (4a77de4..cb4dd32, landed 8d7eb41, reverified 0f404dc): wrap refuse, empty, wrap-retry; A/B unblocked gate, S4 +26% sub-µs; noise 5/5/0+1, 3/3/0+2; ui-bench needs tests=ON  [topics: text-layout, overflow, reject, wrap-retry, truncated, bench-discipline, review-noise]
