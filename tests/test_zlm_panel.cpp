@@ -3,7 +3,9 @@
 // report first, then the window dump, one done for it), that created names the client's OWN
 // wlr handle, the deferral rule (bound before the wlr manager, a window's created waits for
 // its handle and goes as one atomic change when the wlr manager introduces it; bound after,
-// the dump names every handle at once), the flags (the modal bit, its change out again),
+// the dump names every handle at once), the wlr manager destroyed and re-bound (the kept
+// panel object re-tells the window's batch to the new handle, created first), the flags
+// (the modal bit, its change out again),
 // the icon group (zlm v6's: name, sealed readable memfds, icon_done; the change back to the
 // default), the workspace (the client's own ext_workspace_handle_v1, null without one,
 // re-sent after a late ext-workspace bind's done), hold_exclusive_zones (ADR 014 §5.4: an
@@ -866,7 +868,73 @@ int main() {
         }
     }
 
-    // ── 5. The flags: a modal dialog carries the modal bit; its unset goes out too. ──
+    // ── 5. The wlr manager gone and re-bound: the new handle gets the window's batch. ──
+    {
+        client c{};
+        if (!connect(c)) {
+            check("rebind: connect", false, "connect");
+        } else {
+            bind_wlr(c);
+            bind_panel(c);
+            window w{};
+            create_window(c, w, "alpha", "Alpha");
+            map_window(c, w);
+            settle(c);
+            win* first = c.titled("Alpha");
+            check("rebind: created went for the first handle, seq 1",
+                  first && first->panel_seq == 1, "");
+            const unsigned first_seq = first ? first->panel_seq : 0;
+            // The manager goes (finished is its destructor event) and its handle with it;
+            // the panel object stays. A re-bound manager's dump opens a new handle for the
+            // window — the batch the XML's model gives it (created first, then its facts)
+            // has to go to it too, or its later events name a proxy that never got created.
+            const std::size_t m0 = c.log.size();
+            if (first) {
+                untrack(c, reinterpret_cast<wl_proxy*>(first->wlr));
+                zwlr_foreign_toplevel_handle_v1_destroy(first->wlr);
+                first->wlr = nullptr;
+            }
+            if (c.ftl) {
+                auto* old_ftl = c.ftl;
+                c.ftl = nullptr;
+                zwlr_foreign_toplevel_manager_v1_stop(old_ftl);
+                settle(c); // the finished arrives; the manager object is gone on both ends
+                untrack(c, reinterpret_cast<wl_proxy*>(old_ftl));
+                wl_proxy_destroy(reinterpret_cast<wl_proxy*>(old_ftl));
+            }
+            bind_wlr(c);
+            settle(c);
+            win* second = c.wins.back().get();
+            // The new handle's first PANEL event (the wlr side's toplevel/title share the
+            // log, as batches_closed skips them): the batch has to open with created.
+            const auto first_panel_event = [&](const win* w) {
+                const unsigned h = c.index_of(w);
+                for (std::size_t i = m0; i < c.log.size(); ++i)
+                    if (c.log[i].win == h && c.log[i].name != "toplevel" &&
+                        c.log[i].name != "title")
+                        return c.log[i].name;
+                return std::string{};
+            };
+            const std::string names = names_of(c, second, m0);
+            check("rebind: the kept panel object re-tells the window's batch to the new "
+                  "handle — created first, the same seq, its workspace",
+                  second && second->title == "Alpha" && second->panel_seq == first_seq &&
+                      first_panel_event(second) == "created" && batches_closed(c, m0),
+                  "seq " + std::to_string(second ? second->panel_seq : 0u) + " names " + names);
+            bind_workspaces(c);
+            settle(c);
+            const std::string after_ws = names_of(c, second, m0);
+            check("rebind: a follow-up workspace event names the new handle too, the batches "
+                  "stay closed",
+                  second && second->ws != nullptr && first_panel_event(second) == "created" &&
+                      batches_closed(c, m0),
+                  after_ws);
+            check("rebind: connection is protocol-clean", protocol_ok(c), "");
+            disconnect(c);
+        }
+    }
+
+    // ── 6. The flags: a modal dialog carries the modal bit; its unset goes out too. ──
     {
         client c{};
         if (!connect(c)) {
@@ -905,7 +973,7 @@ int main() {
         }
     }
 
-    // ── 6. The icon: zlm v6's group, the memfds sealed and readable. ──
+    // ── 7. The icon: zlm v6's group, the memfds sealed and readable. ──
     {
         client c{};
         if (!connect(c)) {
@@ -961,7 +1029,7 @@ int main() {
         }
     }
 
-    // ── 7. hold_exclusive_zones (ADR 014 §5.4) ──
+    // ── 8. hold_exclusive_zones (ADR 014 §5.4) ──
     {
         client owner{};
         client app{};
@@ -1043,7 +1111,7 @@ int main() {
         }
     }
 
-    // ── 8. The inert over-cap bind (no error enum): the object just never speaks. ──
+    // ── 9. The inert over-cap bind (no error enum): the object just never speaks. ──
     {
         client c{};
         if (!connect(c)) {
@@ -1066,7 +1134,7 @@ int main() {
         }
     }
 
-    // ── 9. logout (last: it asks every window to close) ──
+    // ── 10. logout (last: it asks every window to close) ──
     {
         client c{};
         if (!connect(c)) {

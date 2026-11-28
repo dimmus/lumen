@@ -1198,7 +1198,9 @@ void panel_capture_state(bool active);
 /// `protocol_context::send_panel_config`; compositor_impl builds the report once.
 void panel_send_config(void* panel_resource, const lx::compositor::shell_config_report& r);
 /// A window's wlr handle was created on `client` (its wlr manager announced it): the
-/// panel's created events deferred for it go now.
+/// panel's created events deferred for it go now; a record already told is re-told whole
+/// (the handle is a new proxy — the manager was destroyed and re-bound, or bound again
+/// beside the old one).
 void panel_toplevel_handle_ready(wl_client* client, lx::toplevel_id toplevel);
 /// The client bound its first ext-workspace manager: the panel's workspace events for
 /// every window again, after the manager's done that introduced the handles.

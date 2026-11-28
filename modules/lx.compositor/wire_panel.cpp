@@ -17,7 +17,10 @@ module;
 //   and workspace — one done after the whole dump. A window whose wlr handle does not exist
 //   yet (the client bound this global before its wlr manager, or destroyed the handle) is
 //   deferred: its record keeps the seq, and created goes when the handle appears —
-//   wire_wlr_foreign_toplevel.cpp's open() calls panel_toplevel_handle_ready then.
+//   wire_wlr_foreign_toplevel.cpp's open() calls panel_toplevel_handle_ready then. A new
+//   handle for a window already told (the wlr manager destroyed and re-bound, or bound
+//   again beside the old one) re-tells the record's whole batch to it, the seq the window
+//   keeps.
 //   libwayland fails a client whose event names a proxy it lacks, so nothing precedes the
 //   proxy.
 // - Follow: the shell bridge's fourth observer slot (after observer_, control_observer_ and
@@ -352,13 +355,23 @@ void panel_toplevel_handle_ready(wl_client* client, lx::toplevel_id toplevel) {
     if (!rec)
         return;
     // The client bound this global before its wlr manager (or the handle was destroyed and
-    // a new one made): the deferred created and its batch go now, as one atomic change.
+    // a new one made): the deferred created and its batch go now, as one atomic change. A
+    // record already told: the handle open() just made is a new proxy — the one created
+    // named is gone or no longer the client's handle for the window (the wlr manager was
+    // destroyed and re-bound, or bound again beside the old one; the lookup resolves the
+    // newest) — so its told-state resets and the whole batch is re-told to the new handle,
+    // the seq the window keeps.
     for (panel_obj* p = g_panels; p; p = p->next) {
         if (p->client != client || !tellable(*p))
             continue;
         for (panel_record& r : p->records)
-            if (r.toplevel == toplevel && !r.created)
+            if (r.toplevel == toplevel) {
+                r.created = false;
+                r.flags_told = false;
+                r.icon_told = false;
+                r.ws_told = false;
                 (void)follow_record(*p, r, *rec, true);
+            }
     }
 }
 
