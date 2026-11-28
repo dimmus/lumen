@@ -699,7 +699,8 @@ int main() {
                         munmap(const_cast<char*>(p), c.config_size);
                 }
             }
-            check("bind: the config memfd is sealed and its size readable", config_readable,
+            check("bind: the config memfd is sealed and its size readable",
+                  config_sealed && config_readable,
                   std::string("fd=") + std::to_string(c.config_fd) + " size=" +
                       std::to_string(c.config_size) + " sealed=" + std::to_string(config_sealed));
             close(c.config_fd);
