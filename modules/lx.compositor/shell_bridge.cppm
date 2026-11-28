@@ -103,6 +103,12 @@ public:
     /// null (installed by the ext-workspace wire).
     using workspace_lookup_fn = void* (*)(void* client, lx::workspace_id ws);
     void set_workspace_lookup(workspace_lookup_fn fn) { workspace_lookup_ = fn; }
+    /// The ext_workspace_handle_v1 resource `client` holds for `ws`, or null: what
+    /// `emit_toplevel_workspace` names for the shell's client; the panel unit asks it for
+    /// its own clients (zlm_panel_v1.workspace, ADR 014 phase 1).
+    [[nodiscard]] void* workspace_handle_for(void* client, lx::workspace_id ws) const {
+        return workspace_lookup_ ? workspace_lookup_(client, ws) : nullptr;
+    }
     /// The icon store the toplevel records' `icon` ids name (null: icons are never sent).
     void set_icons(const toplevel_icon_table* icons) { icons_ = icons; }
     void set_observer(toplevel_observer observer) { observer_ = observer; }
@@ -112,6 +118,10 @@ public:
     /// zwlr_foreign_toplevel_management_v1 (wire_wlr_foreign_toplevel.cpp), which also
     /// follows focus, moves, parents and workspaces through `focused` and `updated`.
     void set_list_observer(toplevel_observer observer) { list_observer_ = observer; }
+    /// A fourth: zlm_panel_v1 (wire_panel.cpp, ADR 014 phase 1), which re-diffs each
+    /// record off the toplevel records through `changed` and `updated` — state, flags
+    /// (`emit_toplevel_flags` reaches no other observer), icons and workspace membership.
+    void set_panel_observer(toplevel_observer observer) { panel_observer_ = observer; }
 
     /// Called at the end of every `on_bridge_bound`, with the shell's `wl_client*`.
     void set_bound_handler(void (*bound)(void* user, void* client_native), void* user) {
@@ -143,6 +153,7 @@ private:
     toplevel_observer observer_{};
     toplevel_observer control_observer_{};
     toplevel_observer list_observer_{};
+    toplevel_observer panel_observer_{};
     const char* shell_binary_path_ = "lumen-shell";
     void* bridge_ = nullptr;
     unsigned binds_ = 0;
@@ -398,6 +409,8 @@ void lx::compositor::shell_bridge::emit_toplevel_created(toplevel_record& rec) {
         control_observer_.mapped(control_observer_.user, rec);
     if (list_observer_.mapped)
         list_observer_.mapped(list_observer_.user, rec);
+    if (panel_observer_.mapped)
+        panel_observer_.mapped(panel_observer_.user, rec);
 #ifdef LUMEN_HAS_PROTOCOL_GLUE
     if (!bridge_ || rec.shell_handle)
         return;
@@ -422,6 +435,8 @@ void lx::compositor::shell_bridge::emit_toplevel_created(toplevel_record& rec) {
 }
 
 void lx::compositor::shell_bridge::emit_toplevel_flags(const toplevel_record& rec) {
+    if (panel_observer_.updated)
+        panel_observer_.updated(panel_observer_.user, rec);
 #ifdef LUMEN_HAS_PROTOCOL_GLUE
     if (!bridge_ || !rec.shell_handle)
         return;
@@ -439,6 +454,8 @@ void lx::compositor::shell_bridge::emit_toplevel_destroyed(toplevel_record& rec)
         control_observer_.unmapped(control_observer_.user, rec);
     if (list_observer_.unmapped)
         list_observer_.unmapped(list_observer_.user, rec);
+    if (panel_observer_.unmapped)
+        panel_observer_.unmapped(panel_observer_.user, rec);
 #ifdef LUMEN_HAS_PROTOCOL_GLUE
     if (!rec.shell_handle)
         return;
@@ -461,6 +478,8 @@ void lx::compositor::shell_bridge::emit_toplevel_state(const toplevel_record& re
         control_observer_.changed(control_observer_.user, rec);
     if (list_observer_.changed)
         list_observer_.changed(list_observer_.user, rec);
+    if (panel_observer_.changed)
+        panel_observer_.changed(panel_observer_.user, rec);
 #ifdef LUMEN_HAS_PROTOCOL_GLUE
     if (!bridge_ || !rec.shell_handle)
         return;
@@ -541,6 +560,8 @@ void lx::compositor::shell_bridge::send_extras(const toplevel_record& rec) {
 }
 
 void lx::compositor::shell_bridge::emit_toplevel_icon(const toplevel_record& rec) {
+    if (panel_observer_.updated)
+        panel_observer_.updated(panel_observer_.user, rec);
 #if defined(LUMEN_HAS_PROTOCOL_GLUE) && \
     defined(ZLM_POLICY_BRIDGE_V1_BELL_SINCE_VERSION)
     auto* bridge = static_cast<wl_resource*>(bridge_);
@@ -596,6 +617,8 @@ void lx::compositor::shell_bridge::emit_bell(const toplevel_record* rec) {
 void lx::compositor::shell_bridge::emit_toplevel_workspace(const toplevel_record& rec) {
     if (list_observer_.updated)
         list_observer_.updated(list_observer_.user, rec);
+    if (panel_observer_.updated)
+        panel_observer_.updated(panel_observer_.user, rec);
 #if defined(LUMEN_HAS_PROTOCOL_GLUE) && \
     defined(ZLM_POLICY_BRIDGE_V1_TOPLEVEL_WORKSPACE_SINCE_VERSION)
     auto* bridge = static_cast<wl_resource*>(bridge_);

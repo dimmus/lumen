@@ -49,6 +49,10 @@ struct shell_config_line {
     const char* file = "";
     unsigned line = 0;
     const char* text = "";
+    /// The key the problem is about ("" when it concerns none). zlm_shell_v1's event names
+    /// it inside `text`; zlm_panel_v1's config_diagnostic carries it as its own argument
+    /// (ADR 014 phase 1), so the report builder hands it over in place.
+    const char* key = "";
 };
 
 /// What a shell is told of the configuration (zlm_shell_v1 v7).
@@ -601,6 +605,15 @@ struct protocol_context {
     /// Set by `install_protocols`: config (when `fd` ≥ 0), every diagnostic and
     /// config_done to `shell_resource`, or to every bound v7 shell when it is null.
     void (*send_shell_config)(void* shell_resource, const shell_config_report& report) = nullptr;
+    /// zlm_panel_v1 (ADR 014 phase 1, wire_panel.cpp): a panel bound; the compositor sends
+    /// it the configuration in use (`send_panel_config` with that resource). Null: nothing
+    /// is sent.
+    void (*panel_config_on_bind)(void* user, void* panel_resource) = nullptr;
+    void* panel_config_user = nullptr;
+    /// Set by `install_protocols`: the same sealed config memfd bytes and the same
+    /// shell_config_report the v7 shells get, to `panel_resource`, or to every bound panel
+    /// when it is null.
+    void (*send_panel_config)(void* panel_resource, const shell_config_report& report) = nullptr;
     /// Set by `install_protocols`: zlm_shell_v1.action to every bound v7 shell, with a
     /// fresh input serial noted as a key press delivered to it when `input` (else serial 0).
     /// False when no v7 shell is bound.

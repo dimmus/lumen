@@ -1167,6 +1167,58 @@ void wlr_toplevels_sync_all();
 /// new object, each closed by a done.
 void wlr_toplevel_output_bound(wl_client* client, wl_resource* output, unsigned slot);
 
+// ── cross-unit: a client's wlr foreign-toplevel handle for a toplevel (ADR 014 phase 1) ──
+//    The wlr unit's handle tables are the one mapping toplevel → the client's
+//    zwlr_foreign_toplevel_handle_v1; the panel unit needs it to name the client's own
+//    objects. Registered from wire_wlr_foreign_toplevel.cpp — a function pointer, as the
+//    shell bridge's workspace lookup is — and consumed through the accessor below.
+
+/// Resolves `client`'s (a `wl_client*`) zwlr_foreign_toplevel_handle_v1 resource for
+/// `toplevel`, or null (none yet, none at all, or the handle was destroyed by it).
+using wlr_toplevel_handle_lookup_fn = void* (*)(void* client, lx::toplevel_id id);
+/// Registered by `install_wlr_toplevel_observer` when the wlr glue is built in.
+void set_wlr_toplevel_handle_lookup(wlr_toplevel_handle_lookup_fn fn);
+/// The lookup, or null (no wlr glue): every caller treats null as "none yet".
+[[nodiscard]] void* wlr_toplevel_handle_for(void* client, lx::toplevel_id toplevel);
+
+// ── wire_panel.cpp (zlm_panel_v1, ADR 014 phase 1) ─────────────────────────
+//    The bind function and every export exist only with the protocol's glue; wire_install
+//    .cpp calls the bind under the LUMEN_PROTOCOL_ZLM_PANEL_V1 guard. The session state
+//    (capture, config) is the same report the shells get; the toplevel facts ride the
+//    client's own wlr handles (the lookup above) and the shell bridge's fourth observer.
+
+void bind_zlm_panel(wayland::client_connection& client, unsigned id, int version);
+/// The shell bridge's panel observer (maps, unmaps, state, flags, icons, workspaces).
+void install_panel_observer(protocol_context& ctx);
+/// zlm_panel_v1.capture (v6 semantics as the shell's): the tracked state, sent at the
+/// panel's bind and on every change (wire_shell.cpp's capture sender calls this).
+void panel_capture_state(bool active);
+/// config + every diagnostic + config_done to `panel_resource`, or every bound panel when
+/// it is null — the same sealed memfd bytes and report the shells get. Installed as
+/// `protocol_context::send_panel_config`; compositor_impl builds the report once.
+void panel_send_config(void* panel_resource, const lx::compositor::shell_config_report& r);
+/// A window's wlr handle was created on `client` (its wlr manager announced it): the
+/// panel's created events deferred for it go now.
+void panel_toplevel_handle_ready(wl_client* client, lx::toplevel_id toplevel);
+/// The client bound its first ext-workspace manager: the panel's workspace events for
+/// every window again, after the manager's done that introduced the handles.
+void panel_workspaces_resent(wl_client* client);
+/// The client went: its zone-hold owner entry (hold_exclusive_zones) leaves with it.
+void panel_client_gone(wl_client* client);
+
+/// Registered by `install_wlr_toplevel_observer` (null without the wlr glue).
+wlr_toplevel_handle_lookup_fn g_wlr_toplevel_handle_lookup = nullptr;
+
+void set_wlr_toplevel_handle_lookup(wlr_toplevel_handle_lookup_fn fn) {
+    g_wlr_toplevel_handle_lookup = fn;
+}
+
+void* wlr_toplevel_handle_for(void* client, lx::toplevel_id toplevel) {
+    return g_wlr_toplevel_handle_lookup && toplevel
+               ? g_wlr_toplevel_handle_lookup(client, toplevel)
+               : nullptr;
+}
+
 // ── ext-workspace-v1 (wire_workspace.cpp; design-session-and-wm W.4) ─────
 
 void bind_workspace_manager(wayland::client_connection& client, unsigned id, int version);

@@ -1644,6 +1644,15 @@ struct compositor_impl {
     void apply_repeat();
     /// zlm v7 config + diagnostics + done to `shell_resource` (null: every v7 shell).
     void send_config_to_shell(void* shell_resource, bool with_bytes);
+    /// zlm_panel_v1's config + diagnostics + done to `panel_resource` (null: every bound
+    /// panel) — the same bytes and report `send_config_to_shell` builds (ADR 014 phase 1).
+    void send_config_to_panels(void* panel_resource, bool with_bytes);
+    /// What both senders send: the generation's report, the diagnostics (each line's key
+    /// named separately), and — `with_bytes` — a sealed memfd of the accepted bytes.
+    /// `texts` and `lines` back `r` and must outlive it.
+    void build_config_report(bool with_bytes, shell_config_report& r,
+                             std::vector<std::array<char, 256>>& texts,
+                             std::vector<shell_config_line>& lines);
     void export_cursor_environment();
     /// `LUMEN_THEME` again when a reload changed the resolved theme (`resolved_ui_theme`):
     /// what applications started later read. Runtime only — never the READY sequence.
@@ -4732,6 +4741,10 @@ void compositor_impl::apply_initial_config() {
     wire_.shell_config_on_bind = [](void* u, void* res) {
         static_cast<compositor_impl*>(u)->send_config_to_shell(res, true);
     };
+    wire_.panel_config_user = this;
+    wire_.panel_config_on_bind = [](void* u, void* res) {
+        static_cast<compositor_impl*>(u)->send_config_to_panels(res, true);
+    };
     config_timer_ = std::make_unique<runtime::timer_source>(
         0, &compositor_impl::config_timer_callback, false);
     config_timer_->set_enabled(false);
@@ -5161,10 +5174,14 @@ void compositor_impl::finish_config_generation() {
         log_config.warn("config: generation {} from {} rejected ({} errors); "
                         "the configuration in use stays",
                         config_.generation(), config_.describe_source(), d.errors());
-    // The shell: the new bytes when they changed, and the report.
+    // The shell: the new bytes when they changed, and the report. The panels get the same
+    // bytes and the same report (zlm_panel_v1, ADR 014 phase 1).
+    const bool config_with_bytes =
+        config_.accepted_last() && config_bytes_generation_ == config_.generation();
     if (wire_.send_shell_config)
-        send_config_to_shell(nullptr, config_.accepted_last() &&
-                                          config_bytes_generation_ == config_.generation());
+        send_config_to_shell(nullptr, config_with_bytes);
+    if (wire_.send_panel_config)
+        send_config_to_panels(nullptr, config_with_bytes);
     if (config_sighup_) {
         config_sighup_ = false;
         char status[128];
@@ -5208,13 +5225,13 @@ void compositor_impl::finish_config_generation() {
     }
 }
 
-void compositor_impl::send_config_to_shell(void* shell_resource, bool with_bytes) {
+void compositor_impl::build_config_report(bool with_bytes, shell_config_report& r,
+                                          std::vector<std::array<char, 256>>& texts,
+                                          std::vector<shell_config_line>& lines) {
     namespace lxc = lx::config;
-    if (!wire_.send_shell_config)
-        return;
     const auto& d = config_.diagnostics();
-    std::vector<std::array<char, 256>> texts(d.items().size());
-    std::vector<shell_config_line> lines(d.items().size());
+    texts.resize(d.items().size());
+    lines.resize(d.items().size());
     for (std::size_t i = 0; i < d.items().size(); ++i) {
         const lxc::diagnostic& x = d.items()[i];
         if (x.key[0])
@@ -5224,23 +5241,20 @@ void compositor_impl::send_config_to_shell(void* shell_resource, bool with_bytes
             *std::format_to_n(texts[i].data(), texts[i].size() - 1, "{}", x.message).out = '\0';
         const char* path = config_.path_of(x.layer);
         lines[i] = {x.sev == lxc::severity::error ? 0u : 1u, path ? path : "", x.line,
-                    texts[i].data()};
+                    texts[i].data(), x.key};
     }
-    shell_config_report r{};
     r.generation = config_.generation();
     r.applied = config_.accepted_last();
     r.errors = d.errors();
     r.warnings = d.warnings();
     r.lines = lines.data();
     r.line_count = static_cast<unsigned>(lines.size());
-    lx::unique_fd fd{};
     if (with_bytes) {
-        // A sealed memfd of the accepted bytes: the shell maps it read-only and parses what
-        // the compositor parsed.
+        // A sealed memfd of the accepted bytes: the client maps it read-only and parses
+        // what the compositor parsed.
         const std::string& bytes = config_.accepted_text().bytes;
         const int raw = ::memfd_create("lumen-config", MFD_CLOEXEC | MFD_ALLOW_SEALING);
         if (raw >= 0) {
-            fd = lx::unique_fd{raw};
             std::size_t off = 0;
             while (off < bytes.size()) {
                 const ssize_t n = ::write(raw, bytes.data() + off, bytes.size() - off);
@@ -5253,10 +5267,36 @@ void compositor_impl::send_config_to_shell(void* shell_resource, bool with_bytes
             if (off == bytes.size()) {
                 r.fd = raw;
                 r.size = static_cast<unsigned>(bytes.size());
+            } else {
+                ::close(raw);
             }
         }
     }
+}
+
+void compositor_impl::send_config_to_shell(void* shell_resource, bool with_bytes) {
+    if (!wire_.send_shell_config)
+        return;
+    shell_config_report r{};
+    std::vector<std::array<char, 256>> texts;
+    std::vector<shell_config_line> lines;
+    build_config_report(with_bytes, r, texts, lines);
     wire_.send_shell_config(shell_resource, r);
+    // libwayland dup'd the fd into the messages: ours is done.
+    if (r.fd >= 0)
+        ::close(r.fd);
+}
+
+void compositor_impl::send_config_to_panels(void* panel_resource, bool with_bytes) {
+    if (!wire_.send_panel_config)
+        return;
+    shell_config_report r{};
+    std::vector<std::array<char, 256>> texts;
+    std::vector<shell_config_line> lines;
+    build_config_report(with_bytes, r, texts, lines);
+    wire_.send_panel_config(panel_resource, r);
+    if (r.fd >= 0)
+        ::close(r.fd);
 }
 
 void compositor_impl::stop_binding_repeat() {

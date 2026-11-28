@@ -509,6 +509,10 @@ const struct zwlr_foreign_toplevel_handle_v1_interface handle_impl = {
     ++m.live;
     wl_resource_set_implementation(res, &handle_impl, h, &handle_destroy_resource);
     zwlr_foreign_toplevel_manager_v1_send_toplevel(m.resource, res);
+    // ADR 014 phase 1: the panel objects of this client defer their created for this
+    // window until its handle exists — it does now (the toplevel event above introduced
+    // it), so their batch goes out here.
+    panel_toplevel_handle_ready(m.client, rec.id);
     return h;
 }
 
@@ -580,6 +584,21 @@ void observe_focused(void*, const toplevel_record* rec) {
 
 } // namespace
 
+/// The mapping another wire unit resolves a client's handle by (wire.cppm's lookup; the
+/// panel unit names the client's own handles with it, ADR 014 phase 1). A handle whose
+/// window unmapped (inert, `toplevel` empty) names nothing.
+void* lookup_handle_for(void* client_native, lx::toplevel_id toplevel) {
+    const wl_client* c = static_cast<const wl_client*>(client_native);
+    for (const manager_obj* m = g_tables; m; m = m->next) {
+        if (m->client != c)
+            continue;
+        for (const handle_obj& h : m->handles)
+            if (h.toplevel == toplevel && h.resource)
+                return h.resource;
+    }
+    return nullptr;
+}
+
 void bind_wlr_foreign_toplevel_manager(wayland::client_connection& client, unsigned id,
                                        int version) {
     if (!g_ctx || !g_ctx->toplevels || !g_ctx->wm)
@@ -648,6 +667,9 @@ void bind_wlr_foreign_toplevel_manager(wayland::client_connection& client, unsig
 }
 
 void install_wlr_toplevel_observer(protocol_context& ctx) {
+    // The handle tables are the toplevel → the client's handle mapping (wire.cppm's
+    // lookup): registered even while no manager is bound, and even without a shell.
+    set_wlr_toplevel_handle_lookup(&lookup_handle_for);
     if (!ctx.shell)
         return;
     g_activated = {};
