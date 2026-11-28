@@ -8,7 +8,8 @@ Wayland protocol definitions for the Lumen desktop stack.
 protocols/
 ├── manifest.toml          # Full protocol registry (upstream + lumen)
 ├── lumen/                 # Private Lumen DE protocols
-│   └── zlm_shell_v1.xml
+│   ├── zlm_shell_v1.xml
+│   └── zlm_panel_v1.xml
 └── upstream/              # Fetched by scripts/fetch-protocols.sh
     └── wlroots/           # wlroots' protocol/ (input-method-v2, virtual-keyboard-v1)
 ```
@@ -18,6 +19,13 @@ protocols/
 | Protocol | Interfaces | Access |
 |----------|------------|--------|
 | `zlm_shell_v1` | shell, toplevel, workspace, policy bridge, window rules | Privileged shell only |
+| `zlm_panel_v1` | the panel process's session state and toplevel facts (ADR 014 phase 1) | Session-wide (`deny_sandboxed`); no privilege check, hidden from sandboxed clients |
+
+Interfaces in `protocols/lumen/zlm_panel_v1.xml`:
+
+| Interface | Role |
+|-----------|------|
+| `zlm_panel_v1` | Root (version 1, no error enum), served by the compositor's `wire_panel.cpp` beside the wlr foreign-toplevel manager. Toplevel events name the client's own `zwlr_foreign_toplevel_handle_v1`: `created(toplevel, seq)` — creation order; `flags` (`not_responding` 0x1, `demands_attention` 0x2, `sticky` 0x4, `modal` 0x8); the icon group as `zlm_policy_bridge_v1` v6 (XDG icon name; sealed memfds of premultiplied ARGB8888); `workspace` — the client's own `ext_workspace_handle_v1`, null for a sticky window, per ADR-011 W3's ordering; `done()` closes each batch (the bind dump, then one atomic change). The session state the shell gets (`capture`, `config` / `config_diagnostic` / `config_done` — the same sealed bytes and report, the diagnostic carrying the key separately). Requests: `hold_exclusive_zones()` (ADR 014 §5.4's zone-hold owners) and `logout()` (zlm_shell's `request_logout` semantics) |
 
 Interfaces in `protocols/lumen/zlm_shell_v1.xml`:
 
@@ -124,3 +132,12 @@ The compositor advertises `zlm_shell_v1` only to clients that pass:
 
 1. Same session UID (`SO_PEERCRED`)
 2. Shell binary path match (configurable)
+
+Beside it, the session-wide globals — hidden from sandboxed clients (a security-context
+client), open to every other client of the session UID: `zwlr_foreign_toplevel_manager_v1`,
+`ext_foreign_toplevel_list_v1`, `ext_workspace_manager_v1`, the capture pair, the data-control
+pair and — ADR 014 phase 1 — **`zlm_panel_v1`** (`protocols/lumen/zlm_panel_v1.xml`,
+`wire_panel.cpp`). It carries no privilege check at bind: what protects it is the deny-sandboxed
+advertisement, the same rule the wlr foreign-toplevel manager beside it follows, since its
+toplevel events name the client's own wlr handles and its session state is the shell's own
+(`capture`, the configuration's sealed memfd).
