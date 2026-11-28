@@ -431,14 +431,23 @@ const struct zlm_panel_v1_interface panel_impl = {
 };
 
 void bind_zlm_panel(wayland::client_connection& client, unsigned id, int version) {
-    if (!g_ctx || !g_ctx->toplevels)
-        return;
     auto res = wayland::resource::create(client, &zlm_panel_v1_interface, version, id);
     if (!res)
         return;
     auto* native = static_cast<wl_resource*>(res.native());
     if (!native)
         return;
+    if (!g_ctx || !g_ctx->toplevels) {
+        // As the over-cap refusal below: such an object is done before it starts (the
+        // global is registered only beside a toplevel manager — wire_install's guard — so
+        // this is its belt). It just never speaks, and the client destroys it; the id is
+        // spent the same way a refused bind's is.
+        if (log_panel.enabled(lx::trace::level::debug))
+            log_panel.debug("panel bind refused client={}: no toplevel manager beside it",
+                            client.id());
+        wl_resource_destroy(native);
+        return;
+    }
     wl_client* c = wl_resource_get_client(native);
     unsigned mine = 0;
     for (panel_obj* p = g_panels; p; p = p->next)
