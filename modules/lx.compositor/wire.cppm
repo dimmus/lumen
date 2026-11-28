@@ -1214,9 +1214,8 @@ void set_wlr_toplevel_handle_lookup(wlr_toplevel_handle_lookup_fn fn) {
 }
 
 void* wlr_toplevel_handle_for(void* client, lx::toplevel_id toplevel) {
-    return g_wlr_toplevel_handle_lookup && toplevel
-               ? g_wlr_toplevel_handle_lookup(client, toplevel)
-               : nullptr;
+    return g_wlr_toplevel_handle_lookup && toplevel ? g_wlr_toplevel_handle_lookup(client, toplevel)
+                                                    : nullptr;
 }
 
 // ── ext-workspace-v1 (wire_workspace.cpp; design-session-and-wm W.4) ─────

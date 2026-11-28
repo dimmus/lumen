@@ -590,8 +590,8 @@ void wire_client_destroyed(void*, unsigned client_id, void* client) {
     dnd_client_destroyed(static_cast<wl_client*>(client));
     pointer_gestures_client_destroyed(static_cast<wl_client*>(client));
     // zlm_panel_v1 (ADR 014 phase 1): the client's zone-hold owner entry
-    // (hold_exclusive_zones) leaves with it — its surfaces were destroyed just before, and
-    // their holds armed already.
+    // (hold_exclusive_zones) leaves with it — its surfaces were destroyed just before,
+    // and their holds armed already.
     panel_client_gone(static_cast<wl_client*>(client));
 }
 
