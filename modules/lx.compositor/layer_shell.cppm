@@ -245,17 +245,31 @@ public:
     void close_surface(lx::surface_id surface);
     static constexpr unsigned k_max_outputs = 16;
 
-    /// The zone hold (ADR 011 S6): when a mapped surface of the process given here — the
-    /// shell — is destroyed while its output still exists (the shell crashed, or was stopped
-    /// to be restarted; a logout clears the PID first), the exclusive zone it reserved
-    /// stays in the usable area until `release_zone_hold`, or until a surface with an
-    /// exclusive zone maps on that output (the restarted shell's panel). Maximized windows
-    /// then do not grow into the panel's strip and shrink back a moment later. Whether the
-    /// shell destroyed its surfaces before disconnecting or the connection took them makes no
-    /// difference. The hold is by PID, not by `wl_client*`: the shell's panel surface comes
-    /// from its second Wayland connection (lx.wayland.client), whose client differs from the
-    /// privileged one that bound the shell protocol (P5-6). 0: no hold.
-    void set_zone_hold_pid(int pid) { hold_pid_ = pid; }
+    /// The zone hold (ADR 011 S6): when a mapped surface of an owner process is destroyed
+    /// while its output still exists (the shell crashed, or was stopped to be restarted; a
+    /// logout clears the owners first), the exclusive zone it reserved stays in the usable
+    /// area until `release_zone_hold`, or until a surface with an exclusive zone maps on
+    /// that output (the restarted shell's panel). Maximized windows then do not grow into
+    /// the panel's strip and shrink back a moment later. Whether the owner destroyed its
+    /// surfaces before disconnecting or the connection took them makes no difference. The
+    /// hold is by PID, not by `wl_client*`: the shell's panel surface comes from its second
+    /// Wayland connection (lx.wayland.client), whose client differs from the privileged one
+    /// that bound the shell protocol (P5-6). ADR 014 phase 1 widened the one owner to a
+    /// small set: the shell's PID enters at its bind (`set_zone_hold_pid`), a panel process
+    /// enters itself with zlm_panel_v1.hold_exclusive_zones (`add_zone_hold_owner`), and a
+    /// logout clears every owner (`set_zone_hold_pid(0)`).
+    void set_zone_hold_pid(int pid);
+    /// zlm_panel_v1.hold_exclusive_zones (ADR 014 phase 1): the client's PID joins the
+    /// owners the hold matches. An already-entered PID is entered once; a full set is
+    /// logged and refused (a client binding it in a loop is misbehaving, not shaping the
+    /// session). The entry leaves at the client's disconnect (`remove_zone_hold_owner`) and
+    /// at a logout.
+    void add_zone_hold_owner(int pid);
+    /// The PID left (a panel client went): nothing when it was not an owner. A hold its
+    /// surfaces armed keeps running — it ends on its own terms.
+    void remove_zone_hold_owner(int pid);
+    /// `pid` is the shell's (`hold_pid_`) or a panel owner's.
+    [[nodiscard]] bool zone_hold_owner(int pid) const;
     /// Called when a hold begins: the owner ends it after its bound (5 s) with
     /// `release_zone_hold`.
     void set_zone_hold_started(void (*started)(void* user), void* user) {
@@ -322,6 +336,12 @@ private:
         bool active = false;
     };
     int hold_pid_ = 0;
+    /// The owners that asked (zlm_panel_v1.hold_exclusive_zones), beside the shell's PID
+    /// above: a session has a shell and the panel process, so four is generous; entering
+    /// past that is refused (logged) rather than grown.
+    static constexpr unsigned k_max_zone_hold_owners = 4;
+    unsigned hold_owner_count_ = 0;
+    int hold_owners_[k_max_zone_hold_owners] = {};
     void (*hold_started_)(void*) = nullptr;
     void* hold_started_user_ = nullptr;
     held_zone held_[k_max_outputs]{};
@@ -910,11 +930,12 @@ void lx::compositor::layer_shell::destroy(lx::surface_id surface) {
         return;
     const bool participated = r->initial_commit_seen && !r->closed;
     const unsigned output = r->output;
-    // The shell's panel going away other than at a logout (a crash, a stop for a restart),
-    // and not because its output went: its zone is held (ADR 011 S6). By PID: the panel may
-    // come from a second connection of the privileged shell process.
-    if (r->mapped && !r->closed && hold_pid_ && ops_.client_pid &&
-        ops_.client_pid(r->client_native) == hold_pid_)
+    // A zone-hold owner's panel going away other than at a logout (a crash, a stop for a
+    // restart), and not because its output went: its zone is held (ADR 011 S6). By PID: the
+    // panel may come from a second connection of its process (P5-6), and a panel process
+    // entered itself with zlm_panel_v1.hold_exclusive_zones (ADR 014 phase 1).
+    if (r->mapped && !r->closed && ops_.client_pid &&
+        zone_hold_owner(ops_.client_pid(r->client_native)))
         hold_zone_of(*r);
     if (r->mapped)
         unmap(*r, "destroyed");
@@ -947,7 +968,7 @@ void lx::compositor::layer_shell::hold_zone_of(const layer_record& r) {
     const bool started = !zone_hold_active();
     h.active = true;
     log_layer.info("zone hold on output {}: top={} bottom={} left={} right={} "
-                   "(the shell went without a logout)",
+                   "(a zone-hold owner went without a logout)",
                    r.output, h.top, h.bottom, h.left, h.right);
     if (started && hold_started_)
         hold_started_(hold_started_user_);
@@ -961,6 +982,50 @@ void lx::compositor::layer_shell::release_zone_hold() {
         log_layer.info("zone hold released on output {}", o);
         arrange_all(o, lx::surface_id{});
     }
+}
+
+void lx::compositor::layer_shell::set_zone_hold_pid(int pid) {
+    if (pid != 0) {
+        hold_pid_ = pid;
+        return;
+    }
+    // The logout clears every owner together with the shell's PID
+    // (compositor_impl's logout path and its on_shell_bound during one).
+    hold_pid_ = 0;
+    hold_owner_count_ = 0;
+}
+
+void lx::compositor::layer_shell::add_zone_hold_owner(int pid) {
+    if (pid <= 0 || zone_hold_owner(pid))
+        return;
+    if (hold_owner_count_ == k_max_zone_hold_owners) {
+        if (log_layer.enabled(lx::trace::level::debug))
+            log_layer.debug("zone hold: every owner slot taken; hold_exclusive_zones of pid {} "
+                            "refused",
+                            pid);
+        return;
+    }
+    hold_owners_[hold_owner_count_++] = pid;
+}
+
+void lx::compositor::layer_shell::remove_zone_hold_owner(int pid) {
+    for (unsigned i = 0; i < hold_owner_count_; ++i)
+        if (hold_owners_[i] == pid) {
+            hold_owners_[i] = hold_owners_[--hold_owner_count_];
+            hold_owners_[hold_owner_count_] = 0;
+            return;
+        }
+}
+
+bool lx::compositor::layer_shell::zone_hold_owner(int pid) const {
+    if (pid <= 0)
+        return false;
+    if (pid == hold_pid_)
+        return true;
+    for (unsigned i = 0; i < hold_owner_count_; ++i)
+        if (hold_owners_[i] == pid)
+            return true;
+    return false;
 }
 
 bool lx::compositor::layer_shell::zone_hold_active() const {
