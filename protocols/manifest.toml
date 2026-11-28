@@ -312,6 +312,17 @@ path = "lumen/zlm_shell_v1.xml"
 module = "lx.wayland.protocols.lumen"
 privileged = true
 
+# zlm_panel_v1 (ADR 014 phase 1): the session state (capture, config) and the window facts
+# the public wlr foreign-toplevel list lacks — icons, attention/not-responding/sticky/modal
+# flags, workspace membership, creation order — for a panel process, its toplevel events
+# naming the client's own zwlr_foreign_toplevel_handle_v1 objects. Session-wide
+# (deny_sandboxed), unprivileged: no shell binary check.
+[[lumen.protocol]]
+name = "zlm_panel"
+path = "lumen/zlm_panel_v1.xml"
+module = "lx.wayland.protocols.lumen_panel"
+privileged = false
+
 # zwp_input_method_v2 + zwp_virtual_keyboard_v1 (wlroots protocol/): what fcitx5 and ibus
 # speak to wlroots-family compositors. wayland-protocols' experimental xx-input-method is
 # not generated: no shipping input method speaks it (protocols/README.md).
