@@ -12,8 +12,13 @@
 // owner's destroyed strip holds its zone, a non-owner's does not, a new exclusive-zone
 // surface ends the hold early), logout, that sandboxed clients are not advertised the
 // global, and the inert over-cap bind (no error enum: the object just never speaks).
+//
+// The configuration in use is the test's own file (LUMEN_CONFIG set here, never the user's):
+// absent at start (generation 1 is the defaults), written by the config_diagnostic case —
+// the compositor's watch reloads, and the diagnostic goes out on the wire with its key.
 #include <errno.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #include <fcntl.h>
 #include <poll.h>
@@ -132,6 +137,18 @@ struct client {
     unsigned config_generation = 0;
     bool config_done = false;
     bool config_applied = false;
+    unsigned config_errors = 0;
+    unsigned config_warnings = 0;
+    /// The config_diagnostic rows, as they arrived.
+    struct config_diag {
+        unsigned generation = 0;
+        unsigned severity = 0;
+        unsigned line = 0;
+        std::string file;
+        std::string key;
+        std::string text;
+    };
+    std::vector<config_diag> config_diags;
     unsigned dones = 0;
     unsigned ext_ws_dones = 0;
 
@@ -260,18 +277,23 @@ const zlm_panel_v1_listener panel_listener = {
         c->config_generation = generation;
         c->log.push_back({"config", ~0u, "size=" + std::to_string(size)});
     },
-    // config_diagnostic
-    [](void* d, zlm_panel_v1*, uint32_t, uint32_t, const char*, uint32_t, const char* key,
-       const char*) {
+    // config_diagnostic: the row, kept whole (the key argument is what the checks want).
+    [](void* d, zlm_panel_v1*, uint32_t generation, uint32_t severity, const char* file,
+       uint32_t line, const char* key, const char* text) {
         auto* c = static_cast<client*>(d);
+        c->config_diags.push_back(
+            {generation, severity, line, file ? file : "", key ? key : "", text ? text : ""});
         c->log.push_back({"config_diagnostic", ~0u, key ? key : ""});
     },
     // config_done
-    [](void* d, zlm_panel_v1*, uint32_t generation, uint32_t applied, uint32_t, uint32_t) {
+    [](void* d, zlm_panel_v1*, uint32_t generation, uint32_t applied, uint32_t errors,
+       uint32_t warnings) {
         auto* c = static_cast<client*>(d);
         c->config_done = true;
         c->config_generation = generation;
         c->config_applied = applied != 0;
+        c->config_errors = errors;
+        c->config_warnings = warnings;
         c->log.push_back({"config_done", ~0u, "applied=" + std::to_string(applied)});
     },
     // done
@@ -629,6 +651,14 @@ unsigned dones_since(const client& c, std::size_t m) {
 } // namespace
 
 int main() {
+    // The test's own configuration file, never the user's (bench_ui_client's host sets
+    // LUMEN_CONFIG the same way): absent at start, so generation 1 is the defaults and the
+    // bind batch is clean; the config_diagnostic case writes it and the compositor's watch
+    // reloads.
+    const std::string config_path =
+        "/tmp/lumen-test-zlm-panel-config-" + std::to_string(getpid()) + ".toml";
+    ::setenv("LUMEN_CONFIG", config_path.c_str(), 1);
+    ::unlink(config_path.c_str());
     lx::compositor::config cfg{};
     cfg.socket_name = k_socket;
     cfg.target_fps = 30.0;
@@ -935,7 +965,87 @@ int main() {
         }
     }
 
-    // ── 6. The flags: a modal dialog carries the modal bit; its unset goes out too. ──
+    // ── 6. config_diagnostic: a reload that read a problem names its key on the wire. ──
+    {
+        client c{};
+        if (!connect(c)) {
+            check("diagnostic: connect", false, "connect");
+        } else {
+            bind_panel(c);
+            settle(c);
+            // Generation 1: the file does not exist — the defaults, the report clean.
+            check("diagnostic: the clean start's report carries no diagnostics",
+                  c.config_diags.empty() && c.config_done && c.config_applied &&
+                      c.config_generation >= 1,
+                  "");
+            const std::size_t m0 = c.log.size();
+            // A problem the compositor reports as a warning: an unknown key in a known
+            // section, in the test's own file. The compositor's report goes to every bound
+            // panel once the generation is applied: config (the accepted bytes, a sealed
+            // memfd), then the diagnostic, then the done. The in-process test runs no
+            // runtime loop — the watch's debounce and the after-dispatch step never do —
+            // so the case drives the reload the way that step does, with the compositor's
+            // request_reload and run_posted_ui_tasks (the worker's theme result is drained
+            // on the next round; two rounds at most).
+            {
+                std::ofstream f{config_path};
+                f << "[windows]\nsnappity = true\n";
+            }
+            const auto has_key = [&](const char* key) {
+                return std::any_of(
+                    c.config_diags.begin(), c.config_diags.end(),
+                    [&](const client::config_diag& d) { return d.key == key && d.generation > 1; });
+            };
+            bool diag = false;
+            for (unsigned i = 0; i < 30 && !diag; ++i) {
+                {
+                    std::lock_guard<std::mutex> hold(*g_lock);
+                    comp.request_reload();
+                    comp.run_posted_ui_tasks();
+                }
+                settle(c);
+                diag = has_key("windows.snappity");
+            }
+            const unsigned diag_gen =
+                diag && !c.config_diags.empty() ? c.config_diags.back().generation : 0;
+            const client::config_diag* d = diag ? &c.config_diags.back() : nullptr;
+            check("diagnostic: the reload's diagnostic names its key, a warning at its line",
+                  d && d->severity == 1 && d->key == "windows.snappity" && d->line == 2 &&
+                      d->file == config_path && c.config_generation >= 2,
+                  d ? "gen " + std::to_string(d->generation) + " sev " +
+                          std::to_string(d->severity) + " line " + std::to_string(d->line)
+                    : "no diagnostic");
+            check("diagnostic: the done closes the generation, applied, the warning counted",
+                  c.config_done && c.config_applied && c.config_generation == diag_gen &&
+                      c.config_errors == 0 && c.config_warnings >= 1,
+                  "gen " + std::to_string(c.config_generation) + " applied " +
+                      std::to_string(c.config_applied ? 1u : 0u) + " errors " +
+                      std::to_string(c.config_errors) + " warnings " +
+                      std::to_string(c.config_warnings));
+            // The generation's accepted bytes went out between the diagnostic and the done:
+            // a sealed, readable memfd of the layers, the file's content included.
+            bool bytes_ok = false;
+            if (c.config_fd >= 0 && c.config_size > 0) {
+                const int seals = fcntl(c.config_fd, F_GET_SEALS);
+                const bool sealed = seals >= 0 && (seals & F_SEAL_WRITE) && (seals & F_SEAL_SHRINK);
+                const auto* p = static_cast<const char*>(
+                    mmap(nullptr, c.config_size, PROT_READ, MAP_PRIVATE, c.config_fd, 0));
+                bytes_ok = sealed && p != MAP_FAILED;
+                if (p != MAP_FAILED)
+                    munmap(const_cast<char*>(p), c.config_size);
+            }
+            check("diagnostic: the reload's accepted bytes went out, a sealed readable memfd",
+                  bytes_ok,
+                  std::string("fd=") + std::to_string(c.config_fd) +
+                      " size=" + std::to_string(c.config_size));
+            close(c.config_fd);
+            ::unlink(config_path.c_str());
+            check("diagnostic: connection is protocol-clean", protocol_ok(c), "");
+            disconnect(c);
+        }
+    }
+
+    // ── 7. The flags: a modal dialog carries the modal bit; its unset goes out too. ──
     {
         client c{};
         if (!connect(c)) {
@@ -974,7 +1084,7 @@ int main() {
         }
     }
 
-    // ── 7. The icon: zlm v6's group, the memfds sealed and readable. ──
+    // ── 8. The icon: zlm v6's group, the memfds sealed and readable. ──
     {
         client c{};
         if (!connect(c)) {
@@ -1030,7 +1140,7 @@ int main() {
         }
     }
 
-    // ── 8. hold_exclusive_zones (ADR 014 §5.4) ──
+    // ── 9. hold_exclusive_zones (ADR 014 §5.4) ──
     {
         client owner{};
         client app{};
@@ -1112,7 +1222,7 @@ int main() {
         }
     }
 
-    // ── 9. The inert over-cap bind (no error enum): the object just never speaks. ──
+    // ── 10. The inert over-cap bind (no error enum): the object just never speaks. ──
     {
         client c{};
         if (!connect(c)) {
@@ -1135,7 +1245,7 @@ int main() {
         }
     }
 
-    // ── 10. logout (last: it asks every window to close) ──
+    // ── 11. logout (last: it asks every window to close) ──
     {
         client c{};
         if (!connect(c)) {
