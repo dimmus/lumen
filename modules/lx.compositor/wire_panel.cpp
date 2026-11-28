@@ -211,7 +211,10 @@ void panel_destroy_resource(wl_resource* r) {
         r.flags_told = true;
         sent = true;
     }
-    if (!r.icon_told || r.icon != rec.icon) {
+    if (!r.icon_told ? rec.icon != 0 : (rec.icon != 0 || r.icon != 0)) {
+        // zlm v6's rule: sent when the window has an icon, and whenever it changes — a
+        // window that never had one is not sent an empty group, but a change back to the
+        // default (id 0) is ("an empty name and no buffers means the default icon").
         const icon_entry* e = g_ctx->icons && rec.icon ? g_ctx->icons->get(rec.icon) : nullptr;
         zlm_panel_v1_send_icon(p.resource, handle, e ? e->name : "");
         if (e) {
@@ -484,8 +487,9 @@ void bind_zlm_panel(wayland::client_connection& client, unsigned id, int version
             if (r)
                 dumped = follow_record(*p, *r, *rec, false) || dumped;
         }
-    if (dumped)
-        zlm_panel_v1_send_done(native);
+    // The dump's batch closes even with no windows: a client that waits for done knows the
+    // initial state is whole.
+    zlm_panel_v1_send_done(native);
     if (log_panel.enabled(lx::trace::level::debug))
         log_panel.debug("panel bind client={} version={} windows={}", client.id(), version, index);
 }
