@@ -31,7 +31,7 @@ cmake --build build/asan --target test_protocol_conformance
 ctest --test-dir build/asan -R '^test_protocol_conformance$' --output-on-failure --no-tests=error --timeout 180 --output-junit "$ART/protocol.xml"
 ```
 
-CTest applies sanitizer environments; launching binaries directly can omit suppressions and `LUMEN_CONFIG=0`. Inspect `ctest --show-only=json-v1` and CMake properties before reproducing directly. Check `Testing/Temporary/LastTest.log`, JUnit and test output for runtime soft-skips, missing validation variants, unsupported GPU paths and insufficient samples. Enumerating registered tests is not proof every backend ran.
+CTest applies sanitizer environments; launching binaries directly can omit suppressions and `LUMEN_CONFIG=0`. Inspect `ctest --show-only=json-v1` and CMake properties before reproducing directly. Check the run's captured `ctest-*.log` from the evidence dir (`Testing/Temporary/LastTest.log` is never-readable — every ctest invocation rewrites it in place; see the SKILL.md evidence contract), JUnit and test output for runtime soft-skips, missing validation variants, unsupported GPU paths and insufficient samples. Enumerating registered tests is not proof every backend ran.
 
 ## Target by boundary
 
