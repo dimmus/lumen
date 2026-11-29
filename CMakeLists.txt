@@ -742,6 +742,15 @@ if(LUMEN_BUILD_TESTS)
     target_include_directories(test_config PRIVATE tests)
     add_test(NAME test_config COMMAND test_config)
 
+    # ADR-014 4.2: the [panel] item switches — schema round-trip (descriptor rows, defaults,
+    # false parses, live reload) and the documented file's section.
+    add_executable(test_panel_config tests/test_panel_config.cpp)
+    target_link_libraries(test_panel_config PRIVATE lx.config)
+    lumen_apply_module_properties(test_panel_config)
+    target_compile_definitions(test_panel_config PRIVATE LUMEN_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+    target_include_directories(test_panel_config PRIVATE tests)
+    add_test(NAME test_panel_config COMMAND test_panel_config)
+
     # ADR-013 Phase C: the user layer's splice editor (lx.config:edit).
     add_executable(test_config_edit tests/test_config_edit.cpp)
     target_link_libraries(test_config_edit PRIVATE lx.config)

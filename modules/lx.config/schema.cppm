@@ -175,10 +175,19 @@ struct background_settings {
     char spec[512] = "lumen";
 };
 
-/// lumen-shell's panel (ext-background-effect-v1): translucent over a blur of what is behind
-/// it, where the compositor offers blur. Off: opaque, as always.
+/// The panel's strip (ext-background-effect-v1 for the blur; ADR-014 4.2 for the items):
+/// translucent over a blur of what is behind it, where the compositor offers blur. Off:
+/// opaque, as always. An item switch of false removes the item from every strip at the
+/// next frame; the privacy indicator (screen capture) is not an item the user switches.
 struct panel_settings {
     bool blur = false;
+    bool apps = true;
+    bool workspaces = true;
+    bool tasks = true;
+    bool clock = true;
+    bool tray = true;
+    bool bell = true;
+    bool logout = true;
 };
 
 enum class clock_format : unsigned char { h24, h12 };
@@ -468,8 +477,20 @@ const key_desc k_keys[] = {
     // [background]
     {"background", "spec", value_kind::string, k_s, k_live, 0, 0, nullptr, 0, 512,
      LX_FIELD(background.spec)},
-    // [panel]
+    // [panel] — the items of the strip (ADR-014 4.2): booleans, default on, live; false
+    // removes the item at the next frame. The capture indicator is deliberately not here.
     {"panel", "blur", value_kind::boolean, k_s, k_live, 0, 0, nullptr, 0, 0, LX_FIELD(panel.blur)},
+    {"panel", "apps", value_kind::boolean, k_s, k_live, 0, 0, nullptr, 0, 0, LX_FIELD(panel.apps)},
+    {"panel", "workspaces", value_kind::boolean, k_s, k_live, 0, 0, nullptr, 0, 0,
+     LX_FIELD(panel.workspaces)},
+    {"panel", "tasks", value_kind::boolean, k_s, k_live, 0, 0, nullptr, 0, 0,
+     LX_FIELD(panel.tasks)},
+    {"panel", "clock", value_kind::boolean, k_s, k_live, 0, 0, nullptr, 0, 0,
+     LX_FIELD(panel.clock)},
+    {"panel", "tray", value_kind::boolean, k_s, k_live, 0, 0, nullptr, 0, 0, LX_FIELD(panel.tray)},
+    {"panel", "bell", value_kind::boolean, k_s, k_live, 0, 0, nullptr, 0, 0, LX_FIELD(panel.bell)},
+    {"panel", "logout", value_kind::boolean, k_s, k_live, 0, 0, nullptr, 0, 0,
+     LX_FIELD(panel.logout)},
     // [notifications]
     {"notifications", "position", value_kind::enumeration, k_s, k_live, 0, 0, k_positions,
      count_of(k_positions), 0, LX_FIELD(notifications.position)},
