@@ -35,6 +35,11 @@ struct harness {
         // Tall enough for the Appearance pane's full content: since the [panel] item
         // switches (ADR-014 4.2) the pane scrolls in a 680 px window (it grew past 1100
         // px), and the tests' find + centre clicks reach only what the window shows.
+        // Residual coverage gap: at this height nothing clips, so the page's scroll
+        // interaction — the scroll_area the real app lays out at 680 px
+        // (executables/lumen-settings/settings_ui.cppm) — stays unexercised by these
+        // tests; before the item switches the content fit in 680 px, so it was never
+        // exercised either.
         root.set_bounds({0, 0, 960, 2000});
         LUMEN_CHECK(root.tick(*list));
     }
