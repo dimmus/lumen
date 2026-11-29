@@ -731,7 +731,10 @@ forget_client() { # pid: stopped, drop it from the cleanup list
 # session's own VT asks the compositor to switch where it already sits — logind grants
 # nothing, no pause follows — so a fixed target passed from one console and failed from
 # another (the 2026-11-28 wftm evidence).
-lowest_other_vt() { # CURRENT_TTY (tty3) — prints the lowest other VT's number
+lowest_other_vt() { # CURRENT_TTY (tty3) — prints the lowest other VT's number. Input
+                    # contract, unvalidated: strictly ttyN (both callers pass
+                    # cat /sys/class/tty/tty0/active || echo tty1); anything else is
+                    # undefined — numeric junk fails the arithmetic below loudly
   local cur=${1#tty} i
   for (( i = 1; i <= 12; ++i )); do
     (( i != cur )) && { echo "$i"; return 0; }
