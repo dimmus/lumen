@@ -382,6 +382,12 @@ check "brokered, and released on exit: the broker's proof line in the run log, t
       "1 held=absent queued=0" "$(brokered_run)"
 check "the preflight is off in the fixture: the run log reads nothing about the host" "" \
       "$(grep -E 'loadavg:|compositor, no smoke|preflight' "$TMP/prun.log")"
+# Seat provenance (the run's own artifacts, not just the invocation's capture): the
+# broker prints its acquired line inside the broker process, before the re-exec'd body
+# runs, so ui-bench.sh echoes it itself — the body's spacing (owner=, ticket=), which no
+# broker line matches.
+contains "the body echoes the seat provenance into the captured output itself" \
+  "$(cat "$TMP/prun.log")" "seat-lock: acquired owner=ui-bench.sh ticket=ticket-"
 
 prun --update-baseline
 check "--update-baseline is refused from a traced run" 2 $?
@@ -463,6 +469,40 @@ check "XDG_RUNTIME_DIR unset: refused (exit 2), probed on the wrapper's twin —
 contains "and says so" "$(cat "$TMP/guard.log")" "is not the fixture's private runtime dir"
 check "a refused call reaches no broker: nothing locked, nothing logged" "" \
       "$(ls -A "$TMP/xdg-foreign" 2>/dev/null)$(cat "$BROKER_ARGV")$(cat "$REACHED")"
+
+echo "drag-smoke.sh — the ticket provenance reaches the run's own run.log, through the tee:"
+# The tee'd smokes (drag-smoke.sh, app-smoke.sh) echo the seat provenance only past
+# `exec > >(tee "$RUN_LOG")` — before it, the line lands on the terminal only and the
+# run's artifact carries no ticket (the broker-line-strike family). A run that cannot
+# even start exercises exactly that ordering: staged like the perfetto fixture (the
+# wrapper in front of the tree's real broker with --no-preflight, the private runtime
+# dir), with LUMEN_BUILD_DIR at the fixture's build — no lumen-compositor there, so the
+# body exits 2 right after the redirect.
+verbatim="drag-smoke.sh build-fresh.sh inject-devices.sh inject-input.py"
+for f in $verbatim; do
+  cp "$ROOT/scripts/$f" "$P/scripts/$f"
+done
+refs="$(grep -v '^[[:space:]]*#' "$P/scripts/drag-smoke.sh" \
+        | grep -oE '\$\{?ROOT\}?/scripts/[A-Za-z0-9._-]+' | sed 's|.*/||' | sort -u)"
+missing=""
+for name in $refs; do
+  [[ -e "$P/scripts/$name" ]] || missing+=" $name"
+done
+check "staged: every \$ROOT/scripts/ reference of the copied drag-smoke.sh ($(echo $refs))" "" "$missing"
+altered=""
+for f in $verbatim; do
+  cmp -s "$ROOT/scripts/$f" "$P/scripts/$f" || altered+=" $f"
+done
+check "staged verbatim: the tree's scripts byte for byte (seat-lock.sh alone is the wrapper)" "" "$altered"
+DRAG_LOGS="$TMP/drag-logs"
+env -u LUMEN_SEAT_LOCKED -u LUMEN_SEAT_TICKET -u LUMEN_SEAT_CLASS \
+  XDG_RUNTIME_DIR="$SEAT" LUMEN_BUILD_DIR="$P/build" \
+  bash "$P/scripts/drag-smoke.sh" --logs "$DRAG_LOGS" >"$TMP/drag.log" 2>&1; rc=$?
+check "a drag-smoke run without binaries cannot run (exit 2)" 2 "$rc"
+contains "and says so" "$(cat "$TMP/drag.log")" "is missing"
+check "run.log — the tee'd artifact — carries exactly one acquired line, the body's own echo; the broker's line predates the redirect and never gets there" \
+      1 "$(grep -c "seat-lock: acquired owner=drag-smoke.sh ticket=ticket-" "$DRAG_LOGS/run.log")"
+check "and the broker released the seat" "held=absent queued=0" "$(seat_state)"
 
 echo "inject-input.py — the key table and the pixel mapping:"
 python3 -I - "$ROOT/scripts/inject-input.py" <<'PY'

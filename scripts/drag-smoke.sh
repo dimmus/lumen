@@ -107,6 +107,11 @@ for f in "$COMP_LOG" "$SQ1_LOG" "$SQ2_LOG" "$INJ_LOG" "$SCEN_LOG" "$WATCH_LOG"; 
 # Everything printed also goes to run.log: the compositor owns the console while this
 # runs, so whatever scrolls by is otherwise lost.
 exec > >(tee "$RUN_LOG") 2>&1
+# The broker's own acquired line is printed inside the broker process, before this
+# re-exec'd body starts — it reaches the invoker's terminal and never the run's
+# artifacts. The run carries its own seat provenance:
+[[ -n ${LUMEN_SEAT_TICKET:-} ]] &&
+  echo "seat-lock: acquired owner=$(basename "$0") ticket=$LUMEN_SEAT_TICKET"
 TEE_PID=$!
 close_log() {
   if [[ -n "${TEE_PID:-}" ]]; then

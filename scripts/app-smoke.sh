@@ -521,6 +521,11 @@ rm -f "$LOG_DIR"/foot*.log "$LOG_DIR"/gtk*.log "$LOG_DIR"/square*.log "$LOG_DIR"
   "$LOG_DIR"/J*.token "$LOG_DIR"/J*.go "$LOG_DIR"/lumen-screenshot-*.ppm
 
 exec > >(tee "$RUN_LOG") 2>&1
+# The broker's own acquired line predates this redirect (it is printed inside the broker
+# process, before this re-exec'd body starts), so the run's artifact carries the seat
+# provenance itself:
+[[ -n ${LUMEN_SEAT_TICKET:-} ]] &&
+  echo "seat-lock: acquired owner=$(basename "$0") ticket=$LUMEN_SEAT_TICKET"
 TEE_PID=$!
 close_log() {
   if [[ -n "${TEE_PID:-}" ]]; then
