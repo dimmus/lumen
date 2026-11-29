@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (62 records, generated 2026-11-28)
+# Memory index by module (63 records, generated 2026-11-29)
 
 ## (general)
 
@@ -22,6 +22,7 @@
 
 ## docs
 
+- **gate classifier panel paths** (2026-11-29) — Gate hole: classify-change.py SEAT_SURFACE + ADR-014 panel paths (b1305f1 READY 2026-11-29, unmerged); panel-only diff now derives smokes; noise 2/2/0 + 2 preexisting; policy/xwayland hole in TODO  [topics: gate, classifier, seat-surface, review-noise]
 - **zlm panel adr014 phase1** (2026-11-28) — ADR-014 phase 1: zlm_panel_v1 + zone-hold owner set, d074ef0..f8cc5cd READY 2026-11-28; ctest 153→154, smokes PASS, bench in spread; noise 4/4/0; not merged at record time  [topics: protocol, observer, zone-hold, panel, session-state, review-noise]
 - **invariant gap tests** (2026-11-24) — 4 invariants-GAP tests (f936cda..976b3a1): GPU-pool row closed on hasvk; 3 rows narrowed; 2 overflow departures found; ctest 142→146; start() takes the seat, 3rd start()/process fails  [topics: invariants, overflow, memory-pressure, present-mode]
 
@@ -175,6 +176,7 @@
 
 ## scripts
 
+- **gate classifier panel paths** (2026-11-29) — Gate hole: classify-change.py SEAT_SURFACE + ADR-014 panel paths (b1305f1 READY 2026-11-29, unmerged); panel-only diff now derives smokes; noise 2/2/0 + 2 preexisting; policy/xwayland hole in TODO  [topics: gate, classifier, seat-surface, review-noise]
 - **wlr foreign toplevel management closeout** (2026-11-25) — wlr-foreign-toplevel close-out: full semantics + artifact paths (evidence/2026-11-25-wlr-foreign-toplevel/), heaptrack-wrapper fuckup, 2026-11-26 suite drift  [topics: protocol, observer, taskbar, waybar]
 - **wlr foreign toplevel management** (2026-11-25) — zwlr_foreign_toplevel_management_v1 v3 from lx.compositor, 28db6b6..cde2e50 READY 2026-11-25; ctest 148→149 (77 cases), smokes PASS, idle A/B flat; landing owes fetch-protocols.sh on main  [topics: protocol, observer, taskbar, waybar]
 - **super tap mid chord repro** (2026-11-24) — Super tap mid-chord NOT_REPRODUCED (notebook 2026-11-24): 45 chords, 0 fires, control 6/6 at 161-182 us; 2026-11-17 sighting = lone-meta tap + saved chord binding; no product change; noise 2/2/0/0.  [topics: keybindings, tap, injection, seat, repro]

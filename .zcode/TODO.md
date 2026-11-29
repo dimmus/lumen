@@ -179,6 +179,25 @@ current when an item closes.
   clang-format temp file is removed only in the failure branch (:96) — 7
   /tmp/diff-hygiene-fmt.* files left from clean runs. One-line fix each; fold into the
   next scripts/ touch.
+- [ ] **classify-change.py: the SEAT_SURFACE tuple-startswith hole stays open for
+  modules/lx.shell.policy/ and modules/lx.compositor.xwayland/** (found 2026-11-29 with
+  gate-classifier-panel-paths; pre-existing; low): b1305f1 added the three ADR-014 panel
+  paths to SEAT_SURFACE (scripts/classify-change.py:53-62) because
+  `"modules/lx.shell.panel/x.cppm".startswith("modules/lx.shell/")` is False (dot vs
+  slash at the split point) — but the same prefix hole remains for
+  `modules/lx.shell.policy/` and `modules/lx.compositor.xwayland/` (both probes → False
+  this session; neither path in SEAT_SURFACE at HEAD b1305f1 or base 882b3dd), so a diff
+  touching only one of them classifies `logic` and the gate derives no smoke
+  requirement. Fix shape: list both paths explicitly in SEAT_SURFACE, or switch
+  SEAT_SURFACE matching to path-segment matching instead of raw prefixes.
+- [ ] **classify-change.py takes no positional argument — the documented invocation
+  `python3 scripts/classify-change.py .` errors** (found 2026-11-29 with
+  gate-classifier-panel-paths; pre-existing; low): main() declares only
+  --base/--head/--host/--repo/--max-files (scripts/classify-change.py:156-164), so the
+  acceptance command as written exits 2 with "unrecognized arguments: ." (reproduced
+  this session); the working equivalent is `python3 scripts/classify-change.py --repo .`
+  (repo defaults to cwd). Fix shape: accept an optional positional repo, or fix every
+  documented invocation (task cards, skills) to the --repo form.
 - [ ] **settings_ui: after one successful write, an edit that cannot be written raises no
   banner** (found 2026-11-24 with settings-no-writable-banner; pre-existing; medium):
   `session::repaint()` escalates only from `untouched`
