@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (65 records, generated 2026-11-29)
+# Memory index by module (66 records, generated 2026-11-30)
 
 ## (general)
 
@@ -192,6 +192,7 @@
 
 ## scripts
 
+- **smoke provenance vt agnostic** (2026-11-30) — drag/app/ui-bench re-echo `seat-lock: acquired ... ticket=` into run artifacts; V1/W1 chords pick lowest_other_vt not F2; smoke_harness pins both; 703fe90..a850172 READY; noise 2/2/0+1  [topics: smoke, seat-broker, provenance, vt-switch, review-noise]
 - **adr014 phase2a shell shared** (2026-11-29) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4  [topics: adr014, module-extraction, pure-move, app-smoke, broker, review-noise]
 - **gate classifier panel paths** (2026-11-29) — Gate hole: classify-change.py SEAT_SURFACE + ADR-014 panel paths (b1305f1 READY 2026-11-29, unmerged); panel-only diff now derives smokes; noise 2/2/0 + 2 preexisting; policy/xwayland hole in TODO  [topics: gate, classifier, seat-surface, review-noise]
 - **wlr foreign toplevel management closeout** (2026-11-25) — wlr-foreign-toplevel close-out: full semantics + artifact paths (evidence/2026-11-25-wlr-foreign-toplevel/), heaptrack-wrapper fuckup, 2026-11-26 suite drift  [topics: protocol, observer, taskbar, waybar]
@@ -208,6 +209,7 @@
 
 ## tests
 
+- **smoke provenance vt agnostic** (2026-11-30) — drag/app/ui-bench re-echo `seat-lock: acquired ... ticket=` into run artifacts; V1/W1 chords pick lowest_other_vt not F2; smoke_harness pins both; 703fe90..a850172 READY; noise 2/2/0+1  [topics: smoke, seat-broker, provenance, vt-switch, review-noise]
 - **panel config keys** (2026-11-29) — ADR-014 4.2: seven [panel] booleans (default true, live) in lx.config+deploy, 7c0b7af..fcc6632 READY 2026-11-29; ctest 154→155, test_panel_config 35/0; noise 4/4/0+1; landing owed  [topics: adr014, config, panel, settings, review-noise]
 - **zlm panel adr014 phase1** (2026-11-28) — ADR-014 phase 1: zlm_panel_v1 + zone-hold owner set, d074ef0..f8cc5cd READY 2026-11-28; ctest 153→154, smokes PASS, bench in spread; noise 4/4/0; not merged at record time  [topics: protocol, observer, zone-hold, panel, session-state, review-noise]
 - **scene container warn and drop** (2026-11-25) — The warn warn_and_drop promises, landed 2026-11-25 (e8b2500): warn-once per episode, remove() re-arms; pinned + red-proven; 143/143 twice; A/B 6x vulkan clean; 2nd sub-us A/B mover.  [topics: overflow-caps, logging, bench-ab]

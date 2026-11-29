@@ -214,6 +214,11 @@ current when an item closes.
   first (§1.2 no-degradation), then fix the smoke's copy setup (itself a scripts/
   change that re-derives required evidence and re-gates), tee the broker stderr into
   run.log, and rerun ticketed smokes on baseline + moved tree before READY.
+  (2026-11-30: the capture-gap half of (a) is delivered — drag-smoke/app-smoke/
+  ui-bench now echo `seat-lock: acquired … ticket=` into their own artifacts after
+  their redirects, broker untouched [t1-smoke-provenance-vt-agnostic, 703fe90 — the
+  re-echo supersedes this row's tee-the-broker-stderr shape; input-smoke/vkmark still
+  open, row at :321]; the ticketed reruns on baseline + moved tree stay owed.)
 - [ ] **settings_ui: after one successful write, an edit that cannot be written raises no
   banner** (found 2026-11-24 with settings-no-writable-banner; pre-existing; medium):
   `session::repaint()` escalates only from `untouched`
@@ -313,6 +318,19 @@ current when an item closes.
   --perfetto traced pass and the seat-broker leg the harness now runs. One-line
   comment repair — fold into the next CMakeLists.txt edit rather than a dedicated
   diff.
+- [ ] **input-smoke.sh and vkmark-bench.sh still leak the broker ticket past their own
+  artifacts** (found 2026-11-30 with t1-smoke-provenance-vt-agnostic; pre-existing;
+  medium): both re-exec through seat-lock.sh (input-smoke.sh:24-26 `with smoke …`,
+  vkmark-bench.sh:75-77 `with bench …`) and tee their run.log (input-smoke.sh:47,
+  vkmark-bench.sh:118) but never echo the acquired line after the redirect — the
+  broker's own line (seat-lock.sh:218) predates it, so a brokered run of either leaves
+  the ticket on the invoker's terminal only and run.log carries no `seat-lock:
+  acquired` line, the proof .zcode/skills/lumen-seat/SKILL.md:32-34 says a gate judges
+  brokered evidence by (the residual of the 7-strike capture-gap family:
+  drag-smoke/app-smoke/ui-bench got the guarded echo + fixture pin 2026-11-30,
+  commits 703fe90/22c5719/a850172). Fix: the same guarded 3-line echo after each
+  redirect plus a smoke_harness fixture row each (the drag fixture in
+  tests/smoke_harness.sh:255-287, :495-506 is the template).
 - [ ] **test_protocol_conformance session-lock rows flake under load** (seen
   2026-11-19 and again 2026-11-23 during heavy parallel session activity — both times
   failing the "session lock" sub-rows, both times PASSING on a quiet standalone rerun;
