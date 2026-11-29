@@ -231,6 +231,10 @@ const wtRootRun = await world.run(
   { output: { tail: 512 } },
 );
 const WT_ROOT = wtRootRun.stdout.trim().split("\n").pop() ?? "../lumen-wt";
+// Date for the evidence directory names (evidence/<date>-<name>/, the lumen-testing
+// evidence contract); derived from the host, not from the script's local clock.
+const todayRun = await world.run("bash", ["-c", "date +%F"], { output: { tail: 64 } });
+const TODAY = todayRun.stdout.trim().split("\n").pop() ?? "";
 
 /** Test names ctest reported under "The following tests FAILED:" (empty when it never got there). */
 function failedTests(out: string): string[] {
@@ -254,10 +258,26 @@ function ctestTotal(out: string): number {
 function smokeFailRows(out: string): string[] {
   const names: string[] = [];
   for (const line of out.split("\n")) {
-    const m = /^FAIL\s+(\S+)/.exec(line);
+    const m = line.match(/^FAIL\s+(\S+)/);
     if (m !== null && m[1] !== undefined) names.push(m[1]);
   }
   return names;
+}
+
+function suiteArgs(buildDir: string): string[] {
+  return ["--test-dir", buildDir, "--output-on-failure", "-LE", "bench"];
+}
+
+function withCapture(argv: string[], logPath: string): string[] {
+  return [...argv, "-O", logPath];
+}
+
+function evDirOf(wt: string, name: string): string {
+  return `${wt}/evidence/${TODAY}-${name}`;
+}
+
+async function ensureEvDir(dir: string): Promise<void> {
+  await world.run("mkdir", ["-p", dir], { output: { tail: 256 } });
 }
 
 if (task === "") {
@@ -509,6 +529,10 @@ for (const card of tasks) {
     ["-c", `test -d '${wt}/protocols/upstream' || cp -r protocols/upstream '${wt}/protocols/'`],
     { output: { tail: 1024 } },
   );
+  // Evidence self-capture dir for every ctest capture of this task (the lumen-testing
+  // evidence contract; LastTest.log is clobbered by each ctest run and is never cited).
+  const evDir = evDirOf(wt, card.id);
+  await ensureEvDir(evDir);
   if (!resumeMode) {
   const configure = await world.run(
     "cmake",
@@ -519,19 +543,19 @@ for (const card of tasks) {
     ? await world.run("cmake", ["--build", `${wt}/build/test`, "-j2"], { timeoutMs: 1_800_000, output: { tail: 32_768 } })
     : undefined;
   const baselineTests = baselineBuild !== undefined && baselineBuild.exitCode === 0
-    ? await world.run("ctest", ["--test-dir", `${wt}/build/test`, "--output-on-failure", "-LE", "bench"], { timeoutMs: 1_200_000, output: { tail: 32_768 } })
+    ? await world.run("ctest", withCapture(suiteArgs(`${wt}/build/test`), `${evDir}/ctest-baseline.log`), { timeoutMs: 1_200_000, output: { tail: 32_768 } })
     : undefined;
   if (baselineTests !== undefined && baselineTests.exitCode !== 0) {
     // One rerun discounts flakes; a persistent failure set is either tolerated (known_red)
     // or escalated to the owner — never silently accepted, never silently skipped past.
-    const rerun = await world.run("ctest", ["--test-dir", `${wt}/build/test`, "--output-on-failure", "-LE", "bench"], { timeoutMs: 1_200_000, output: { tail: 32_768 } });
+    const rerun = await world.run("ctest", withCapture(suiteArgs(`${wt}/build/test`), `${evDir}/ctest-baseline-rerun.log`), { timeoutMs: 1_200_000, output: { tail: 32_768 } });
     const names = rerun.exitCode === 0 ? [] : failedTests(rerun.stderr + rerun.stdout);
     const fresh = names.filter((n) => !knownRed.includes(n));
     if (fresh.length === 0) {
       allFindings.push({
         where: `task ${card.id}`,
         what: `baseline red only in the tolerated known-red set (${names.join(", ")}) — gates now require no NEW failures beyond it`,
-        evidence: `baseline rerun at ${wt}/build/test: ${names.join(", ")}`,
+        evidence: `${evDir}/ctest-baseline-rerun.log: ${names.join(", ")}`,
         status: "verified",
         severity: "medium",
       });
@@ -541,7 +565,8 @@ for (const card of tasks) {
       const proceed = await hole<boolean>(
         "Decide whether to proceed on a red baseline",
         `The unchanged baseline at ${wt} fails ${names.length} test(s): ${names.join(", ")}. None are in the ` +
-          `tolerated set (${knownRed.length > 0 ? knownRed.join(", ") : "empty"}). Tail:\n` +
+          `tolerated set (${knownRed.length > 0 ? knownRed.join(", ") : "empty"}). ` +
+          `Full capture: ${evDir}/ctest-baseline-rerun.log (Testing/Temporary/LastTest.log is clobbered by each ctest run and is never-readable evidence). Tail:\n` +
           `${(rerun.stderr + rerun.stdout).slice(-1500)}\n` +
           `Return true to tolerate these failures for the rest of this run (they join the known-red set, and ` +
           `gates require no NEW failures beyond it); false to skip this task with a red-baseline block.`,
@@ -550,7 +575,7 @@ for (const card of tasks) {
         allFindings.push({
           where: `task ${card.id}`,
           what: `owner tolerated a red baseline (${names.join(", ")}) — gates now require no NEW failures beyond this set`,
-          evidence: `baseline rerun at ${wt}/build/test`,
+          evidence: `${evDir}/ctest-baseline-rerun.log`,
           status: "verified",
           severity: "medium",
         });
@@ -559,7 +584,7 @@ for (const card of tasks) {
         allFindings.push({
           where: `task ${card.id}`,
           what: `red baseline (${names.join(", ")}) — per the no-degradation rule there is no clean baseline to gate against; task skipped`,
-          evidence: `baseline rerun at ${wt}/build/test: ${names.join(", ")}`,
+          evidence: `${evDir}/ctest-baseline-rerun.log: ${names.join(", ")}`,
           status: "verified",
           severity: "high",
         });
@@ -582,11 +607,14 @@ for (const card of tasks) {
     report({ id: card.id, title: card.title, branch, state: "blocked", verdict: "red baseline" }, "tasks");
     continue;
   }
-  verified.push(`task ${card.id}: tests-enabled baseline green in worktree (configure+build+ctest at ${wt}/build/test)`);
-  const baseCountRun = await world.run("ctest", ["--test-dir", `${wt}/build/test`, "-N"], { output: { tail: 2048 } });
+  const baseCountRun = await world.run("ctest", ["--test-dir", `${wt}/build/test`, "-N", "-O", `${evDir}/ctest-count-baseline.log`], { output: { tail: 2048 } });
   const baseCount = ctestTotal(baseCountRun.stdout + baseCountRun.stderr);
   baselineCountOf.set(card.id, baseCount);
   if (baseCount >= 0) log(`Task ${card.id}: baseline registers ${baseCount} tests (ctest -N)`);
+  verified.push(
+    `task ${card.id}: tests-enabled baseline green in worktree (configure+build+ctest at ${wt}/build/test; ` +
+      `captures: ${evDir}/ctest-baseline.log, ${evDir}/ctest-count-baseline.log)`,
+  );
   log(`Task ${card.id}: baseline green`);
   }
 
@@ -655,6 +683,7 @@ for (const card of tasks) {
   let gateGreen = false;
   let gateRounds = 0;
   let designEscalations = 0;
+  const suiteCapture: string[] = [];
   for (let round = 1; round <= 3 && !gateGreen; round++) {
     gateRounds = round;
     const build = await world.run("cmake", ["--build", `${wt}/build/test`, "-j2"], { timeoutMs: 1_800_000, output: { tail: 32_768 } });
@@ -667,13 +696,16 @@ for (const card of tasks) {
       if (fixRep.designLevel === true) designEscalations++;
       continue;
     }
-    const tests = await world.run("ctest", ["--test-dir", `${wt}/build/test`, "--output-on-failure", "-LE", "bench"], { timeoutMs: 1_200_000, output: { tail: 32_768 } });
+    const testsLog = `${evDir}/ctest-round${round}.log`;
+    suiteCapture.push(testsLog);
+    const tests = await world.run("ctest", withCapture(suiteArgs(`${wt}/build/test`), testsLog), { timeoutMs: 1_200_000, output: { tail: 32_768 } });
     if (tests.exitCode !== 0) {
       const fresh = failedTests(tests.stderr + tests.stdout).filter((n) => !knownRed.includes(n));
       if (fresh.length > 0) {
         const fixRep = await fixer.ask<FixReport>(
           `The tests-enabled suite failed (round ${round}) in ${wt}; failing: ${fresh.join(", ")} (the tolerated ` +
-            `known-red set ${knownRed.length > 0 ? knownRed.join(", ") : "is empty"} does not cover these). Fix the ` +
+            `known-red set ${knownRed.length > 0 ? knownRed.join(", ") : "is empty"} does not cover these). Full ` +
+            `capture: ${testsLog}. Fix the ` +
             `cause with minimal changes and commit — never weaken a test; set designLevel=true ONLY if the failure ` +
             `is not patchable. Tail:\n${(tests.stderr + tests.stdout).slice(-4000)}`,
         );
@@ -709,7 +741,7 @@ for (const card of tasks) {
     report({ id: card.id, title: card.title, branch, state: "blocked", verdict: "suite red" }, "tasks");
     continue;
   }
-  verified.push(`task ${card.id}: tests-enabled build+ctest green after ${gateRounds} fix round(s)`);
+  verified.push(`task ${card.id}: tests-enabled build+ctest green after ${gateRounds} fix round(s) (captures: ${suiteCapture.join(", ")})`);
 
   phase("Independent review of the diff");
   report({ id: card.id, title: card.title, branch, state: "review", verdict: "" }, "tasks");
@@ -788,11 +820,13 @@ for (const card of tasks) {
         await fixer.ask<FixReport>(`After the review fixes the build failed (round ${round}) at ${wt}. Tail:\n${(build.stderr + build.stdout).slice(-4000)}`);
         continue;
       }
-      const tests = await world.run("ctest", ["--test-dir", `${wt}/build/test`, "--output-on-failure", "-LE", "bench"], { timeoutMs: 1_200_000, output: { tail: 32_768 } });
+      const fixTestsLog = `${evDir}/ctest-fix-regate-r${round}.log`;
+      suiteCapture.push(fixTestsLog);
+      const tests = await world.run("ctest", withCapture(suiteArgs(`${wt}/build/test`), fixTestsLog), { timeoutMs: 1_200_000, output: { tail: 32_768 } });
       if (tests.exitCode !== 0) {
         const fresh = failedTests(tests.stderr + tests.stdout).filter((n) => !knownRed.includes(n));
         if (fresh.length > 0) {
-          await fixer.ask<FixReport>(`After the review fixes the suite failed (round ${round}) at ${wt}; failing: ${fresh.join(", ")}. Tail:\n${(tests.stderr + tests.stdout).slice(-4000)}`);
+          await fixer.ask<FixReport>(`After the review fixes the suite failed (round ${round}) at ${wt}; failing: ${fresh.join(", ")}. Full capture: ${fixTestsLog}. Tail:\n${(tests.stderr + tests.stdout).slice(-4000)}`);
           continue;
         }
         // only tolerated failures remain — green modulo the known-red baseline set
@@ -964,14 +998,15 @@ for (const card of tasks) {
     }
   }
 
-  const gateCountRun = await world.run("ctest", ["--test-dir", `${wt}/build/test`, "-N"], { output: { tail: 2048 } });
+  const gateCountLog = `${evDir}/ctest-count-gate.log`;
+  const gateCountRun = await world.run("ctest", ["--test-dir", `${wt}/build/test`, "-N", "-O", gateCountLog], { output: { tail: 2048 } });
   const gateCount = ctestTotal(gateCountRun.stdout + gateCountRun.stderr);
   const baseCount = baselineCountOf.get(card.id) ?? -1;
   const countLine =
     baseCount >= 0 && gateCount >= 0
       ? gateCount >= baseCount
-        ? `computed ${gateCount} tests via ctest -N (baseline ${baseCount})`
-        : `INVALID as a suite run: ${gateCount} registered tests vs the baseline's ${baseCount} — tests were dropped`
+        ? `computed ${gateCount} tests via ctest -N (baseline ${baseCount}; captures: ${evDir}/ctest-count-baseline.log, ${gateCountLog})`
+        : `INVALID as a suite run: ${gateCount} registered tests vs the baseline's ${baseCount} — tests were dropped (captures: ${evDir}/ctest-count-baseline.log, ${gateCountLog})`
       : "suite count not computable (ctest -N unreadable on one side)";
   if (countLine.startsWith("INVALID")) seatFailed = true;
 
@@ -1014,8 +1049,8 @@ for (const card of tasks) {
       note: "owner sign-off items — every non-default value here made red look greener; READY under one carries it explicitly",
     },
     gate_runs: {
-      baseline: "tests-enabled configure+build+ctest green before the change",
-      suite: `green after ${gateRounds} fix round(s); ${countLine} (tolerated known-red: ${knownRed.length > 0 ? knownRed.join(", ") : "none"})`,
+      baseline: `tests-enabled configure+build+ctest green before the change (capture: ${evDir}/ctest-baseline.log)`,
+      suite: `green after ${gateRounds} fix round(s); ${countLine} (captures: ${suiteCapture.join(", ")}) (tolerated known-red: ${knownRed.length > 0 ? knownRed.join(", ") : "none"})`,
       seat: seatEvidence.length > 0 ? seatEvidence : "not run (see notCovered)",
       bench: needBench ? "run (see findings)" : "not required by the diff and not requested",
     },
@@ -1171,6 +1206,10 @@ if (readyBranches.length > 0) {
       mergedNow.push(`merged ${branch} into main (${card.title})`);
     }
     if (mergeOk) {
+      // The merged tree has no task card: its re-gate capture gets its own evidence dir
+      // in the main checkout (same /evidence/ gitignore rule, same never-cite rule).
+      const regateDir = `${MAIN_WS}/evidence/${TODAY}-merge-regate`;
+      await ensureEvDir(regateDir);
       const cfg = await world.run(
         "cmake",
         ["--preset", "release", "-S", MAIN_WS, "-B", `${MAIN_WS}/build/merge-gate`, "-DLUMEN_BUILD_TESTS=ON"],
@@ -1180,7 +1219,7 @@ if (readyBranches.length > 0) {
         ? await world.run("cmake", ["--build", `${MAIN_WS}/build/merge-gate`, "-j2"], { timeoutMs: 1_800_000, output: { tail: 32_768 } })
         : undefined;
       const tests = build !== undefined && build.exitCode === 0
-        ? await world.run("ctest", ["--test-dir", `${MAIN_WS}/build/merge-gate`, "--output-on-failure", "-LE", "bench"], { timeoutMs: 1_200_000, output: { tail: 32_768 } })
+        ? await world.run("ctest", withCapture(suiteArgs(`${MAIN_WS}/build/merge-gate`), `${regateDir}/ctest-merge-regate.log`), { timeoutMs: 1_200_000, output: { tail: 32_768 } })
         : undefined;
       const fresh = tests === undefined ? ["(no test run)"] : failedTests(tests.stderr + tests.stdout).filter((n) => !knownRed.includes(n));
       if (tests !== undefined && fresh.length === 0) {
@@ -1210,7 +1249,9 @@ if (readyBranches.length > 0) {
         allFindings.push({
           where: "merge re-gate",
           what: `the merged main failed its tests-enabled re-gate (${fresh.join(", ")}) — main was reset to ${preMerge}; each branch was green alone, the combination is not; the owner decides the integration`,
-          evidence: tests === undefined ? "configure/build of the merged tree failed" : (tests.stderr + tests.stdout).slice(-1500),
+          evidence: tests === undefined
+            ? "configure/build of the merged tree failed"
+            : `capture: ${regateDir}/ctest-merge-regate.log — ${(tests.stderr + tests.stdout).slice(-1500)}`,
           status: "verified",
           severity: "high",
         });
