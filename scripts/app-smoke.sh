@@ -287,8 +287,9 @@
 #        child modal), each import told `destroyed` when its exporter exits
 #   V  keyboard, data, sandbox
 #     V1 keyboard-shortcuts-inhibit (lumen-probe shortcuts-inhibit): Super and Super+Return
-#        reach the probe and neither the shell's tap nor a grab fires; Ctrl+Alt+F2 still
-#        switches VT (paused, chvt back, resumed); Super+Escape turns the inhibitor off
+#        reach the probe and neither the shell's tap nor a grab fires; a VT-switch chord
+#        (to the lowest VT that is not the session's own) still switches VT (paused, chvt
+#        back, resumed); Super+Escape turns the inhibitor off
 #        (`inactive`), after which the Super tap opens the launcher (Escape closes it)
 #     V2 ext-data-control with wl-clipboard: wl-copy → wl-paste (clipboard and primary),
 #        cliphist stores every selection through `wl-paste --watch`, foot pastes a wl-copy
@@ -306,8 +307,9 @@
 #        units) and an absolute-device move arrives as a relative delta of the same size —
 #        and no wl_pointer.motion, the pointer staying where it was (every re-entry and the
 #        first motion after the release are at the lock position). Deactivated by focus loss
-#        (lumen-square takes the keyboard), a VT switch (Ctrl+Alt+F2) and the session lock
-#        (lumen-probe lock), and holding again after each; Super+Escape releases it
+#        (lumen-square takes the keyboard), a VT switch (to the lowest VT that is not the
+#        session's own) and the session lock (lumen-probe lock), and holding again after
+#        each; Super+Escape releases it
 #     W2 lumen-probe constraints --confine --region 40,40,200,120: confined inside the region;
 #        absolute moves out of it and relative motion stop at its edges (one wl_fixed short
 #        of the far ones); Super+Escape unconfines
@@ -724,6 +726,16 @@ forget_client() { # pid: stopped, drop it from the cleanup list
   local keep=() p
   for p in "${CLIENT_PIDS[@]}"; do [[ "$p" == "$1" ]] || keep+=("$p"); done
   CLIENT_PIDS=("${keep[@]}")
+}
+# The VT legs' chord target: the lowest VT that is not the session's own. A chord to the
+# session's own VT asks the compositor to switch where it already sits — logind grants
+# nothing, no pause follows — so a fixed target passed from one console and failed from
+# another (the 2026-11-28 wftm evidence).
+lowest_other_vt() { # CURRENT_TTY (tty3) — prints the lowest other VT's number
+  local cur=${1#tty} i
+  for (( i = 1; i <= 12; ++i )); do
+    (( i != cur )) && { echo "$i"; return 0; }
+  done
 }
 
 SCEN=""
@@ -2684,7 +2696,8 @@ fi
 
 if want V; then
   # V1 — keyboard-shortcuts-inhibit: while the probe inhibits, the shell's Super tap and
-  # Super+Return reach it (no launcher); Ctrl+Alt+F2 still switches VT; Super+Escape turns
+  # Super+Return reach it (no launcher); a VT-switch chord (to the lowest VT that is not
+  # the session's own, lowest_other_vt) still switches VT; Super+Escape turns
   # the inhibitor off (inactive), after which the Super tap opens the launcher again.
   begin V1
   start_client probe-v1 "$PROBE" shortcuts-inhibit --exit-after 60
@@ -2695,7 +2708,8 @@ if want V; then
   inject key KEY_LEFTMETA+KEY_ENTER tap; sleep 0.6
   V1_MARK_VT=$(lines "$COMP_LOG")
   START_TTY=$(cat /sys/class/tty/tty0/active 2>/dev/null || echo tty1)
-  inject key KEY_LEFTCTRL+KEY_LEFTALT+KEY_F2 tap
+  TARGET_TTY=$(lowest_other_vt "$START_TTY")
+  inject key KEY_LEFTCTRL+KEY_LEFTALT+KEY_F${TARGET_TTY} tap
   if wait_for "$COMP_LOG" "session paused" 5; then
     sleep 0.5
     sudo -n chvt "${START_TTY#tty}"
@@ -2710,7 +2724,8 @@ if want V; then
   inject key KEY_ESC tap; sleep 0.6
   inject key KEY_LEFTMETA+KEY_ESC tap; sleep 0.6
   stop_client "$V1_PID"; forget_client "$V1_PID"
-  finish id="${V1_ID:-0}" vt_mark="$V1_MARK_VT" hatch_mark="$V1_MARK_HATCH" tap_mark="$V1_MARK_TAP"
+  finish id="${V1_ID:-0}" vt_mark="$V1_MARK_VT" hatch_mark="$V1_MARK_HATCH" tap_mark="$V1_MARK_TAP" \
+    vt_target="$TARGET_TTY"
 
   # V2 — data control with real tools: wl-copy/wl-paste (ext-data-control-v1), cliphist
   # storing every selection through `wl-paste --watch`, and foot pasting a wl-copy selection.
@@ -2797,7 +2812,8 @@ if want W; then
   sleep 1.0
   W1_M_VT=$(lines "$W1_LOG")
   START_TTY=$(cat /sys/class/tty/tty0/active 2>/dev/null || echo tty1)
-  inject key KEY_LEFTCTRL+KEY_LEFTALT+KEY_F2 tap
+  TARGET_TTY=$(lowest_other_vt "$START_TTY")
+  inject key KEY_LEFTCTRL+KEY_LEFTALT+KEY_F${TARGET_TTY} tap
   if wait_for "$COMP_LOG" "session paused" 5; then
     sleep 0.5
     sudo -n chvt "${START_TTY#tty}"
@@ -7240,13 +7256,14 @@ if s is not None:
     lines_v1 = probe_lines("v1")
     a, b = s["comp"]
     vt_mark, hatch_mark, tap_mark = s.get("vt_mark", a), s.get("hatch_mark", a), s.get("tap_mark", a)
+    vt_target = s.get("vt_target", 2)
     pre = range(a, vt_mark)
     launcher_while = [comp[i] for i in pre if "namespace=lumen-launcher" in comp[i] and "layer map" in comp[i]]
     grab_while = [comp[i] for i in pre if "compositor.shell: grab activated" in comp[i]]
     keys = [l for l in lines_v1 if l.startswith("key code=")]
     meta_seen = "key code=125" in keys
     enter_seen = "key code=28" in keys
-    vt_req = any("VT switch to 2 requested" in comp[i] for i in range(vt_mark, hatch_mark))
+    vt_req = any(f"VT switch to {vt_target} requested" in comp[i] for i in range(vt_mark, hatch_mark))
     paused = any("session paused" in comp[i] for i in range(vt_mark, hatch_mark))
     resumed = any("session resumed" in comp[i] for i in range(vt_mark, hatch_mark))
     inactive = "inhibit inactive" in lines_v1
@@ -7255,8 +7272,8 @@ if s is not None:
     turned_off = any("turned off by the user (Super+Escape)" in comp[i] for i in range(hatch_mark, tap_mark))
     ok = "inhibit active" in lines_v1 and meta_seen and enter_seen and not launcher_while and \
         not grab_while and vt_req and paused and resumed and inactive and turned_off and launcher_after
-    record("V1 keyboard-shortcuts-inhibit: Super and Super+Return reach the probe (no shell grab "
-           "or launcher); Ctrl+Alt+F2 still switches VT; Super+Escape turns it off and the Super "
+    record(f"V1 keyboard-shortcuts-inhibit: Super and Super+Return reach the probe (no shell grab "
+           f"or launcher); Ctrl+Alt+F{vt_target} still switches VT; Super+Escape turns it off and the Super "
            "tap opens the launcher again", ok,
            f"probe keys {keys[:6]}; launcher while inhibited {len(launcher_while)}, grabs {len(grab_while)}; "
            f"VT requested={vt_req} paused={paused} resumed={resumed}; inactive={inactive} "
