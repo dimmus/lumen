@@ -54,6 +54,11 @@ SEAT_SURFACE = (
     "modules/lx.compositor/", "modules/lx.input/", "modules/lx.drm/",
     "modules/lx.session/", "modules/lx.shell/", "modules/lx.wayland.server/",
     "executables/lumen-compositor/", "executables/lumen-shell/",
+    # ADR 014 §1.3: the panel process's own paths. "modules/lx.shell/" does not
+    # prefix-match "modules/lx.shell.panel/", so without these a panel-only diff
+    # classifies logic and the gate skips seat evidence.
+    "modules/lx.shell.panel/", "modules/lx.shell.shared/",
+    "executables/lumen-panel/",
 ) + DISPLAY_MANAGER
 UI_ENGINE = ("modules/lx.ui/", "modules/lx.ui.host/", "modules/lx.app/")
 DOC_PATTERNS = (re.compile(r"^docs/"), re.compile(r"^\.zcode/"), re.compile(r"\.md$"),
