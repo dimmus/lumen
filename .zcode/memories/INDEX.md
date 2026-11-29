@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (63 records, generated 2026-11-29)
+# Memory index by module (64 records, generated 2026-11-29)
 
 ## (general)
 
@@ -20,8 +20,13 @@
 
 - **smoke bench harness green rounds** (undated) — Close-out chronology split from [[lumen-smoke-bench-harness-green]] —  [LONG (251 lines — split candidate)]
 
+## cmake
+
+- **adr014 phase2a shell shared** (2026-11-29) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4  [topics: adr014, module-extraction, pure-move, app-smoke, broker, review-noise]
+
 ## docs
 
+- **adr014 phase2a shell shared** (2026-11-29) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4  [topics: adr014, module-extraction, pure-move, app-smoke, broker, review-noise]
 - **gate classifier panel paths** (2026-11-29) — Gate hole: classify-change.py SEAT_SURFACE + ADR-014 panel paths (b1305f1 READY 2026-11-29, unmerged); panel-only diff now derives smokes; noise 2/2/0 + 2 preexisting; policy/xwayland hole in TODO  [topics: gate, classifier, seat-surface, review-noise]
 - **zlm panel adr014 phase1** (2026-11-28) — ADR-014 phase 1: zlm_panel_v1 + zone-hold owner set, d074ef0..f8cc5cd READY 2026-11-28; ctest 153→154, smokes PASS, bench in spread; noise 4/4/0; not merged at record time  [topics: protocol, observer, zone-hold, panel, session-state, review-noise]
 - **invariant gap tests** (2026-11-24) — 4 invariants-GAP tests (f936cda..976b3a1): GPU-pool row closed on hasvk; 3 rows narrowed; 2 overflow departures found; ctest 142→146; start() takes the seat, 3rd start()/process fails  [topics: invariants, overflow, memory-pressure, present-mode]
@@ -118,6 +123,7 @@
 
 ## lx.shell
 
+- **adr014 phase2a shell shared** (2026-11-29) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4  [topics: adr014, module-extraction, pure-move, app-smoke, broker, review-noise]
 - **tray menu uaf** (2026-11-24) — Tray-menu UAF fixed (a89cbad..63941df): close_from() freed ui_context inside its own key delivery; ASan seat repro 1/1, post-fix 30/30; injection dead-window 10:01-10:52; noise 5/5/0/1  [topics: asan, use-after-free, menu, tray, popup, seat]
 - **animations close ghost** (2026-11-14) — Notebook re-verify: blur-toggle damage non-reproducible; NEW pre-existing bug — closing a FLOATING window with animations on freezes a full-opacity ghost (fade stalls with no other animation)  [topics: animations, ghost, bugs]
 - **unit pair green** (2026-11-14) — Tolerated {ui_gallery, test_task_model} pair retired with zero production code: stale expectations from a65d06b + goldens predating the chevron fix; cross-host claim retracted; 133/133  [topics: goldens, known-red; LONG (155 lines — split candidate)]
@@ -130,6 +136,10 @@
 
 - **prime offload** (2026-10-29) — PrefersNonDefaultGPU / discrete-GPU launch in lumen-shell (2026-10-29): merged PR #71;
 - **notebook hw** (undated) — The user's HP test notebook (iritur): HD 5500 + GTX 950M (NVK), 3200x1800 eDP scale 2, lis3lv02d accelerometer;
+
+## lx.shell.shared
+
+- **adr014 phase2a shell shared** (2026-11-29) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4  [topics: adr014, module-extraction, pure-move, app-smoke, broker, review-noise]
 
 ## lx.text
 
@@ -176,6 +186,7 @@
 
 ## scripts
 
+- **adr014 phase2a shell shared** (2026-11-29) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4  [topics: adr014, module-extraction, pure-move, app-smoke, broker, review-noise]
 - **gate classifier panel paths** (2026-11-29) — Gate hole: classify-change.py SEAT_SURFACE + ADR-014 panel paths (b1305f1 READY 2026-11-29, unmerged); panel-only diff now derives smokes; noise 2/2/0 + 2 preexisting; policy/xwayland hole in TODO  [topics: gate, classifier, seat-surface, review-noise]
 - **wlr foreign toplevel management closeout** (2026-11-25) — wlr-foreign-toplevel close-out: full semantics + artifact paths (evidence/2026-11-25-wlr-foreign-toplevel/), heaptrack-wrapper fuckup, 2026-11-26 suite drift  [topics: protocol, observer, taskbar, waybar]
 - **wlr foreign toplevel management** (2026-11-25) — zwlr_foreign_toplevel_management_v1 v3 from lx.compositor, 28db6b6..cde2e50 READY 2026-11-25; ctest 148→149 (77 cases), smokes PASS, idle A/B flat; landing owes fetch-protocols.sh on main  [topics: protocol, observer, taskbar, waybar]

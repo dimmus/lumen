@@ -198,6 +198,22 @@ current when an item closes.
   this session); the working equivalent is `python3 scripts/classify-change.py --repo .`
   (repo defaults to cwd). Fix shape: accept an optional positional repo, or fix every
   documented invocation (task cards, skills) to the --repo form.
+- [ ] **ADR-014 phase 2a: the required seat A/B is still owed — the tree sits at
+  NOT_READY** (found 2026-11-29 with phase2a-shell-shared-extraction; pre-existing in
+  the review packet; medium): the pure-move tree d63c350
+  (`zcode/task/phase2a-shell-shared-extraction`, base b1305f1 — modules/lx.shell.shared,
+  29-file diff) has acceptance rows 1-5 verified and ctest 149/149 on both trees, but
+  the seat gate fails three ways: (a) both task smoke runs carry no `seat-lock:
+  acquired` line in any artifact — INVALID as brokered evidence per
+  .zcode/skills/lumen-seat/SKILL.md (6th strike of the capture gap); (b) the moved-tree
+  app-smoke failed E6 change-caused — app-smoke.sh's fake-shell copy (DT_RUNPATH
+  [$ORIGIN]) cannot load the new liblx.shell.shared.so.0.3 from a stale /usr/lib
+  install (exit=127; the unchanged bind-refusal logic went untested), baseline 12:11
+  PASS vs task 13:06 FAIL; (c) N8 is unattributed (shell 3 vs 0 context switches in
+  10 s, one sample per side, no mechanism). Fix shape: owner decision on the E6 A/B
+  first (§1.2 no-degradation), then fix the smoke's copy setup (itself a scripts/
+  change that re-derives required evidence and re-gates), tee the broker stderr into
+  run.log, and rerun ticketed smokes on baseline + moved tree before READY.
 - [ ] **settings_ui: after one successful write, an edit that cannot be written raises no
   banner** (found 2026-11-24 with settings-no-writable-banner; pre-existing; medium):
   `session::repaint()` escalates only from `untouched`

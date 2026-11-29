@@ -2,6 +2,7 @@
      edit the records' frontmatter (summary:, ≤200 chars) and regenerate. -->
 
 - [adr skill](lumen-adr-skill.md) — When an ADR is required (cross-module/protocol, weighed alternatives, supersede) and the corpus conventions; ADR=decision, decisions=measured, TODO=open
+- [adr014 phase2a shell shared](lumen-adr014-phase2a-shell-shared.md) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4
 - [agent screenshoter](lumen-agent-screenshoter.md) — Screenshot role + skill: grim over wlr-screencopy v3 or the portal path via lumen-portal-probe; xdg-desktop-portal-wlr never installed; grim flips the panel bell to DND for 2 s
 - [animations close ghost](lumen-animations-close-ghost.md) — Notebook re-verify: blur-toggle damage non-reproducible; NEW pre-existing bug — closing a FLOATING window with animations on freezes a full-opacity ghost (fade stalls with no other animation)
 - [app smoke known noise](lumen-app-smoke-known-noise.md) — app-smoke groups failing on unmodified main here (Z2–Z6 broken portal frontend) and T1/T3 timing flakes — environmental; check DRM master and a baseline before blaming a change
