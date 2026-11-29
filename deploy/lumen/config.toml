@@ -123,6 +123,15 @@ spec = "lumen"          # lumen | #RRGGBB | gradient:#RRGGBB:#RRGGBB[:DEG] |
 [panel]                 # lumen-shell
 blur = false            # translucent over a blur of what is behind it (where the compositor
                         # offers blur: GL ES 3 or Vulkan, not the CPU path)
+# The strip's items (ADR-014 4.2): false removes the item from every strip at the next
+# frame. The privacy indicator (screen capture) is not an item the user switches off.
+apps = true             # the launcher button
+workspaces = true       # the workspace indicator
+tasks = true            # the task list (the centre: what remains between the other items)
+clock = true            # the clock, with its calendar
+tray = true             # the StatusNotifier tray
+bell = true             # the notification bell (do not disturb, the history list)
+logout = true           # the logout button
 
 [notifications]         # lumen-shell's org.freedesktop.Notifications server
 position = "top-right"  # top-right | top-center | top-left | bottom-right | bottom-left
