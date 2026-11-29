@@ -76,11 +76,11 @@ flowchart TB
         PAN["lx.shell:panel (layer-shell)"]
         LAU["lx.shell:launcher (overlay layer)"]
         SW["lx.shell:switcher (overlay layer, held action)"]
-        CAT["lx.shell:app_catalog / desktop_entry"]
+        CAT["lx.shell:app_catalog + lx.shell.shared:desktop_entry"]
         LCH["lx.shell:app_launch"]
-        UB["lx.shell:user_bus (one sd-bus connection)"]
+        UB["lx.shell.shared:user_bus (one sd-bus connection)"]
         NOT["lx.shell:notifications + notify_view (top/overlay layer)"]
-        TRAY["lx.shell:tray + menu_popup (xdg_popups of the panel)"]
+        TRAY["lx.shell:tray + lx.shell.shared:menu_popup (xdg_popups of the panel)"]
         SB --> TM --> PAN
         TM --> SW
         PAN --> LAU --> CAT
@@ -143,9 +143,11 @@ Runs **three logical threads** (see [threading.md](subsystems/threading.md)):
 
 **Binary:** `lumen-shell`  
 **Modules:** `lx.shell` (`:bridge`, `:task_model`, `:panel`, `:shm_canvas`, `:launcher`,
-`:desktop_entry`, `:app_catalog`, `:app_launch`, `:background`, `:workspaces`, `:switcher`,
-`:user_bus`, `:notifications`, `:notify_view`, `:menu_popup`, `:tray`, `:clock`, `:calendar_popup`, `:icon_theme`,
-`:svg`), `lx.shell.policy`, `lx.text`;
+`:app_catalog`, `:app_launch`, `:background`, `:switcher`,
+`:notifications`, `:notify_view`, `:tray`, `:clock`, `:calendar_popup`),
+`lx.shell.shared` (`:user_bus`, `:view_ui`, `:menu_popup`, `:icon_theme`, `:svg`,
+`:desktop_entry`, `:workspaces` — ADR-014 §1.3, re-exported by `lx.shell`),
+`lx.shell.policy`, `lx.text`;
 libwayland-client directly (its bindings move onto `lx.wayland.client` in ADR-010 Phase 5), xkbcommon for the
 launcher's keyboard, sd-bus for the user bus (launching, notifications, the tray), librsvg
 by `dlopen` on the first SVG not in the icon cache. It links only the platform parts it
@@ -354,7 +356,8 @@ flowchart TB
 
     subgraph L5["Desktop layer"]
         SH["lx.shell"]
-        SHB["lx.shell:bridge / task_model / panel / clock / calendar_popup / launcher / switcher / app_catalog / app_launch / user_bus / notifications / notify_view / menu_popup / tray"]
+        SHB["lx.shell:bridge / task_model / panel / clock / calendar_popup / launcher / switcher / app_catalog / app_launch / notifications / notify_view / tray"]
+        SHSH["lx.shell.shared:user_bus / view_ui / menu_popup / icon_theme / svg / desktop_entry / workspaces"]
         SHP["lx.shell.policy"]
         UI["lx.ui"]
         UIH["lx.ui.host (context, surface, roles)"]
@@ -406,6 +409,7 @@ flowchart TB
     SH -.->|"Phase 5, P5-6 on"| UIH
     PORTAL -.->|"Phase 5, P5-9"| UIH
     SH --> SHB
+    SH --> SHSH
     SH --> SHP --> WLC
     SH --> TEXT
     TEXT --> GFX

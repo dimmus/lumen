@@ -29,7 +29,7 @@ module;
 import lx.foundation;
 import lx.trace;
 
-export module lx.shell:icon_theme;
+export module lx.shell.shared:icon_theme;
 
 import std;
 import :svg;

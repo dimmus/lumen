@@ -10,7 +10,7 @@ module;
 import lx.foundation;
 import lx.trace;
 
-export module lx.shell:desktop_entry;
+export module lx.shell.shared:desktop_entry;
 
 import std;
 
@@ -18,7 +18,7 @@ export namespace lx::shell {
 
 // ── Desktop entries (Desktop Entry Specification 1.5) ─────────────────────────
 //
-// Pure parsing and Exec expansion: no directory walking (that is `:app_catalog`), no
+// Pure parsing and Exec expansion: no directory walking (that is `lx.shell:app_catalog`), no
 // Wayland. Every kept string lives in a `string_arena`, so an entry is a set of views that
 // stay valid for as long as the catalog generation that owns the arena.
 
@@ -123,7 +123,7 @@ struct desktop_entry {
     bool hidden = false;
     bool dbus_activatable = false;
     /// PrefersNonDefaultGPU=true (spec 1.4), or KDE's older X-KDE-RunOnDiscreteGpu=true:
-    /// started on a GPU other than the default when there is one (`:app_launch`).
+    /// started on a GPU other than the default when there is one (`lx.shell:app_launch`).
     bool prefers_non_default_gpu = false;
     entry_skip skip = entry_skip::invalid_file;
 

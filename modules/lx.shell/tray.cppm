@@ -27,8 +27,7 @@ export module lx.shell:tray;
 
 import std;
 
-import :menu_popup;
-import :user_bus;
+import lx.shell.shared;
 
 export namespace lx::shell {
 

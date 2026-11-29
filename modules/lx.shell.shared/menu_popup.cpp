@@ -4,7 +4,7 @@ module;
 
 #include <stdint.h>
 
-module lx.shell;
+module lx.shell.shared;
 
 import std;
 import lx.foundation;

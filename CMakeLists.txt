@@ -184,29 +184,45 @@ lumen_add_module_library(lx.shell.policy modules/lx.shell.policy
     DEPENDS lx.foundation lx.wayland.protocols)
 lumen_add_module_library(lx.compositor modules/lx.compositor
     DEPENDS lx.wayland.server lx.gfx lx.theme lx.text lx.scene lx.scheduler lx.input lx.drm lx.runtime lx.sync lx.trace lx.session lx.health lx.config)
+# ADR-014 §1.3 (phase 2a): what both UI processes share, moved out of lx.shell, which
+# re-exports it so no importer changes — the user bus, the shell's canvas-view controls,
+# menus and tooltips, icons, SVG, desktop entries, the workspace model. lumen-panel
+# (ADR-014 phase 2) imports the same module.
+lumen_add_module_library(lx.shell.shared modules/lx.shell.shared
+    DEPENDS lx.trace lx.text lx.wayland.client lx.ui.host)
+lumen_link_platform_parts(lx.shell.shared wayland_client systemd)
+# The glue lx.shell speaks its extension protocols with: workspaces.cppm's ext-workspace
+# client compiles under the manifest's LUMEN_PROTOCOL_EXT_WORKSPACE_V1 (macros do not
+# cross module boundaries — the definition must reach this target's own TUs).
+target_link_libraries(lx.shell.shared PRIVATE lumen-protocol-glue)
 # lumen-shell's connection, registry, outputs, seat and surfaces are lx.wayland.client's and its
 # loop is lx::runtime::event_loop (ADR-010 Phase 5). The extension globals it binds itself
 # (zlm_shell_v1, ext-workspace, ext-idle-notify, wlr-output-power, ext-background-effect) and
 # the requests on them come from lumen-protocol-glue.
 lumen_add_module_library(lx.shell modules/lx.shell
-    DEPENDS lx.shell.policy lx.text lx.trace lx.config lx.wayland.client lx.runtime lx.ui.host)
+    DEPENDS lx.shell.policy lx.shell.shared lx.text lx.trace lx.config lx.wayland.client lx.runtime lx.ui.host)
 lumen_link_platform_parts(lx.shell wayland_client xkb text systemd)
 # The glue is always there (wayland-scanner is required), so the shell speaks its protocols
 # unconditionally — no LUMEN_SHELL_WAYLAND: the shell outside Wayland is nothing.
 target_link_libraries(lx.shell PRIVATE lumen-protocol-glue)
-# Icon decoding for the panel (lx.shell:icon_theme) and background images
-# (lx.shell:background), each optional.
+# Icon decoding (lx.shell.shared:icon_theme) and background images (lx.shell:background),
+# each optional.
 if(LIBPNG_FOUND)
     target_compile_definitions(lx.shell PRIVATE LUMEN_HAS_PNG=1)
+    target_compile_definitions(lx.shell.shared PRIVATE LUMEN_HAS_PNG=1)
     target_include_directories(lx.shell PRIVATE ${LIBPNG_INCLUDE_DIRS})
+    target_include_directories(lx.shell.shared PRIVATE ${LIBPNG_INCLUDE_DIRS})
     target_link_libraries(lx.shell PUBLIC ${LIBPNG_LINK_LIBRARIES})
+    target_link_libraries(lx.shell.shared PUBLIC ${LIBPNG_LINK_LIBRARIES})
 endif()
 if(LIBRSVG_FOUND)
     # Headers only: librsvg (and the GLib/cairo stack under it) is dlopen'd on the first SVG
-    # (lx.shell:svg), not linked.
+    # (lx.shell.shared:svg), not linked. lx.shell keeps the define only: background's
+    # render_svg calls svg_document, whose implementation is lx.shell.shared's.
     target_compile_definitions(lx.shell PRIVATE LUMEN_HAS_RSVG=1)
-    target_include_directories(lx.shell PRIVATE ${LIBRSVG_INCLUDE_DIRS})
-    target_link_libraries(lx.shell PUBLIC ${CMAKE_DL_LIBS})
+    target_compile_definitions(lx.shell.shared PRIVATE LUMEN_HAS_RSVG=1)
+    target_include_directories(lx.shell.shared PRIVATE ${LIBRSVG_INCLUDE_DIRS})
+    target_link_libraries(lx.shell.shared PUBLIC ${CMAKE_DL_LIBS})
 endif()
 if(LIBTURBOJPEG_FOUND)
     target_compile_definitions(lx.shell PRIVATE LUMEN_HAS_JPEG=1)

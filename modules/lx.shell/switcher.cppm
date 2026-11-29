@@ -43,7 +43,7 @@ export module lx.shell:switcher;
 import std;
 
 import :task_model;
-import :view_ui;
+import lx.shell.shared;
 
 export namespace lx::shell {
 

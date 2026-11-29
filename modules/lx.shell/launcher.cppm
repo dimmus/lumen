@@ -21,9 +21,8 @@ export module lx.shell:launcher;
 
 import std;
 
-import :desktop_entry;
+import lx.shell.shared;
 import :app_catalog;
-import :view_ui;
 
 export namespace lx::shell {
 

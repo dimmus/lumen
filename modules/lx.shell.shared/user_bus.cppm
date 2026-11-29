@@ -17,7 +17,7 @@ module;
 
 import lx.foundation;
 
-export module lx.shell:user_bus;
+export module lx.shell.shared:user_bus;
 
 import std;
 

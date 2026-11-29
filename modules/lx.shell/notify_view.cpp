@@ -15,11 +15,10 @@ import lx.text;
 import lx.trace;
 import lx.ui;
 import lx.ui.host;
+import lx.shell.shared;
 import lx.wayland.client;
 import :notifications;
 import :notify_view;
-import :view_ui;
-import :icon_theme;
 
 namespace {
 
