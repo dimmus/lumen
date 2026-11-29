@@ -32,7 +32,10 @@ struct harness {
     harness() {
         ui_damage().clear();
         root.set_describer(&settings::describe);
-        root.set_bounds({0, 0, 960, 680});
+        // Tall enough for the Appearance pane's full content: since the [panel] item
+        // switches (ADR-014 4.2) the pane scrolls in a 680 px window (it grew past 1100
+        // px), and the tests' find + centre clicks reach only what the window shows.
+        root.set_bounds({0, 0, 960, 2000});
         LUMEN_CHECK(root.tick(*list));
     }
     bool tick() { return root.tick(*list); }
