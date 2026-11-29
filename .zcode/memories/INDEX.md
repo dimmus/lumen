@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (66 records, generated 2026-11-30)
+# Memory index by module (68 records, generated 2026-11-30)
 
 ## (general)
 
@@ -48,6 +48,8 @@
 
 ## harness
 
+- **gate evidence self capture closeout** (2026-11-30) — Detail for lumen-gate-evidence-self-capture: salvaged green suite 150/150, 155=155 counts, smokes corroborative-only, strikes 10-12, findings disposition  [topics: gate, ctest, evidence, lasttest-log]
+- **gate evidence self capture** (2026-11-30) — Every dwf.ts ctest site self-captures `--output-log <evDir>/ctest-<step>.log`; SKILL.md: LastTest.log never-readable, bare citation INVALID; eval rerun 10/10; b7901a6..29764b3 READY; noise 4/4/0+1  [topics: gate, ctest, evidence, lasttest-log, review-noise]
 - **smoke harness broker fixture** (2026-11-23) — smoke_harness perfetto fixture carries the seat broker hermetically (wrapper→real broker --no-preflight, private lock dir); 49/13→82/0; mutations flip it; review noise 6/6/0, 2 preexisting  [topics: smoke, seat-broker, hermeticity]
 - **todo fixes round** (2026-11-23) — Workflows unloadable 4 days (scope: key) fixed; evidence/ untracked; 8 TODO rows reconciled. Landing declined on untracked .mimosa/, then BYPASSED by a spool-parent ff; by-hand a89cbad 141/141.  [topics: landing, memory-spool, workflows, amend, todo-reconciliation]
 - **harness evals green** (2026-11-19) — Push policy flipped 2026-11-19: READY merges+pushes (no gh CLI). DSH archive purged. Skill evals round 1: 8/8 PASS 9.0-10.0, 4 skill fixes. Traps: no nested dispatch, rate limit x2, sandbox escape.  [topics: evals, landing-policy, dsh-purge, dispatch]

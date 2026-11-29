@@ -331,6 +331,19 @@ current when an item closes.
   commits 703fe90/22c5719/a850172). Fix: the same guarded 3-line echo after each
   redirect plus a smoke_harness fixture row each (the drag fixture in
   tests/smoke_harness.sh:255-287, :495-506 is the template).
+- [ ] **lumen-gated-change.dwf.ts runs ctest with no evidence capture — its ctest evidence
+  is unquotable under the never-readable rule** (found 2026-11-30 with
+  t2-gate-evidence-self-capture; pre-existing at base f167c66; low): the sibling saved
+  workflow runs ctest at 6 sites (lumen-gated-change.dwf.ts:199, :212, :319, :409, :431,
+  :432) with no `--output-log` capture and no evidence dir, while its verified lines
+  (:215-216, :335, :427, :440) have no captured path to cite — after the lumen-testing
+  rule edit (5b5102b: SKILL.md:51-58, a bare LastTest.log citation is INVALID and every
+  ctest invocation rewrites LastTest.log in place) any gate of a gated-change task has
+  nothing quotable. The studio workflow got the fix (b7901a6/29764b3: awaited evDirOf +
+  `--output-log <evDir>/ctest-<step>.log` at all 7 sites). Fix: the same capture +
+  evDirOf pattern at the 6 sites in the change that next touches gated-change;
+  mechanical check `grep '"ctest"' .zcode/workflows/*.ts` — every site carries a
+  capture.
 - [ ] **test_protocol_conformance session-lock rows flake under load** (seen
   2026-11-19 and again 2026-11-23 during heavy parallel session activity — both times
   failing the "session lock" sub-rows, both times PASSING on a quiet standalone rerun;
