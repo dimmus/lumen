@@ -272,8 +272,18 @@ function withCapture(argv: string[], logPath: string): string[] {
   return [...argv, "-O", logPath];
 }
 
-function evDirOf(wt: string, name: string): string {
-  return `${wt}/evidence/${TODAY}-${name}`;
+/** First unused evidence dir for this run: <wt>/evidence/<date>-<name>, then
+ *  <date>-<name>-2, -3, … The lumen-testing evidence contract forbids reusing an
+ *  existing evidence directory — on a same-day resume or re-run the fixed step
+ *  names (ctest-baseline.log, ctest-round1.log, …) would otherwise land on the
+ *  earlier captures, and ctest -O replaces its log in place. */
+async function evDirOf(wt: string, name: string): Promise<string> {
+  const base = `${wt}/evidence/${TODAY}-${name}`;
+  let dir = base;
+  for (let n = 2; (await world.run("test", ["-e", dir], { output: { tail: 8 } })).exitCode === 0; n++) {
+    dir = `${base}-${n}`;
+  }
+  return dir;
 }
 
 async function ensureEvDir(dir: string): Promise<void> {
@@ -531,7 +541,7 @@ for (const card of tasks) {
   );
   // Evidence self-capture dir for every ctest capture of this task (the lumen-testing
   // evidence contract; LastTest.log is clobbered by each ctest run and is never cited).
-  const evDir = evDirOf(wt, card.id);
+  const evDir = await evDirOf(wt, card.id);
   await ensureEvDir(evDir);
   if (!resumeMode) {
   const configure = await world.run(
@@ -1208,7 +1218,7 @@ if (readyBranches.length > 0) {
     if (mergeOk) {
       // The merged tree has no task card: its re-gate capture gets its own evidence dir
       // in the main checkout (same /evidence/ gitignore rule, same never-cite rule).
-      const regateDir = `${MAIN_WS}/evidence/${TODAY}-merge-regate`;
+      const regateDir = await evDirOf(MAIN_WS, "merge-regate");
       await ensureEvDir(regateDir);
       const cfg = await world.run(
         "cmake",
