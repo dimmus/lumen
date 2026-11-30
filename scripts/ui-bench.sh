@@ -107,6 +107,11 @@ if [[ -z "${LUMEN_SEAT_LOCKED:-}" && "${1:-}" != "-h" && "${1:-}" != "--help" ]]
   exec "$ROOT/scripts/seat-lock.sh" with bench "$(basename "$0")" -- \
     env LUMEN_SEAT_LOCKED=1 bash "$0" "$@"
 fi
+# No run.log tee here (unlike drag-smoke.sh/app-smoke.sh): the broker's own acquired line
+# is printed before this body runs, so the stdout capture (a world.run, a fixture) gets
+# the seat provenance from the body itself:
+[[ -n ${LUMEN_SEAT_TICKET:-} ]] &&
+  echo "seat-lock: acquired owner=$(basename "$0") ticket=$LUMEN_SEAT_TICKET"
 
 BUILD="${LUMEN_BUILD_DIR:-${ROOT}/build/release}"
 BENCH="${BUILD}/lumen-ui-bench"
