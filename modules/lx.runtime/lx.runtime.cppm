@@ -192,6 +192,28 @@ public:
     [[nodiscard]] bool active() const { return loop_ != nullptr; }
     /// The pressure file the triggers are on, "" while not active.
     [[nodiscard]] std::string_view path() const { return path_.data(); }
+    /// The name the watched file's pressure belongs to, for log attribution: the watched
+    /// cgroup's unit-level name — the path component before "/memory.pressure" of the file
+    /// `start` resolved ($MEMORY_PRESSURE_WATCH, else the compositor's own cgroup, else
+    /// /proc/pressure/memory). The /proc fallback reads the whole system, so it is named
+    /// "system-wide"; an off monitor (no file) names the pools, whose usage is then the
+    /// only pressure source; a watcher path without the suffix names its file. A view
+    /// into `path_` — no allocation.
+    [[nodiscard]] std::string_view source_name() const {
+        const std::string_view p{path_.data()};
+        constexpr std::string_view k_pressure_suffix{"/memory.pressure"};
+        if (p.ends_with(k_pressure_suffix)) {
+            const std::string_view unit = p.substr(0, p.size() - k_pressure_suffix.size());
+            const std::size_t slash = unit.find_last_of('/');
+            if (slash != std::string_view::npos && slash + 1 < unit.size())
+                return unit.substr(slash + 1);
+        } else if (p == "/proc/pressure/memory") {
+            return "system-wide";
+        } else if (p.empty()) {
+            return "pools"; // the monitor is off: any pressure seen is the pools' own
+        }
+        return p;
+    }
     [[nodiscard]] memory_pressure level() const { return state_.level(); }
 
 private:

@@ -1,5 +1,7 @@
 #include "lumen_test.hpp"
 
+#include <stdlib.h>
+
 import std;
 import lx.runtime;
 
@@ -204,6 +206,94 @@ LUMEN_TEST(psi_monitor_starts_or_declines_cleanly) {
         }
         LUMEN_CHECK(monitor.level() == memory_pressure::normal);
     }
+    LUMEN_CHECK(loop.source_count() == sources);
+    LUMEN_CHECK(coord.current_pressure() == memory_pressure::normal);
+}
+
+namespace {
+namespace fs = std::filesystem;
+
+/// A fake $MEMORY_PRESSURE_WATCH file tree, removed with the object.
+struct fake_watch_tree {
+    fs::path root;
+    fake_watch_tree() {
+        char tmpl[] = "/tmp/lumen-psi-source-name-XXXXXX";
+        root = ::mkdtemp(tmpl);
+    }
+    ~fake_watch_tree() {
+        std::error_code ec;
+        fs::remove_all(root, ec);
+    }
+    /// A regular file at `rel`, writable like a cgroup pressure file the monitor opens
+    /// O_RDWR to arm its triggers on.
+    fs::path pressure_file(std::string_view rel) {
+        const fs::path p = root / rel;
+        fs::create_directories(p.parent_path());
+        std::ofstream(p) << "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\n";
+        return p;
+    }
+};
+} // namespace
+
+// The log attribution (psi_monitor::source_name, the compositor's critical-pressure warn):
+// the watched cgroup's unit-level name; an honest fallback where there is no unit ("pools"
+// while off, the file's own path for a watcher path without the suffix, "system-wide" for
+// /proc/pressure/memory); stop resets it.
+LUMEN_TEST(psi_source_name_names_the_watched_cgroup) {
+    lx::runtime::event_loop loop;
+    lx::runtime::memory_budget_coordinator coord{};
+    const unsigned sources = loop.source_count();
+
+    // Off: nothing resolved, so the pressure the coordinator reports is the pools' own.
+    lx::runtime::psi_monitor off;
+    LUMEN_CHECK(off.path().empty());
+    LUMEN_CHECK(off.source_name() == "pools");
+
+    fake_watch_tree tree;
+
+    // A unit's own memory.pressure (systemd's MemoryPressureWatch= protocol): the
+    // component before "/memory.pressure" is the attribution.
+    {
+        const auto unit_file = tree.pressure_file("app.slice/com.example.service/memory.pressure");
+        ::setenv("MEMORY_PRESSURE_WATCH", unit_file.c_str(), 1);
+        lx::runtime::psi_monitor monitor;
+        const auto started = monitor.start(loop, coord);
+        LUMEN_CHECK(started.ok());
+        LUMEN_CHECK(monitor.path() == std::string_view{unit_file.c_str()});
+        LUMEN_CHECK(monitor.source_name() == "com.example.service");
+        monitor.stop();
+        LUMEN_CHECK(monitor.path().empty());
+        LUMEN_CHECK(monitor.source_name() == "pools");
+    }
+
+    // A watcher path without the suffix names its file (the whole path is the honest
+    // attribution when no component precedes "/memory.pressure").
+    {
+        const auto plain = tree.pressure_file("run/legacy-pressure");
+        ::setenv("MEMORY_PRESSURE_WATCH", plain.c_str(), 1);
+        lx::runtime::psi_monitor monitor;
+        LUMEN_CHECK(monitor.start(loop, coord).ok());
+        LUMEN_CHECK(monitor.source_name() == std::string_view{plain.c_str()});
+        monitor.stop();
+    }
+
+    // The fallback with no watcher: the own-cgroup file (a delegated tree lets a user
+    // write it — this test's own service scope) or /proc/pressure/memory. Either way the
+    // attribution names what the file reads: a unit-level component, or the whole system.
+    {
+        ::unsetenv("MEMORY_PRESSURE_WATCH");
+        lx::runtime::psi_monitor monitor;
+        if (monitor.start(loop, coord).ok()) {
+            if (monitor.path() == "/proc/pressure/memory")
+                LUMEN_CHECK(monitor.source_name() == "system-wide");
+            else // the own cgroup: the component before its /memory.pressure, no '/'
+                LUMEN_CHECK(!monitor.source_name().empty() &&
+                            monitor.source_name().find('/') == std::string_view::npos);
+            monitor.stop();
+        }
+    }
+
+    ::unsetenv("MEMORY_PRESSURE_WATCH");
     LUMEN_CHECK(loop.source_count() == sources);
     LUMEN_CHECK(coord.current_pressure() == memory_pressure::normal);
 }

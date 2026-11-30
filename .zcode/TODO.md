@@ -718,6 +718,18 @@ current when an item closes.
   module group a record is filed under. They cover 12 distinct records; 13 files under
   `.zcode/memories/` exceed 120 raw lines (127–275). The ≤120-line rule applies at next
   touch, split all of them eventually.
+- [ ] **Cgroup isolation for seat smokes** (found 2026-11-30 with t1-judge-warn-attribution;
+  medium): seat smokes run inside the harness cgroup — PSI pressure from studio load reads
+  as compositor pressure; isolate via `systemd-run --scope`. The 2026-11-30 family: three
+  t5 runs' app-smoke `run: clean log…` rows flipped FAIL on one `[WARN] compositor.memory:
+  critical pressure` line whose staged-of-budget figures were far under budget (12:19 at
+  6654207, 13:48 regen, 14:44 at 5d34761; see
+  `.zcode/memories/lumen-adr014-t5-completion-land.md`). t1's judge change scopes that line
+  mechanically in the meantime (staged <= 25% of budget → a WARN row with the figures and
+  the monitor's source cgroup name); the row closes only when the smokes stop *seeing*
+  foreign pressure — run each seat job in its own scope so the watched cgroup is the job's,
+  not the harness's. Owner call on the invocation shape (sudo wrapper vs. the broker's
+  preflight).
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 
