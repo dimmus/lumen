@@ -116,4 +116,4 @@ the unchanged tree and classify by recurrence, never by mechanism argument.
 
 Related: [[lumen-adr014-phase2a-shell-shared]] (the moved lx.shell.shared this builds on),
 [[lumen-adr014-phase2a-regate-land]] (the base abe7e54), [[lumen-app-smoke-known-noise]] (the WARN
-family), [[lumen-notebook-hw]], [[lumen-smoke-harness-broker-fixture]] (tickets).
+family), [[lumen-notebook-hw]], [[lumen-smoke-harness-broker-fixture]] (tickets), [[lumen-adr014-t5-completion-land]] (executed this list; PSI recurred → STOP).
