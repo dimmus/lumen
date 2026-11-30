@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (70 records, generated 2026-11-30)
+# Memory index by module (71 records, generated 2026-11-30)
 
 ## (general)
 
@@ -40,6 +40,10 @@
 ## docs/adr
 
 - **adr skill** (2026-11-17) — When an ADR is required (cross-module/protocol, weighed alternatives, supersede) and the corpus conventions; ADR=decision, decisions=measured, TODO=open  [topics: adr, authoring]
+
+## executables.lumen-shell
+
+- **adr014 t5 no panel shell dbus** (2026-11-30) — t5 2026-11-30: --no-panel + io.lumen.Shell §5.3 on the shell user bus; ctest 151/151; final-tree app-smoke FAIL on harness-cgroup PSI row, opt-in stale at 6654207 → NOT_READY; noise 10/10/0+1  [topics: adr014, no-panel, dbus, review-noise, app-smoke]
 
 ## executables/lumen-settings
 
@@ -133,6 +137,7 @@
 ## lx.shell
 
 - **adr014 phase2a regate land** (2026-11-30) — Phase 2a re-gated on merged base and landed (5 merges + push); ctest 150/150 ×2 trees, 6 seat runs PASS, E6 green on split tree; fixes bff0f08+abe7e54 branch-only — landing owed; noise 3/3/0+1  [topics: adr014, regate, landing, pure-move, review-noise]
+- **adr014 t5 no panel shell dbus** (2026-11-30) — t5 2026-11-30: --no-panel + io.lumen.Shell §5.3 on the shell user bus; ctest 151/151; final-tree app-smoke FAIL on harness-cgroup PSI row, opt-in stale at 6654207 → NOT_READY; noise 10/10/0+1  [topics: adr014, no-panel, dbus, review-noise, app-smoke]
 - **adr014 phase2a shell shared** (2026-11-29) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4  [topics: adr014, module-extraction, pure-move, app-smoke, broker, review-noise]
 - **tray menu uaf** (2026-11-24) — Tray-menu UAF fixed (a89cbad..63941df): close_from() freed ui_context inside its own key delivery; ASan seat repro 1/1, post-fix 30/30; injection dead-window 10:01-10:52; noise 5/5/0/1  [topics: asan, use-after-free, menu, tray, popup, seat]
 - **animations close ghost** (2026-11-14) — Notebook re-verify: blur-toggle damage non-reproducible; NEW pre-existing bug — closing a FLOATING window with animations on freezes a full-opacity ghost (fade stalls with no other animation)  [topics: animations, ghost, bugs]
@@ -150,6 +155,7 @@
 ## lx.shell.shared
 
 - **adr014 phase2a regate land** (2026-11-30) — Phase 2a re-gated on merged base and landed (5 merges + push); ctest 150/150 ×2 trees, 6 seat runs PASS, E6 green on split tree; fixes bff0f08+abe7e54 branch-only — landing owed; noise 3/3/0+1  [topics: adr014, regate, landing, pure-move, review-noise]
+- **adr014 t5 no panel shell dbus** (2026-11-30) — t5 2026-11-30: --no-panel + io.lumen.Shell §5.3 on the shell user bus; ctest 151/151; final-tree app-smoke FAIL on harness-cgroup PSI row, opt-in stale at 6654207 → NOT_READY; noise 10/10/0+1  [topics: adr014, no-panel, dbus, review-noise, app-smoke]
 - **adr014 phase2a shell shared** (2026-11-29) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4  [topics: adr014, module-extraction, pure-move, app-smoke, broker, review-noise]
 
 ## lx.text
@@ -198,6 +204,7 @@
 ## scripts
 
 - **adr014 phase2a regate land** (2026-11-30) — Phase 2a re-gated on merged base and landed (5 merges + push); ctest 150/150 ×2 trees, 6 seat runs PASS, E6 green on split tree; fixes bff0f08+abe7e54 branch-only — landing owed; noise 3/3/0+1  [topics: adr014, regate, landing, pure-move, review-noise]
+- **adr014 t5 no panel shell dbus** (2026-11-30) — t5 2026-11-30: --no-panel + io.lumen.Shell §5.3 on the shell user bus; ctest 151/151; final-tree app-smoke FAIL on harness-cgroup PSI row, opt-in stale at 6654207 → NOT_READY; noise 10/10/0+1  [topics: adr014, no-panel, dbus, review-noise, app-smoke]
 - **smoke provenance vt agnostic** (2026-11-30) — drag/app/ui-bench re-echo `seat-lock: acquired ... ticket=` into run artifacts; V1/W1 chords pick lowest_other_vt not F2; smoke_harness pins both; 703fe90..a850172 READY; noise 2/2/0+1  [topics: smoke, seat-broker, provenance, vt-switch, review-noise]
 - **t3 shell shared dso hygiene n8** (2026-11-30) — E6 copy setup stages both shell DSOs beside fake-shell, exit 127→1 proven; N8 attributed 12 interleaved rounds (moved 6/6 ≤2, 3/18 pulse environmental); bce39ea+eb0a348 READY; noise 2/2/0+1  [topics: app-smoke, e6-fake-shell, dso-resolution, n8-attribution, review-noise]
 - **adr014 phase2a shell shared** (2026-11-29) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4  [topics: adr014, module-extraction, pure-move, app-smoke, broker, review-noise]
@@ -216,6 +223,7 @@
 
 ## tests
 
+- **adr014 t5 no panel shell dbus** (2026-11-30) — t5 2026-11-30: --no-panel + io.lumen.Shell §5.3 on the shell user bus; ctest 151/151; final-tree app-smoke FAIL on harness-cgroup PSI row, opt-in stale at 6654207 → NOT_READY; noise 10/10/0+1  [topics: adr014, no-panel, dbus, review-noise, app-smoke]
 - **smoke provenance vt agnostic** (2026-11-30) — drag/app/ui-bench re-echo `seat-lock: acquired ... ticket=` into run artifacts; V1/W1 chords pick lowest_other_vt not F2; smoke_harness pins both; 703fe90..a850172 READY; noise 2/2/0+1  [topics: smoke, seat-broker, provenance, vt-switch, review-noise]
 - **panel config keys** (2026-11-29) — ADR-014 4.2: seven [panel] booleans (default true, live) in lx.config+deploy, 7c0b7af..fcc6632 READY 2026-11-29; ctest 154→155, test_panel_config 35/0; noise 4/4/0+1; landing owed  [topics: adr014, config, panel, settings, review-noise]
 - **zlm panel adr014 phase1** (2026-11-28) — ADR-014 phase 1: zlm_panel_v1 + zone-hold owner set, d074ef0..f8cc5cd READY 2026-11-28; ctest 153→154, smokes PASS, bench in spread; noise 4/4/0; not merged at record time  [topics: protocol, observer, zone-hold, panel, session-state, review-noise]

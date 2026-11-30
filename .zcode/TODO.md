@@ -289,6 +289,15 @@ current when an item closes.
   fixes; safe only because both are docs/bash-comment-only, and the 09:09 post-fix seat
   pair (worktree-root drag-smoke-logs/ + app-smoke-logs/) already exercised the fixed
   script live — then push over SSH.
+- [ ] **Shell logs "connected to {}; panel requested" unconditionally — false under --no-panel**
+  (found 2026-11-30 with t5-shell-no-panel-io-lumen-shell; pre-existing at base abe7e54; medium):
+  the startup line `log_shell.info("connected to {}; panel requested", …)` has no
+  strip_enabled branch (modules/lx.shell/lx.shell.cppm:2686 at branch tip 8ff33c5; :2636 at
+  base abe7e54), so under `--no-panel` the shell logs that a panel was requested when none
+  was — t5's own opt-in evidence shows it (evidence/2026-11-30-t5-shell-no-panel/optin-shell.log:10
+  "panel requested" while create_panel early-returned; zero `namespace=lumen-panel` in
+  optin-comp.log). Fix shape: branch the line on `strip_enabled(config_)` — the same gate
+  create_panel uses (lx.shell.cppm:1503) — or reword to report the actual strip state.
 - [ ] **settings_ui: after one successful write, an edit that cannot be written raises no
   banner** (found 2026-11-24 with settings-no-writable-banner; pre-existing; medium):
   `session::repaint()` escalates only from `untouched`
