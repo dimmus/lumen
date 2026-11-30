@@ -251,8 +251,13 @@ current when an item closes.
   copy still loads to its connect-failure exit 1 and E6 still judges rc==1 — and
   arguably an improvement (the copy is self-consistent), but the comment (:1476-1477),
   both commit messages and evidence NOTES.md:63-64 assert the opposite of the behavior.
-  Fix shape (one line): correct the text, or gate the monolith cp under the
-  shared-DSO/split marker.
+  **RESOLVED 2026-11-30** (the row's text-fix shape, folded in on
+  t4-phase2a-regate-land): the comment now states the actual behavior — a split-less
+  tree stages the build's own fat monolith (the monolith guard is not gated on the
+  split), self-consistent, verdict unchanged. The eb0a348/bce39ea commit messages and
+  the t3 worktree's untracked evidence/e6-dso-resolution/NOTES.md:63-64 keep the
+  overclaiming text — immutable history and another worktree's untracked evidence; the
+  correction lives in the fixed comment and this row.
 - [ ] **settings_ui: after one successful write, an edit that cannot be written raises no
   banner** (found 2026-11-24 with settings-no-writable-banner; pre-existing; medium):
   `session::repaint()` escalates only from `untouched`
