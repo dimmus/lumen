@@ -361,7 +361,12 @@ gate step.
 demands: `modules/lx.shell.shared/` — the seven shared partitions (`:desktop_entry`,
 `:icon_theme`, `:menu_popup`, `:svg`, `:user_bus`, `:view_ui`, `:workspaces`) plus the facade —
 a 29-file diff (ten renames at 98–99 % similarity; the rest is the import/CMake/layer-map
-rewiring), no behaviour change. The branch's first gate sat at NOT_READY on evidence plumbing,
+rewiring), no behaviour change. The move is module-line-only with one recorded exception:
+desktop_entry.cppm also re-qualifies two comment partition references (`:app_catalog`,
+`:app_launch` → `lx.shell:app_catalog`, `lx.shell:app_launch` — bare partition names would
+not resolve against the new module), so a future module-line-only move verification flags
+exactly those two comment lines and nothing else. The branch's first gate sat at NOT_READY
+on evidence plumbing,
 not on the move; the three fixes landed before the re-gate and ride the same landing:
 - **Smoke provenance** (t1-smoke-provenance-vt-agnostic): every seat run re-echoes the broker's
   `seat-lock: acquired … ticket=` line into its own artifacts (drag-smoke, app-smoke,
