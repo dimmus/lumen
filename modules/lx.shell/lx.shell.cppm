@@ -2754,8 +2754,14 @@ int lx::shell::shell_app::run() {
         }
         // The catalog is read once a panel is on screen: it never delays the panel. With
         // --no-panel the shell's first other own surface is the same trigger (N1 as
-        // amended: the bus opens once the shell's first own surface has drawn).
-        if (!catalog_scanned_after_frame_ && (any_panel_drawn() || any_own_surface_drawn())) {
+        // amended: the bus opens once the shell's first own surface has drawn). With
+        // neither strip nor background (--no-panel --no-background) no own surface exists
+        // until the first interaction — the launcher, the switcher, the notification
+        // stack are all interaction- or bus-driven — so the bus opens at once instead, or
+        // notifications and the tray would wait in silence for a surface never drawn.
+        if (!catalog_scanned_after_frame_ &&
+            (any_panel_drawn() || any_own_surface_drawn() ||
+             (!strip_enabled(config_) && !config_.background_enabled))) {
             catalog_scanned_after_frame_ = true;
             if (!catalog_.scanned())
                 catalog_.scan();
