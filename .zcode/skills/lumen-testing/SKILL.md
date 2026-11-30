@@ -48,6 +48,15 @@ under the tree's `evidence/<date>-<name>/` — repo-root `evidence/`, the path
 wipes; memories citing `evidence/<date>-<run>/` mean this same place). Quote paths in
 reports; evidence is never merged.
 
+**LastTest.log is never-readable evidence.** `Testing/Temporary/LastTest.log` is
+rewritten by EVERY ctest invocation — any later ctest run in the same build tree
+clobbers it in place, so it is never acceptable as quoted evidence. Quoted ctest
+evidence always comes from the run's captured `ctest-<step>.log` (stdout+stderr), which
+every ctest invocation writes into the evidence dir at capture time — the studio
+workflow does this for each of its invocations (baseline, `ctest -N` counts, gate
+rounds, re-gates). An evidence reason citing a bare `LastTest.log` path is INVALID as
+ctest evidence.
+
 ## Status vocabulary (exact)
 
 `PASS / FAIL / NOT RUN / UNSUPPORTED / COULD NOT RUN / INVALID (contaminated measurement
