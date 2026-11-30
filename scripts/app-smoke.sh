@@ -7910,7 +7910,9 @@ LOCK_WARN = ("session lock: locked -> abandoned", "session lock abandoned (the l
 # the same cause drag-smoke's g reports as a WARN — not a compositor stall. Without one it
 # stays a failure.
 STALL = "no present in 250ms"
-host_stalls, errors = [], []
+host_stalls, errors, psi_scoped = [], [], []
+PSI_WARN = re.compile(r"compositor\.memory: critical pressure\b.*staged (\d+) KiB of (\d+) budget")
+PSI_SRC = re.compile(r"critical pressure \(source ([^)]+)\)")
 for i, l in enumerate(comp):
     if l.startswith("[WARN]") and STALL in l and any(
             re.search(r"compositor\.render: .* commit=(content|deferred) ", comp[j])
@@ -7925,6 +7927,19 @@ for i, l in enumerate(comp):
             "R-config/config.toml" in l:
         # R5 and R6 write a broken file on purpose: its problems are warnings by design.
         pass
+    elif l.startswith("[WARN]") and (m := PSI_WARN.search(l)):
+        # The PSI critical warn carries its own staged-of-budget figures. When they say the
+        # compositor is far under its staging budget, the pressure is not the compositor's:
+        # a seat smoke runs inside the harness's cgroup, whose own load (studio builds) the
+        # hierarchical pressure file reads as compositor pressure (three 2026-11-30 runs
+        # failed one row on exactly this). Scoped to a WARN row below — the warn itself
+        # stays verbatim in compositor.log. Over budget, unparseable, or any other warning:
+        # still a failure.
+        staged, budget = int(m.group(1)), int(m.group(2))
+        if 4 * staged <= budget:
+            psi_scoped.append((staged, budget, PSI_SRC.search(l)))
+        else:
+            errors.append(l)
     elif l.startswith("[ERROR]") or (l.startswith("[WARN]") and not any(b in l for b in BUDGET)):
         errors.append(l)
 banned = [l for l in comp if any(t in l for t in ("unregistered texture",
@@ -7949,6 +7964,11 @@ record("run: clean log, tree dumps sane, clean exit, console text",
 if host_stalls:
     record("run: host present stalls (flip queued, not completed in 250 ms)", True,
            f"{len(host_stalls)} (SVGA3D flip/fence latency, as drag-smoke's g)", warn=True)
+if psi_scoped:
+    record("run: PSI critical warns scoped (staged <= 25% of budget)", True,
+           "; ".join(f"staged {s} KiB of {b} budget" + (f", source {m.group(1)}" if m else "")
+                     for s, b, m in psi_scoped)
+           + f"; {len(psi_scoped)} warn(s) stay verbatim in compositor.log", warn=True)
 
 # ── Foreign input (as drag-smoke.sh) ───────────────────────────────────────
 watch = [json.loads(l) for l in read("watch.jsonl") if l.startswith("{")]

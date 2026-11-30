@@ -2,9 +2,11 @@
 # The smoke harness's own plumbing, tested without a seat: binary freshness against a
 # synthetic Ninja tree (scripts/build-fresh.sh), injection-node lookup against a sysfs
 # fixture (scripts/inject-devices.sh), inject-input.py's key table and pixel mapping,
-# the bench warm-up gate against a fake bench (scripts/bench-warmup.sh), and ui-bench.sh's
+# the bench warm-up gate against a fake bench (scripts/bench-warmup.sh), ui-bench.sh's
 # --perfetto traced pass against a stand-in bench (a hermetic copy of the script) under
-# the real seat broker (scripts/seat-lock.sh), in a lock dir of the fixture's own.
+# the real seat broker (scripts/seat-lock.sh), in a lock dir of the fixture's own, and
+# app-smoke.sh's judge PSI scoping (the judge heredoc extracted, run over log dirs of
+# the fixture's own).
 # Everything here is hermetic: no /dev/input, no real build, no compositor — and nothing
 # in the host's real lock dir, nothing read about what else runs on the host.
 set -u
@@ -503,6 +505,68 @@ contains "and says so" "$(cat "$TMP/drag.log")" "is missing"
 check "run.log — the tee'd artifact — carries exactly one acquired line, the body's own echo; the broker's line predates the redirect and never gets there" \
       1 "$(grep -c "seat-lock: acquired owner=drag-smoke.sh ticket=ticket-" "$DRAG_LOGS/run.log")"
 check "and the broker released the seat" "held=absent queued=0" "$(seat_state)"
+
+echo "app-smoke.sh — the judge scopes staged-under-budget PSI warns (the extracted judge over fixture log dirs):"
+# The judge python is the smoke's one <<'PY' heredoc, extracted and run exactly as the
+# smoke runs it (same argv), over a log dir of the fixture's own: an empty one passes
+# (every scenario row is scoped to its scenario), so each case below is exactly one warn
+# line in compositor.log against the whole judge. The rule (2026-11-30, the harness-cgroup
+# PSI family): a [WARN] compositor.memory critical-pressure line whose own staged-of-budget
+# figures say staged <= 25% of the stated budget is scoped — not in the row's errors, it is
+# recorded as a WARN with the figures and, when the line names one, the source cgroup; the
+# warn stays verbatim in compositor.log. Over budget, unparseable, or any other warning
+# still fails the run.
+JUDGE="$TMP/app-smoke-judge.py"
+jstart=$(grep -n "^python3 -I - .*<<'PY'$" "$ROOT/scripts/app-smoke.sh" | cut -d: -f1)
+jend=$(grep -n "^PY$" "$ROOT/scripts/app-smoke.sh" | tail -1 | cut -d: -f1)
+sed -n "$((jstart + 1)),$((jend - 1))p" "$ROOT/scripts/app-smoke.sh" >"$JUDGE"
+judge() { # LOGDIR — rc in $?, the verdict table in $TMP/judge-out
+  python3 -I "$JUDGE" "$1" 0 text /dev/input/event10 /dev/input/event4 3200 1800 \
+    /dev/input/event21 1.0 "" >"$TMP/judge-out" 2>&1
+}
+clean_row() { sed -n 's/^\(PASS\|FAIL\)  run: clean log.*/\1/p' "$TMP/judge-out"; }
+jcase() { # NAME COMPOSITOR-LOG-LINE — one judge case over a fresh log dir
+  rm -rf "$TMP/jlog"; mkdir -p "$TMP/jlog"
+  printf '%s\n' "$2" >"$TMP/jlog/compositor.log"
+  judge "$TMP/jlog"
+}
+PSI_UNDER='[WARN] compositor.memory: critical pressure (source session-2.scope) — evicting caches (staged 512 KiB of 262144 budget, gpu 100 KiB of 8388608)'
+PSI_AT25='[WARN] compositor.memory: critical pressure — evicting caches (staged 65536 KiB of 262144 budget, gpu 100 KiB of 8388608)'
+PSI_OVER='[WARN] compositor.memory: critical pressure — evicting caches (staged 65537 KiB of 262144 budget, gpu 100 KiB of 8388608)'
+PSI_OLD='[WARN] compositor.memory: critical pressure — evicting caches (staged 512 KiB of 262144 budget, gpu 100 KiB of 8388608)'
+PSI_OTHER='[WARN] compositor.compositor: something unattributed went sideways in a late frame'
+
+rm -rf "$TMP/jlog"; mkdir -p "$TMP/jlog"
+judge "$TMP/jlog"
+check "an empty log dir passes the judge (the fixture's control)" 0 "$?"
+check "and its clean-log row PASSES" PASS "$(clean_row)"
+
+jcase under "$PSI_UNDER"
+check "a staged-under-budget PSI warn does not fail the run" 0 "$?"
+check "the clean-log row still PASSES" PASS "$(clean_row)"
+check "the scoping is a WARN row carrying the figures and the source cgroup" \
+      "staged 512 KiB of 262144 budget, source session-2.scope" \
+      "$(sed -n 's/.*\(staged 512 KiB of 262144 budget, source session-2.scope\).*/\1/p' "$TMP/judge-out" | head -1)"
+check "the warn stays verbatim in compositor.log (judge scoping, never log suppression)" 1 \
+      "$(grep -c 'critical pressure (source session-2.scope)' "$TMP/jlog/compositor.log")"
+
+jcase at25 "$PSI_AT25"
+check "staged at exactly 25% of budget is still scoped" 0 "$?"
+check "at the boundary the clean-log row PASSES" PASS "$(clean_row)"
+
+jcase over "$PSI_OVER"
+check "one KiB past 25% fails the run" 1 "$?"
+check "and the clean-log row FAILs" FAIL "$(clean_row)"
+
+jcase old "$PSI_OLD"
+check "an old-log warn without the source still parses its figures and is scoped" 0 "$?"
+check "the WARN row then names the figures only" \
+      "staged 512 KiB of 262144 budget; 1 warn(s) stay verbatim in compositor.log" \
+      "$(sed -n 's/.*\(staged 512 KiB of 262144 budget; 1 warn(s) stay verbatim in compositor.log\).*/\1/p' "$TMP/judge-out" | head -1)"
+
+jcase other "$PSI_OTHER"
+check "a non-matching warn still fails the run" 1 "$?"
+check "and the clean-log row FAILs on it too" FAIL "$(clean_row)"
 
 echo "inject-input.py — the key table and the pixel mapping:"
 python3 -I - "$ROOT/scripts/inject-input.py" <<'PY'
