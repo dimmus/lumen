@@ -4,9 +4,10 @@
 # fixture (scripts/inject-devices.sh), inject-input.py's key table and pixel mapping,
 # the bench warm-up gate against a fake bench (scripts/bench-warmup.sh), ui-bench.sh's
 # --perfetto traced pass against a stand-in bench (a hermetic copy of the script) under
-# the real seat broker (scripts/seat-lock.sh), in a lock dir of the fixture's own, and
+# the real seat broker (scripts/seat-lock.sh), in a lock dir of the fixture's own,
 # app-smoke.sh's judge PSI scoping (the judge heredoc extracted, run over log dirs of
-# the fixture's own).
+# the fixture's own), and optin-check.sh's broker provenance (both capture streams
+# tee'd into the evidence dir, against an empty build).
 # Everything here is hermetic: no /dev/input, no real build, no compositor — and nothing
 # in the host's real lock dir, nothing read about what else runs on the host.
 set -u
@@ -567,6 +568,45 @@ check "the WARN row then names the figures only" \
 jcase other "$PSI_OTHER"
 check "a non-matching warn still fails the run" 1 "$?"
 check "and the clean-log row FAILs on it too" FAIL "$(clean_row)"
+
+echo "optin-check.sh — the ticket provenance lands in the evidence dir, whatever the checks do:"
+# The t5 optin's tickets were session-observed only: the ad-hoc script's stdout went
+# unredirected, and the broker's acquired line predates any capture (it goes to stderr
+# inside cmd_acquire, scripts/seat-lock.sh:218; cmd_with re-echoes the ticket on failure
+# only, scripts/seat-lock.sh:319). The committed script captures both streams itself:
+# outside a broker lock it re-execs under the tree's broker, tee'ing stdout into
+# optin-check.out and stderr — the broker's acquired line among it (the release is
+# silent on success, scripts/seat-lock.sh:337) — into optin-broker.log of the evidence
+# dir. Staged like the drag fixture (the wrapper in front of the tree's real broker
+# with --no-preflight, the private runtime dir), with no binaries at all: the body
+# fails fast at its binary check, before anything seat-touching, and what the run
+# leaves behind is exactly the provenance.
+cp "$ROOT/scripts/optin-check.sh" "$P/scripts/optin-check.sh"
+altered=""
+for f in optin-check.sh; do
+  cmp -s "$ROOT/scripts/$f" "$P/scripts/$f" || altered+=" $f"
+done
+check "staged verbatim: the tree's optin-check.sh byte for byte" "" "$altered"
+refs="$(grep -v '^[[:space:]]*#' "$P/scripts/optin-check.sh" \
+         | grep -oE '\$\{?ROOT\}?/scripts/[A-Za-z0-9._-]+' | sed 's|.*/||' | sort -u)"
+missing=""
+for name in $refs; do
+  [[ -e "$P/scripts/$name" ]] || missing+=" $name"
+done
+check "staged: every \$ROOT/scripts/ reference of the copied optin-check.sh ($(echo $refs))" "" "$missing"
+OPTIN_LOGS="$TMP/optin-logs"
+env -u LUMEN_SEAT_LOCKED -u LUMEN_SEAT_TICKET -u LUMEN_SEAT_CLASS \
+  XDG_RUNTIME_DIR="$SEAT" bash "$P/scripts/optin-check.sh" "$P" "$OPTIN_LOGS" \
+  >"$TMP/optin.log" 2>&1
+rc=$?
+check "an optin run without binaries cannot run (exit 1)" 1 "$rc"
+contains "and says so" "$(cat "$OPTIN_LOGS/optin-check.out")" "OPTIN FAIL: no binaries at"
+check "the broker's acquired line is on disk in the evidence dir, exactly once" 1 \
+      "$(grep -c 'seat-lock: acquired class smoke owner optin-check.sh ticket ticket-' "$OPTIN_LOGS/optin-broker.log")"
+check "the body's ticket echo ties the verdicts to the ticket the broker held" \
+      "$(sed -n 's/^seat-lock: acquired .* ticket //p' "$OPTIN_LOGS/optin-broker.log")" \
+      "$(sed -n 's/^optin: seat ticket //p' "$OPTIN_LOGS/optin-check.out" | cut -d' ' -f1)"
+check "and the seat is free again" "held=absent queued=0" "$(seat_state)"
 
 echo "inject-input.py — the key table and the pixel mapping:"
 python3 -I - "$ROOT/scripts/inject-input.py" <<'PY'
