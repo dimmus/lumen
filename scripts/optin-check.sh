@@ -41,7 +41,16 @@ if [[ -z "${LUMEN_SEAT_LOCKED:-}" && "${1:-}" != "-h" ]]; then
     > >(tee "$EV/optin-check.out") \
     2> >(tee "$EV/optin-broker.log" >&2)
   rc=$?
-  sleep 0.5 # the tee processes' tail of the streams before the shell exits
+  # bash waits for neither tee at exit (and $! is no help: on this bash a plain
+  # command's redirection substitutions leave it empty), so wait for them the
+  # reliable way — once the brokered run is reaped they are this shell's only
+  # remaining children, and gone means exited means both evidence files are
+  # final. Bounded at 5 s: a leaked descriptor holding a tee's stdin open must
+  # not hang the caller that reads the evidence dir next.
+  for ((i = 0; i < 100; ++i)); do
+    pgrep -P $$ >/dev/null 2>&1 || break
+    sleep 0.05
+  done
   exit "$rc"
 fi
 
