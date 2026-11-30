@@ -883,14 +883,35 @@ if s:
 # uploads slowly (SVGA3D) an interactive resize is expected to exceed them, and they are
 # reported below rather than hidden.
 BUDGET = ("over budget in recent frames",)
-errors = [l for l in comp if l.startswith("[ERROR]") or
-          (l.startswith("[WARN]") and not any(b in l for b in BUDGET))]
+PSI_WARN = re.compile(r"compositor\.memory: critical pressure\b.*staged (\d+) KiB of (\d+) budget")
+PSI_SRC = re.compile(r"critical pressure \(source ([^)]+)\)")
+errors, psi_scoped = [], []
+for l in comp:
+    if l.startswith("[WARN]") and (m := PSI_WARN.search(l)):
+        # Identical scoping to scripts/app-smoke.sh: when the warn's own staged-of-budget
+        # figures say staged <= 25% of budget, the pressure is the harness cgroup's, not
+        # the compositor's (the 2026-11-30 fourth strike self-attributed the studio cgroup
+        # with staged 0 KiB). Scoped to a WARN row below — the warn stays verbatim in
+        # compositor.log. Over budget, unparseable, any other warning, or any [ERROR]
+        # (even with staged 0): still a failure.
+        staged, budget = int(m.group(1)), int(m.group(2))
+        if 4 * staged <= budget:
+            psi_scoped.append((staged, budget, PSI_SRC.search(l)))
+        else:
+            errors.append(l)
+    elif l.startswith("[ERROR]") or (l.startswith("[WARN]") and not any(b in l for b in BUDGET)):
+        errors.append(l)
 budget_warn = sum(1 for l in comp if l.startswith("[WARN]") and any(b in l for b in BUDGET))
 record("run: no error/warning, clean exit, console text",
        not errors and comp_rc == "0" and console == "text",
        f"errors+warnings={len(errors)} budget-summaries={budget_warn} compositor exit={comp_rc} "
        f"lumen-square exit={sq1_rc} console={console}"
        + (f"; first: {errors[0]}" if errors else ""))
+if psi_scoped:
+    record("run: PSI critical warns scoped (staged <= 25% of budget)", True,
+           "; ".join(f"staged {s} KiB of {b} budget" + (f", source {m.group(1)}" if m else "")
+                     for s, b, m in psi_scoped)
+           + f"; {len(psi_scoped)} warn(s) stay verbatim in compositor.log", warn=True)
 
 # ── Foreign input ──────────────────────────────────────────────────────────
 # Every frame the kernel delivered, against what the injector wrote. Writes reach every

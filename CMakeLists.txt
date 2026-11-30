@@ -1432,8 +1432,11 @@ if(LUMEN_BUILD_TESTS)
     set_tests_properties(test_clock_popup PROPERTIES TIMEOUT 90)
 
     # lumen-shell's launcher: desktop entries, the catalog, launching, the launcher layout.
+    # test_shell_dbus: io.lumen.Shell (ADR-014 §5.3) over a socketpair, and the --no-panel
+    # decision pins.
     foreach(shell_test test_desktop_entry test_app_catalog test_app_launch test_launcher_layout
-                       test_background test_switcher test_notifications test_tray test_icon_theme)
+                       test_background test_switcher test_notifications test_tray test_icon_theme
+                       test_shell_dbus)
         add_executable(${shell_test} tests/${shell_test}.cpp)
         target_link_libraries(${shell_test} PRIVATE lx.shell)
         lumen_apply_module_properties(${shell_test})

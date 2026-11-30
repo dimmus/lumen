@@ -306,7 +306,7 @@ current when an item closes.
   fixes; safe only because both are docs/bash-comment-only, and the 09:09 post-fix seat
   pair (worktree-root drag-smoke-logs/ + app-smoke-logs/) already exercised the fixed
   script live — then push over SSH.
-- [ ] **Shell logs "connected to {}; panel requested" unconditionally — false under --no-panel**
+- [x] **Shell logs "connected to {}; panel requested" unconditionally — false under --no-panel**
   (found 2026-11-30 with t5-shell-no-panel-io-lumen-shell; pre-existing at base abe7e54; medium):
   the startup line `log_shell.info("connected to {}; panel requested", …)` has no
   strip_enabled branch (modules/lx.shell/lx.shell.cppm:2686 at branch tip 8ff33c5; :2636 at
@@ -315,6 +315,11 @@ current when an item closes.
   "panel requested" while create_panel early-returned; zero `namespace=lumen-panel` in
   optin-comp.log). Fix shape: branch the line on `strip_enabled(config_)` — the same gate
   create_panel uses (lx.shell.cppm:1503) — or reword to report the actual strip state.
+  **RESOLVED 2026-11-30** (t5-completion-land): the line branches on `strip_enabled(config_)`,
+  create_panel's gate — the default-path text is byte-identical, and under `--no-panel` the
+  line reads "no panel requested (--no-panel)". No script greps the startup line
+  (monitor-smoke's "panel requested on output" is create_panel's per-output line :1568,
+  after the gate, untouched).
 - [ ] **settings_ui: after one successful write, an edit that cannot be written raises no
   banner** (found 2026-11-24 with settings-no-writable-banner; pre-existing; medium):
   `session::repaint()` escalates only from `untouched`
@@ -718,6 +723,18 @@ current when an item closes.
   module group a record is filed under. They cover 12 distinct records; 13 files under
   `.zcode/memories/` exceed 120 raw lines (127–275). The ≤120-line rule applies at next
   touch, split all of them eventually.
+- [ ] **Cgroup isolation for seat smokes** (found 2026-11-30 with t1-judge-warn-attribution;
+  medium): seat smokes run inside the harness cgroup — PSI pressure from studio load reads
+  as compositor pressure; isolate via `systemd-run --scope`. The 2026-11-30 family: three
+  t5 runs' app-smoke `run: clean log…` rows flipped FAIL on one `[WARN] compositor.memory:
+  critical pressure` line whose staged-of-budget figures were far under budget (12:19 at
+  6654207, 13:48 regen, 14:44 at 5d34761; see
+  `.zcode/memories/lumen-adr014-t5-completion-land.md`). t1's judge change scopes that line
+  mechanically in the meantime (staged <= 25% of budget → a WARN row with the figures and
+  the monitor's source cgroup name); the row closes only when the smokes stop *seeing*
+  foreign pressure — run each seat job in its own scope so the watched cgroup is the job's,
+  not the harness's. Owner call on the invocation shape (sudo wrapper vs. the broker's
+  preflight).
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 

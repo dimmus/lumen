@@ -2963,12 +2963,17 @@ void compositor_impl::handle_memory_pressure(lx::runtime::memory_pressure level)
         // Name the pools that move: "critical" alone says nothing about which signal drove
         // it (the coordinator takes the fullest pool, and the kernel's PSI logs its own
         // transitions under runtime.psi) — the pair is what made the next diagnosis of a
-        // wrong verdict a grep instead of an instrumented run.
+        // wrong verdict a grep instead of an instrumented run. The source names the cgroup
+        // the monitor watches (psi_monitor::source_name): pressure read through a shared
+        // cgroup — the harness's, during a seat smoke — is not the compositor's, and
+        // app-smoke's judge scopes the warn on the line's own staged-of-budget figures
+        // plus this name.
         const unsigned long long staged =
             shm_store_.bytes_held() + shm_pool_.bytes_in_flight();
-        log_memory.warn("critical pressure — evicting caches (staged {} KiB of {} budget, "
-                        "gpu {} KiB of {})",
-                        staged >> 10u, memory_.config().staging_budget_bytes >> 10u,
+        log_memory.warn("critical pressure (source {}) — evicting caches (staged {} KiB of "
+                        "{} budget, gpu {} KiB of {})",
+                        psi_.source_name(), staged >> 10u,
+                        memory_.config().staging_budget_bytes >> 10u,
                         gpu_used_kib_.load(std::memory_order_relaxed),
                         gpu_budget_kib_.load(std::memory_order_relaxed));
     }

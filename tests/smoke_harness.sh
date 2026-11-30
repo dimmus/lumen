@@ -2,9 +2,12 @@
 # The smoke harness's own plumbing, tested without a seat: binary freshness against a
 # synthetic Ninja tree (scripts/build-fresh.sh), injection-node lookup against a sysfs
 # fixture (scripts/inject-devices.sh), inject-input.py's key table and pixel mapping,
-# the bench warm-up gate against a fake bench (scripts/bench-warmup.sh), and ui-bench.sh's
+# the bench warm-up gate against a fake bench (scripts/bench-warmup.sh), ui-bench.sh's
 # --perfetto traced pass against a stand-in bench (a hermetic copy of the script) under
-# the real seat broker (scripts/seat-lock.sh), in a lock dir of the fixture's own.
+# the real seat broker (scripts/seat-lock.sh), in a lock dir of the fixture's own,
+# app-smoke.sh and drag-smoke.sh judge PSI scoping (the judge heredocs extracted, run
+# over log dirs of the fixture's own), and optin-check.sh's broker provenance (both capture streams
+# tee'd into the evidence dir, against an empty build).
 # Everything here is hermetic: no /dev/input, no real build, no compositor — and nothing
 # in the host's real lock dir, nothing read about what else runs on the host.
 set -u
@@ -503,6 +506,180 @@ contains "and says so" "$(cat "$TMP/drag.log")" "is missing"
 check "run.log — the tee'd artifact — carries exactly one acquired line, the body's own echo; the broker's line predates the redirect and never gets there" \
       1 "$(grep -c "seat-lock: acquired owner=drag-smoke.sh ticket=ticket-" "$DRAG_LOGS/run.log")"
 check "and the broker released the seat" "held=absent queued=0" "$(seat_state)"
+
+echo "app-smoke.sh — the judge scopes staged-under-budget PSI warns (the extracted judge over fixture log dirs):"
+# The judge python is the smoke's one <<'PY' heredoc, extracted and run exactly as the
+# smoke runs it (same argv), over a log dir of the fixture's own: an empty one passes
+# (every scenario row is scoped to its scenario), so each case below is exactly one warn
+# line in compositor.log against the whole judge. The rule (2026-11-30, the harness-cgroup
+# PSI family): a [WARN] compositor.memory critical-pressure line whose own staged-of-budget
+# figures say staged <= 25% of the stated budget is scoped — not in the row's errors, it is
+# recorded as a WARN with the figures and, when the line names one, the source cgroup; the
+# warn stays verbatim in compositor.log. Over budget, unparseable, or any other warning
+# still fails the run — and an [ERROR]-prefixed critical-pressure line does too, even with
+# staged 0: the elif's startswith("[WARN]") guard is what keeps it out of the scoping
+# branch (the regex would parse it all the same), and the error case below pins that guard.
+JUDGE="$TMP/app-smoke-judge.py"
+jstart=$(grep -n "^python3 -I - .*<<'PY'$" "$ROOT/scripts/app-smoke.sh" | cut -d: -f1)
+# The extraction pairs the judge heredoc's single start line with the last ^PY$ in the
+# script, both into arithmetic below: a second <<'PY' heredoc (or none) must stop here
+# loudly, not hand "N\nM" to $(( )) and let every judge case fail on an empty file.
+[[ "$jstart" =~ ^[0-9]+$ ]] || { fail "app-smoke.sh is expected to hold exactly one <<'PY' heredoc (the judge), found '$(printf '%s ' $jstart)'; update this extraction"; exit 1; }
+jend=$(grep -n "^PY$" "$ROOT/scripts/app-smoke.sh" | tail -1 | cut -d: -f1)
+sed -n "$((jstart + 1)),$((jend - 1))p" "$ROOT/scripts/app-smoke.sh" >"$JUDGE"
+judge() { # LOGDIR — rc in $?, the verdict table in $TMP/judge-out
+  python3 -I "$JUDGE" "$1" 0 text /dev/input/event10 /dev/input/event4 3200 1800 \
+    /dev/input/event21 1.0 "" >"$TMP/judge-out" 2>&1
+}
+clean_row() { sed -n 's/^\(PASS\|FAIL\)  run: clean log.*/\1/p' "$TMP/judge-out"; }
+jcase() { # NAME COMPOSITOR-LOG-LINE — one judge case over a fresh log dir
+  rm -rf "$TMP/jlog"; mkdir -p "$TMP/jlog"
+  printf '%s\n' "$2" >"$TMP/jlog/compositor.log"
+  judge "$TMP/jlog"
+}
+PSI_UNDER='[WARN] compositor.memory: critical pressure (source session-2.scope) — evicting caches (staged 512 KiB of 262144 budget, gpu 100 KiB of 8388608)'
+PSI_AT25='[WARN] compositor.memory: critical pressure — evicting caches (staged 65536 KiB of 262144 budget, gpu 100 KiB of 8388608)'
+PSI_OVER='[WARN] compositor.memory: critical pressure — evicting caches (staged 65537 KiB of 262144 budget, gpu 100 KiB of 8388608)'
+PSI_ERROR='[ERROR] compositor.memory: critical pressure — evicting caches (staged 0 KiB of 262144 budget, gpu 100 KiB of 8388608)'
+PSI_OLD='[WARN] compositor.memory: critical pressure — evicting caches (staged 512 KiB of 262144 budget, gpu 100 KiB of 8388608)'
+PSI_OTHER='[WARN] compositor.compositor: something unattributed went sideways in a late frame'
+
+rm -rf "$TMP/jlog"; mkdir -p "$TMP/jlog"
+judge "$TMP/jlog"
+check "an empty log dir passes the judge (the fixture's control)" 0 "$?"
+check "and its clean-log row PASSES" PASS "$(clean_row)"
+
+jcase under "$PSI_UNDER"
+check "a staged-under-budget PSI warn does not fail the run" 0 "$?"
+check "the clean-log row still PASSES" PASS "$(clean_row)"
+check "the scoping is a WARN row carrying the figures and the source cgroup" \
+      "staged 512 KiB of 262144 budget, source session-2.scope" \
+      "$(sed -n 's/.*\(staged 512 KiB of 262144 budget, source session-2.scope\).*/\1/p' "$TMP/judge-out" | head -1)"
+check "the warn stays verbatim in compositor.log (judge scoping, never log suppression)" 1 \
+      "$(grep -c 'critical pressure (source session-2.scope)' "$TMP/jlog/compositor.log")"
+
+jcase at25 "$PSI_AT25"
+check "staged at exactly 25% of budget is still scoped" 0 "$?"
+check "at the boundary the clean-log row PASSES" PASS "$(clean_row)"
+
+jcase over "$PSI_OVER"
+check "one KiB past 25% fails the run" 1 "$?"
+check "and the clean-log row FAILs" FAIL "$(clean_row)"
+
+jcase error "$PSI_ERROR"
+check "an [ERROR]-prefixed critical-pressure line fails even with staged 0 (the WARN guard holds)" 1 "$?"
+check "and the clean-log row FAILs on it too" FAIL "$(clean_row)"
+
+jcase old "$PSI_OLD"
+check "an old-log warn without the source still parses its figures and is scoped" 0 "$?"
+check "the WARN row then names the figures only" \
+      "staged 512 KiB of 262144 budget; 1 warn(s) stay verbatim in compositor.log" \
+      "$(sed -n 's/.*\(staged 512 KiB of 262144 budget; 1 warn(s) stay verbatim in compositor.log\).*/\1/p' "$TMP/judge-out" | head -1)"
+
+jcase other "$PSI_OTHER"
+check "a non-matching warn still fails the run" 1 "$?"
+check "and the clean-log row FAILs on it too" FAIL "$(clean_row)"
+
+echo "drag-smoke.sh — the judge scopes staged-under-budget PSI warns identically (extracted judge over fixture log dirs):"
+# Same rule and fixture lines as app-smoke.sh above, against drag-smoke.sh's own <<'PY'
+# verdict heredoc. Empty scenarios.jsonl makes the scenario rows fail overall, so each case
+# checks the clean-log row ('run: no error/warning, clean exit, console text') and the
+# scoped WARN row directly — including PSI_ERROR with staged 0 to pin the [WARN] guard.
+DJUDGE="$TMP/drag-smoke-judge.py"
+djstart=$(grep -n "^python3 -I - .*<<'PY'$" "$ROOT/scripts/drag-smoke.sh" | cut -d: -f1)
+# As above: exactly one <<'PY' heredoc expected, loudly asserted, not multi-line arithmetic.
+[[ "$djstart" =~ ^[0-9]+$ ]] || { fail "drag-smoke.sh is expected to hold exactly one <<'PY' heredoc (the verdict judge), found '$(printf '%s ' $djstart)'; update this extraction"; exit 1; }
+djend=$(grep -n "^PY$" "$ROOT/scripts/drag-smoke.sh" | tail -1 | cut -d: -f1)
+sed -n "$((djstart + 1)),$((djend - 1))p" "$ROOT/scripts/drag-smoke.sh" >"$DJUDGE"
+djudge() { # LOGDIR — verdict table in $TMP/djudge-out
+  python3 -I "$DJUDGE" "$1" 60000 0 0 text /dev/input/event10 /dev/input/event4 \
+    >"$TMP/djudge-out" 2>&1 || true
+}
+drag_clean_row() { sed -n 's/^\(PASS\|FAIL\)  run: no error\/warning.*/\1/p' "$TMP/djudge-out"; }
+drag_psi_rows() { grep -c '^WARN  run: PSI critical warns scoped' "$TMP/djudge-out"; }
+djcase() { # NAME COMPOSITOR-LOG-LINE — one drag-smoke judge case over a fresh log dir
+  rm -rf "$TMP/djlog"; mkdir -p "$TMP/djlog"
+  for f in compositor.log square1.log square2.log inject.jsonl scenarios.jsonl watch.jsonl; do
+    : >"$TMP/djlog/$f"
+  done
+  [[ -n "$2" ]] && printf '%s\n' "$2" >"$TMP/djlog/compositor.log"
+  djudge "$TMP/djlog"
+}
+
+djcase empty ""
+check "drag-smoke: an empty compositor.log PASSES the clean-log row (control)" PASS "$(drag_clean_row)"
+check "drag-smoke: and emits no PSI scoped WARN row" 0 "$(drag_psi_rows)"
+
+djcase under "$PSI_UNDER"
+check "drag-smoke: a staged-under-budget PSI warn keeps the clean-log row PASS" PASS "$(drag_clean_row)"
+check "drag-smoke: emits the PSI scoped WARN row" 1 "$(drag_psi_rows)"
+check "drag-smoke: the WARN row carries the figures and source cgroup" \
+      "staged 512 KiB of 262144 budget, source session-2.scope" \
+      "$(sed -n 's/.*\(staged 512 KiB of 262144 budget, source session-2.scope\).*/\1/p' "$TMP/djudge-out" | head -1)"
+check "drag-smoke: the warn stays verbatim in compositor.log" 1 \
+      "$(grep -c 'critical pressure (source session-2.scope)' "$TMP/djlog/compositor.log")"
+
+djcase at25 "$PSI_AT25"
+check "drag-smoke: staged at exactly 25% of budget keeps the clean-log row PASS" PASS "$(drag_clean_row)"
+check "drag-smoke: and emits the PSI scoped WARN row at the boundary" 1 "$(drag_psi_rows)"
+
+djcase over "$PSI_OVER"
+check "drag-smoke: one KiB past 25% FAILs the clean-log row" FAIL "$(drag_clean_row)"
+check "drag-smoke: and emits no PSI scoped WARN row" 0 "$(drag_psi_rows)"
+
+djcase error "$PSI_ERROR"
+check "drag-smoke: an [ERROR]-prefixed critical-pressure line FAILs even with staged 0 (the WARN guard holds)" \
+      FAIL "$(drag_clean_row)"
+check "drag-smoke: and emits no PSI scoped WARN row for [ERROR]" 0 "$(drag_psi_rows)"
+
+djcase old "$PSI_OLD"
+check "drag-smoke: an old-log warn without source keeps the clean-log row PASS" PASS "$(drag_clean_row)"
+check "drag-smoke: the WARN row then names the figures only" \
+      "staged 512 KiB of 262144 budget; 1 warn(s) stay verbatim in compositor.log" \
+      "$(sed -n 's/.*\(staged 512 KiB of 262144 budget; 1 warn(s) stay verbatim in compositor.log\).*/\1/p' "$TMP/djudge-out" | head -1)"
+
+djcase other "$PSI_OTHER"
+check "drag-smoke: a non-matching warn FAILs the clean-log row" FAIL "$(drag_clean_row)"
+check "drag-smoke: and emits no PSI scoped WARN row" 0 "$(drag_psi_rows)"
+
+echo "optin-check.sh — the ticket provenance lands in the evidence dir, whatever the checks do:"
+# The t5 optin's tickets were session-observed only: the ad-hoc script's stdout went
+# unredirected, and the broker's acquired line predates any capture (it goes to stderr
+# inside cmd_acquire, scripts/seat-lock.sh:218; cmd_with re-echoes the ticket on failure
+# only, scripts/seat-lock.sh:319). The committed script captures both streams itself:
+# outside a broker lock it re-execs under the tree's broker, tee'ing stdout into
+# optin-check.out and stderr — the broker's acquired line among it (the release is
+# silent on success, scripts/seat-lock.sh:337) — into optin-broker.log of the evidence
+# dir. Staged like the drag fixture (the wrapper in front of the tree's real broker
+# with --no-preflight, the private runtime dir), with no binaries at all: the body
+# fails fast at its binary check, before anything seat-touching, and what the run
+# leaves behind is exactly the provenance.
+cp "$ROOT/scripts/optin-check.sh" "$P/scripts/optin-check.sh"
+altered=""
+for f in optin-check.sh; do
+  cmp -s "$ROOT/scripts/$f" "$P/scripts/$f" || altered+=" $f"
+done
+check "staged verbatim: the tree's optin-check.sh byte for byte" "" "$altered"
+refs="$(grep -v '^[[:space:]]*#' "$P/scripts/optin-check.sh" \
+         | grep -oE '\$\{?ROOT\}?/scripts/[A-Za-z0-9._-]+' | sed 's|.*/||' | sort -u)"
+missing=""
+for name in $refs; do
+  [[ -e "$P/scripts/$name" ]] || missing+=" $name"
+done
+check "staged: every \$ROOT/scripts/ reference of the copied optin-check.sh ($(echo $refs))" "" "$missing"
+OPTIN_LOGS="$TMP/optin-logs"
+env -u LUMEN_SEAT_LOCKED -u LUMEN_SEAT_TICKET -u LUMEN_SEAT_CLASS \
+  XDG_RUNTIME_DIR="$SEAT" bash "$P/scripts/optin-check.sh" "$P" "$OPTIN_LOGS" \
+  >"$TMP/optin.log" 2>&1
+rc=$?
+check "an optin run without binaries cannot run (exit 1)" 1 "$rc"
+contains "and says so" "$(cat "$OPTIN_LOGS/optin-check.out")" "OPTIN FAIL: no binaries at"
+check "the broker's acquired line is on disk in the evidence dir, exactly once" 1 \
+      "$(grep -c 'seat-lock: acquired class smoke owner optin-check.sh ticket ticket-' "$OPTIN_LOGS/optin-broker.log")"
+check "the body's ticket echo ties the verdicts to the ticket the broker held" \
+      "$(sed -n 's/^seat-lock: acquired .* ticket //p' "$OPTIN_LOGS/optin-broker.log")" \
+      "$(sed -n 's/^optin: seat ticket //p' "$OPTIN_LOGS/optin-check.out" | cut -d' ' -f1)"
+check "and the seat is free again" "held=absent queued=0" "$(seat_state)"
 
 echo "inject-input.py — the key table and the pixel mapping:"
 python3 -I - "$ROOT/scripts/inject-input.py" <<'PY'

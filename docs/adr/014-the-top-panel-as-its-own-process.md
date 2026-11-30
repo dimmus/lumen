@@ -389,3 +389,79 @@ tree, every run.log carrying its acquired line. Evidence:
 `/home/dimmus/lumen-wt/t4-phase2a-regate-land/evidence/2026-11-30-phase2a-regate/`
 (NOTES.md, ctest-regate.log, classify-regate.txt, baseline-{drag,app}, task-{drag,app});
 N8 rounds: `/home/dimmus/lumen-wt/t3-shell-shared-dso-hygiene-n8/evidence/n8-attribution/`.
+
+**Phase 2 shell side as built (2026-11-30, branch-only — the landing is stopped pending the
+owner's call on the app-smoke PSI row).** The shell's phase-2 scope ships on
+`zcode/task/t5-shell-no-panel-io-lumen-shell` (f01ba45..8ff33c5 on abe7e54) plus the completion
+branch `zcode/task/t5-completion-land` (the four review-fix pins, the startup-line branch, the TODO
+close, this append). The default session's pixels and smokes are unchanged; the opt-in is
+`lumen-shell --no-panel` (the `--no-background` precedent): the flag gates only the strip — the
+launcher, the background, the notifications view, the switcher, idle/lock and the configuration
+diagnostics keep running. The strip decision is one function, `strip_enabled(config_)`, consulted
+at the top of `create_panel`; `panels_enabled_` keeps its setup-complete meaning; the startup line
+branches on the same gate (the default path's text is unchanged; under `--no-panel` the shell
+reports "no panel requested (--no-panel)"). The `io.lumen.Shell` interface (5.3 exactly:
+ToggleLauncher, LauncherOpen, LaunchFailed+LaunchNotice, PointerOutput/SetPointerOutput) is served
+by the new `lx.shell.shared:shell_dbus` partition — wire-only behind a `shell_dbus_host` table,
+sd-bus vtable in shell_dbus.cpp, LUMEN_HAS_LOGIND-guarded — exported on the shell's existing user
+bus once the first own surface has drawn (N1 as amended; the `--no-panel`+`--no-background` corner
+opens the bus at once). The launch-failure notice reuses the strip's `t_notice` timer and
+`k_notice_ns`: the launcher's opening drops only the strip's notice row and never the link's
+lifetime (the expiry rides the shared timer's deadline); `detach()` drops the notice with the
+object; `SetPointerOutput` announces its EMITS_CHANGE property; `LaunchFailed` carries the
+caller's untruncated id and name; the failure log line is debug (the default path's log silence is
+preserved). The 5.2 members (GetState, SetDnd, ClearHistory, Forget, Invoke, Changed) and
+ActivationToken are deliberately absent — they are the panel-side consumer's (`:shell_link`, campaign
+run 2). The four review fixes each carry a socketpair pin in `tests/test_shell_dbus.cpp`
+(announcement, detach, expiry-on-open, the app-level gate seam — the create_panel wiring itself is
+seat-proven). The gate: tests-enabled ctest 151/151 at the completion tip (156 registered; the +1
+vs the base's 150 is `test_shell_dbus`), the regenerated brokered app-smoke at 8ff33c5 on the quiet
+seat **FAILs its `run:` row on the same `[WARN] compositor.memory: critical pressure` that failed
+the 12:19 run — staged 0 KiB both times, the PSI source is the harness's own
+`com.zhipu.zcode.server.*.service` cgroup (compositor.log:37), twice on the unchanged code —
+recurrence per the task's stop rule, so the landing is NOT taken**; the fresh-ticket opt-in check
+passes all six §5.3 sub-checks at 8ff33c5 (ticket-20261130135909) and again on the completion tree,
+whose shell log reads "connected to …; no panel requested (--no-panel)" with zero
+`namespace=lumen-panel` (ticket-20261130135933). Evidence:
+`/home/dimmus/lumen-wt/t5-shell-no-panel-io-lumen-shell/evidence/2026-11-30-t5-shell-no-panel/`
+(NOTES.md, final-tree-app-regen/, the archived pre-fix optin logs under stale-6654207/) and
+`/home/dimmus/lumen-wt/t5-completion-land/evidence/2026-11-30-t5-completion-land/` (ctest logs,
+the completion-tree optin logs). The PSI row's disposition belongs to the owner: a second
+identical `compositor.memory` WARN from a cgroup the compositor does not populate reads as host
+noise, but the stop rule forbids deciding that alone — the A/B is delivered with the branch.
+
+**The judge scoping rule (as landed, t1-judge-warn-attribution[-finish]).** The owner's
+disposition of the PSI family arrived as attribution, not tolerance. Both smoke judges
+(`scripts/app-smoke.sh`, `scripts/drag-smoke.sh`) parse the staged-of-budget figures out of a
+`[WARN] compositor.memory: critical pressure …` line itself and, when the compositor holds
+≤ 25 % of its staging budget (`4*staged <= budget`, boundary inclusive), scope that line out
+of the `run: clean log` row into a dedicated WARN row carrying the figures and the watched
+cgroup's name — the compositor's warn self-attributes since `psi_monitor::source_name()`
+(e.g. `source com.zhipu.zcode.server.<hash>.service`, the agent harness's own cgroup the seat
+smokes run inside). The warn stays verbatim in compositor.log (judge scoping, never log
+suppression); `[ERROR]`-prefixed lines fail even at staged 0, and over-budget, unparseable or
+unrelated warns still fail. The fixtures live in `tests/smoke_harness.sh` (16 drag checks +
+the app-smoke PSI cases); the closing condition for the interim tolerance (a genuine
+own-cgroup event with staged ≤ 25 % would also scope) is tracked in the cgroup-isolation debt
+row in `.zcode/TODO.md`, which lands with this merge.
+
+**Phase 2 shell side landed (2026-11-30, `zcode/task/t2-t5-completion-regate-land`).** The
+branch-only status and the PSI-row stop recorded above are superseded: main, the t1 finish
+(the judge rule above) and the t5 completion branch (`--no-panel` gating exactly the strip
+via `strip_enabled`, the io.lumen.Shell §5.3 service on `lx.shell.shared:shell_dbus` behind
+`shell_dbus_host`, the four review-fix pins in `tests/test_shell_dbus.cpp`, the startup line
+branching on the strip state) are integrated and land in one merge to main. Re-gate on the
+integrated tree (merge of main 218c6f8 + t1-finish 34e4bab + t5-completion-land 5d34761):
+tests-enabled ctest **151/151** `-LE bench` (156 registered; the +1 over the base's 150 is
+`test_shell_dbus`), captured with `ctest -O`; the brokered full app-smoke at the tip on the
+notebook (active seat session, `LUMEN_SMOKE_SCALE=1 --join-seat-session`): **175 PASS / 0
+FAIL** — the four GTK rows known environmental since 2026-11-25 (B6 open+Escape, B6
+open+outside click, B6 flip at the bottom, G11 GTK→foot DnD) plus two further environmental
+WARN rows: the swinging "host present stalls" family (1 stall) and the scoped PSI row
+("staged 0 KiB of 65536 budget, source com.zhipu.zcode.server.3b44f6b5.service; 1 warn(s)
+stay verbatim") — the `run: clean log` row PASSes under the scoped warn, which is the exact
+behavior the judge rule exists for. `scripts/optin-check.sh` re-run teed, tickets on disk:
+all six §5.3 sub-checks PASS. Tickets: app-smoke ticket-20261130224133-1706947-16753, optin
+ticket-20261130225221-1727630-9101. Evidence:
+`/home/dimmus/lumen-wt/t2-t5-completion-regate-land/evidence/2026-11-30-t2-t5-completion-regate-land/`
+(ctest logs, app-smoke.log + the run's logs dir, optin-check/).

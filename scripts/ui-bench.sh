@@ -126,6 +126,26 @@ fi
 [[ -n ${LUMEN_SEAT_TICKET:-} ]] &&
   echo "seat-lock: acquired owner=$(basename "$0") ticket=$LUMEN_SEAT_TICKET"
 
+# The run's seat provenance next to its artifact of record: the broker's acquired line is
+# stderr of cmd_acquire (scripts/seat-lock.sh:218) and the held ticket file is erased on
+# release (scripts/seat-lock.sh:168-181), so without a file of its own the run's evidence
+# is session-observed-only — the family the t5 record ruled not evidence, hit by the
+# 2026-11-30 ui-bench A/B rounds (six results JSONs carry host/driver/git but no ticket;
+# the JSON itself stays untouched: its rows feed the comparison, a provenance row would
+# break r["scenario"]). One .seat.log per results JSON: the broker-format line keeps the
+# same greps working, and the recorded-by line under it says the file is ui-bench.sh's own
+# writing from LUMEN_SEAT_TICKET — a .seat.log alone is script-asserted provenance, not the
+# broker's, so cross-check its ticket against a broker-captured acquired line (the run's
+# stdout capture, another job's broker log). Written before anything measured happens.
+seat_ticket_record() { # RESULTS-JSON
+  [[ -n "${LUMEN_SEAT_TICKET:-}" ]] && {
+    printf 'seat-lock: acquired class %s owner ui-bench.sh ticket %s\n' \
+      "${LUMEN_SEAT_CLASS:-bench}" "$LUMEN_SEAT_TICKET"
+    printf 'recorded by ui-bench.sh from LUMEN_SEAT_TICKET (script-asserted provenance, not the broker'\''s own writing; cross-check the ticket against a broker-captured acquired line)\n'
+  } >"${1%.json}.seat.log"
+  return 0
+}
+
 BUILD="${LUMEN_BUILD_DIR:-${ROOT}/build/release}"
 BENCH="${BUILD}/lumen-ui-bench"
 ABS_FLOOR_US=1.0
@@ -716,6 +736,7 @@ if [[ "$client" -eq 1 ]]; then
   out="${results_dir}/${day}-${sha}${dirty}.json"
   n=2
   while [[ -e "$out" ]]; do out="${results_dir}/${day}-${sha}${dirty}-${n}.json"; n=$((n + 1)); done
+  seat_ticket_record "$out"
   args=(--client --tier "$tier" --json "$out" --git "${sha}${dirty}" --preset "$preset")
   [[ "$short" -eq 1 ]] && args+=(--short)
   [[ -n "$frames" ]] && args+=(--frames "$frames")
@@ -892,6 +913,7 @@ PY
   exit 0
 fi
 
+seat_ticket_record "$out"
 quiet_cpu_start "$pin"
 warm_host "$backend"
 echo "== lumen-ui-bench: backend=${backend} warmup=${warmup} pin=${pin} -> ${out#"$ROOT"/}"
