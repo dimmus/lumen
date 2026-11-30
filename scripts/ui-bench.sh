@@ -103,7 +103,20 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # contaminate each other's evidence, so evidence without a ticket is INVALID.
 # Re-exec under the broker — the env var breaks the recursion, --help stays
 # lock-free — and a failed acquire is COULD NOT RUN (exit 2), never a quiet pass.
-if [[ -z "${LUMEN_SEAT_LOCKED:-}" && "${1:-}" != "-h" && "${1:-}" != "--help" ]]; then
+# The --e2e --dry-run is the exception: it starts nothing (the plan's own first
+# line says so) — no compositor, no injection, no measurement on the seat — so
+# it needs no ticket, and taking one would queue the hermetic ctest
+# (ui_bench_e2e_dry_run, TIMEOUT 30) behind any unrelated seat job on the host.
+# A --dry-run outside --e2e is not it: the option is only read in the --e2e
+# block, so that invocation is the measured bench and stays brokered.
+e2e_arg=0; dry_arg=0
+for arg in "$@"; do
+  if [[ "$arg" == "--e2e" ]]; then e2e_arg=1
+  elif [[ "$arg" == "--dry-run" ]]; then dry_arg=1
+  fi
+done
+if [[ -z "${LUMEN_SEAT_LOCKED:-}" && "${1:-}" != "-h" && "${1:-}" != "--help" ]] &&
+   ! (( e2e_arg && dry_arg )); then
   exec "$ROOT/scripts/seat-lock.sh" with bench "$(basename "$0")" -- \
     env LUMEN_SEAT_LOCKED=1 bash "$0" "$@"
 fi

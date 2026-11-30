@@ -16,7 +16,7 @@ export module lx.shell:app_catalog;
 
 import std;
 
-import :desktop_entry;
+import lx.shell.shared;
 
 export namespace lx::shell {
 

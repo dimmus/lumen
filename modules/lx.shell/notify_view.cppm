@@ -38,7 +38,7 @@ export module lx.shell:notify_view;
 import std;
 
 import :notifications;
-import :view_ui;
+import lx.shell.shared;
 
 export namespace lx::shell {
 

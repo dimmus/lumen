@@ -11,7 +11,7 @@ module;
 import lx.foundation;
 import lx.ui;
 
-export module lx.shell:view_ui;
+export module lx.shell.shared:view_ui;
 
 import std;
 

@@ -11,7 +11,7 @@ module;
 import lx.foundation;
 import lx.trace;
 
-export module lx.shell:workspaces;
+export module lx.shell.shared:workspaces;
 
 import std;
 

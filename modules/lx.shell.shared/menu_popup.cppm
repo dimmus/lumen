@@ -28,7 +28,7 @@ import lx.ui;
 import lx.ui.host;
 import lx.wayland.client;
 
-export module lx.shell:menu_popup;
+export module lx.shell.shared:menu_popup;
 
 import std;
 

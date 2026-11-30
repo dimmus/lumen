@@ -23,6 +23,11 @@ set(LUMEN_LAYER_lx.compositor 4)
 set(LUMEN_LAYER_lx.compositor.xwayland 4)
 set(LUMEN_LAYER_lx.shell.policy 5)
 set(LUMEN_LAYER_lx.shell 5)
+# ADR-014 §1.3: lx.shell.shared (the phase 2a extraction) and lx.shell.panel (its code
+# lands with phase 2) are the shell's own layer — lx.shell imports the first, the panel
+# process's module arrives beside it, neither above the other.
+set(LUMEN_LAYER_lx.shell.shared 5)
+set(LUMEN_LAYER_lx.shell.panel 5)
 set(LUMEN_LAYER_lx.a11y 5)
 # Widget toolkit is shared by shell (desktop) and apps — same layer as shell,
 # not above it, so lx.shell → lx.ui is not an upward edge.

@@ -10,7 +10,7 @@ module;
 #include <systemd/sd-bus.h>
 #endif
 
-module lx.shell;
+module lx.shell.shared;
 
 import std;
 import lx.trace;

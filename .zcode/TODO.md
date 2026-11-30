@@ -214,6 +214,45 @@ current when an item closes.
   first (§1.2 no-degradation), then fix the smoke's copy setup (itself a scripts/
   change that re-derives required evidence and re-gates), tee the broker stderr into
   run.log, and rerun ticketed smokes on baseline + moved tree before READY.
+  (2026-11-30: the capture-gap half of (a) is delivered — drag-smoke/app-smoke/
+  ui-bench now echo `seat-lock: acquired … ticket=` into their own artifacts after
+  their redirects, broker untouched [t1-smoke-provenance-vt-agnostic, 703fe90 — the
+  re-echo supersedes this row's tee-the-broker-stderr shape; input-smoke/vkmark still
+  open, row at :321]; the ticketed reruns on baseline + moved tree stay owed.)
+  (2026-11-30: (b) and (c) are delivered — E6's copy setup stages BOTH shell DSOs beside
+  fake-shell, exit 127→load-then-connect-fail exit 1 proven locally on the real 2a build
+  [t3-shell-shared-dso-hygiene-n8, bce39ea+eb0a348 READY, not merged at record time]; N8
+  attributed 12 interleaved rounds — moved 6/6 ≤2, the 3/18 pulse sits on baseline with
+  the moved-tree sample's signature, environmental, no STOP; what stays owed is the full
+  E6 row ON the split tree at t4's ticketed re-gate, which must run a script carrying
+  eb0a348 with LUMEN_BUILD_DIR set — see the two new rows below.)
+- [ ] **app-smoke.sh (and siblings) default BUILD to ${ROOT}/build/release, which exists
+  in no worktree — every worktree smoke run needs LUMEN_BUILD_DIR set or dies on a
+  missing binary with no remedy named** (found 2026-11-30 with
+  t3-shell-shared-dso-hygiene-n8; pre-existing; low; **2nd strike** of the trap first
+  recorded in [[lumen-toplevel-drag-protocol-registration]]):
+  `BUILD="${LUMEN_BUILD_DIR:-${ROOT}/build/release}"` (scripts/app-smoke.sh:463) plus
+  `SHELL_BIN="${BUILD}/lumen-shell"` (:468) — worktrees only have build/test, so a
+  default run fails earlier at the missing SHELL_BIN; harmless when the invoker sets
+  LUMEN_BUILD_DIR (the campaign did: run-campaign.sh:136
+  `env LUMEN_BUILD_DIR="$tree/build/test"`) and any tree where a DSO were missing from an
+  otherwise-valid $BUILD fails E6 loudly (rc 127 vs 1) — recorded so the t4 seat re-gate
+  runs with LUMEN_BUILD_DIR set, like every prior worktree smoke.
+  Fix shape: the missing-$BUILD failure prints the remedy ("set
+  LUMEN_BUILD_DIR=<tests-enabled build>") at the preflight where SHELL_BIN is first
+  resolved.
+- [ ] **app-smoke.sh's E6 comment and the t3 commit/NOTES text claim split-less trees
+  "stage nothing and run exactly as before" — false** (found 2026-11-30 with
+  t3-shell-shared-dso-hygiene-n8; introduced by eb0a348; low): the monolith guard
+  (scripts/app-smoke.sh:1480-1481) is not gated on the split marker and every pre-2a
+  build tree ships liblx.shell.so.0.3, so it fires there, staging the build's own
+  monolith where the copy previously resolved the stale /usr/lib one (the t3 worktree's
+  own pre-2a build/test has it, 1,293,136 B). Verdict-unaffected — the simulated pre-2a
+  copy still loads to its connect-failure exit 1 and E6 still judges rc==1 — and
+  arguably an improvement (the copy is self-consistent), but the comment (:1476-1477),
+  both commit messages and evidence NOTES.md:63-64 assert the opposite of the behavior.
+  Fix shape (one line): correct the text, or gate the monolith cp under the
+  shared-DSO/split marker.
 - [ ] **settings_ui: after one successful write, an edit that cannot be written raises no
   banner** (found 2026-11-24 with settings-no-writable-banner; pre-existing; medium):
   `session::repaint()` escalates only from `untouched`
@@ -313,6 +352,32 @@ current when an item closes.
   --perfetto traced pass and the seat-broker leg the harness now runs. One-line
   comment repair — fold into the next CMakeLists.txt edit rather than a dedicated
   diff.
+- [ ] **input-smoke.sh and vkmark-bench.sh still leak the broker ticket past their own
+  artifacts** (found 2026-11-30 with t1-smoke-provenance-vt-agnostic; pre-existing;
+  medium): both re-exec through seat-lock.sh (input-smoke.sh:24-26 `with smoke …`,
+  vkmark-bench.sh:75-77 `with bench …`) and tee their run.log (input-smoke.sh:47,
+  vkmark-bench.sh:118) but never echo the acquired line after the redirect — the
+  broker's own line (seat-lock.sh:218) predates it, so a brokered run of either leaves
+  the ticket on the invoker's terminal only and run.log carries no `seat-lock:
+  acquired` line, the proof .zcode/skills/lumen-seat/SKILL.md:32-34 says a gate judges
+  brokered evidence by (the residual of the 7-strike capture-gap family:
+  drag-smoke/app-smoke/ui-bench got the guarded echo + fixture pin 2026-11-30,
+  commits 703fe90/22c5719/a850172). Fix: the same guarded 3-line echo after each
+  redirect plus a smoke_harness fixture row each (the drag fixture in
+  tests/smoke_harness.sh:255-287, :495-506 is the template).
+- [ ] **lumen-gated-change.dwf.ts runs ctest with no evidence capture — its ctest evidence
+  is unquotable under the never-readable rule** (found 2026-11-30 with
+  t2-gate-evidence-self-capture; pre-existing at base f167c66; low): the sibling saved
+  workflow runs ctest at 6 sites (lumen-gated-change.dwf.ts:199, :212, :319, :409, :431,
+  :432) with no `--output-log` capture and no evidence dir, while its verified lines
+  (:215-216, :335, :427, :440) have no captured path to cite — after the lumen-testing
+  rule edit (5b5102b: SKILL.md:51-58, a bare LastTest.log citation is INVALID and every
+  ctest invocation rewrites LastTest.log in place) any gate of a gated-change task has
+  nothing quotable. The studio workflow got the fix (b7901a6/29764b3: awaited evDirOf +
+  `--output-log <evDir>/ctest-<step>.log` at all 7 sites). Fix: the same capture +
+  evDirOf pattern at the 6 sites in the change that next touches gated-change;
+  mechanical check `grep '"ctest"' .zcode/workflows/*.ts` — every site carries a
+  capture.
 - [ ] **test_protocol_conformance session-lock rows flake under load** (seen
   2026-11-19 and again 2026-11-23 during heavy parallel session activity — both times
   failing the "session lock" sub-rows, both times PASSING on a quiet standalone rerun;

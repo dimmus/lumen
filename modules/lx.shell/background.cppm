@@ -61,7 +61,7 @@ import lx.wayland.client;
 export module lx.shell:background;
 
 import std;
-import :svg;
+import lx.shell.shared;
 
 export namespace lx::shell {
 
