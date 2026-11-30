@@ -521,6 +521,10 @@ echo "app-smoke.sh — the judge scopes staged-under-budget PSI warns (the extra
 # branch (the regex would parse it all the same), and the error case below pins that guard.
 JUDGE="$TMP/app-smoke-judge.py"
 jstart=$(grep -n "^python3 -I - .*<<'PY'$" "$ROOT/scripts/app-smoke.sh" | cut -d: -f1)
+# The extraction pairs the judge heredoc's single start line with the last ^PY$ in the
+# script, both into arithmetic below: a second <<'PY' heredoc (or none) must stop here
+# loudly, not hand "N\nM" to $(( )) and let every judge case fail on an empty file.
+[[ "$jstart" =~ ^[0-9]+$ ]] || { fail "app-smoke.sh is expected to hold exactly one <<'PY' heredoc (the judge), found '$(printf '%s ' $jstart)'; update this extraction"; exit 1; }
 jend=$(grep -n "^PY$" "$ROOT/scripts/app-smoke.sh" | tail -1 | cut -d: -f1)
 sed -n "$((jstart + 1)),$((jend - 1))p" "$ROOT/scripts/app-smoke.sh" >"$JUDGE"
 judge() { # LOGDIR — rc in $?, the verdict table in $TMP/judge-out
@@ -583,6 +587,8 @@ echo "drag-smoke.sh — the judge scopes staged-under-budget PSI warns identical
 # scoped WARN row directly — including PSI_ERROR with staged 0 to pin the [WARN] guard.
 DJUDGE="$TMP/drag-smoke-judge.py"
 djstart=$(grep -n "^python3 -I - .*<<'PY'$" "$ROOT/scripts/drag-smoke.sh" | cut -d: -f1)
+# As above: exactly one <<'PY' heredoc expected, loudly asserted, not multi-line arithmetic.
+[[ "$djstart" =~ ^[0-9]+$ ]] || { fail "drag-smoke.sh is expected to hold exactly one <<'PY' heredoc (the verdict judge), found '$(printf '%s ' $djstart)'; update this extraction"; exit 1; }
 djend=$(grep -n "^PY$" "$ROOT/scripts/drag-smoke.sh" | tail -1 | cut -d: -f1)
 sed -n "$((djstart + 1)),$((djend - 1))p" "$ROOT/scripts/drag-smoke.sh" >"$DJUDGE"
 djudge() { # LOGDIR — verdict table in $TMP/djudge-out
