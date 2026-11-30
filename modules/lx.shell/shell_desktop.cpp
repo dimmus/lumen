@@ -22,6 +22,7 @@ namespace {
 
 constexpr lx::trace::category log_notify{"shell.notify"};
 constexpr lx::trace::category log_tray{"shell.tray"};
+constexpr lx::trace::category log_link{"shell.dbus"};
 constexpr const char* k_notifications_name = "org.freedesktop.Notifications";
 /// A tray item's tooltip appears after this much hovering (GNOME, KDE).
 constexpr long long k_tooltip_delay_ns = 500'000'000LL;
@@ -210,11 +211,36 @@ void lx::shell::shell_app::start_desktop_services() {
             a.apps_.bus_lost();
             a.note_server_.detach();
             a.tray_.detach();
+            a.dbus_shell_.detach();
             for (auto& o : a.outputs_)
                 if (o->bar)
                     o->bar->widgets_changed();
         },
         this);
+    // The panel's end of the launcher link (ADR-014 §5.3), on this same connection — it
+    // opened once the shell's first own surface drew (N1), so the ordering holds here.
+    if (dbus_shell_.attach(
+            bus_.bus(),
+            {.toggle_launcher =
+                 [](void* user) { static_cast<shell_app*>(user)->toggle_launcher(); },
+             .launcher_open =
+                 [](void* user) { return static_cast<shell_app*>(user)->launcher_.is_open(); },
+             .pointer_output =
+                 [](char* out, unsigned cap, void* user) {
+                     auto& a = *static_cast<shell_app*>(user);
+                     *std::format_to_n(out, cap - 1, "{}", a.dbus_pointer_output_).out = '\0';
+                 },
+             .set_pointer_output =
+                 [](const char* output, void* user) {
+                     auto& a = *static_cast<shell_app*>(user);
+                     *std::format_to_n(a.dbus_pointer_output_, sizeof(a.dbus_pointer_output_) - 1,
+                                       "{}", output ? output : "")
+                          .out = '\0';
+                     if (log_link.enabled(lx::trace::level::debug))
+                         log_link.debug("pointer output: {}", a.dbus_pointer_output_);
+                 },
+             .user = this}))
+        log_link.info("io.lumen.Shell at {} on {}", k_shell_path, bus_.unique_name());
     if (note_server_.attach(bus_.bus(), notes_))
         (void)bus_.request_name(k_notifications_name, nullptr, nullptr);
     (void)tray_.attach(bus_);
@@ -236,6 +262,7 @@ void lx::shell::shell_app::stop_desktop_services() {
     // allows it; a restarted shell does not know them).
     note_server_.detach();
     tray_.detach();
+    dbus_shell_.detach();
     bus_.close();
     desktop_started_ = false;
 }

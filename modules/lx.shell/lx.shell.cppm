@@ -594,6 +594,13 @@ private:
     void* pointer_surface_ = nullptr;
     unsigned last_press_serial_ = 0;
     user_bus bus_{};
+    /// The io.lumen.Shell object (ADR-014 §5.3): exported on `bus_` when it opens, so a
+    /// panel may toggle the launcher, read its state and report the pointer output.
+    shell_dbus_server dbus_shell_{};
+    /// The output the panel last pointed at (SetPointerOutput; a connector name), where
+    /// the launcher opens when no window is focused and the shell's own strip tracks
+    /// nothing (`--no-panel`).
+    char dbus_pointer_output_[32]{};
     notification_center notes_{};
     notification_server note_server_{};
     notification_view note_view_{};
@@ -1821,7 +1828,10 @@ lx::shell::shell_app::output_record* lx::shell::shell_app::launcher_output() {
             continue;
         if (!first)
             first = o.get();
-        if (o->name == last_panel_output_)
+        // The strip's own pointer tracking and the panel's report (io.lumen.Shell
+        // SetPointerOutput, §5.3) mean the same thing: the output the pointer is over.
+        if (o->name == last_panel_output_ ||
+            (dbus_pointer_output_[0] && std::strcmp(o->connector, dbus_pointer_output_) == 0))
             pointed = o.get();
         if (n < 16) {
             recs[n] = o.get();
@@ -1873,6 +1883,8 @@ void lx::shell::shell_app::on_timer() {
     if (deadline_[t_notice] && deadline_[t_notice] <= now) {
         deadline_[t_notice] = 0;
         set_notice_all(nullptr);
+        // The panel link's notice shares the strip notice's lifetime (§5.3).
+        dbus_shell_.expire_notice(now);
     }
     if (deadline_[t_debounce] && deadline_[t_debounce] <= now) {
         deadline_[t_debounce] = 0;
@@ -2156,6 +2168,8 @@ void lx::shell::shell_app::open_launcher() {
         log_shell.debug("launcher on output {}", o->connector);
     }
     set_apps_all(true);
+    // The panel link follows (§5.3's LauncherOpen), like every later toggle.
+    dbus_shell_.launcher_open_changed(true);
     // A panel notice belongs to the closed launcher; the launcher has its own status row.
     set_notice_all(nullptr);
     set_timer(t_notice, 0);
@@ -2166,6 +2180,7 @@ void lx::shell::shell_app::close_launcher() {
     if (menu_kind_ == menu_kind::launcher)
         menu_.close();
     launcher_.close();
+    dbus_shell_.launcher_open_changed(false);
     set_apps_all(false);
     set_timer(t_debounce, 0);
 }
@@ -2225,6 +2240,10 @@ void lx::shell::shell_app::report_failure(const char* id, const char* name, laun
     *std::format_to_n(text, sizeof(text) - 1, "Could not start {}: {}",
                       name && *name ? name : id, reason).out = '\0';
     show_notice(text);
+    // The panel link's transient notice (§5.3), exactly while the strip's own one shows:
+    // the launcher's status row covers the failure while the launcher is open.
+    if (!launcher_.is_open() && dbus_shell_.attached())
+        dbus_shell_.launch_failed(id, name && *name ? name : id, text, now_ns());
     // Once per (desktop ID, reason) per catalog generation: a broken entry clicked ten
     // times is one line.
     if (warned_gen_ != catalog_.generation()) {
