@@ -32,8 +32,10 @@ LAYERS = {
     "lx.gfx": 3, "lx.text": 3, "lx.layout": 3, "lx.theme": 3,
     # Compositor
     "lx.compositor": 4, "lx.compositor.xwayland": 4, "lx.scene": 4, "lx.scheduler": 4,
-    # Desktop
-    "lx.shell": 5, "lx.shell.policy": 5, "lx.ui": 5, "lx.ui.host": 5,
+    # Desktop — ADR-014 §1.3: lx.shell.shared is the phase 2a extraction; lx.shell.panel
+    # is registered already, its code lands with phase 2. Both are the shell's layer.
+    "lx.shell": 5, "lx.shell.policy": 5, "lx.shell.shared": 5, "lx.shell.panel": 5,
+    "lx.ui": 5, "lx.ui.host": 5,
     "lx.a11y": 5, "lx.portal": 5,
     # Application
     "lx.app": 6,

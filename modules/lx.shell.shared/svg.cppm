@@ -2,7 +2,7 @@ module;
 
 import lx.foundation;
 
-export module lx.shell:svg;
+export module lx.shell.shared:svg;
 
 import std;
 

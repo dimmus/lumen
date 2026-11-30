@@ -18,9 +18,8 @@ module lx.shell;
 import std;
 import lx.foundation;
 import lx.trace;
+import lx.shell.shared;
 import :tray;
-import :menu_popup;
-import :user_bus;
 
 namespace {
 

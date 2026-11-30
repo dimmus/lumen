@@ -68,25 +68,19 @@ import std;
 
 export import :task_model;
 export import :bridge;
-export import :svg;
-export import :icon_theme;
+export import lx.shell.shared;
 export import :visual_bell;
 export import :panel;
-export import :desktop_entry;
 export import :app_catalog;
 export import :app_launch;
 export import :launcher;
 export import :idle_policy;
 export import :background;
-export import :workspaces;
 export import :switcher;
-export import :user_bus;
 export import :notifications;
 export import :notify_view;
-export import :menu_popup;
 export import :clock;
 export import :calendar_popup;
-export import :view_ui;
 export import :tray;
 
 namespace {

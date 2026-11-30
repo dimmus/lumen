@@ -7,8 +7,8 @@ module lx.shell;
 
 import std;
 import lx.foundation;
+import lx.shell.shared;
 import :tray;
-import :menu_popup;
 import :notifications;
 
 bool lx::shell::parse_sni_service(std::string_view registered, std::string_view sender,

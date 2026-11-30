@@ -32,7 +32,7 @@ export module lx.shell:app_launch;
 
 import std;
 
-import :desktop_entry;
+import lx.shell.shared;
 import :app_catalog;
 
 export namespace lx::shell {
