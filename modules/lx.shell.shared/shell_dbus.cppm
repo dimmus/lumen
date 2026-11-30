@@ -13,7 +13,7 @@ module;
 //   PointerOutput (s),      — the output the panel last pointed at (the connector name),
 //   SetPointerOutput(s)       where the launcher opens when no window is focused.
 // §5.2's notification members (GetState, SetDnd, ClearHistory, Forget, Invoke, Changed)
-// are not part of this partition yet.
+// and its ActivationToken(id, token) are not part of this partition yet.
 //
 // The interface has no well-known name: clients talk to the shell's unique name
 // (":1.42"), so there is nothing to queue and no owner to wait for. Any same-UID session
