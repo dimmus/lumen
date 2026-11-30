@@ -24,5 +24,7 @@ Update 2026-11-30 (notebook, first PSI firing seen there — the 11-15 note said
 
 Update 2026-11-30 (t1-judge-warn-attribution): the judge side is now mechanical — app-smoke scopes a critical-pressure [WARN] whose own staged figures read ≤25% of budget into a WARN row (figures + the source cgroup name), and the compositor warn names the watched cgroup itself ([[lumen-psi-warn-attribution]]); the three failed runs this family caused now pass. drag-smoke's judge has no scoping yet (still FAILed on the same line on the t1 final tree), and app-smoke would also scope a genuine own-cgroup event with staged ≤25% — the real fix stays cgroup isolation (systemd-run --scope; debt row on the t1 branch).
 
+Update 2026-11-30 (t1 finish, 34e4bab): drag-smoke's judge got the identical scoping (b41c693) — on the seat both judges now scope the harness-cgroup warn live: drag-smoke PASS (evidence copy 21:02 ticket-…210251 and final tree 21:35 ticket-…213520) and app-smoke PASS 21:35, each WARN row reading `staged 0 KiB of 65536 budget, source com.zhipu.zcode.server.3b44f6b5.service; 1 warn(s) stay verbatim` ([[lumen-psi-warn-attribution]]). The family's open item is unchanged: cgroup isolation (`systemd-run --scope`) — the debt row rides the t1-finish branch and lands with its merge.
+
 **Why:** a session spent a baseline build proving these were not caused by the tiling change.
 **How to apply:** treat Z2–Z6 as known-broken and T as flaky until fixed; compare with a baseline when they fail. Related: [[lumen-host-build-run-env]].
