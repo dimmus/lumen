@@ -291,7 +291,7 @@ current when an item closes.
   the t3 worktree's untracked evidence/e6-dso-resolution/NOTES.md:63-64 keep the
   overclaiming text — immutable history and another worktree's untracked evidence; the
   correction lives in the fixed comment and this row.
-- [ ] **t4's post-review fix commits (bff0f08 + abe7e54) are not in main — the READY's
+- [x] **t4's post-review fix commits (bff0f08 + abe7e54) are not in main — the READY's
   authorized closing landing is still owed** (found 2026-11-30 with
   t4-phase2a-regate-land; low): branch tip abe7e54 on
   `zcode/task/t4-phase2a-regate-land` fixes the E6 comment overclaim
@@ -306,6 +306,12 @@ current when an item closes.
   fixes; safe only because both are docs/bash-comment-only, and the 09:09 post-fix seat
   pair (worktree-root drag-smoke-logs/ + app-smoke-logs/) already exercised the fixed
   script live — then push over SSH.
+  **RESOLVED 2026-11-30** (t2-t5-completion-regate-land): the closing landing itself
+  happened at a420af1 (bff0f08+abe7e54 are in main since it; `git merge-base --is-ancestor`
+  passes), the checkbox was left unflipped. The same landing family completed the rest of
+  the prescription tonight: the merged tree re-gated with a fresh self-captured
+  `ctest -O` log (evidence/2026-11-30-t2-t5-completion-regate-land/ctest-merge-regate.log,
+  151/151 at 43e793c) and the push over SSH rides this landing.
 - [x] **Shell logs "connected to {}; panel requested" unconditionally — false under --no-panel**
   (found 2026-11-30 with t5-shell-no-panel-io-lumen-shell; pre-existing at base abe7e54; medium):
   the startup line `log_shell.info("connected to {}; panel requested", …)` has no
