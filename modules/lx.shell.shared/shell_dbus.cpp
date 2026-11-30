@@ -152,8 +152,11 @@ void lx::shell::shell_dbus_server::launch_failed(const char* id, const char* nam
         (void)sd_bus_emit_properties_changed(static_cast<sd_bus*>(bus_), k_shell_path,
                                              k_shell_interface, "LaunchNotice", nullptr);
     }
-    log_link.info("io.lumen.Shell: launch failed id=\"{}\" name=\"{}\" (notice {} ms)",
-                  id ? id : "", name ? name : "", k_launch_notice_ns / 1'000'000);
+    // Debug, not info: the failure itself is log_apps.warn's on the shell side, and the
+    // default path's output must stay what it was before the panel link existed.
+    if (log_link.enabled(lx::trace::level::debug))
+        log_link.debug("io.lumen.Shell: launch failed id=\"{}\" name=\"{}\" (notice {} ms)",
+                       id ? id : "", name ? name : "", k_launch_notice_ns / 1'000'000);
 }
 
 bool lx::shell::shell_dbus_server::expire_notice(long long now_ns) {
