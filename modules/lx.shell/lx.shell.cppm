@@ -2683,8 +2683,14 @@ int lx::shell::shell_app::run() {
     update_locked_notification(); // started behind a lock (a restart while locked)
     started_ = true;
     {
-        log_shell.info("connected to {}; panel requested",
-                       config_.display ? config_.display : "$WAYLAND_DISPLAY");
+        // The strip's request is create_panel's gate (ADR-014 §6 phase 2): under
+        // --no-panel the shell requests none — the strip is lumen-panel's process.
+        if (strip_enabled(config_))
+            log_shell.info("connected to {}; panel requested",
+                           config_.display ? config_.display : "$WAYLAND_DISPLAY");
+        else
+            log_shell.info("connected to {}; no panel requested (--no-panel)",
+                           config_.display ? config_.display : "$WAYLAND_DISPLAY");
     }
 
     int code = 0;
