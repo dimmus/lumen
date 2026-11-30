@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (68 records, generated 2026-11-30)
+# Memory index by module (69 records, generated 2026-11-30)
 
 ## (general)
 
@@ -195,6 +195,7 @@
 ## scripts
 
 - **smoke provenance vt agnostic** (2026-11-30) — drag/app/ui-bench re-echo `seat-lock: acquired ... ticket=` into run artifacts; V1/W1 chords pick lowest_other_vt not F2; smoke_harness pins both; 703fe90..a850172 READY; noise 2/2/0+1  [topics: smoke, seat-broker, provenance, vt-switch, review-noise]
+- **t3 shell shared dso hygiene n8** (2026-11-30) — E6 copy setup stages both shell DSOs beside fake-shell, exit 127→1 proven; N8 attributed 12 interleaved rounds (moved 6/6 ≤2, 3/18 pulse environmental); bce39ea+eb0a348 READY; noise 2/2/0+1  [topics: app-smoke, e6-fake-shell, dso-resolution, n8-attribution, review-noise]
 - **adr014 phase2a shell shared** (2026-11-29) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4  [topics: adr014, module-extraction, pure-move, app-smoke, broker, review-noise]
 - **gate classifier panel paths** (2026-11-29) — Gate hole: classify-change.py SEAT_SURFACE + ADR-014 panel paths (b1305f1 READY 2026-11-29, unmerged); panel-only diff now derives smokes; noise 2/2/0 + 2 preexisting; policy/xwayland hole in TODO  [topics: gate, classifier, seat-surface, review-noise]
 - **wlr foreign toplevel management closeout** (2026-11-25) — wlr-foreign-toplevel close-out: full semantics + artifact paths (evidence/2026-11-25-wlr-foreign-toplevel/), heaptrack-wrapper fuckup, 2026-11-26 suite drift  [topics: protocol, observer, taskbar, waybar]

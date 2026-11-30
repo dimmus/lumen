@@ -219,6 +219,40 @@ current when an item closes.
   their redirects, broker untouched [t1-smoke-provenance-vt-agnostic, 703fe90 — the
   re-echo supersedes this row's tee-the-broker-stderr shape; input-smoke/vkmark still
   open, row at :321]; the ticketed reruns on baseline + moved tree stay owed.)
+  (2026-11-30: (b) and (c) are delivered — E6's copy setup stages BOTH shell DSOs beside
+  fake-shell, exit 127→load-then-connect-fail exit 1 proven locally on the real 2a build
+  [t3-shell-shared-dso-hygiene-n8, bce39ea+eb0a348 READY, not merged at record time]; N8
+  attributed 12 interleaved rounds — moved 6/6 ≤2, the 3/18 pulse sits on baseline with
+  the moved-tree sample's signature, environmental, no STOP; what stays owed is the full
+  E6 row ON the split tree at t4's ticketed re-gate, which must run a script carrying
+  eb0a348 with LUMEN_BUILD_DIR set — see the two new rows below.)
+- [ ] **app-smoke.sh (and siblings) default BUILD to ${ROOT}/build/release, which exists
+  in no worktree — every worktree smoke run needs LUMEN_BUILD_DIR set or dies on a
+  missing binary with no remedy named** (found 2026-11-30 with
+  t3-shell-shared-dso-hygiene-n8; pre-existing; low; **2nd strike** of the trap first
+  recorded in [[lumen-toplevel-drag-protocol-registration]]):
+  `BUILD="${LUMEN_BUILD_DIR:-${ROOT}/build/release}"` (scripts/app-smoke.sh:463) plus
+  `SHELL_BIN="${BUILD}/lumen-shell"` (:468) — worktrees only have build/test, so a
+  default run fails earlier at the missing SHELL_BIN; harmless when the invoker sets
+  LUMEN_BUILD_DIR (the campaign did: run-campaign.sh:136
+  `env LUMEN_BUILD_DIR="$tree/build/test"`) and any tree where a DSO were missing from an
+  otherwise-valid $BUILD fails E6 loudly (rc 127 vs 1) — recorded so the t4 seat re-gate
+  runs with LUMEN_BUILD_DIR set, like every prior worktree smoke.
+  Fix shape: the missing-$BUILD failure prints the remedy ("set
+  LUMEN_BUILD_DIR=<tests-enabled build>") at the preflight where SHELL_BIN is first
+  resolved.
+- [ ] **app-smoke.sh's E6 comment and the t3 commit/NOTES text claim split-less trees
+  "stage nothing and run exactly as before" — false** (found 2026-11-30 with
+  t3-shell-shared-dso-hygiene-n8; introduced by eb0a348; low): the monolith guard
+  (scripts/app-smoke.sh:1480-1481) is not gated on the split marker and every pre-2a
+  build tree ships liblx.shell.so.0.3, so it fires there, staging the build's own
+  monolith where the copy previously resolved the stale /usr/lib one (the t3 worktree's
+  own pre-2a build/test has it, 1,293,136 B). Verdict-unaffected — the simulated pre-2a
+  copy still loads to its connect-failure exit 1 and E6 still judges rc==1 — and
+  arguably an improvement (the copy is self-consistent), but the comment (:1476-1477),
+  both commit messages and evidence NOTES.md:63-64 assert the opposite of the behavior.
+  Fix shape (one line): correct the text, or gate the monolith cp under the
+  shared-DSO/split marker.
 - [ ] **settings_ui: after one successful write, an edit that cannot be written raises no
   banner** (found 2026-11-24 with settings-no-writable-banner; pre-existing; medium):
   `session::repaint()` escalates only from `untouched`
