@@ -274,6 +274,21 @@ current when an item closes.
   both commit messages and evidence NOTES.md:63-64 assert the opposite of the behavior.
   Fix shape (one line): correct the text, or gate the monolith cp under the
   shared-DSO/split marker.
+- [ ] **t4's post-review fix commits (bff0f08 + abe7e54) are not in main — the READY's
+  authorized closing landing is still owed** (found 2026-11-30 with
+  t4-phase2a-regate-land; low): branch tip abe7e54 on
+  `zcode/task/t4-phase2a-regate-land` fixes the E6 comment overclaim
+  (scripts/app-smoke.sh:1476, comment-only) and records ADR-014's desktop_entry.cppm
+  pure-move exception (two comment re-qualifications beside the module decl), but
+  `git merge-base --is-ancestor` fails for both against main 721a5e0 — main ships the
+  pre-fix overclaiming comment, lacks the ADR note and the branch's RESOLVED rows, and
+  the branch's RESOLVED overclaim row kept an unchecked `- [ ]` (branch TODO.md:244).
+  Closing landing (gate-authorized 2026-11-30): merge abe7e54 into main (the TODO.md
+  hunks are disjoint from 721a5e0, auto-merges), flip that checkbox, re-gate the merged
+  tree with a fresh self-captured ctest log — no artifact postdates the 09:03/09:04
+  fixes; safe only because both are docs/bash-comment-only, and the 09:09 post-fix seat
+  pair (worktree-root drag-smoke-logs/ + app-smoke-logs/) already exercised the fixed
+  script live — then push over SSH.
 - [ ] **settings_ui: after one successful write, an edit that cannot be written raises no
   banner** (found 2026-11-24 with settings-no-writable-banner; pre-existing; medium):
   `session::repaint()` escalates only from `untouched`

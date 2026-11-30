@@ -43,3 +43,6 @@ Rule proposal: **6th strike** of the brokered-smoke-without-surviving-ticket-lin
 Rule proposal: **7th strike** of the LastTest.log clobber ([[lumen-unit-pair-green-closeout]], [[lumen-gate-classifier-panel-paths]]): every ctest invocation, including `-N`, rewrites build/test/Testing/Temporary/LastTest.log — forbid any ctest invocation once a green LastTest.log is the evidence, or copy it first.
 
 Related: [[lumen-zlm-panel-adr014-phase1]] (phase 1 this builds on), [[lumen-gate-classifier-panel-paths]] (the base commit; classifier SEAT_SURFACE that now derives smokes for these paths), [[lumen-notebook-hw]], [[lumen-app-smoke-known-noise]] (noise families; E6/N8 are NOT in them — E6 is change-caused, N8 unadjudicated), [[lumen-smoke-harness-broker-fixture]].
+
+Closed 2026-11-30: the E6/N8 blockers were resolved (t3) and the branch re-gated on a merged
+base and landed — [[lumen-adr014-phase2a-regate-land]].
