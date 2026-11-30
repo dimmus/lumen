@@ -5,7 +5,7 @@ import lx.shell;
 
 // lumen-shell [--display NAME] [--idle-policy shell|none] [--blank-after S]
 //             [--blank-locked-after S] [--lock-command CMD] [--[no-]lock-on-blank]
-//             [--background SPEC | --no-background]
+//             [--background SPEC | --no-background] [--no-panel]
 //
 // Every option above overrides the same setting of config.toml ([idle], [background]), which
 // lumen-shell receives from the compositor (zlm_shell_v1 v7) and applies live.
@@ -72,6 +72,11 @@ int main(int argc, char* argv[]) {
         } else if (std::strcmp(a, "--no-background") == 0) {
             cfg.background_enabled = false;
             cfg.cli_set |= lx::shell::cli_background;
+        } else if (std::strcmp(a, "--no-panel") == 0) {
+            // ADR-014 §6 phase 2: the strip is another client's (lumen-panel's); everything
+            // else keeps running. Its io.lumen.Shell members come up with the user bus.
+            cfg.panel_enabled = false;
+            cfg.cli_set |= lx::shell::cli_panel;
         } else if (std::strcmp(a, "-h") == 0 || std::strcmp(a, "--help") == 0) {
             std::printf(
                 "usage: lumen-shell [--display NAME] [--idle-policy shell|none] [--blank-after S]\n"
@@ -95,6 +100,9 @@ int main(int argc, char* argv[]) {
                 "                           image:PATH[:fill|fit|center|stretch|tile]\n"
                 "                                                      PNG, JPEG, WebP or SVG\n"
                 "  --no-background        none (leave it to another client, e.g. swaybg)\n"
+                "  --no-panel             no top strip (it is lumen-panel's, ADR-014): the\n"
+                "                         launcher, background, notifications, switcher, idle\n"
+                "                         policy and config diagnostics keep running\n"
                 "On the user bus it is the notification server (org.freedesktop.Notifications)\n"
                 "and the tray's StatusNotifierWatcher and host; [notifications] in config.toml.\n"
                 "LUMEN_SHELL_STATE=PATH|0: where the next notification id and do-not-disturb\n"

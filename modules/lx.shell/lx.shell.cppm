@@ -103,6 +103,7 @@ enum shell_cli_setting : unsigned {
     cli_lock_command = 1u << 3,
     cli_lock_on_blank = 1u << 4,
     cli_background = 1u << 5,
+    cli_panel = 1u << 6,
 };
 
 struct shell_config {
@@ -117,7 +118,18 @@ struct shell_config {
     /// see `:background`.
     background_spec background{};
     bool background_enabled = true;
+    /// The top strip (ADR-014 §1.2): `--no-panel` hands it to lumen-panel — the shell keeps
+    /// the launcher, the background, the notifications, the switcher, the idle/lock policy
+    /// and the configuration diagnostics (§6 phase 2: the flag is the opt-in; the default
+    /// session is unchanged until phase 4).
+    bool panel_enabled = true;
 };
+
+/// Whether the shell draws the top strip: the flag was not given. The background is a
+/// separate decision (`background_enabled`); an output gets one, both or neither.
+[[nodiscard]] constexpr bool strip_enabled(const shell_config& c) {
+    return c.panel_enabled;
+}
 
 /// lumen-shell: a privileged Wayland client of lumen-compositor (architecture §2.2, §5).
 ///
@@ -330,6 +342,9 @@ private:
     /// The wheel over `o`'s indicator: its next (`dir` 1) or previous workspace.
     void scroll_workspaces(const output_record& o, int dir);
     [[nodiscard]] bool any_panel_drawn() const;
+    /// Any other own surface has committed (background shown, launcher, switcher,
+    /// notification stack open, a bell flash live): N1's trigger without strips.
+    [[nodiscard]] bool any_own_surface_drawn() const;
     void set_apps_all(bool open);
     void set_notice_all(const char* text);
 
@@ -1426,6 +1441,17 @@ bool lx::shell::shell_app::any_panel_drawn() const {
     return false;
 }
 
+/// The shell's own surfaces other than the strips (ADR-011 N1 as amended by ADR-014: the
+/// user bus opens once the shell's first own surface has drawn — strip or not, so a
+/// `--no-panel` shell still reaches its notifications, tray and launcher launches).
+bool lx::shell::shell_app::any_own_surface_drawn() const {
+    for (const auto& o : outputs_)
+        if (o->bg && o->bg->shown())
+            return true;
+    return launcher_.is_open() || switcher_view_.is_open() || note_view_.is_open() ||
+           bell_.showing() != 0;
+}
+
 void lx::shell::shell_app::set_apps_all(bool open) {
     for (auto& o : outputs_)
         if (o->bar)
@@ -1464,8 +1490,11 @@ void lx::shell::shell_app::output_ready(output_record& o) {
 }
 
 /// The output's panel: made at its output's first done, and made again when the panel
-/// blur changes (the buffers and the blur effect are picked at create).
+/// blur changes (the buffers and the blur effect are picked at create). `--no-panel`
+/// makes none (ADR-014 §6 phase 2): the flag gates the strip and nothing else.
 void lx::shell::shell_app::create_panel(output_record& o) {
+    if (!strip_enabled(config_))
+        return;
     o.bar = std::make_unique<panel>();
     o.bar->set_apps(true, launcher_.is_open());
     o.bar->set_action_handler(
@@ -2702,8 +2731,10 @@ int lx::shell::shell_app::run() {
             o->bar->destroy();
             o->bar.reset();
         }
-        // The catalog is read once a panel is on screen: it never delays the panel.
-        if (!catalog_scanned_after_frame_ && any_panel_drawn()) {
+        // The catalog is read once a panel is on screen: it never delays the panel. With
+        // --no-panel the shell's first other own surface is the same trigger (N1 as
+        // amended: the bus opens once the shell's first own surface has drawn).
+        if (!catalog_scanned_after_frame_ && (any_panel_drawn() || any_own_surface_drawn())) {
             catalog_scanned_after_frame_ = true;
             if (!catalog_.scanned())
                 catalog_.scan();
