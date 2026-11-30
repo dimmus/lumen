@@ -198,7 +198,7 @@ current when an item closes.
   this session); the working equivalent is `python3 scripts/classify-change.py --repo .`
   (repo defaults to cwd). Fix shape: accept an optional positional repo, or fix every
   documented invocation (task cards, skills) to the --repo form.
-- [ ] **ADR-014 phase 2a: the required seat A/B is still owed — the tree sits at
+- [x] **ADR-014 phase 2a: the required seat A/B is still owed — the tree sits at
   NOT_READY** (found 2026-11-29 with phase2a-shell-shared-extraction; pre-existing in
   the review packet; medium): the pure-move tree d63c350
   (`zcode/task/phase2a-shell-shared-extraction`, base b1305f1 — modules/lx.shell.shared,
@@ -226,6 +226,27 @@ current when an item closes.
   the moved-tree sample's signature, environmental, no STOP; what stays owed is the full
   E6 row ON the split tree at t4's ticketed re-gate, which must run a script carrying
   eb0a348 with LUMEN_BUILD_DIR set — see the two new rows below.)
+  **Closed 2026-11-30 (t4-phase2a-regate-land): the phase-2a row is done and landed.**
+  Main was merged into the branch (928c723 — the re-gated tree carries t1's smoke fixes,
+  t3's DSO staging and the landed [panel] keys; the pure-move diff survives the merge
+  unchanged: 29 files, 1 A + 18 M + 2 R098 + 8 R099, 104+/56−). Re-gate on the merged
+  base (t4 ac5a9bf): classify = seat-surface (modules/lx.shell.shared/ → ctest + smokes);
+  tests-enabled ctest 150/150 (the `-LE bench` count; `ctest -N` registers 155;
+  test_protocol_conformance green outright — no known_red filtering needed); the ticketed
+  notebook seat A/B — drag + app on baseline (detached worktree at 1a93a68, the pre-move
+  tree) and moved trees, LUMEN_SMOKE_SCALE=1: app-smoke 175 PASS / 4 WARN / 0 FAIL on
+  both sides with byte-identical environmental WARN sets (the four GTK rows of :305-313),
+  drag PASS both sides, **E6 PASS on the split tree** (rc=1, bridge not rebound, real
+  shell alive — the exact row the 2026-11-29 gate failed change-caused), every run.log
+  carrying `seat-lock: acquired … ticket=`. N8 settled by t3's 12 interleaved rounds
+  (above). Evidence: `/home/dimmus/lumen-wt/t4-phase2a-regate-land/evidence/2026-11-30-phase2a-regate/`
+  (NOTES.md, ctest-regate.log, ctest-merge-gate.log, classify-regate.txt,
+  diff-hygiene-main.log, baseline-{drag,app}, task-{drag,app}). ADR-014's as-built
+  section gained the 2a note (da61df9, on the branch). **Landed 2026-11-30** (all non-ff,
+  pushed): t1 → 58b3f9d, t2 → f32aa4e, t3 → adcdc44, phase2a → 3aa5c33, t4 → 89fb5fe
+  (main tip); merged-tree re-gate in build/merge-gate green — ctest 150/150
+  (ctest-merge-gate.log). Residual known-open items spin off, not in this row: the
+  BUILD-default row and the split-less 'stage nothing' overclaim row below.
 - [ ] **app-smoke.sh (and siblings) default BUILD to ${ROOT}/build/release, which exists
   in no worktree — every worktree smoke run needs LUMEN_BUILD_DIR set or dies on a
   missing binary with no remedy named** (found 2026-11-30 with
