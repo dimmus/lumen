@@ -132,12 +132,17 @@ fi
 # is session-observed-only — the family the t5 record ruled not evidence, hit by the
 # 2026-11-30 ui-bench A/B rounds (six results JSONs carry host/driver/git but no ticket;
 # the JSON itself stays untouched: its rows feed the comparison, a provenance row would
-# break r["scenario"]). One .seat.log per results JSON, in the broker's own line format so
-# the same greps find it; written before anything measured happens.
+# break r["scenario"]). One .seat.log per results JSON: the broker-format line keeps the
+# same greps working, and the recorded-by line under it says the file is ui-bench.sh's own
+# writing from LUMEN_SEAT_TICKET — a .seat.log alone is script-asserted provenance, not the
+# broker's, so cross-check its ticket against a broker-captured acquired line (the run's
+# stdout capture, another job's broker log). Written before anything measured happens.
 seat_ticket_record() { # RESULTS-JSON
-  [[ -n "${LUMEN_SEAT_TICKET:-}" ]] &&
+  [[ -n "${LUMEN_SEAT_TICKET:-}" ]] && {
     printf 'seat-lock: acquired class %s owner ui-bench.sh ticket %s\n' \
-      "${LUMEN_SEAT_CLASS:-bench}" "$LUMEN_SEAT_TICKET" >"${1%.json}.seat.log"
+      "${LUMEN_SEAT_CLASS:-bench}" "$LUMEN_SEAT_TICKET"
+    printf 'recorded by ui-bench.sh from LUMEN_SEAT_TICKET (script-asserted provenance, not the broker'\''s own writing; cross-check the ticket against a broker-captured acquired line)\n'
+  } >"${1%.json}.seat.log"
   return 0
 }
 
