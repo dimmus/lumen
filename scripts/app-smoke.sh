@@ -1468,13 +1468,17 @@ if want E; then
   # ADR-014 2a moved lx.shell.shared into its own DSO (liblx.shell.shared.so.0.3, the
   # lx::version soname). The binary resolves its lx DSOs beside itself — DT_RUNPATH
   # [$ORIGIN]; in the build tree the runtime output dir holds every liblx DSO next to
-  # lumen-shell — so the copy resolves the moved DSO only when it is staged beside the
-  # copy too: the system install predates the split and has no such file, and a copy
-  # that dies 127 in the loader never reaches the bind this row refuses. Nothing else
-  # changes: every other DSO still resolves as before, and trees without the split
-  # have no file to stage.
+  # lumen-shell — so the copy resolves them only when staged beside it too: the system
+  # install predates the split (a fat pre-split liblx.shell.so.0.3 and no
+  # liblx.shell.shared.*), and a copy that dies 127 in the loader never reaches the bind
+  # this row refuses. Both shell DSOs are staged — the thin monolith NEEDs the shared
+  # DSO, so staging the shared one alone pairs it with the stale system monolith, a mix
+  # the build tree never runs. Trees without the split have no shared DSO to stage and
+  # run exactly as before; every other NEEDED entry keeps resolving as before.
   [[ -e "$BUILD/liblx.shell.shared.so.0.3" ]] &&
     cp -L "$BUILD/liblx.shell.shared.so.0.3" "$LOG_DIR/liblx.shell.shared.so.0.3"
+  [[ -e "$BUILD/liblx.shell.so.0.3" ]] &&
+    cp -L "$BUILD/liblx.shell.so.0.3" "$LOG_DIR/liblx.shell.so.0.3"
   start_client fake-shell "$LOG_DIR/fake-shell"
   FAKE_PID=$LAST_PID
   for _ in $(seq 1 100); do kill -0 "$FAKE_PID" 2>/dev/null || break; sleep 0.1; done
