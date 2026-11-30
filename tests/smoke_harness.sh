@@ -516,7 +516,9 @@ echo "app-smoke.sh — the judge scopes staged-under-budget PSI warns (the extra
 # figures say staged <= 25% of the stated budget is scoped — not in the row's errors, it is
 # recorded as a WARN with the figures and, when the line names one, the source cgroup; the
 # warn stays verbatim in compositor.log. Over budget, unparseable, or any other warning
-# still fails the run.
+# still fails the run — and an [ERROR]-prefixed critical-pressure line does too, even with
+# staged 0: the elif's startswith("[WARN]") guard is what keeps it out of the scoping
+# branch (the regex would parse it all the same), and the error case below pins that guard.
 JUDGE="$TMP/app-smoke-judge.py"
 jstart=$(grep -n "^python3 -I - .*<<'PY'$" "$ROOT/scripts/app-smoke.sh" | cut -d: -f1)
 jend=$(grep -n "^PY$" "$ROOT/scripts/app-smoke.sh" | tail -1 | cut -d: -f1)
@@ -534,6 +536,7 @@ jcase() { # NAME COMPOSITOR-LOG-LINE — one judge case over a fresh log dir
 PSI_UNDER='[WARN] compositor.memory: critical pressure (source session-2.scope) — evicting caches (staged 512 KiB of 262144 budget, gpu 100 KiB of 8388608)'
 PSI_AT25='[WARN] compositor.memory: critical pressure — evicting caches (staged 65536 KiB of 262144 budget, gpu 100 KiB of 8388608)'
 PSI_OVER='[WARN] compositor.memory: critical pressure — evicting caches (staged 65537 KiB of 262144 budget, gpu 100 KiB of 8388608)'
+PSI_ERROR='[ERROR] compositor.memory: critical pressure — evicting caches (staged 0 KiB of 262144 budget, gpu 100 KiB of 8388608)'
 PSI_OLD='[WARN] compositor.memory: critical pressure — evicting caches (staged 512 KiB of 262144 budget, gpu 100 KiB of 8388608)'
 PSI_OTHER='[WARN] compositor.compositor: something unattributed went sideways in a late frame'
 
@@ -558,6 +561,10 @@ check "at the boundary the clean-log row PASSES" PASS "$(clean_row)"
 jcase over "$PSI_OVER"
 check "one KiB past 25% fails the run" 1 "$?"
 check "and the clean-log row FAILs" FAIL "$(clean_row)"
+
+jcase error "$PSI_ERROR"
+check "an [ERROR]-prefixed critical-pressure line fails even with staged 0 (the WARN guard holds)" 1 "$?"
+check "and the clean-log row FAILs on it too" FAIL "$(clean_row)"
 
 jcase old "$PSI_OLD"
 check "an old-log warn without the source still parses its figures and is scoped" 0 "$?"
