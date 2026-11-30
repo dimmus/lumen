@@ -306,7 +306,7 @@ current when an item closes.
   fixes; safe only because both are docs/bash-comment-only, and the 09:09 post-fix seat
   pair (worktree-root drag-smoke-logs/ + app-smoke-logs/) already exercised the fixed
   script live — then push over SSH.
-- [ ] **Shell logs "connected to {}; panel requested" unconditionally — false under --no-panel**
+- [x] **Shell logs "connected to {}; panel requested" unconditionally — false under --no-panel**
   (found 2026-11-30 with t5-shell-no-panel-io-lumen-shell; pre-existing at base abe7e54; medium):
   the startup line `log_shell.info("connected to {}; panel requested", …)` has no
   strip_enabled branch (modules/lx.shell/lx.shell.cppm:2686 at branch tip 8ff33c5; :2636 at
@@ -315,6 +315,11 @@ current when an item closes.
   "panel requested" while create_panel early-returned; zero `namespace=lumen-panel` in
   optin-comp.log). Fix shape: branch the line on `strip_enabled(config_)` — the same gate
   create_panel uses (lx.shell.cppm:1503) — or reword to report the actual strip state.
+  **RESOLVED 2026-11-30** (t5-completion-land): the line branches on `strip_enabled(config_)`,
+  create_panel's gate — the default-path text is byte-identical, and under `--no-panel` the
+  line reads "no panel requested (--no-panel)". No script greps the startup line
+  (monitor-smoke's "panel requested on output" is create_panel's per-output line :1568,
+  after the gate, untouched).
 - [ ] **settings_ui: after one successful write, an edit that cannot be written raises no
   banner** (found 2026-11-24 with settings-no-writable-banner; pre-existing; medium):
   `session::repaint()` escalates only from `untouched`
