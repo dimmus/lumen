@@ -33,6 +33,7 @@
 - [perfetto bench baseline](lumen-perfetto-bench-baseline.md) — ui-bench --perfetto = traced pass refusing measurement flags; bench timeline instrumented (spans bracket their own clock reads); first hasvk baseline traces at 9aa7b4d
 - [portal appearance settings](lumen-portal-appearance-settings.md) — xdg-desktop-portal-lumen serves impl.portal.Settings v1 → org.freedesktop.appearance; Zed followed light/dark/live; Nov-16 seat reds were the concurrent-session family, closed by redo
 - [prime offload](lumen-prime-offload.md) — PrefersNonDefaultGPU / discrete-GPU launch in lumen-shell (2026-10-29): merged PR #71;
+- [psi warn attribution](lumen-psi-warn-attribution.md) — t1 2026-11-30: judge scopes under-budget PSI warns, compositor names its cgroup, optin-check.sh tickets on-disk (23c5389); ctest 150/150, A/B parity yet gate BLOCKED (bench tickets); noise 4/4/0
 - [raise the bar repro diagnose](lumen-raise-the-bar-repro-diagnose.md) — [panel] blur=true at start crash-loops lumen-shell (cross-connection get_background_effect) and IS the black-screen symptom; animations alone byte-clean; 3 seeded causes refuted
 - [raise the bar run](lumen-raise-the-bar-run.md) — 2026-10-28 gated workflow on claude/raise-the-bar implementing the review's features (corners/shadows, springs, blur, HDR) and small items;
 - [render scale](lumen-render-scale.md) — HiDPI supersampling (render_scale, umbriel PR 573 port) + area downsample filter, worktree claude/render-scale 2026-10-29, uncommitted;

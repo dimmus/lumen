@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (72 records, generated 2026-11-30)
+# Memory index by module (73 records, generated 2026-11-30)
 
 ## (general)
 
@@ -75,6 +75,7 @@
 
 ## lx.compositor
 
+- **psi warn attribution** (2026-11-30) — t1 2026-11-30: judge scopes under-budget PSI warns, compositor names its cgroup, optin-check.sh tickets on-disk (23c5389); ctest 150/150, A/B parity yet gate BLOCKED (bench tickets); noise 4/4/0  [topics: psi, app-smoke, judge, optin-check, evidence-provenance, ui-bench, cgroup, review-noise]
 - **zlm panel adr014 phase1** (2026-11-28) — ADR-014 phase 1: zlm_panel_v1 + zone-hold owner set, d074ef0..f8cc5cd READY 2026-11-28; ctest 153→154, smokes PASS, bench in spread; noise 4/4/0; not merged at record time  [topics: protocol, observer, zone-hold, panel, session-state, review-noise]
 - **wlr foreign toplevel management closeout** (2026-11-25) — wlr-foreign-toplevel close-out: full semantics + artifact paths (evidence/2026-11-25-wlr-foreign-toplevel/), heaptrack-wrapper fuckup, 2026-11-26 suite drift  [topics: protocol, observer, taskbar, waybar]
 - **wlr foreign toplevel management** (2026-11-25) — zwlr_foreign_toplevel_management_v1 v3 from lx.compositor, 28db6b6..cde2e50 READY 2026-11-25; ctest 148→149 (77 cases), smokes PASS, idle A/B flat; landing owes fetch-protocols.sh on main  [topics: protocol, observer, taskbar, waybar]
@@ -122,6 +123,7 @@
 
 ## lx.runtime
 
+- **psi warn attribution** (2026-11-30) — t1 2026-11-30: judge scopes under-budget PSI warns, compositor names its cgroup, optin-check.sh tickets on-disk (23c5389); ctest 150/150, A/B parity yet gate BLOCKED (bench tickets); noise 4/4/0  [topics: psi, app-smoke, judge, optin-check, evidence-provenance, ui-bench, cgroup, review-noise]
 - **event loop slot leak** (2026-11-24) — Slot leak fixed (fe97caf): ~event_loop() reclaims own source-table slots via owners[]; pre-fix red 4/5 artifact-backed; ctest 142/142; closes the 3rd-start() bug; noise 3/3/0/3  [topics: event-loop, leak, destructor, source-table, compositor-restart]
 - **invariant gap tests** (2026-11-24) — 4 invariants-GAP tests (f936cda..976b3a1): GPU-pool row closed on hasvk; 3 rows narrowed; 2 overflow departures found; ctest 142→146; start() takes the seat, 3rd start()/process fails  [topics: invariants, overflow, memory-pressure, present-mode]
 - **memory pressure green** (2026-11-15) — Spurious critical-pressure WARN fixed by fixing the measurement: staging judges bytes_in_flight (backlog), not bytes_mapped (rounding read 64 MiB as 100%); thresholds unchanged; final 177/0/0  [topics: memory, pressure; LONG (123 lines — split candidate)]
@@ -209,6 +211,7 @@
 
 - **adr014 phase2a regate land** (2026-11-30) — Phase 2a re-gated on merged base and landed (5 merges + push); ctest 150/150 ×2 trees, 6 seat runs PASS, E6 green on split tree; fixes bff0f08+abe7e54 branch-only — landing owed; noise 3/3/0+1  [topics: adr014, regate, landing, pure-move, review-noise]
 - **adr014 t5 no panel shell dbus** (2026-11-30) — t5 2026-11-30: --no-panel + io.lumen.Shell §5.3 on the shell user bus; ctest 151/151; final-tree app-smoke FAIL on harness-cgroup PSI row, opt-in stale at 6654207 → NOT_READY; noise 10/10/0+1  [topics: adr014, no-panel, dbus, review-noise, app-smoke]
+- **psi warn attribution** (2026-11-30) — t1 2026-11-30: judge scopes under-budget PSI warns, compositor names its cgroup, optin-check.sh tickets on-disk (23c5389); ctest 150/150, A/B parity yet gate BLOCKED (bench tickets); noise 4/4/0  [topics: psi, app-smoke, judge, optin-check, evidence-provenance, ui-bench, cgroup, review-noise]
 - **smoke provenance vt agnostic** (2026-11-30) — drag/app/ui-bench re-echo `seat-lock: acquired ... ticket=` into run artifacts; V1/W1 chords pick lowest_other_vt not F2; smoke_harness pins both; 703fe90..a850172 READY; noise 2/2/0+1  [topics: smoke, seat-broker, provenance, vt-switch, review-noise]
 - **t3 shell shared dso hygiene n8** (2026-11-30) — E6 copy setup stages both shell DSOs beside fake-shell, exit 127→1 proven; N8 attributed 12 interleaved rounds (moved 6/6 ≤2, 3/18 pulse environmental); bce39ea+eb0a348 READY; noise 2/2/0+1  [topics: app-smoke, e6-fake-shell, dso-resolution, n8-attribution, review-noise]
 - **adr014 phase2a shell shared** (2026-11-29) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4  [topics: adr014, module-extraction, pure-move, app-smoke, broker, review-noise]
@@ -229,6 +232,7 @@
 
 - **adr014 t5 completion land** (2026-11-30) — t5 completion 2026-11-30: pins+startup-line fix+ADR append at 5d34761; ctest 151/151; app-smoke PSI row recurred (3rd) → STOP branch-only; optin tickets session-observed only; noise 4/4/0+1  [topics: adr014, no-panel, dbus, review-noise, app-smoke, evidence-provenance]
 - **adr014 t5 no panel shell dbus** (2026-11-30) — t5 2026-11-30: --no-panel + io.lumen.Shell §5.3 on the shell user bus; ctest 151/151; final-tree app-smoke FAIL on harness-cgroup PSI row, opt-in stale at 6654207 → NOT_READY; noise 10/10/0+1  [topics: adr014, no-panel, dbus, review-noise, app-smoke]
+- **psi warn attribution** (2026-11-30) — t1 2026-11-30: judge scopes under-budget PSI warns, compositor names its cgroup, optin-check.sh tickets on-disk (23c5389); ctest 150/150, A/B parity yet gate BLOCKED (bench tickets); noise 4/4/0  [topics: psi, app-smoke, judge, optin-check, evidence-provenance, ui-bench, cgroup, review-noise]
 - **smoke provenance vt agnostic** (2026-11-30) — drag/app/ui-bench re-echo `seat-lock: acquired ... ticket=` into run artifacts; V1/W1 chords pick lowest_other_vt not F2; smoke_harness pins both; 703fe90..a850172 READY; noise 2/2/0+1  [topics: smoke, seat-broker, provenance, vt-switch, review-noise]
 - **panel config keys** (2026-11-29) — ADR-014 4.2: seven [panel] booleans (default true, live) in lx.config+deploy, 7c0b7af..fcc6632 READY 2026-11-29; ctest 154→155, test_panel_config 35/0; noise 4/4/0+1; landing owed  [topics: adr014, config, panel, settings, review-noise]
 - **zlm panel adr014 phase1** (2026-11-28) — ADR-014 phase 1: zlm_panel_v1 + zone-hold owner set, d074ef0..f8cc5cd READY 2026-11-28; ctest 153→154, smokes PASS, bench in spread; noise 4/4/0; not merged at record time  [topics: protocol, observer, zone-hold, panel, session-state, review-noise]
