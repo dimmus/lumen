@@ -5,8 +5,8 @@
 # the bench warm-up gate against a fake bench (scripts/bench-warmup.sh), ui-bench.sh's
 # --perfetto traced pass against a stand-in bench (a hermetic copy of the script) under
 # the real seat broker (scripts/seat-lock.sh), in a lock dir of the fixture's own,
-# app-smoke.sh's judge PSI scoping (the judge heredoc extracted, run over log dirs of
-# the fixture's own), and optin-check.sh's broker provenance (both capture streams
+# app-smoke.sh and drag-smoke.sh judge PSI scoping (the judge heredocs extracted, run
+# over log dirs of the fixture's own), and optin-check.sh's broker provenance (both capture streams
 # tee'd into the evidence dir, against an empty build).
 # Everything here is hermetic: no /dev/input, no real build, no compositor — and nothing
 # in the host's real lock dir, nothing read about what else runs on the host.
@@ -575,6 +575,66 @@ check "the WARN row then names the figures only" \
 jcase other "$PSI_OTHER"
 check "a non-matching warn still fails the run" 1 "$?"
 check "and the clean-log row FAILs on it too" FAIL "$(clean_row)"
+
+echo "drag-smoke.sh — the judge scopes staged-under-budget PSI warns identically (extracted judge over fixture log dirs):"
+# Same rule and fixture lines as app-smoke.sh above, against drag-smoke.sh's own <<'PY'
+# verdict heredoc. Empty scenarios.jsonl makes the scenario rows fail overall, so each case
+# checks the clean-log row ('run: no error/warning, clean exit, console text') and the
+# scoped WARN row directly — including PSI_ERROR with staged 0 to pin the [WARN] guard.
+DJUDGE="$TMP/drag-smoke-judge.py"
+djstart=$(grep -n "^python3 -I - .*<<'PY'$" "$ROOT/scripts/drag-smoke.sh" | cut -d: -f1)
+djend=$(grep -n "^PY$" "$ROOT/scripts/drag-smoke.sh" | tail -1 | cut -d: -f1)
+sed -n "$((djstart + 1)),$((djend - 1))p" "$ROOT/scripts/drag-smoke.sh" >"$DJUDGE"
+djudge() { # LOGDIR — verdict table in $TMP/djudge-out
+  python3 -I "$DJUDGE" "$1" 60000 0 0 text /dev/input/event10 /dev/input/event4 \
+    >"$TMP/djudge-out" 2>&1 || true
+}
+drag_clean_row() { sed -n 's/^\(PASS\|FAIL\)  run: no error\/warning.*/\1/p' "$TMP/djudge-out"; }
+drag_psi_rows() { grep -c '^WARN  run: PSI critical warns scoped' "$TMP/djudge-out"; }
+djcase() { # NAME COMPOSITOR-LOG-LINE — one drag-smoke judge case over a fresh log dir
+  rm -rf "$TMP/djlog"; mkdir -p "$TMP/djlog"
+  for f in compositor.log square1.log square2.log inject.jsonl scenarios.jsonl watch.jsonl; do
+    : >"$TMP/djlog/$f"
+  done
+  [[ -n "$2" ]] && printf '%s\n' "$2" >"$TMP/djlog/compositor.log"
+  djudge "$TMP/djlog"
+}
+
+djcase empty ""
+check "drag-smoke: an empty compositor.log PASSES the clean-log row (control)" PASS "$(drag_clean_row)"
+check "drag-smoke: and emits no PSI scoped WARN row" 0 "$(drag_psi_rows)"
+
+djcase under "$PSI_UNDER"
+check "drag-smoke: a staged-under-budget PSI warn keeps the clean-log row PASS" PASS "$(drag_clean_row)"
+check "drag-smoke: emits the PSI scoped WARN row" 1 "$(drag_psi_rows)"
+check "drag-smoke: the WARN row carries the figures and source cgroup" \
+      "staged 512 KiB of 262144 budget, source session-2.scope" \
+      "$(sed -n 's/.*\(staged 512 KiB of 262144 budget, source session-2.scope\).*/\1/p' "$TMP/djudge-out" | head -1)"
+check "drag-smoke: the warn stays verbatim in compositor.log" 1 \
+      "$(grep -c 'critical pressure (source session-2.scope)' "$TMP/djlog/compositor.log")"
+
+djcase at25 "$PSI_AT25"
+check "drag-smoke: staged at exactly 25% of budget keeps the clean-log row PASS" PASS "$(drag_clean_row)"
+check "drag-smoke: and emits the PSI scoped WARN row at the boundary" 1 "$(drag_psi_rows)"
+
+djcase over "$PSI_OVER"
+check "drag-smoke: one KiB past 25% FAILs the clean-log row" FAIL "$(drag_clean_row)"
+check "drag-smoke: and emits no PSI scoped WARN row" 0 "$(drag_psi_rows)"
+
+djcase error "$PSI_ERROR"
+check "drag-smoke: an [ERROR]-prefixed critical-pressure line FAILs even with staged 0 (the WARN guard holds)" \
+      FAIL "$(drag_clean_row)"
+check "drag-smoke: and emits no PSI scoped WARN row for [ERROR]" 0 "$(drag_psi_rows)"
+
+djcase old "$PSI_OLD"
+check "drag-smoke: an old-log warn without source keeps the clean-log row PASS" PASS "$(drag_clean_row)"
+check "drag-smoke: the WARN row then names the figures only" \
+      "staged 512 KiB of 262144 budget; 1 warn(s) stay verbatim in compositor.log" \
+      "$(sed -n 's/.*\(staged 512 KiB of 262144 budget; 1 warn(s) stay verbatim in compositor.log\).*/\1/p' "$TMP/djudge-out" | head -1)"
+
+djcase other "$PSI_OTHER"
+check "drag-smoke: a non-matching warn FAILs the clean-log row" FAIL "$(drag_clean_row)"
+check "drag-smoke: and emits no PSI scoped WARN row" 0 "$(drag_psi_rows)"
 
 echo "optin-check.sh — the ticket provenance lands in the evidence dir, whatever the checks do:"
 # The t5 optin's tickets were session-observed only: the ad-hoc script's stdout went
