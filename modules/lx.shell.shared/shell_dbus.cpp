@@ -129,6 +129,9 @@ void lx::shell::shell_dbus_server::detach() {
     slot_ = sd_bus_slot_unref(static_cast<sd_bus_slot*>(slot_));
     bus_ = nullptr;
     host_ = {};
+    // The notice dies with the object: on a new bus no expiry is pending, so the text of
+    // the old connection must not serve another client (bus lost / services stopped).
+    notice_[0] = '\0';
     notice_deadline_ns_ = 0;
 }
 
