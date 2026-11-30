@@ -134,26 +134,24 @@ void lx::shell::shell_dbus_server::detach() {
 
 void lx::shell::shell_dbus_server::launch_failed(const char* id, const char* name,
                                                  const char* message, long long now_ns) {
-    bounded_copy(notice_id_, sizeof(notice_id_), id);
-    bounded_copy(notice_name_, sizeof(notice_name_), name);
     bounded_copy(notice_, sizeof(notice_), message);
     notice_deadline_ns_ = now_ns + k_launch_notice_ns;
     if (bus_) {
+        // The wire carries the caller's id and name as given (a panel shows them at once);
+        // the server keeps only the readback text, capped at k_launch_notice_max.
         (void)sd_bus_emit_signal(static_cast<sd_bus*>(bus_), k_shell_path, k_shell_interface,
-                                 "LaunchFailed", "sss", notice_id_, notice_name_, notice_);
+                                 "LaunchFailed", "sss", id ? id : "", name ? name : "", notice_);
         (void)sd_bus_emit_properties_changed(static_cast<sd_bus*>(bus_), k_shell_path,
                                              k_shell_interface, "LaunchNotice", nullptr);
     }
-    log_link.info("io.lumen.Shell: launch failed id=\"{}\" name=\"{}\" (notice {} ms)", notice_id_,
-                  notice_name_, k_launch_notice_ns / 1'000'000);
+    log_link.info("io.lumen.Shell: launch failed id=\"{}\" name=\"{}\" (notice {} ms)",
+                  id ? id : "", name ? name : "", k_launch_notice_ns / 1'000'000);
 }
 
 bool lx::shell::shell_dbus_server::expire_notice(long long now_ns) {
     if (!notice_deadline_ns_ || notice_deadline_ns_ > now_ns)
         return false;
     notice_[0] = '\0';
-    notice_id_[0] = '\0';
-    notice_name_[0] = '\0';
     notice_deadline_ns_ = 0;
     if (bus_)
         (void)sd_bus_emit_properties_changed(static_cast<sd_bus*>(bus_), k_shell_path,

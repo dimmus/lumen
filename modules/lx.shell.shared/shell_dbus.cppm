@@ -99,10 +99,9 @@ private:
     void* bus_ = nullptr;  // sd_bus*
     void* slot_ = nullptr; // sd_bus_slot* of the vtable
     shell_dbus_host host_{};
-    /// The transient notice: the text, the failure's id and name, when it ends.
+    /// The transient notice: the readback text and when it ends. The wire's id and name
+    /// go out exactly as the caller gave them (LaunchFailed's arguments).
     char notice_[k_launch_notice_max]{};
-    char notice_id_[128]{};
-    char notice_name_[128]{};
     long long notice_deadline_ns_ = 0;
 };
 
