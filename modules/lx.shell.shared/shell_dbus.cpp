@@ -52,8 +52,13 @@ struct lx::shell::shell_dbus_server::events {
         int r = sd_bus_message_read(m, "s", &output);
         if (r < 0)
             return r;
-        if (s.host_.set_pointer_output)
+        if (s.host_.set_pointer_output) {
             s.host_.set_pointer_output(output ? output : "", s.host_.user);
+            // The property is EMITS_CHANGE and the method is its one mutation: announce
+            // it, as LauncherOpen's and LaunchNotice's changes are announced.
+            (void)sd_bus_emit_properties_changed(static_cast<sd_bus*>(s.bus_), k_shell_path,
+                                                 k_shell_interface, "PointerOutput", nullptr);
+        }
         if (log_link.enabled(lx::trace::level::debug))
             log_link.debug("io.lumen.Shell: SetPointerOutput {}", output ? output : "");
         return sd_bus_reply_method_return(m, "");
