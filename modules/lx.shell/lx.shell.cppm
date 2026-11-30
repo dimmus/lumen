@@ -2172,7 +2172,9 @@ void lx::shell::shell_app::open_launcher() {
     dbus_shell_.launcher_open_changed(true);
     // A panel notice belongs to the closed launcher; the launcher has its own status row.
     set_notice_all(nullptr);
-    set_timer(t_notice, 0);
+    // The timer stays armed: report_failure set its deadline to the panel link notice's
+    // too (§5.3), and on_timer's branch is the only thing that ever expires that one —
+    // cancelling here would serve a dead failure text on io.lumen.Shell forever.
 }
 
 void lx::shell::shell_app::close_launcher() {
