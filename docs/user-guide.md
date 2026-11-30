@@ -157,6 +157,11 @@ unless you turn it translucent over a blur of what is behind it:
 blur = true
 ```
 
+The items of the panel's strip can be switched off, too: `apps`, `workspaces`, `tasks`,
+`clock`, `tray`, `bell` and `logout`, booleans that are on by default — a `false` removes
+the item from every strip at the next frame. The privacy indicator (screen capture) is
+deliberately not a key.
+
 lumen-shell is the session's **notification server** (`org.freedesktop.Notifications`,
 specification 1.2) and its **system tray** (`StatusNotifierItem`, as KDE, waybar and
 libappindicator use it). Notifications pop up at the top right of the output you work on

@@ -2,6 +2,7 @@
      edit the records' frontmatter (summary:, ≤200 chars) and regenerate. -->
 
 - [adr skill](lumen-adr-skill.md) — When an ADR is required (cross-module/protocol, weighed alternatives, supersede) and the corpus conventions; ADR=decision, decisions=measured, TODO=open
+- [adr014 phase2a shell shared](lumen-adr014-phase2a-shell-shared.md) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4
 - [agent screenshoter](lumen-agent-screenshoter.md) — Screenshot role + skill: grim over wlr-screencopy v3 or the portal path via lumen-portal-probe; xdg-desktop-portal-wlr never installed; grim flips the panel bell to DND for 2 s
 - [animations close ghost](lumen-animations-close-ghost.md) — Notebook re-verify: blur-toggle damage non-reproducible; NEW pre-existing bug — closing a FLOATING window with animations on freezes a full-opacity ghost (fade stalls with no other animation)
 - [app smoke known noise](lumen-app-smoke-known-noise.md) — app-smoke groups failing on unmodified main here (Z2–Z6 broken portal frontend) and T1/T3 timing flakes — environmental; check DRM master and a baseline before blaming a change
@@ -10,6 +11,9 @@
 - [compositor theme env export](lumen-compositor-theme-env-export.md) — Compositor always exports resolved LUMEN_THEME and re-exports on reload (env_reexports owe/drain/drop); seat debt closed 2026-11-17 (177/0/0); SIGSEGV split to its own TODO row
 - [event loop slot leak](lumen-event-loop-slot-leak.md) — Slot leak fixed (fe97caf): ~event_loop() reclaims own source-table slots via owners[]; pre-fix red 4/5 artifact-backed; ctest 142/142; closes the 3rd-start() bug; noise 3/3/0/3
 - [frame pacing fix](lumen-frame-pacing-fix.md) — 2026-11-04: four-entry aim ring + observe_commit_late whole-path lead fixed fast-client frame pacing (59.9 fps, 1 late/200); k_client_margin_ns must not absorb handoff costs
+- [gate classifier panel paths](lumen-gate-classifier-panel-paths.md) — Gate hole: classify-change.py SEAT_SURFACE + ADR-014 panel paths (b1305f1 READY 2026-11-29, unmerged); panel-only diff now derives smokes; noise 2/2/0 + 2 preexisting; policy/xwayland hole in TODO
+- [gate evidence self capture closeout](lumen-gate-evidence-self-capture-closeout.md) — Detail for lumen-gate-evidence-self-capture: salvaged green suite 150/150, 155=155 counts, smokes corroborative-only, strikes 10-12, findings disposition
+- [gate evidence self capture](lumen-gate-evidence-self-capture.md) — Every dwf.ts ctest site self-captures `--output-log <evDir>/ctest-<step>.log`; SKILL.md: LastTest.log never-readable, bare citation INVALID; eval rerun 10/10; b7901a6..29764b3 READY; noise 4/4/0+1
 - [gpu ui engine plan](lumen-gpu-ui-engine-plan.md) — GPUI-style primitive renderer plan and phase history (ADR-010: PRs #31–#54, #74–#77); Phase 5 deleted the retained-widget API; shell/portal/lx.app all on lx.ui.host
 - [harness evals green](lumen-harness-evals-green.md) — Push policy flipped 2026-11-19: READY merges+pushes (no gh CLI). DSH archive purged. Skill evals round 1: 8/8 PASS 9.0-10.0, 4 skill fixes. Traps: no nested dispatch, rate limit x2, sandbox escape.
 - [harness review green](lumen-harness-review-green.md) — Harness review fixed: seat broker, run lock, fail-closed hooks, agents single-source, classifier-derived evidence, layer_graph ctest, diff-hygiene, memory schema + generated indexes
@@ -22,6 +26,7 @@
 - [notebook full green audit](lumen-notebook-full-green-audit.md) — All five legs PASS on one session set at merged tree c316906: ctest 134/134 ×2, drag PASS, app-smoke 177/0/0, both benches green; the 6bc4820 evidence force-add reverted (0 tracked files)
 - [notebook hw](lumen-notebook-hw.md) — The user's HP test notebook (iritur): HD 5500 + GTX 950M (NVK), 3200x1800 eDP scale 2, lis3lv02d accelerometer;
 - [panel blur fix](lumen-panel-blur-fix.md) — Blur manager rebinds per-connection via pre-connect global_handler; live blur rebuilds panels; first hasvk blur pixels; gates BLOCKED ×2 then closed by committed gate-time smokes
+- [panel config keys](lumen-panel-config-keys.md) — ADR-014 4.2: seven [panel] booleans (default true, live) in lx.config+deploy, 7c0b7af..fcc6632 READY 2026-11-29; ctest 154→155, test_panel_config 35/0; noise 4/4/0+1; landing owed
 - [perfetto bench baseline](lumen-perfetto-bench-baseline.md) — ui-bench --perfetto = traced pass refusing measurement flags; bench timeline instrumented (spans bracket their own clock reads); first hasvk baseline traces at 9aa7b4d
 - [portal appearance settings](lumen-portal-appearance-settings.md) — xdg-desktop-portal-lumen serves impl.portal.Settings v1 → org.freedesktop.appearance; Zed followed light/dark/live; Nov-16 seat reds were the concurrent-session family, closed by redo
 - [prime offload](lumen-prime-offload.md) — PrefersNonDefaultGPU / discrete-GPU launch in lumen-shell (2026-10-29): merged PR #71;
@@ -40,8 +45,10 @@
 - [smoke bench harness green rounds](lumen-smoke-bench-harness-green-rounds.md) — Close-out chronology split from [[lumen-smoke-bench-harness-green]] —
 - [smoke bench harness green](lumen-smoke-bench-harness-green.md) — Harness task: injection autodetect by name, build-fresh kills mtime false-trips, host-aware geometry, quiet-CPU PM-QoS fail-closed, bench warm-up gate; overwrite loop ended by namespace split
 - [smoke harness broker fixture](lumen-smoke-harness-broker-fixture.md) — smoke_harness perfetto fixture carries the seat broker hermetically (wrapper→real broker --no-preflight, private lock dir); 49/13→82/0; mutations flip it; review noise 6/6/0, 2 preexisting
+- [smoke provenance vt agnostic](lumen-smoke-provenance-vt-agnostic.md) — drag/app/ui-bench re-echo `seat-lock: acquired ... ticket=` into run artifacts; V1/W1 chords pick lowest_other_vt not F2; smoke_harness pins both; 703fe90..a850172 READY; noise 2/2/0+1
 - [snprintf log migration](lumen-snprintf-log-migration.md) — All 329 modules/ snprintf sites → §4.3 format conventions (4 documented exceptions); format_to_n idioms, sed traps (n = *... mangling); CRLF premise retracted — both files LF
 - [super tap mid chord repro](lumen-super-tap-mid-chord-repro.md) — Super tap mid-chord NOT_REPRODUCED (notebook 2026-11-24): 45 chords, 0 fires, control 6/6 at 161-182 us; 2026-11-17 sighting = lone-meta tap + saved chord binding; no product change; noise 2/2/0/0.
+- [t3 shell shared dso hygiene n8](lumen-t3-shell-shared-dso-hygiene-n8.md) — E6 copy setup stages both shell DSOs beside fake-shell, exit 127→1 proven; N8 attributed 12 interleaved rounds (moved 6/6 ≤2, 3/18 pulse environmental); bce39ea+eb0a348 READY; noise 2/2/0+1
 - [text input drop oldest](lumen-text-input-drop-oldest.md) — drop_oldest honoured (4253aaf+58aa184): evict front at char boundary; review caught suffix-before-prefix memmove text corruption shipped green, fixed+pinned; 141/141, goldens 5/5; noise 2/2/0/1
 - [text layout line cap reject](lumen-text-layout-line-cap-reject.md) — line cap honours reject (4a77de4..cb4dd32, landed 8d7eb41, reverified 0f404dc): wrap refuse, empty, wrap-retry; A/B unblocked gate, S4 +26% sub-µs; noise 5/5/0+1, 3/3/0+2; ui-bench needs tests=ON
 - [tiling adr012](lumen-tiling-adr012.md) — Master-stack tiling per workspace shipped in PR #58 (merged 2026-10-28, 7ef5039);
