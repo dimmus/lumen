@@ -356,3 +356,31 @@ over-cap bind, logout. The full tests-enabled ctest suite is green on this tree 
 is in the task's result); the baseline was green before the change. Seat smokes and the
 `lumen-ui-bench` A/B on the notebook are phase 1's remaining gate evidence, run by the task's
 gate step.
+
+**Phase 2a as built (2026-11-30, the re-gate).** The extraction is the pure move the table
+demands: `modules/lx.shell.shared/` — the seven shared partitions (`:desktop_entry`,
+`:icon_theme`, `:menu_popup`, `:svg`, `:user_bus`, `:view_ui`, `:workspaces`) plus the facade —
+a 29-file diff (ten renames at 98–99 % similarity; the rest is the import/CMake/layer-map
+rewiring), no behaviour change. The branch's first gate sat at NOT_READY on evidence plumbing,
+not on the move; the three fixes landed before the re-gate and ride the same landing:
+- **Smoke provenance** (t1-smoke-provenance-vt-agnostic): every seat run re-echoes the broker's
+  `seat-lock: acquired … ticket=` line into its own artifacts (drag-smoke, app-smoke,
+  ui-bench), and the smoke chords pick the lowest other VT rather than F2 — the re-gate's
+  run.log rows are the first phase-2a seat evidence that is broker-proven.
+- **E6 on the split tree** (t3-shell-shared-dso-hygiene-n8): app-smoke's fake-shell copy now
+  stages both shell DSOs beside itself, so the copy reaches the bind this row refuses
+  (exit 1, "zlm_shell_v1 bind rejected") instead of dying 127 in the loader against the stale
+  pre-split system install.
+- **N8 attribution** (t3): 12 interleaved baseline/moved rounds on the notebook, app-smoke's
+  N8 method with the ±2 gate: moved 6/6 within the gate; the 3/18 context-switch pulse
+  reproduced on the baseline side and is environmental, not the move's.
+
+Re-gate on the merged base (main + t1 + t2 + t3 + this branch): the pure-move diff survives the
+merge unchanged; tests-enabled ctest 150/150 (the tree's `-LE bench` count); the ticketed
+notebook seat A/B — drag-smoke and app-smoke on the pre-move baseline and the moved trees,
+`LUMEN_SMOKE_SCALE=1`: app-smoke 175 PASS / 4 WARN / 0 FAIL on both sides (the identical four
+GTK rows known environmental since 2026-11-25), drag PASS on both, E6 passing on the split
+tree, every run.log carrying its acquired line. Evidence:
+`/home/dimmus/lumen-wt/t4-phase2a-regate-land/evidence/2026-11-30-phase2a-regate/`
+(NOTES.md, ctest-regate.log, classify-regate.txt, baseline-{drag,app}, task-{drag,app});
+N8 rounds: `/home/dimmus/lumen-wt/t3-shell-shared-dso-hygiene-n8/evidence/n8-attribution/`.
