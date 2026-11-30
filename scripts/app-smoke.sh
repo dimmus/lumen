@@ -1473,8 +1473,13 @@ if want E; then
   # liblx.shell.shared.*), and a copy that dies 127 in the loader never reaches the bind
   # this row refuses. Both shell DSOs are staged — the thin monolith NEEDs the shared
   # DSO, so staging the shared one alone pairs it with the stale system monolith, a mix
-  # the build tree never runs. Trees without the split have no shared DSO to stage and
-  # run exactly as before; every other NEEDED entry keeps resolving as before.
+  # the build tree never runs. A split-less tree still stages its own monolith: the
+  # shared guard finds nothing there, but the monolith guard is not gated on the split
+  # and every pre-2a build tree ships liblx.shell.so.0.3 — so the copy gets the build's
+  # own fat monolith beside it instead of resolving the stale /usr/lib one:
+  # self-consistent, and every other NEEDED entry keeps resolving as before, so the
+  # verdict is unchanged — the copy still reaches the connect-failure exit 1 this row
+  # judges.
   [[ -e "$BUILD/liblx.shell.shared.so.0.3" ]] &&
     cp -L "$BUILD/liblx.shell.shared.so.0.3" "$LOG_DIR/liblx.shell.shared.so.0.3"
   [[ -e "$BUILD/liblx.shell.so.0.3" ]] &&

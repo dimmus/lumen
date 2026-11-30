@@ -272,8 +272,25 @@ current when an item closes.
   copy still loads to its connect-failure exit 1 and E6 still judges rc==1 — and
   arguably an improvement (the copy is self-consistent), but the comment (:1476-1477),
   both commit messages and evidence NOTES.md:63-64 assert the opposite of the behavior.
+- [x] **app-smoke.sh's E6 comment and the t3 commit/NOTES text claim split-less trees
+  "stage nothing and run exactly as before" — false** (found 2026-11-30 with
+  t3-shell-shared-dso-hygiene-n8; introduced by eb0a348; low): the monolith guard
+  (scripts/app-smoke.sh:1480-1481) is not gated on the split marker and every pre-2a
+  build tree ships liblx.shell.so.0.3, so it fires there, staging the build's own
+  monolith where the copy previously resolved the stale /usr/lib one (the t3 worktree's
+  own pre-2a build/test has it, 1,293,136 B). Verdict-unaffected — the simulated pre-2a
+  copy still loads to its connect-failure exit 1 and E6 still judges rc==1 — and
+  arguably an improvement (the copy is self-consistent), but the comment (:1476-1477),
+  both commit messages and evidence NOTES.md:63-64 assert the opposite of the behavior.
   Fix shape (one line): correct the text, or gate the monolith cp under the
   shared-DSO/split marker.
+  **RESOLVED 2026-11-30** (the row's text-fix shape, folded in on
+  t4-phase2a-regate-land): the comment now states the actual behavior — a split-less
+  tree stages the build's own fat monolith (the monolith guard is not gated on the
+  split), self-consistent, verdict unchanged. The eb0a348/bce39ea commit messages and
+  the t3 worktree's untracked evidence/e6-dso-resolution/NOTES.md:63-64 keep the
+  overclaiming text — immutable history and another worktree's untracked evidence; the
+  correction lives in the fixed comment and this row.
 - [ ] **t4's post-review fix commits (bff0f08 + abe7e54) are not in main — the READY's
   authorized closing landing is still owed** (found 2026-11-30 with
   t4-phase2a-regate-land; low): branch tip abe7e54 on
