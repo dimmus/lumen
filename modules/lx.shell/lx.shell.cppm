@@ -600,7 +600,7 @@ private:
     /// The output the panel last pointed at (SetPointerOutput; a connector name), where
     /// the launcher opens when no window is focused and the shell's own strip tracks
     /// nothing (`--no-panel`).
-    char dbus_pointer_output_[32]{};
+    char dbus_pointer_output_[k_pointer_output_max]{};
     notification_center notes_{};
     notification_server note_server_{};
     notification_view note_view_{};
