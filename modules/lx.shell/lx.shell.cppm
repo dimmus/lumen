@@ -103,6 +103,7 @@ enum shell_cli_setting : unsigned {
     cli_lock_command = 1u << 3,
     cli_lock_on_blank = 1u << 4,
     cli_background = 1u << 5,
+    cli_panel = 1u << 6,
 };
 
 struct shell_config {
@@ -117,7 +118,18 @@ struct shell_config {
     /// see `:background`.
     background_spec background{};
     bool background_enabled = true;
+    /// The top strip (ADR-014 §1.2): `--no-panel` hands it to lumen-panel — the shell keeps
+    /// the launcher, the background, the notifications, the switcher, the idle/lock policy
+    /// and the configuration diagnostics (§6 phase 2: the flag is the opt-in; the default
+    /// session is unchanged until phase 4).
+    bool panel_enabled = true;
 };
+
+/// Whether the shell draws the top strip: the flag was not given. The background is a
+/// separate decision (`background_enabled`); an output gets one, both or neither.
+[[nodiscard]] constexpr bool strip_enabled(const shell_config& c) {
+    return c.panel_enabled;
+}
 
 /// lumen-shell: a privileged Wayland client of lumen-compositor (architecture §2.2, §5).
 ///
@@ -330,6 +342,9 @@ private:
     /// The wheel over `o`'s indicator: its next (`dir` 1) or previous workspace.
     void scroll_workspaces(const output_record& o, int dir);
     [[nodiscard]] bool any_panel_drawn() const;
+    /// Any other own surface has committed (background shown, launcher, switcher,
+    /// notification stack open, a bell flash live): N1's trigger without strips.
+    [[nodiscard]] bool any_own_surface_drawn() const;
     void set_apps_all(bool open);
     void set_notice_all(const char* text);
 
@@ -579,6 +594,13 @@ private:
     void* pointer_surface_ = nullptr;
     unsigned last_press_serial_ = 0;
     user_bus bus_{};
+    /// The io.lumen.Shell object (ADR-014 §5.3): exported on `bus_` when it opens, so a
+    /// panel may toggle the launcher, read its state and report the pointer output.
+    shell_dbus_server dbus_shell_{};
+    /// The output the panel last pointed at (SetPointerOutput; a connector name), where
+    /// the launcher opens when no window is focused and the shell's own strip tracks
+    /// nothing (`--no-panel`).
+    char dbus_pointer_output_[32]{};
     notification_center notes_{};
     notification_server note_server_{};
     notification_view note_view_{};
@@ -1426,6 +1448,17 @@ bool lx::shell::shell_app::any_panel_drawn() const {
     return false;
 }
 
+/// The shell's own surfaces other than the strips (ADR-011 N1 as amended by ADR-014: the
+/// user bus opens once the shell's first own surface has drawn — strip or not, so a
+/// `--no-panel` shell still reaches its notifications, tray and launcher launches).
+bool lx::shell::shell_app::any_own_surface_drawn() const {
+    for (const auto& o : outputs_)
+        if (o->bg && o->bg->shown())
+            return true;
+    return launcher_.is_open() || switcher_view_.is_open() || note_view_.is_open() ||
+           bell_.showing() != 0;
+}
+
 void lx::shell::shell_app::set_apps_all(bool open) {
     for (auto& o : outputs_)
         if (o->bar)
@@ -1464,8 +1497,11 @@ void lx::shell::shell_app::output_ready(output_record& o) {
 }
 
 /// The output's panel: made at its output's first done, and made again when the panel
-/// blur changes (the buffers and the blur effect are picked at create).
+/// blur changes (the buffers and the blur effect are picked at create). `--no-panel`
+/// makes none (ADR-014 §6 phase 2): the flag gates the strip and nothing else.
 void lx::shell::shell_app::create_panel(output_record& o) {
+    if (!strip_enabled(config_))
+        return;
     o.bar = std::make_unique<panel>();
     o.bar->set_apps(true, launcher_.is_open());
     o.bar->set_action_handler(
@@ -1792,7 +1828,10 @@ lx::shell::shell_app::output_record* lx::shell::shell_app::launcher_output() {
             continue;
         if (!first)
             first = o.get();
-        if (o->name == last_panel_output_)
+        // The strip's own pointer tracking and the panel's report (io.lumen.Shell
+        // SetPointerOutput, §5.3) mean the same thing: the output the pointer is over.
+        if (o->name == last_panel_output_ ||
+            (dbus_pointer_output_[0] && std::strcmp(o->connector, dbus_pointer_output_) == 0))
             pointed = o.get();
         if (n < 16) {
             recs[n] = o.get();
@@ -1844,6 +1883,8 @@ void lx::shell::shell_app::on_timer() {
     if (deadline_[t_notice] && deadline_[t_notice] <= now) {
         deadline_[t_notice] = 0;
         set_notice_all(nullptr);
+        // The panel link's notice shares the strip notice's lifetime (§5.3).
+        dbus_shell_.expire_notice(now);
     }
     if (deadline_[t_debounce] && deadline_[t_debounce] <= now) {
         deadline_[t_debounce] = 0;
@@ -2127,9 +2168,13 @@ void lx::shell::shell_app::open_launcher() {
         log_shell.debug("launcher on output {}", o->connector);
     }
     set_apps_all(true);
+    // The panel link follows (§5.3's LauncherOpen), like every later toggle.
+    dbus_shell_.launcher_open_changed(true);
     // A panel notice belongs to the closed launcher; the launcher has its own status row.
     set_notice_all(nullptr);
-    set_timer(t_notice, 0);
+    // The timer stays armed: report_failure set its deadline to the panel link notice's
+    // too (§5.3), and on_timer's branch is the only thing that ever expires that one —
+    // cancelling here would serve a dead failure text on io.lumen.Shell forever.
 }
 
 void lx::shell::shell_app::close_launcher() {
@@ -2137,6 +2182,7 @@ void lx::shell::shell_app::close_launcher() {
     if (menu_kind_ == menu_kind::launcher)
         menu_.close();
     launcher_.close();
+    dbus_shell_.launcher_open_changed(false);
     set_apps_all(false);
     set_timer(t_debounce, 0);
 }
@@ -2196,6 +2242,10 @@ void lx::shell::shell_app::report_failure(const char* id, const char* name, laun
     *std::format_to_n(text, sizeof(text) - 1, "Could not start {}: {}",
                       name && *name ? name : id, reason).out = '\0';
     show_notice(text);
+    // The panel link's transient notice (§5.3), exactly while the strip's own one shows:
+    // the launcher's status row covers the failure while the launcher is open.
+    if (!launcher_.is_open() && dbus_shell_.attached())
+        dbus_shell_.launch_failed(id, name && *name ? name : id, text, now_ns());
     // Once per (desktop ID, reason) per catalog generation: a broken entry clicked ten
     // times is one line.
     if (warned_gen_ != catalog_.generation()) {
@@ -2702,8 +2752,16 @@ int lx::shell::shell_app::run() {
             o->bar->destroy();
             o->bar.reset();
         }
-        // The catalog is read once a panel is on screen: it never delays the panel.
-        if (!catalog_scanned_after_frame_ && any_panel_drawn()) {
+        // The catalog is read once a panel is on screen: it never delays the panel. With
+        // --no-panel the shell's first other own surface is the same trigger (N1 as
+        // amended: the bus opens once the shell's first own surface has drawn). With
+        // neither strip nor background (--no-panel --no-background) no own surface exists
+        // until the first interaction — the launcher, the switcher, the notification
+        // stack are all interaction- or bus-driven — so the bus opens at once instead, or
+        // notifications and the tray would wait in silence for a surface never drawn.
+        if (!catalog_scanned_after_frame_ &&
+            (any_panel_drawn() || any_own_surface_drawn() ||
+             (!strip_enabled(config_) && !config_.background_enabled))) {
             catalog_scanned_after_frame_ = true;
             if (!catalog_.scanned())
                 catalog_.scan();
