@@ -1,8 +1,8 @@
 {
   "version": 6,
   "cmakeMinimumRequired": {
-    "major": 3,
-    "minor": 28,
+    "major": 4,
+    "minor": 5,
     "patch": 0
   },
   "configurePresets": [
@@ -15,8 +15,7 @@
         "CMAKE_CXX_COMPILER": "clang++",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
         "CMAKE_LINKER_TYPE": "LLD",
-        "CMAKE_CXX_COMPILER_LAUNCHER": "ccache",
-        "CMAKE_TEST_BUILD_DEPENDS": "ON"
+        "CMAKE_CXX_COMPILER_LAUNCHER": "ccache"
       }
     },
     {
@@ -30,7 +29,7 @@
         "LUMEN_BUILD_DM": "ON",
         "LUMEN_BUILD_FUZZERS": "OFF",
         "LUMEN_VULKAN_VALIDATION": "OFF",
-        "CMAKE_TEST_BUILD_DEPENDS": "OFF"
+        "CMAKE_SKIP_TEST_PREP_TARGETS": "ON"
       }
     },
     {
