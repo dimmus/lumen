@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (73 records, generated 2026-11-30)
+# Memory index by module (74 records, generated 2026-12-02)
 
 ## (general)
 
@@ -22,6 +22,7 @@
 
 ## cmake
 
+- **cmake45 drop std shim** (2026-12-02) — CMake 4.5.1 builds std itself (@cmake_cxx_std@synth_N), colliding with lumen-std; shim dropped (a24e7a2, merge 2fe0d85), floor 4.5; 652/652 build, 150/151 ctest (session-lock pre-existing A/B)  [topics: cmake, cxx-modules, std-module, build, presets, session-lock]
 - **adr014 phase2a shell shared** (2026-11-29) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4  [topics: adr014, module-extraction, pure-move, app-smoke, broker, review-noise]
 
 ## deploy
@@ -30,6 +31,7 @@
 
 ## docs
 
+- **cmake45 drop std shim** (2026-12-02) — CMake 4.5.1 builds std itself (@cmake_cxx_std@synth_N), colliding with lumen-std; shim dropped (a24e7a2, merge 2fe0d85), floor 4.5; 652/652 build, 150/151 ctest (session-lock pre-existing A/B)  [topics: cmake, cxx-modules, std-module, build, presets, session-lock]
 - **adr014 phase2a regate land** (2026-11-30) — Phase 2a re-gated on merged base and landed (5 merges + push); ctest 150/150 ×2 trees, 6 seat runs PASS, E6 green on split tree; fixes bff0f08+abe7e54 branch-only — landing owed; noise 3/3/0+1  [topics: adr014, regate, landing, pure-move, review-noise]
 - **adr014 t5 completion land** (2026-11-30) — t5 completion 2026-11-30: pins+startup-line fix+ADR append at 5d34761; ctest 151/151; app-smoke PSI row recurred (3rd) → STOP branch-only; optin tickets session-observed only; noise 4/4/0+1  [topics: adr014, no-panel, dbus, review-noise, app-smoke, evidence-provenance]
 - **adr014 phase2a shell shared** (2026-11-29) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4  [topics: adr014, module-extraction, pure-move, app-smoke, broker, review-noise]

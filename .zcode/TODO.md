@@ -464,6 +464,15 @@ current when an item closes.
   system upgrade incl. libinput is the suspected trigger, mechanism not pinpointed;
   ui_bench_e2e_dry_run failed its seat preflight vs the user's live compositor the same
   day. This row's "capture with timestamps" step is still owed.
+  Fourth sighting 2026-12-02 (cmake45-drop-std-shim, source:
+  `.zcode/memories/lumen-cmake45-drop-std-shim.md`): `test_protocol_conformance` failed
+  the same 6/242 session-lock cases (lock state machine stalls `awaiting_surfaces` →
+  `abandoned`, never reaching `locked`), A/B-proven pre-existing on main (`49da3ef` with
+  the old `lumen-std` shim and merged `2fe0d85` gave identical failures and messages).
+  Both runs happened with the owner's live seat session (`lumen-compositor` + `lumen-shell`
+  on `seat0`) active — suspected seat-state sensitivity, unverified (matches the 2026-11-26
+  live-compositor sighting and the non-virtual protocol tests row at :108). Next: re-run
+  with the live desktop paused and investigate if it persists.
 - [x] **Agent-level parallelism landed** (2026-11-19, this change): gated-change
   confirmations now dispatch under `Promise.all` (studio already did), and
   `lumen-studio` §Lead duties mandates parallel dispatch of independent role agents.
