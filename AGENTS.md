@@ -275,7 +275,8 @@ When replacing a stub, remove `not_implemented` and use proper domain error code
   or `<cstdio>`. Only C and platform headers (`<wayland-server.h>`, `<unistd.h>`, `<errno.h>`)
   go in the global module fragment — include the plain C header when a file needs a macro
   (`errno`, `stderr`, `UINT32_MAX`) or an unqualified C name, since modules export no macros.
-  The `std` module is built from the toolchain's own source by `cmake/LumenStdModule.cmake`
+  The `std` module is built by CMake itself: CMake >= 4.5 compiles the toolchain's std
+  module per flag variant and resolves `import std;` by name — no project target or gate.
 - **Exports:** public API in `export module` / `export namespace`; hide details in private sections
 - Use **`[[nodiscard]]`** on fallible and pure query functions
 - Use **typed handles** (`toplevel_id`, `surface_id`, `client_id`, `texture_id`) — not raw pointers in public API

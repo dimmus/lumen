@@ -312,8 +312,7 @@ the way `lumen-shell` is. See [Portals](#portals) in §4.
 
 All `lx.*` module libraries are shared runtime libraries, including generated protocols and
 optional modules when enabled. Shell and applications use the same installed engine DSOs;
-application-only UI modules remain static archives. The toolchain's `lumen-std` archive is
-compiled as position-independent code for use in the shared libraries.
+application-only UI modules remain static archives.
 
 The runtime library version is `0.3.0`, with SONAME suffix `0.3`, matching the current API
 contract rather than the CMake project version (`0.1.0`). This is an internal, pre-stable
