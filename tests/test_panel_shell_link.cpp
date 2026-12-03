@@ -100,6 +100,20 @@ const sd_bus_vtable k_driver_vtable[] = {
     SD_BUS_VTABLE_END,
 };
 
+/// A foreign interface served at the shell's object path by the same peer (a D-Bus
+/// object carries several interfaces): one boolean LauncherOpen property whose getter
+/// answers true — a link that skips the body's interface check latches its value.
+int foreign_open_get(sd_bus*, const char*, const char*, const char*, sd_bus_message* reply, void*,
+                     sd_bus_error*) {
+    return sd_bus_message_append(reply, "b", 1);
+}
+
+const sd_bus_vtable k_foreign_vtable[] = {
+    SD_BUS_VTABLE_START(0),
+    SD_BUS_PROPERTY("LauncherOpen", "b", foreign_open_get, 0, SD_BUS_VTABLE_PROPERTY_EMITS_CHANGE),
+    SD_BUS_VTABLE_END,
+};
+
 /// A socketpair pair of connections: the shell's end (the shell_dbus_server object and
 /// the driver stub are attached by the tests) and the panel's end. `pump()` runs the
 /// server end on a helper thread — the link's synchronous calls, and the Introspect
@@ -379,6 +393,39 @@ LUMEN_TEST(shell_link_rediscovery_after_a_restart) {
     LUMEN_CHECK(link.launcher_open());
     LUMEN_CHECK(p.served([&] { return link.toggle_launcher(); }));
     LUMEN_CHECK(h.toggles == 2);
+}
+
+LUMEN_TEST(shell_link_refuses_a_foreign_interface_announce) {
+    // PropertiesChanged from another interface at the shell's path: the announcing
+    // interface's name rides in the body, and only io.lumen.Shell's announcement
+    // carries the launcher's state — a foreign one's LauncherOpen (its value is true,
+    // so a link that skips the check latches open) must leave the latch and the sink
+    // alone. The shell interface's own announcement still moves them afterwards.
+    peer p;
+    host_log h;
+    shell_dbus_server server;
+    LUMEN_CHECK(server.attach(p.server, stub_host(h)));
+    sink_log s;
+    lx::panel::shell_link link;
+    LUMEN_CHECK(p.served([&] { return link.attach(p.client, make_sink(s)); }));
+    const unsigned opens_after_attach = s.open_calls;
+    LUMEN_CHECK(!link.launcher_open());
+
+    sd_bus_slot* foreign_slot = nullptr;
+    LUMEN_CHECK(sd_bus_add_object_vtable(p.server, &foreign_slot, lx::shell::k_shell_path,
+                                         "io.other.Interface", k_foreign_vtable, nullptr) >= 0);
+    LUMEN_CHECK(sd_bus_emit_properties_changed(p.server, lx::shell::k_shell_path,
+                                               "io.other.Interface", "LauncherOpen", nullptr) >= 0);
+    // Everything queued crosses the pair; nothing may fire.
+    p.settle([] { return false; }, link);
+    LUMEN_CHECK(s.open_calls == opens_after_attach);
+    LUMEN_CHECK(!link.launcher_open());
+
+    h.open = true;
+    server.launcher_open_changed(true);
+    LUMEN_CHECK(p.settle([&] { return s.open_calls == opens_after_attach + 1; }, link));
+    LUMEN_CHECK(s.open_state && link.launcher_open());
+    sd_bus_slot_unref(foreign_slot);
 }
 
 #endif // LUMEN_HAS_LOGIND

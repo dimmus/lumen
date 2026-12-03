@@ -71,6 +71,11 @@ struct link_events {
         const char* interface = nullptr;
         if (sd_bus_message_read(m, "s", &interface) < 0)
             return 0;
+        // The announcing interface rides in the body, and a peer may serve several at
+        // one object path: another interface's "LauncherOpen" is not the launcher's.
+        // The match on io.lumen.Shell decides whether the dict is read at all.
+        if (!interface || std::strcmp(interface, lx::shell::k_shell_interface) != 0)
+            return 0;
         bool has_open = false;
         bool open = false;
         if (sd_bus_message_enter_container(m, SD_BUS_TYPE_ARRAY, "{sv}") >= 0) {
