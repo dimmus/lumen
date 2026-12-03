@@ -1,0 +1,927 @@
+module;
+
+// lx.shell.panel:app — the panel process's driver (ADR-014 §1.1, §2.1–§2.2, §4.1, §5.3–§5.5):
+// lumen-panel is an ordinary unprivileged layer-shell client. One UI thread: the
+// lx.wayland.client connection, ONE lx.ui.host context for the process (§3.5), one strip
+// per output, the window table (:toplevels: zwlr_foreign_toplevel_management_v1 +
+// zlm_panel_v1), the workspaces (lx.shell.shared's ext-workspace client), the configuration
+// from the compositor's memfd (the same bytes the shell parses; [panel] and [clock] live),
+// the shell link (:shell_link), and the calendar popup. hold_exclusive_zones() registers
+// the process as a zone-hold owner once the session state is whole (§5.4); logout() asks
+// the compositor to end the session. No lock state: everything under the lock layer is
+// hidden and the lock dismisses popups (§5.5) — the strip keeps none.
+
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+
+#include <errno.h>
+#include <signal.h>
+#include <stdint.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+
+#include <poll.h>
+#include <sys/signalfd.h>
+#include <sys/timerfd.h>
+
+#include <wayland-client.h>
+#ifdef LUMEN_PROTOCOL_ZLM_PANEL_V1
+#include "zlm_panel_v1-client-protocol.h"
+#define LUMEN_PANEL_ZLM 1
+#endif
+
+import lx.foundation;
+import lx.config;
+import lx.runtime;
+import lx.text;
+import lx.trace;
+import lx.ui;
+import lx.ui.host;
+import lx.wayland.client;
+import lx.shell.shared;
+
+export module lx.shell.panel:app;
+
+import std;
+
+import :clock;
+import :calendar_popup;
+import :item;
+import :items;
+import :layout;
+import :shell_link;
+import :toplevels;
+
+export namespace lx::panel {
+
+inline constexpr lx::trace::category log_app{"panel"};
+
+/// The panel process's settings (the command line; config.toml arrives over the wire).
+struct panel_config {
+    /// Wayland display (socket) name; null = $WAYLAND_DISPLAY.
+    const char* display = nullptr;
+};
+
+/// lumen-panel: the unprivileged top-strip process (ADR-014 §1.1). One thread. It binds no
+/// privileged global; zlm_shell_v1 refuses it like any other binary.
+class panel_app final : public lx::wayland::global_handler {
+public:
+    panel_app() = default;
+    ~panel_app() override;
+    panel_app(const panel_app&) = delete;
+    panel_app& operator=(const panel_app&) = delete;
+
+    /// Connects, binds, draws the strips; runs until a signal, the session's end, or the
+    /// compositor closing the strips. The process exit code.
+    [[nodiscard]] int run(panel_config config);
+
+    /// The tick source's work: the strips' after_dispatch, once per loop iteration that
+    /// had work (the sinks poke it; the frame sources draw what it relaid out).
+    void after_tick();
+    void poke_tick() { tick_pending_ = true; }
+
+    /// Registry, toplevel and bus bookkeeping (defined below).
+    void on_global(lx::wayland::display& d, std::uint32_t name, const char* interface,
+                   std::uint32_t version) override;
+    void on_global_remove(lx::wayland::display& d, std::uint32_t name) override;
+    void on_output_added(lx::wayland::display& d, unsigned slot) override;
+
+private:
+    friend struct globals;
+    friend struct tick_source;
+    friend struct clock_source;
+    friend struct bus_source;
+    /// One bound output: its strip. Created when its first wl_output.done arrives, torn
+    /// down when its global goes.
+    struct output_record {
+        panel_app* app = nullptr;
+        unsigned slot = ~0u; // the display's output slot
+        std::uint32_t global_name = 0;
+        panel_strip strip{};
+        bool strip_created = false;
+    };
+
+    [[nodiscard]] int fail(const char* what);
+    void teardown();
+
+    /// The strips (one per output known to the display).
+    void create_strip(unsigned output_slot);
+    void destroy_strip(unsigned output_slot);
+    [[nodiscard]] const char* connector_of(unsigned output_slot) const;
+
+    /// The strips' action handler (strip_action; `user` is the strip's output record).
+    static void on_action(strip_action action, int arg, void* user);
+    /// §2.2's two requests (hold_exclusive_zones, logout).
+    void hold_zones();
+    void request_logout();
+
+    /// zlm_panel_v1's session facts.
+    void on_capture(bool active);
+    void on_config(int fd, unsigned size, unsigned generation);
+    void on_config_diagnostic(unsigned generation, unsigned severity, const char* file,
+                              unsigned line, const char* key, const char* text);
+    void on_config_done(unsigned generation, bool applied, unsigned errors, unsigned warnings);
+    void on_synced();
+    /// Applies [panel] and [clock] of a parsed configuration live (§4.1–§4.2).
+    void apply_config(const lx::config::config_snapshot& c);
+    void show_notice_all(const char* text);
+
+    /// The tasks item's facts (the strips' sources; `user` is the output record).
+    static bool task_listed(unsigned slot, void* user);
+    static unsigned task_flags(unsigned slot, void* user);
+    static unsigned focused_slot(void* user);
+    static const std::uint32_t* task_icon(unsigned slot, int px, void* user);
+    static void fill_workspaces(panel_ws_input& out, void* user);
+    static void scroll_workspaces(int dir, void* user);
+    static void fill_clock(panel_clock& out, void* user);
+    static void clock_popup(const lx::rect2i& cell, unsigned serial, void* user);
+    static void pointer_entered(void* user);
+    /// The calendar opens on the strip whose clock was clicked (§3.4: the popup is a
+    /// popup_role of that strip's layer role; it takes the keyboard while open).
+    void open_calendar(output_record& o, const lx::rect2i& cell, unsigned serial);
+
+    /// The clock's wall boundary passed: its text changed, the calendar's time too.
+    void on_clock_tick();
+    void arm_clock_timer();
+
+    /// The user bus came up (after the first strip drew; N1 as amended): the shell link
+    /// discovers the shell on it.
+    void open_session_bus();
+
+    /// The shell link (the sources' and run()'s accessors).
+    [[nodiscard]] shell_link& get_link() { return link_; }
+
+    [[nodiscard]] static long long now_realtime_ns();
+
+    lx::wayland::display client_{};
+    lx::runtime::event_loop loop_{};
+    /// One context for the process (§3.5); every strip and the calendar surface join it.
+    lx::ui::host::context ui_host_{};
+    toplevel_client toplevels_{};
+    lx::shell::workspace_client workspaces_{};
+    lx::shell::icon_theme icons_{};
+    lx::shell::user_bus bus_{};
+    shell_link link_{};
+    calendar_popup calendar_{};
+    item_registry items_{};
+    strip_items want_{};
+    lx::config::clock_settings clock_settings_{};
+    /// The configuration file as last applied (null before the first `config` event).
+    std::unique_ptr<lx::config::config_snapshot> file_config_{};
+    output_record outputs_[lx::wayland::k_max_outputs]{};
+    int clock_fd_ = -1;
+    /// The clock text revision (bumped at each boundary and live reload).
+    unsigned clock_rev_ = 0;
+    /// The registry names of the two globals the toplevels bind (0: not seen yet).
+    std::uint32_t zlm_name_ = 0;
+    std::uint32_t zlm_version_ = 0;
+    std::uint32_t wlr_name_ = 0;
+    std::uint32_t wlr_version_ = 0;
+    /// hold_exclusive_zones was sent (once; repeat requests enter the same PID again).
+    bool zones_held_ = false;
+    /// The compositor is ending the session (logout asked): the connection loss then is
+    /// not an error.
+    bool session_ending_ = false;
+    /// The output the pointer was last on (§5.3's PointerOutput).
+    unsigned pointer_output_ = ~0u;
+    /// The strips' after_dispatch is due (the sinks poke it).
+    bool tick_pending_ = false;
+    /// The user bus opens once a strip has drawn (N1 as amended); the link attaches then.
+    bool bus_open_ = false;
+    bool any_strip_drawn_ = false;
+    /// zlm_panel_v1.capture: the privacy indicator follows it.
+    bool capture_active_ = false;
+    /// The configuration report of the last generation with problems ("" none).
+    std::string notice_{};
+};
+
+/// The strips' tick source: after the display's dispatch (registration order: the loop
+/// dispatches sources in order), before the surface frame sources added later — the
+/// relayout and repaint requests of one iteration land, then the frames draw them.
+struct tick_source final : public lx::runtime::event_source {
+    explicit tick_source(panel_app& a) : app{a} {}
+    bool prepare(lx::runtime::clock_time& timeout) override {
+        timeout = app.tick_pending_ ? 0 : -1;
+        return app.tick_pending_;
+    }
+    bool check() override { return app.tick_pending_; }
+    bool dispatch() override {
+        app.tick_pending_ = false;
+        app.after_tick();
+        return true;
+    }
+    panel_app& app;
+};
+
+/// The clock's wall boundary (a timerfd on CLOCK_REALTIME, armed at the next boundary).
+struct clock_source final : public lx::runtime::event_source {
+    explicit clock_source(panel_app& a, int fd) : app{a}, fd{fd} {}
+    bool prepare(lx::runtime::clock_time& timeout) override {
+        (void)timeout;
+        return false;
+    }
+    bool check() override { return ready_; }
+    bool dispatch() override {
+        ready_ = false;
+        std::uint64_t expirations = 0;
+        while (::read(fd, &expirations, sizeof(expirations)) ==
+               static_cast<ssize_t>(sizeof(expirations))) {
+        }
+        app.on_clock_tick();
+        return true;
+    }
+    [[nodiscard]] int poll_fd() const override { return fd; }
+    void on_readable() override { ready_ = true; }
+    panel_app& app;
+    int fd;
+    bool ready_ = false;
+};
+
+/// The user bus (its fd is one more entry of the poll set; an idle desktop leaves it
+/// asleep). The shell link's signals run inside `process()`.
+struct bus_source final : public lx::runtime::event_source {
+    explicit bus_source(panel_app& a, lx::shell::user_bus& b) : app{a}, bus{b} {}
+    bool prepare(lx::runtime::clock_time& timeout) override {
+        if (!bus.is_open()) {
+            timeout = -1;
+            return false;
+        }
+        timeout = bus.timeout_ms();
+        return false;
+    }
+    bool check() override { return ready_; }
+    bool dispatch() override {
+        ready_ = false;
+        bus.process();
+        app.get_link().process();
+        app.poke_tick();
+        return true;
+    }
+    [[nodiscard]] int poll_fd() const override { return bus.is_open() ? bus.fd() : -1; }
+    void on_readable() override { ready_ = true; }
+    panel_app& app;
+    lx::shell::user_bus& bus;
+    bool ready_ = false;
+};
+
+} // namespace lx::panel
+
+// ── the process proper ───────────────────────────────────────────────────────
+
+namespace {
+
+/// Reads `size` bytes of `fd` (the compositor's sealed memfd) into `out`. False when the
+/// read falls short (the caller closes the fd either way).
+[[nodiscard]] bool read_config_fd(int fd, std::string& out, std::size_t size) {
+    out.clear();
+    out.resize(size);
+    std::size_t got = 0;
+    while (got < size) {
+        const ssize_t n = ::read(fd, out.data() + got, size - got);
+        if (n < 0) {
+            if (errno == EINTR)
+                continue;
+            return false;
+        }
+        if (n == 0)
+            return false;
+        got += static_cast<std::size_t>(n);
+    }
+    return true;
+}
+
+constexpr lx::trace::category log_wire{"panel.wire"};
+
+} // namespace
+
+long long lx::panel::panel_app::now_realtime_ns() {
+    timespec ts{};
+    clock_gettime(CLOCK_REALTIME, &ts);
+    return static_cast<long long>(ts.tv_sec) * 1'000'000'000ll + ts.tv_nsec;
+}
+
+lx::panel::panel_app::~panel_app() {
+    teardown();
+}
+
+int lx::panel::panel_app::fail(const char* what) {
+    log_app.error("panel: {}: errno={}", what, errno);
+    teardown();
+    return 1;
+}
+
+void lx::panel::panel_app::teardown() {
+    calendar_.close();
+    link_.detach();
+    bus_.close();
+    toplevels_.destroy();
+    workspaces_.destroy();
+    for (output_record& o : outputs_)
+        if (o.strip_created) {
+            o.strip.destroy();
+            o.strip_created = false;
+        }
+    ui_host_.stop();
+    if (clock_fd_ >= 0) {
+        ::close(clock_fd_);
+        clock_fd_ = -1;
+    }
+    client_.disconnect();
+}
+
+const char* lx::panel::panel_app::connector_of(unsigned output_slot) const {
+    const lx::wayland::output* o = client_.output_at(output_slot);
+    return o && o->info().name[0] ? o->info().name : "";
+}
+
+void lx::panel::panel_app::create_strip(unsigned output_slot) {
+    if (output_slot >= std::size(outputs_))
+        return;
+    output_record& o = outputs_[output_slot];
+    if (o.strip_created)
+        return;
+    o.app = this;
+    o.slot = output_slot;
+    const lx::wayland::output* out = client_.output_at(output_slot);
+    o.global_name = out ? out->info().global_name : 0;
+    panel_strip::sources src{};
+    src.toplevels = &toplevels_.table();
+    src.user = &o;
+    src.task_listed = &panel_app::task_listed;
+    src.task_flags = &panel_app::task_flags;
+    src.task_icon = &panel_app::task_icon;
+    src.focused_slot = &panel_app::focused_slot;
+    src.fill_workspaces = &panel_app::fill_workspaces;
+    src.scroll_workspaces = &panel_app::scroll_workspaces;
+    src.fill_clock = &panel_app::fill_clock;
+    src.clock_popup = &panel_app::clock_popup;
+    src.pointer_entered = &panel_app::pointer_entered;
+    if (auto made =
+            o.strip.create(ui_host_, items_, want_, src, &panel_app::on_action, &o, output_slot);
+        !made) {
+        log_app.error(made.get_error());
+        return;
+    }
+    o.strip_created = true;
+    o.strip.set_capturing(capture_active_);
+    log_app.info("panel requested on output {} ({})", connector_of(output_slot),
+                 toplevels_.table().synced() ? "session state whole" : "waiting for done");
+    // The bus opens once a strip has drawn (N1 as amended): the first frame's describe
+    // runs in the surface's frame source; the link attaches at the first tick after.
+    tick_pending_ = true;
+}
+
+void lx::panel::panel_app::destroy_strip(unsigned output_slot) {
+    if (output_slot >= std::size(outputs_) || !outputs_[output_slot].strip_created)
+        return;
+    output_record& o = outputs_[output_slot];
+    if (pointer_output_ == output_slot)
+        pointer_output_ = ~0u;
+    o.strip.destroy();
+    o.strip_created = false;
+}
+
+void lx::panel::panel_app::on_global(lx::wayland::display& d, std::uint32_t name,
+                                     const char* interface, std::uint32_t version) {
+    if (std::strcmp(interface, "zwlr_foreign_toplevel_management_v1") == 0) {
+        wlr_name_ = name;
+        wlr_version_ = version < 3 ? version : 3;
+    } else if (std::strcmp(interface, "zlm_panel_v1") == 0) {
+        zlm_name_ = name;
+        zlm_version_ = version < 1 ? version : 1;
+    } else if (std::strcmp(interface, "ext_workspace_manager_v1") == 0) {
+        if (!workspaces_.bound())
+            workspaces_.bind(d.native_registry(), name, version < 1 ? version : 1);
+    }
+    // Both toplevel globals present: one bind, the zlm dump with the next dispatch.
+    if (zlm_name_ && wlr_name_ && !toplevels_.bound()) {
+        panel_session_sink sink{};
+        sink.capture = [](bool active, void* user) {
+            static_cast<panel_app*>(user)->on_capture(active);
+        };
+        sink.config = [](int fd, unsigned size, unsigned generation, void* user) {
+            static_cast<panel_app*>(user)->on_config(fd, size, generation);
+        };
+        sink.config_diagnostic = [](unsigned generation, unsigned severity, const char* file,
+                                    unsigned line, const char* key, const char* text, void* user) {
+            static_cast<panel_app*>(user)->on_config_diagnostic(generation, severity, file, line,
+                                                                key, text);
+        };
+        sink.config_done = [](unsigned generation, bool applied, unsigned errors, unsigned warnings,
+                              void* user) {
+            static_cast<panel_app*>(user)->on_config_done(generation, applied, errors, warnings);
+        };
+        sink.synced = [](void* user) { static_cast<panel_app*>(user)->on_synced(); };
+        sink.user = this;
+        if (toplevels_.bind(d, d.native_registry(), zlm_name_, zlm_version_, wlr_name_,
+                            wlr_version_, sink)) {
+            zlm_name_ = wlr_name_ = 0; // bound; the globals' removals tear it down
+            log_wire.info("toplevels bound");
+        } else {
+            log_app.error("cannot bind the panel's toplevel globals; exiting");
+            loop_.quit(1);
+        }
+    }
+}
+
+void lx::panel::panel_app::on_global_remove(lx::wayland::display& d, std::uint32_t name) {
+    for (unsigned i = 0; i < std::size(outputs_); ++i)
+        if (outputs_[i].strip_created && outputs_[i].global_name == name) {
+            log_app.info("output {} gone: its strip closes", connector_of(i));
+            destroy_strip(i);
+        }
+    if (name == zlm_name_ || name == wlr_name_) {
+        // A toplevel global went: the session's window facts are gone — the strips draw
+        // nothing until a rebind re-syncs (a compositor restart reconnects everything).
+        toplevels_.destroy();
+        zlm_name_ = wlr_name_ = 0;
+        zlm_version_ = wlr_version_ = 0;
+    }
+    (void)d;
+}
+
+void lx::panel::panel_app::on_output_added(lx::wayland::display&, unsigned slot) {
+    create_strip(slot);
+}
+
+void lx::panel::panel_app::on_capture(bool active) {
+    capture_active_ = active;
+    for (auto& o : outputs_)
+        if (o.strip_created)
+            o.strip.set_capturing(active);
+    tick_pending_ = true;
+}
+
+void lx::panel::panel_app::on_config(int fd, unsigned size, unsigned generation) {
+    std::string bytes;
+    const bool read = read_config_fd(fd, bytes, size);
+    ::close(fd);
+    if (!read) {
+        log_app.warn("config generation {}: the memfd could not be read ({} bytes)", generation,
+                     size);
+        return;
+    }
+    lx::config::config_text text = lx::config::split_layers(bytes);
+    lx::config::diagnostics diag{};
+    auto parsed = std::make_unique<lx::config::config_snapshot>();
+    if (!lx::config::parse_config(text, *parsed, diag, file_config_.get())) {
+        // The compositor never sends a rejected generation's config; this path guards a
+        // future wire change: keep the previous configuration in use.
+        log_app.warn("config generation {}: the compositor's bytes do not parse", generation);
+        return;
+    }
+    apply_config(*parsed);
+    file_config_ = std::move(parsed);
+    // The report: one notice per generation with problems (as the shell shows one).
+    if (!diag.items().empty()) {
+        const lx::config::diagnostic& first = diag.items().front();
+        notice_ = std::format("{}: {}", first.key[0] ? first.key : "config", first.message);
+        show_notice_all(notice_.c_str());
+    }
+    tick_pending_ = true;
+}
+
+void lx::panel::panel_app::on_config_diagnostic(unsigned generation, unsigned severity,
+                                                const char* file, unsigned line, const char* key,
+                                                const char* text) {
+    // The line-by-line report goes to the log; the strip notice holds the first entry
+    // (set when the generation's config was applied above).
+    log_app.warn("config gen={} sev={} {}:{} key=\"{}\": {}", generation, severity,
+                 file && file[0] ? file : "-", line, key ? key : "-", text ? text : "");
+}
+
+void lx::panel::panel_app::on_config_done(unsigned generation, bool applied, unsigned errors,
+                                          unsigned warnings) {
+    (void)generation;
+    (void)warnings;
+    if (applied && errors == 0 && !notice_.empty()) {
+        notice_.clear();
+        show_notice_all(nullptr); // a clean reload clears the report
+        tick_pending_ = true;
+    }
+}
+
+void lx::panel::panel_app::apply_config(const lx::config::config_snapshot& c) {
+    // [panel]: the item keys, live (§4.2). The capture indicator and the notice are not
+    // user items. Phase 3's keys (tray, bell) exist in the schema; no such item is drawn
+    // yet, so those bits stay off until their items land.
+    strip_items want{};
+    want.apps = c.panel.apps;
+    want.workspaces = c.panel.workspaces;
+    want.tasks = c.panel.tasks;
+    want.clock = c.panel.clock;
+    want.logout = c.panel.logout;
+    want.tray = false;
+    want.bell = false;
+    want_ = want;
+    for (auto& o : outputs_)
+        if (o.strip_created)
+            o.strip.set_items(want);
+    // [clock]: live (§4.1). The calendar re-configures at once; a later open reads it.
+    clock_settings_ = c.clock;
+    ++clock_rev_;
+    arm_clock_timer();
+    calendar_.configure(clock_settings_, time(nullptr));
+    for (auto& o : outputs_)
+        if (o.strip_created)
+            o.strip.clock_changed();
+}
+
+void lx::panel::panel_app::show_notice_all(const char* text) {
+    for (auto& o : outputs_)
+        if (o.strip_created)
+            o.strip.set_notice(text);
+}
+
+void lx::panel::panel_app::on_synced() {
+    hold_zones();
+    // The strips drew nothing so far (the barrier): their first describe happens on the
+    // next frame (the repaint request arms it).
+    for (auto& o : outputs_)
+        if (o.strip_created)
+            o.strip.theme_changed();
+    tick_pending_ = true;
+}
+
+void lx::panel::panel_app::hold_zones() {
+    // §5.4: the process becomes a zone-hold owner, so its restart does not bounce every
+    // maximized window (the hold survives a destroyed strip for the hold's bound). A
+    // logout clears every owner.
+    if (zones_held_)
+        return;
+#ifdef LUMEN_PANEL_ZLM
+    if (void* z = toplevels_.zlm()) {
+        zlm_panel_v1_hold_exclusive_zones(static_cast<zlm_panel_v1*>(z));
+        zones_held_ = true;
+        log_app.info("exclusive zones held");
+    }
+#endif
+}
+
+void lx::panel::panel_app::request_logout() {
+#ifdef LUMEN_PANEL_ZLM
+    if (void* z = toplevels_.zlm()) {
+        zlm_panel_v1_logout(static_cast<zlm_panel_v1*>(z));
+        session_ending_ = true;
+        client_.expect_hangup();
+        log_app.info("logout requested");
+    }
+#endif
+}
+
+void lx::panel::panel_app::after_tick() {
+    // The workspace view's done (the strips redraw what differs), then the strips.
+    if (workspaces_.bound() && workspaces_.view().take_changed())
+        for (auto& o : outputs_)
+            if (o.strip_created)
+                o.strip.workspaces_changed();
+    for (auto& o : outputs_)
+        if (o.strip_created) {
+            o.strip.after_dispatch();
+            if (o.strip.first_frame_committed())
+                any_strip_drawn_ = true;
+        }
+    calendar_.after_dispatch();
+    // N1 as amended: the bus opens once a strip's first frame is on screen (it never
+    // delays the panel); the link discovers the shell on it.
+    if (any_strip_drawn_ && !bus_open_) {
+        bus_open_ = true;
+        open_session_bus();
+    }
+    // A closed strip (its output went, or the compositor closed it): the process exits
+    // and is restarted (the systemd unit's Restart=on-failure; the zone hold keeps the
+    // strip's space).
+    for (auto& o : outputs_)
+        if (o.strip_created && o.strip.closed()) {
+            log_app.warn("the strip on output {} closed; exiting", connector_of(o.slot));
+            loop_.quit(1);
+        }
+}
+
+void lx::panel::panel_app::open_session_bus() {
+    if (!bus_.open()) {
+        log_app.info("no user bus; the launcher link stays closed");
+        return;
+    }
+    shell_link_sink sink{};
+    sink.launcher_open = [](bool open, void* user) {
+        auto& a = *static_cast<panel_app*>(user);
+        for (auto& o : a.outputs_)
+            if (o.strip_created)
+                o.strip.set_apps(true, open);
+        a.tick_pending_ = true;
+    };
+    sink.launch_failed = [](const char* text, void* user) {
+        auto& a = *static_cast<panel_app*>(user);
+        a.show_notice_all(text);
+        a.tick_pending_ = true;
+    };
+    sink.user = this;
+    if (link_.attach(bus_.bus(), sink))
+        log_app.info("launcher link on {}", link_.shell_name());
+}
+
+bool lx::panel::panel_app::task_listed(unsigned slot, void* user) {
+    auto& rec = *static_cast<output_record*>(user);
+    const toplevel_table& t = rec.app->toplevels_.table();
+    const toplevel_record* r = t.record(slot);
+    if (!r || r->seq == 0)
+        return false;
+    // M13: only this output's windows (the outputs the window is on, as the wlr
+    // output_enter events named them).
+    if (!(r->outputs & (1u << rec.slot)))
+        return false;
+    // A modal dialog over a listed window is not listed itself (the layout's rule; the
+    // compositor redirects the parent's activation to the dialog). Without parent facts
+    // at v3 the dialog waits until it loses the flag.
+    if (r->zlm_flags & tl_modal)
+        return false;
+    // W.7: the current workspaces' windows (sticky — a null workspace — and windows whose
+    // workspace is not known list everywhere; minimized list dimmed).
+    if (r->workspace && !(r->zlm_flags & tl_sticky) &&
+        !rec.app->workspaces_.view().is_active(r->workspace))
+        return false;
+    return true;
+}
+
+unsigned lx::panel::panel_app::task_flags(unsigned slot, void* user) {
+    auto& rec = *static_cast<output_record*>(user);
+    const toplevel_record* r = rec.app->toplevels_.table().record(slot);
+    if (!r)
+        return 0;
+    unsigned f = 0;
+    if (r->zlm_flags & tl_demands_attention)
+        f |= cell_attention;
+    if (r->zlm_flags & tl_not_responding)
+        f |= cell_not_responding;
+    if (r->wlr_flags & wlr_minimized)
+        f |= cell_minimized;
+    return f;
+}
+
+unsigned lx::panel::panel_app::focused_slot(void* user) {
+    auto& rec = *static_cast<output_record*>(user);
+    const toplevel_table& t = rec.app->toplevels_.table();
+    unsigned order[k_max_toplevels];
+    const unsigned n = t.ordered(order, k_max_toplevels);
+    for (unsigned i = 0; i < n; ++i) {
+        const toplevel_record* r = t.record(order[i]);
+        if (r && (r->wlr_flags & wlr_activated))
+            return order[i];
+    }
+    return ~0u;
+}
+
+const std::uint32_t* lx::panel::panel_app::task_icon(unsigned slot, int px, void* user) {
+    auto& rec = *static_cast<output_record*>(user);
+    const toplevel_record* r = rec.app->toplevels_.table().record(slot);
+    if (!r)
+        return nullptr;
+    // 1. The name the window gave (zlm_panel_v1.icon), in the icon theme. 2. The app id as
+    // an icon name. The desktop entry's Icon= fallback is lx.shell:app_catalog's, which
+    // the panel process does not link (ADR-014 §1.3: neither module imports the other).
+    if (r->icon_name[0])
+        if (const std::uint32_t* p = rec.app->icons_.lookup(r->icon_name, px))
+            return p;
+    if (r->app_id[0])
+        if (const std::uint32_t* p = rec.app->icons_.lookup(r->app_id, px))
+            return p;
+    return nullptr;
+}
+
+void lx::panel::panel_app::fill_workspaces(panel_ws_input& out, void* user) {
+    auto& rec = *static_cast<output_record*>(user);
+    panel_app& a = *rec.app;
+    if (!a.workspaces_.bound() || !a.workspaces_.synced())
+        return;
+    // The output's group's workspaces, in coordinate order (the strip's indicator is its
+    // output's, as the in-shell one was — W.7; a bar shows its own output).
+    void* output =
+        a.client_.output_at(rec.slot) ? a.client_.output_at(rec.slot)->native() : nullptr;
+    if (!output)
+        return;
+    int ws[lx::shell::k_max_shell_workspaces];
+    const unsigned n = a.workspaces_.view().of_output(output, ws, std::size(ws));
+    for (unsigned i = 0; i < n && out.count < k_max_ws_cells; ++i) {
+        const lx::shell::shell_workspace* w = a.workspaces_.view().get(ws[i]);
+        if (!w)
+            continue;
+        panel_ws_item& item = out.items[out.count++];
+        *std::format_to_n(item.name, sizeof(item.name) - 1, "{}", w->name).out = '\0';
+        unsigned flags = 0;
+        if (w->state & lx::shell::shell_ws_active)
+            flags |= ws_cell_active;
+        // Occupied: a window of this strip's list is on it (a sticky window is on every).
+        const toplevel_table& t = a.toplevels_.table();
+        unsigned slots[k_max_toplevels];
+        const unsigned wn = t.ordered(slots, k_max_toplevels);
+        for (unsigned k = 0; k < wn; ++k) {
+            const toplevel_record* r = t.record(slots[k]);
+            if (!r || !(r->outputs & (1u << rec.slot)))
+                continue;
+            if (r->workspace == w->proxy || (!r->workspace && (r->zlm_flags & tl_sticky)))
+                flags |= ws_cell_occupied;
+        }
+        if (w->state & lx::shell::shell_ws_urgent)
+            flags |= ws_cell_urgent;
+        item.flags = flags;
+        item.rev = w->rev;
+        item.id = ws[i];
+    }
+}
+
+void lx::panel::panel_app::scroll_workspaces(int dir, void* user) {
+    auto& rec = *static_cast<output_record*>(user);
+    panel_app& a = *rec.app;
+    if (!a.workspaces_.bound())
+        return;
+    // The next (or previous) workspace of this output's group, wrapping.
+    void* output =
+        a.client_.output_at(rec.slot) ? a.client_.output_at(rec.slot)->native() : nullptr;
+    if (!output)
+        return;
+    int ws[lx::shell::k_max_shell_workspaces];
+    const unsigned n = a.workspaces_.view().of_output(output, ws, std::size(ws));
+    if (n == 0)
+        return;
+    int current = -1;
+    for (unsigned i = 0; i < n; ++i)
+        if (const lx::shell::shell_workspace* w = a.workspaces_.view().get(ws[i]);
+            w && (w->state & lx::shell::shell_ws_active))
+            current = static_cast<int>(i);
+    const int next = current < 0 ? 0 : (current + dir + static_cast<int>(n)) % static_cast<int>(n);
+    a.workspaces_.activate(ws[next]);
+}
+
+void lx::panel::panel_app::fill_clock(panel_clock& out, void* user) {
+    auto& rec = *static_cast<output_record*>(user);
+    const clock_text text = format_clock(time(nullptr), rec.app->clock_settings_);
+    *std::format_to_n(out.text, sizeof(out.text) - 1, "{}", text.panel).out = '\0';
+    out.rev = rec.app->clock_rev_;
+    // The width is the strip's (its scale): left 0, the strip measures.
+}
+
+void lx::panel::panel_app::clock_popup(const lx::rect2i& cell, unsigned serial, void* user) {
+    auto& rec = *static_cast<output_record*>(user);
+    rec.app->open_calendar(rec, cell, serial);
+}
+
+void lx::panel::panel_app::pointer_entered(void* user) {
+    auto& rec = *static_cast<output_record*>(user);
+    panel_app& a = *rec.app;
+    if (a.pointer_output_ == rec.slot)
+        return;
+    a.pointer_output_ = rec.slot;
+    // §5.3: the launcher opens on the output the pointer was last on, when no window is
+    // focused. Fire-and-forget; a dead shell reports through the next ToggleLauncher.
+    a.get_link().set_pointer_output(a.connector_of(rec.slot));
+}
+
+void lx::panel::panel_app::open_calendar(output_record& o, const lx::rect2i& cell,
+                                         unsigned serial) {
+    if (calendar_.is_open()) {
+        calendar_.close(); // a second press toggles it, as the shell's clock did
+        return;
+    }
+    // The keyboard flip (§3.4): the strip counts its popups and commits the role.
+    calendar_.set_keyboard_flip(
+        [](bool on, void* user) { static_cast<output_record*>(user)->strip.key_popup(on); }, &o);
+    // The anchor: the clock's cell, the popup slides below it (right inset as the shell's).
+    lx::rect2i anchor{cell.x, cell.y + cell.height, cell.width, 1};
+    if (!calendar_.open(o.strip.popup_parent(), anchor, serial, clock_settings_, time(nullptr),
+                        nullptr, this))
+        log_app.warn("the calendar popup did not open");
+}
+
+void lx::panel::panel_app::on_action(strip_action action, int arg, void* user) {
+    auto& rec = *static_cast<output_record*>(user);
+    panel_app& a = *rec.app;
+    switch (action) {
+    case strip_action::apps:
+        // The launcher is the shell's (§5.3); without the link there is nothing to ask.
+        a.get_link().toggle_launcher();
+        break;
+    case strip_action::task: {
+        if (arg < 0)
+            break;
+        // Activate: the wlr path raises, unminimizes and switches workspace (§2.1's first
+        // property). Raise, then activate: the compositor's activate raises too; the panel
+        // says both so its intent stays explicit.
+        lx::wayland::seat* seat = a.client_.default_seat();
+        a.toplevels_.activate(static_cast<unsigned>(arg), seat ? seat->native() : nullptr);
+        break;
+    }
+    case strip_action::workspace:
+        a.workspaces_.activate(arg);
+        break;
+    case strip_action::workspace_scroll:
+        scroll_workspaces(arg, user);
+        break;
+    case strip_action::logout:
+        a.request_logout();
+        break;
+    }
+}
+
+void lx::panel::panel_app::on_clock_tick() {
+    ++clock_rev_;
+    calendar_.update_time(time(nullptr));
+    for (auto& o : outputs_)
+        if (o.strip_created)
+            o.strip.clock_changed();
+    tick_pending_ = true;
+}
+
+void lx::panel::panel_app::arm_clock_timer() {
+    if (clock_fd_ < 0)
+        return;
+    const long long now = now_realtime_ns();
+    const long long boundary = clock_next_boundary(now, clock_settings_.show_seconds);
+    const long long delta = boundary > now ? boundary - now : 0;
+    itimerspec its{};
+    its.it_value.tv_sec = static_cast<long>(delta / 1'000'000'000ll);
+    its.it_value.tv_nsec = static_cast<long>(delta % 1'000'000'000ll);
+    its.it_interval.tv_sec = clock_settings_.show_seconds ? 1 : 60;
+    timerfd_settime(clock_fd_, 0, &its, nullptr);
+}
+
+int lx::panel::panel_app::run(panel_config config) {
+    // This loop runs on the process's one UI thread: the main thread, marked as such as in
+    // lx.app and the shell (lx.wayland.client asserts the dispatching affinity at its
+    // entry points).
+    lx::runtime::set_current_affinity(lx::runtime::affinity::ui);
+    // The strips' faces from the last run's fontconfig answers: the first paint does not
+    // wait for fontconfig to start.
+    lx::text::face_cache::shared().persist_matches();
+    // Signals arrive as readable data on an fd the loop already polls: the handler cannot
+    // interrupt a libwayland call halfway, and shutdown is an ordinary loop exit.
+    sigset_t mask;
+    sigemptyset(&mask);
+    sigaddset(&mask, SIGINT);
+    sigaddset(&mask, SIGTERM);
+    if (sigprocmask(SIG_BLOCK, &mask, nullptr) != 0)
+        return fail("sigprocmask failed");
+    const int sfd = signalfd(-1, &mask, SFD_CLOEXEC | SFD_NONBLOCK);
+    if (sfd < 0)
+        return fail("signalfd failed");
+    clock_fd_ = timerfd_create(CLOCK_REALTIME, TFD_CLOEXEC | TFD_NONBLOCK);
+    if (clock_fd_ < 0) {
+        const int saved = errno;
+        ::close(sfd);
+        log_app.error("cannot create the realtime clock timerfd: errno={}", saved);
+        return 1;
+    }
+    arm_clock_timer();
+    calendar_.init(ui_host_);
+    if (auto connected = client_.connect({.name = config.display}); !connected) {
+        ::close(sfd);
+        log_app.error(connected.get_error());
+        return fail("cannot connect to the Wayland display");
+    }
+    // The UI host context on the same connection: the strip is an lx.ui tree on a layer
+    // surface (ADR-010 Phase 5 P5-6). The theme loads at start and reloads when it changes.
+    lx::ui::host::context_options ho{};
+    ho.watch_theme = 1;
+    ho.async_icons = true;
+    if (auto started = ui_host_.start(client_, loop_, ho); !started) {
+        ::close(sfd);
+        log_app.error(started.get_error());
+        return fail("lx.ui.host context failed to start");
+    }
+    // The globals this client binds itself: the toplevels' pair and the ext-workspace
+    // manager (the display's own kinds were bound by connect).
+    client_.set_global_handler(this);
+    // The loop: the connection, the strips' tick (before the frame sources the strips
+    // create), the signals, the clock's wall boundary, the user bus.
+    lx::wayland::display_source wayland{client_, loop_, lx::runtime::task{[this] {
+                                            if (session_ending_) {
+                                                log_app.info("the session is over");
+                                                loop_.quit(0);
+                                                return;
+                                            }
+                                            log_app.warn("the Wayland connection is gone; exiting");
+                                            loop_.quit(1);
+                                        }}};
+    wayland.attach();
+    tick_source tick{*this};
+    loop_.add_source(&tick);
+    lx::runtime::fd_source signals{sfd, [this, sfd] {
+                                       signalfd_siginfo si{};
+                                       while (::read(sfd, &si, sizeof(si)) ==
+                                              static_cast<ssize_t>(sizeof(si)))
+                                           log_app.info("signal {}: exiting", si.ssi_signo);
+                                       loop_.quit(0);
+                                   }};
+    loop_.add_source(&signals);
+    clock_source clock_tick{*this, clock_fd_};
+    loop_.add_source(&clock_tick);
+    bus_source bus_tick{*this, bus_};
+    loop_.add_source(&bus_tick);
+    // Run until a signal, the session's end, or a closed strip ends it.
+    const int code = loop_.run();
+    ::close(sfd);
+    teardown();
+    return code;
+}
