@@ -760,6 +760,23 @@ lx::result<void> lx::panel::panel_strip::create(lx::ui::host::context& ui, item_
     return {};
 }
 
+void lx::panel::panel_strip::attach_headless_for_test(const lx::ui::ui_context& ui,
+                                                      item_registry& items, strip_items want,
+                                                      sources src, int width) {
+    destroy();
+    test_ui_ = &ui;
+    test_width_ = width;
+    items_ = &items;
+    want_ = want;
+    src_ = src;
+    for (panel_strip*& s : strips)
+        if (s == nullptr) {
+            s = this;
+            break;
+        }
+    relayout();
+}
+
 void lx::panel::panel_strip::destroy() {
     for (panel_strip*& s : strips)
         if (s == this)
@@ -767,6 +784,8 @@ void lx::panel::panel_strip::destroy() {
     role_.destroy();
     surface_.destroy();
     ui_ = nullptr;
+    test_ui_ = nullptr;
+    test_width_ = 0;
     items_ = nullptr;
 }
 

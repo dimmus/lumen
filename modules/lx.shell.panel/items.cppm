@@ -178,8 +178,16 @@ public:
     [[nodiscard]] float surface_scale() const { return surface_.valid() ? surface_.scale() : 1.f; }
     [[nodiscard]] lx::gfx::atlas& surface_atlas() { return surface_.atlas(); }
     /// For the describer's table scan (same context ⇒ same strip).
-    [[nodiscard]] bool surface_valid_for_test() const { return surface_.valid(); }
-    [[nodiscard]] const lx::ui::ui_context& surface_context() { return surface_.ui(); }
+    [[nodiscard]] bool surface_valid_for_test() const {
+        return surface_.valid() || test_ui_ != nullptr;
+    }
+    [[nodiscard]] const lx::ui::ui_context& surface_context() {
+        return surface_.valid() ? surface_.ui() : *test_ui_;
+    }
+    /// Headless attachment for unit tests: binds `ui` and `width` without a Wayland surface.
+    void attach_headless_for_test(const lx::ui::ui_context& ui, item_registry& items,
+                                  strip_items want, sources src, int width);
+    [[nodiscard]] lx::ui::child describe_for_test() { return build_ui(); }
     /// The strip has been configured and drawn once.
     [[nodiscard]] bool first_frame_committed() const {
         return surface_.valid() && surface_.configured() && surface_.stats().frames > 0;
@@ -193,7 +201,9 @@ public:
         return surface_.valid() ? surface_.wl().native() : nullptr;
     }
     /// The configured width (the output's, logical).
-    [[nodiscard]] int width() const { return surface_.valid() ? surface_.logical_size().width : 0; }
+    [[nodiscard]] int width() const {
+        return surface_.valid() ? surface_.logical_size().width : test_width_;
+    }
     /// The output's preferred scale in 120ths, as the strip draws at.
     [[nodiscard]] unsigned scale120() const {
         return surface_.valid() ? static_cast<unsigned>(surface_.scale() * 120.f + 0.5f) : 120u;
@@ -246,6 +256,8 @@ private:
                                      int px);
 
     lx::ui::host::context* ui_ = nullptr;
+    const lx::ui::ui_context* test_ui_ = nullptr;
+    int test_width_ = 0;
     item_registry* items_ = nullptr;
     strip_items want_{};
     sources src_{};
