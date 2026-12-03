@@ -711,6 +711,44 @@ check "unformatted newly added C++ file FAILS diff-hygiene.sh" 1 "$rc"
 contains "names the new file" "$(cat "$TMP/hyg-new.err")" "new_file.cpp"
 check "no leaked diff-hygiene-fmt.* temp file after new-file check" 0 "$(find "$HTMP" -name 'diff-hygiene-fmt.*' | wc -l)"
 
+echo "classify-change.py — SEAT_SURFACE prefix completeness and positional repo CLI:"
+python3 -I - "$ROOT/scripts/classify-change.py" "$H" <<'PY'
+import importlib.util, json, subprocess, sys
+
+spec = importlib.util.spec_from_file_location("classify_change", sys.argv[1])
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+
+fails = 0
+def check(name, want, got):
+    global fails
+    print(f"  {'ok  ' if want == got else 'FAIL'} {name}" + ("" if want == got else f" (want {want!r}, got {got!r})"))
+    fails += want != got
+
+for path in (
+    "modules/lx.shell.policy/policy.cppm",
+    "modules/lx.compositor.xwayland/xwayland.cppm",
+    "modules/lx.shell.panel/app.cppm",
+    "modules/lx.shell.shared/user_bus.cppm",
+    "executables/lumen-panel/main.cpp",
+):
+    v = m.classify([path], "notebook")
+    check(f"{path} classifies seat-surface", True, "seat-surface" in v["classes"])
+    check(f"{path} requires smokes", True, v["required"]["smokes"])
+
+r = subprocess.run([sys.executable, "-I", sys.argv[1], sys.argv[2]], capture_output=True, text=True)
+check("positional REPO invocation exits 0", 0, r.returncode)
+parsed = json.loads(r.stdout) if r.returncode == 0 else {}
+check("positional REPO returns valid JSON with required map", True, isinstance(parsed.get("required"), dict))
+
+r_bad = subprocess.run([sys.executable, "-I", sys.argv[1], sys.argv[2], "--repo", "/"], capture_output=True, text=True)
+check("conflicting positional REPO and --repo exits 2", 2, r_bad.returncode)
+
+sys.exit(1 if fails else 0)
+PY
+cl_rc=$?
+(( cl_rc == 0 )) || fails=$((fails + 1))
+
 echo "inject-input.py — the key table and the pixel mapping:"
 python3 -I - "$ROOT/scripts/inject-input.py" <<'PY'
 import importlib.util, re, sys

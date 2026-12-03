@@ -9,7 +9,7 @@ cross-checks against it, and the gatekeeper refuses READY when derived
 evidence is missing (an operator knob can add evidence, never remove it).
 
 Usage:
-    python3 scripts/classify-change.py [--base REF] [--head REF] [--host vm|notebook|auto]
+    python3 scripts/classify-change.py [REPO] [--base REF] [--head REF] [--host vm|notebook|auto] [--repo PATH]
 
 --head defaults to the working tree (committed diff base..HEAD plus untracked
 files). --host auto-detects from the DRM drivers (vmwgfx → vm, anything else
@@ -51,8 +51,10 @@ PRESENT_PIPELINE = (
 )
 DISPLAY_MANAGER = ("executables/lumen-dm/", "deploy/lumen-dm/", "deploy/systemd/lumen-dm.service.in")
 SEAT_SURFACE = (
-    "modules/lx.compositor/", "modules/lx.input/", "modules/lx.drm/",
-    "modules/lx.session/", "modules/lx.shell/", "modules/lx.wayland.server/",
+    "modules/lx.compositor/", "modules/lx.compositor.xwayland/",
+    "modules/lx.input/", "modules/lx.drm/",
+    "modules/lx.session/", "modules/lx.shell/", "modules/lx.shell.policy/",
+    "modules/lx.wayland.server/",
     "executables/lumen-compositor/", "executables/lumen-shell/",
     # ADR 014 §1.3: the panel process's own paths. "modules/lx.shell/" does not
     # prefix-match "modules/lx.shell.panel/", so without these a panel-only diff
@@ -156,15 +158,20 @@ def classify(files, host):
 
 def main():
     ap = argparse.ArgumentParser(add_help=True, description=__doc__.splitlines()[0])
+    ap.add_argument("repo_pos", nargs="?", default=None, help="repository path (alternative to --repo)")
     ap.add_argument("--base", default="HEAD", help="diff base ref (default HEAD)")
     ap.add_argument("--head", default="", help="head ref (default: working tree)")
     ap.add_argument("--host", default="auto", choices=["auto", "vm", "notebook"])
-    ap.add_argument("--repo", default=os.getcwd())
+    ap.add_argument("--repo", default=None, help="repository path (default: cwd)")
     ap.add_argument("--max-files", type=int, default=400, help="cap the reported file list")
     a = ap.parse_args()
 
+    if a.repo_pos is not None and a.repo is not None and os.path.abspath(a.repo_pos) != os.path.abspath(a.repo):
+        ap.error("pass either positional REPO or --repo, not conflicting values")
+    repo = a.repo if a.repo is not None else (a.repo_pos if a.repo_pos is not None else os.getcwd())
+
     host = detect_host() if a.host == "auto" else a.host
-    files = changed_files(a.repo, a.base, a.head)
+    files = changed_files(repo, a.base, a.head)
     verdict = classify(files, host)
     verdict["host"] = host
     verdict["changed"] = files[: a.max_files]
