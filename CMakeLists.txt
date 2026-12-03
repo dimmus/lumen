@@ -234,6 +234,29 @@ if(LIBWEBP_FOUND)
     target_link_libraries(lx.shell PUBLIC ${LIBWEBP_LINK_LIBRARIES})
 endif()
 
+# ADR-014 §1.3 (phase 2): the panel process's module — the item contract, the strip solver
+# and diff, the window table, the built-in items, the clock and calendar, the shell's D-Bus
+# client and the process driver. It imports lx.shell.shared and never lx.shell (lumen-panel
+# must not link the privileged shell; layer 5, the shell's own).
+lumen_add_module_library(lx.shell.panel modules/lx.shell.panel
+    DEPENDS lx.shell.shared lx.ui lx.ui.host lx.text lx.trace lx.config lx.wayland.client
+        lx.runtime lx.gfx lx.foundation)
+lumen_link_platform_parts(lx.shell.panel wayland_client systemd)
+# The glue the panel speaks its protocols with: toplevels.cppm's zwlr_foreign_toplevel_
+# management and zlm_panel_v1 clients compile under the manifest's protocol definitions
+# (macros do not cross module boundaries — the definition must reach this target's own TUs).
+target_link_libraries(lx.shell.panel PRIVATE lumen-protocol-glue)
+# The icon decoders are lx.shell.shared:icon_theme's (dlopen'd on first use); the panel
+# carries only the defines that pick the paths it calls into.
+if(LIBPNG_FOUND)
+    target_compile_definitions(lx.shell.panel PRIVATE LUMEN_HAS_PNG=1)
+    target_include_directories(lx.shell.panel PRIVATE ${LIBPNG_INCLUDE_DIRS})
+endif()
+if(LIBRSVG_FOUND)
+    target_compile_definitions(lx.shell.panel PRIVATE LUMEN_HAS_RSVG=1)
+    target_include_directories(lx.shell.panel PRIVATE ${LIBRSVG_INCLUDE_DIRS})
+endif()
+
 if(LUMEN_BUILD_XWAYLAND)
     lumen_add_module_library(lx.compositor.xwayland modules/lx.compositor.xwayland
         DEPENDS lx.wayland.server lx.foundation)
@@ -1424,6 +1447,20 @@ if(LUMEN_BUILD_TESTS)
     lumen_link_platform(test_clock)
     target_include_directories(test_clock PRIVATE tests)
     add_test(NAME test_clock COMMAND test_clock)
+
+    # lx.shell.panel (ADR-014 phase 2): the window table's capacity, order and done
+    # barrier; the item contract's registry and key mapping; and the layout parity — the
+    # generalised solver yields lx.shell:panel's geometry on the default item set (§3.3).
+    foreach(panel_test test_panel_toplevels test_panel_item test_panel_layout_parity)
+        add_executable(${panel_test} tests/${panel_test}.cpp)
+        target_link_libraries(${panel_test} PRIVATE lx.shell.panel)
+        lumen_apply_module_properties(${panel_test})
+        lumen_link_platform(${panel_test})
+        target_include_directories(${panel_test} PRIVATE tests)
+        add_test(NAME ${panel_test} COMMAND ${panel_test})
+    endforeach()
+    # The parity test drives both solvers: the shell's (its task model) beside the panel's.
+    target_link_libraries(test_panel_layout_parity PRIVATE lx.shell)
 
     add_executable(test_clock_popup tests/test_clock_popup.cpp)
     target_link_libraries(test_clock_popup PRIVATE lx.compositor lx.shell lx.ui.host)

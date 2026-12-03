@@ -1,0 +1,1121 @@
+module;
+
+// Implementation of lx.shell.panel:items — the strip's tree, its input state machine and
+// the item builds. The drawing follows lx.shell:panel's describer cell for cell (the
+// default item set yields today's strip; the parity test pins the geometry).
+
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+
+#include <stdint.h>
+
+#include <string.h>
+
+#include <wayland-client.h>
+
+module lx.shell.panel;
+
+import std;
+import lx.foundation;
+import lx.gfx;
+import lx.layout;
+import lx.text;
+import lx.trace;
+import lx.ui;
+import lx.ui.host;
+import lx.wayland.client;
+import :item;
+import :items;
+import :layout;
+import :toplevels;
+
+namespace {
+
+constexpr lx::ui::tok k_text = lx::ui::tok::text;
+constexpr lx::ui::tok k_text_focused = lx::ui::tok::text;
+constexpr lx::ui::tok k_text_more = lx::ui::tok::text_muted;
+constexpr lx::ui::tok k_text_warning = lx::ui::tok::warning;
+constexpr lx::text::font_desc k_panel_font{"Sans", 10.f, lx::text::weight::normal,
+                                           lx::text::style::normal};
+constexpr lx::text::font_desc k_panel_font_bold{"Sans", 8.f, lx::text::weight::bold,
+                                                lx::text::style::normal};
+
+/// wl_pointer button codes, as the strip's state machine has always spoken them.
+constexpr unsigned k_btn_left = 0x110;
+constexpr unsigned k_btn_right = 0x111;
+constexpr unsigned k_btn_middle = 0x112;
+
+[[nodiscard]] unsigned button_code(lx::ui::mouse_button b) {
+    switch (b) {
+    case lx::ui::mouse_button::right:
+        return k_btn_right;
+    case lx::ui::mouse_button::middle:
+        return k_btn_middle;
+    default:
+        return k_btn_left;
+    }
+}
+
+// The strips of the process, so a describer (the surface's, or an automatic first frame
+// from the configure source) finds the tree's owner by the active context. UI-affinity
+// only; the host bounds its surface table to 32.
+std::array<lx::panel::panel_strip*, 32> strips{};
+
+[[nodiscard]] lx::panel::panel_strip* strip_of_active_context() {
+    for (lx::panel::panel_strip* s : strips)
+        if (s && s->surface_valid_for_test() && &s->surface_context() == &lx::ui::active_context())
+            return s;
+    return nullptr;
+}
+
+// ── the UI nodes the strip is built from ─────────────────────────────────────
+
+/// A cell of the strip: a control (it takes hover and press, so the engine paints the
+/// states) that forwards every pointer event and interaction change to the strip's own
+/// state machine — which keeps the press-release, wheel and arm-confirm semantics.
+struct strip_cell_props {
+    lx::ui::control_props control{};
+    /// Hover or press changed on the cell.
+    void (*notify)(void* user) = nullptr;
+    /// A pointer event on the cell (press, release, wheel, secondary, middle).
+    void (*event)(void* user, const lx::ui::pointer_event& e) = nullptr;
+    void* user = nullptr;
+};
+
+class strip_cell_node final : public lx::ui::control_node {
+public:
+    [[nodiscard]] static lx::ui::element_type_id static_type() {
+        static const lx::ui::element_type_id id = lx::ui::next_element_type_id();
+        return id;
+    }
+    [[nodiscard]] lx::ui::element_type_id type() const override { return static_type(); }
+    [[nodiscard]] const char* type_name() const override { return "panel_cell"; }
+
+    bool apply(const strip_cell_props& p) {
+        props_ = p;
+        return lx::ui::control_node::apply(p.control);
+    }
+
+    void on_interaction_changed() override {
+        control_node::on_interaction_changed();
+        if (props_.notify)
+            props_.notify(props_.user);
+    }
+
+    bool on_pointer(const lx::ui::pointer_event& e) override {
+        if (props_.event)
+            props_.event(props_.user, e);
+        return true;
+    }
+
+private:
+    strip_cell_props props_{};
+};
+
+/// The strip's root: a flex container that receives what no cell took (a left press or
+/// release on the strip's background, a secondary or middle button's release) and forwards
+/// it to the state machine as well.
+struct strip_root_props {
+    lx::ui::flex_props flex{};
+    /// A mouse event nothing else took; false lets it go.
+    bool (*mouse)(void* user, const lx::ui::mouse_event& e) = nullptr;
+    void* user = nullptr;
+};
+
+class strip_root_node final : public lx::ui::flex_node {
+public:
+    [[nodiscard]] static lx::ui::element_type_id static_type() {
+        static const lx::ui::element_type_id id = lx::ui::next_element_type_id();
+        return id;
+    }
+    [[nodiscard]] lx::ui::element_type_id type() const override { return static_type(); }
+    [[nodiscard]] const char* type_name() const override { return "panel_root"; }
+
+    bool apply(const strip_root_props& p) {
+        props_ = p;
+        return lx::ui::flex_node::apply(p.flex);
+    }
+
+    bool on_mouse(lx::ui::mouse_event e) override {
+        return props_.mouse ? props_.mouse(props_.user, e) : false;
+    }
+
+private:
+    strip_root_props props_{};
+};
+
+/// A plain flex row holding one item's cells (the item subtree's wrapper; the cells are
+/// absolutely positioned, so the row itself lays out to nothing).
+struct strip_group_props {
+    lx::ui::flex_props flex{};
+};
+
+class strip_group_node final : public lx::ui::flex_node {
+public:
+    [[nodiscard]] static lx::ui::element_type_id static_type() {
+        static const lx::ui::element_type_id id = lx::ui::next_element_type_id();
+        return id;
+    }
+    [[nodiscard]] lx::ui::element_type_id type() const override { return static_type(); }
+    [[nodiscard]] const char* type_name() const override { return "panel_group"; }
+
+    bool apply(const strip_group_props& p) { return lx::ui::flex_node::apply(p.flex); }
+
+private:
+    strip_group_props props_{};
+};
+
+// ── builders (as the in-shell panel's) ───────────────────────────────────────
+
+/// One cell of the strip: an interactive rounded box at the layout's place, its background
+/// following the pointer through the engine (hover, press), its `rest` colour the state
+/// the layout gives it (focused, attention, armed …).
+[[nodiscard]] lx::ui::child strip_button(const lx::ui::style& box, lx::ui::tok rest,
+                                         std::span<const lx::ui::child> children, void* user,
+                                         lx::ui::element_key key) {
+    lx::ui::control_props c{};
+    c.layout = box;
+    c.paint.rest = {lx::ui::paint(rest), lx::ui::k_transparent};
+    c.paint.hover = {rest == lx::ui::tok::none ? lx::ui::paint(lx::ui::tok::element_hover)
+                                               : lx::ui::paint(rest),
+                     lx::ui::k_transparent};
+    c.paint.active = {lx::ui::paint(lx::ui::tok::element_active), lx::ui::k_transparent};
+    for (lx::ui::radius& r : c.paint.corners)
+        r = lx::ui::radius::sm;
+    c.interactive = true;
+    const strip_cell_props p{c, &lx::panel::panel_strip::cell_notify,
+                             &lx::panel::panel_strip::cell_event,
+                             static_cast<lx::panel::panel_strip*>(user)};
+    return lx::ui::with_children(lx::ui::describe<strip_cell_node, strip_cell_props>(p, key),
+                                 children);
+}
+
+/// A fixed box in a theme colour (a dot, a tile, a pill): not interactive, painted by a
+/// control so its corners come from the paint.
+[[nodiscard]] lx::ui::child strip_box(const lx::ui::style& box, lx::ui::tok bg, lx::ui::radius r,
+                                      std::span<const lx::ui::child> children) {
+    lx::ui::control_props c{};
+    c.layout = box;
+    c.paint = lx::ui::control_paint::fixed({lx::ui::paint(bg), lx::ui::k_transparent});
+    for (lx::ui::radius& corner : c.paint.corners)
+        corner = r;
+    return lx::ui::control(c, children);
+}
+
+/// One line of text in the strip's font, ellipsized at its box.
+[[nodiscard]] lx::ui::child strip_text(const char* text, lx::ui::tok color, bool bold,
+                                       lx::ui::element_key key) {
+    lx::ui::text_block_props t{};
+    t.text = text;
+    t.font = bold ? k_panel_font_bold : k_panel_font;
+    t.color = lx::ui::active_theme().color(color);
+    t.wrap = lx::text::text_wrap::none;
+    t.ellipsize = true;
+    t.context = lx::ui::active_ui_resources().text;
+    return lx::ui::text_block(t, key);
+}
+
+[[nodiscard]] lx::ui::style cell_box(int y, int x, int w, int h) {
+    return lx::ui::style{}
+        .absolute()
+        .top(lx::layout::px(static_cast<float>(y)))
+        .left(lx::layout::px(static_cast<float>(x)))
+        .w(lx::layout::px(static_cast<float>(w)))
+        .h(lx::layout::px(static_cast<float>(h)));
+}
+
+[[nodiscard]] lx::ui::child strip_group(std::span<const lx::ui::child> children,
+                                        lx::ui::element_key key) {
+    strip_group_props p{};
+    p.flex.style.width = lx::layout::percent(100.f);
+    p.flex.style.height = lx::layout::percent(100.f);
+    return lx::ui::with_children(lx::ui::describe<strip_group_node, strip_group_props>(p, key),
+                                 children);
+}
+
+// ── the item builds (§3.2): each remembers its node and draws from the snapshot ──
+
+using apps_reducer = lx::ui::reducer_node<lx::panel::apps_item_state, lx::panel::item_refresh>;
+using ws_reducer = lx::ui::reducer_node<lx::panel::workspaces_item_state, lx::panel::item_refresh>;
+using tasks_reducer = lx::ui::reducer_node<lx::panel::tasks_item_state, lx::panel::item_refresh>;
+using clock_reducer = lx::ui::reducer_node<lx::panel::clock_item_state, lx::panel::item_refresh>;
+using logout_reducer = lx::ui::reducer_node<lx::panel::logout_item_state, lx::panel::item_refresh>;
+using capture_reducer =
+    lx::ui::reducer_node<lx::panel::capture_item_state, lx::panel::item_refresh>;
+using notice_reducer = lx::ui::reducer_node<lx::panel::notice_item_state, lx::panel::item_refresh>;
+
+template <typename State>
+void item_refresh_state(State& s, const lx::panel::item_refresh& a) {
+    s.rev = a.rev;
+}
+
+lx::ui::child build_apps(const lx::panel::apps_item_state&, apps_reducer& host) {
+    auto& strip = *lx::panel::describing_strip();
+    strip.registry().remember(lx::panel::item_id::apps, host);
+    const lx::panel::panel_layout& l = strip.committed();
+    if (l.apps_w <= 0)
+        return nullptr;
+    const lx::ui::child text[1] = {strip_text(
+        "Apps", (l.apps_flags & lx::panel::apps_open) ? k_text_focused : k_text, false, 0x7011u)};
+    return strip_button(cell_box(l.cell_y, l.apps_x, l.apps_w, l.cell_h)
+                            .flex_row()
+                            .items_center()
+                            .pl(lx::layout::px(8.f))
+                            .overflow_hidden(),
+                        (l.apps_flags & lx::panel::apps_open) ? lx::ui::tok::element_selected
+                                                              : lx::ui::tok::none,
+                        text, &strip, 0x7001u);
+}
+
+lx::ui::child build_workspaces(const lx::panel::workspaces_item_state&, ws_reducer& host) {
+    auto& strip = *lx::panel::describing_strip();
+    strip.registry().remember(lx::panel::item_id::workspaces, host);
+    const lx::panel::panel_layout& l = strip.committed();
+    const lx::panel::panel_ws_input& in = strip.ws_input();
+    if (l.ws_count == 0)
+        return nullptr;
+    lx::ui::child kids[lx::panel::k_max_ws_cells];
+    unsigned n = 0;
+    for (unsigned i = 0; i < l.ws_count; ++i) {
+        const lx::panel::panel_ws_cell& c = l.ws[i];
+        const char* name = i < in.count ? in.items[i].name : "";
+        const lx::ui::tok rest =
+            (c.flags & lx::panel::ws_cell_active)   ? lx::ui::tok::element_selected
+            : (c.flags & lx::panel::ws_cell_urgent) ? lx::ui::tok::warning_background
+                                                    : lx::ui::tok::none;
+        lx::ui::child parts[2];
+        unsigned k = 0;
+        parts[k++] =
+            strip_text(name, (c.flags & lx::panel::ws_cell_active) ? k_text_focused : k_text, false,
+                       0x7100u + i);
+        if (c.flags & lx::panel::ws_cell_occupied) {
+            parts[k++] = strip_box(
+                lx::ui::style{}.flex_none().w(lx::layout::px(4.f)).h(lx::layout::px(4.f)),
+                (c.flags & lx::panel::ws_cell_active) ? lx::ui::tok::text : lx::ui::tok::text_muted,
+                lx::ui::radius::full, {});
+        }
+        kids[n++] = strip_button(cell_box(l.cell_y, c.x, c.w, l.cell_h)
+                                     .flex_col()
+                                     .items_center()
+                                     .justify_center()
+                                     .overflow_hidden(),
+                                 rest, {parts, k}, &strip, 0x7100'0000u + i);
+    }
+    return strip_group({kids, n}, 0x7102u);
+}
+
+lx::ui::child build_tasks(const lx::panel::tasks_item_state&, tasks_reducer& host) {
+    auto& strip = *lx::panel::describing_strip();
+    strip.registry().remember(lx::panel::item_id::tasks, host);
+    const lx::panel::panel_layout& l = strip.committed();
+    if (l.notice_w > 0 || l.count == 0)
+        return nullptr; // the notice item shows in the entries' place
+    lx::ui::child kids[lx::panel::k_max_panel_cells + 1];
+    unsigned n = 0;
+    const float scale = strip.surface_scale();
+    const int icon_px = static_cast<int>(std::lround(lx::panel::k_panel_icon * scale));
+    for (unsigned i = 0; i < l.count; ++i) {
+        const lx::panel::panel_cell& c = l.cells[i];
+        const char* label = strip.task_label(c.index);
+        lx::ui::child parts[2];
+        unsigned k = 0;
+        const bool with_icon = c.w >= lx::panel::k_entry_min_width + lx::panel::k_panel_icon;
+        if (with_icon) {
+            const std::uint32_t* pixels = strip.task_icon_pixels(c.index, icon_px);
+            lx::gfx::atlas_tile_id tile = strip.icon_tile_of(c.index, c.icon_rev, pixels, icon_px);
+            if (tile.valid()) {
+                parts[k++] = lx::ui::image(strip.surface_atlas(), tile, {icon_px, icon_px},
+                                           0x7300'0000u + i);
+            } else {
+                // No icon: a letter tile, the first letter of the app.
+                const char* letter = strip.task_letter(i, label);
+                const lx::ui::child glyph =
+                    strip_text(letter[0] ? letter : "?", k_text_focused, true, 0x7301'0000u + i);
+                parts[k++] =
+                    strip_box(lx::ui::style{}
+                                  .flex_none()
+                                  .w(lx::layout::px(16.f))
+                                  .h(lx::layout::px(16.f))
+                                  .flex_row()
+                                  .items_center()
+                                  .justify_center(),
+                              lx::ui::tok::element_disabled, lx::ui::radius::sm, {&glyph, 1u});
+            }
+        }
+        const lx::ui::tok label_color =
+            (c.flags & (lx::panel::cell_not_responding | lx::panel::cell_minimized)) ? k_text_more
+            : (c.flags & lx::panel::cell_focused) ? k_text_focused
+                                                  : k_text;
+        parts[k++] = strip_text(label, label_color, false, 0x7302'0000u + i);
+        lx::ui::style box = cell_box(l.cell_y, c.x, c.w, l.cell_h)
+                                .flex_row()
+                                .items_center()
+                                .gap(lx::layout::px(6.f))
+                                .overflow_hidden();
+        box.pl(lx::layout::px(with_icon ? 6.f : 8.f));
+        kids[n++] =
+            strip_button(box,
+                         (c.flags & lx::panel::cell_focused)     ? lx::ui::tok::element_selected
+                         : (c.flags & lx::panel::cell_attention) ? lx::ui::tok::warning_background
+                                                                 : lx::ui::tok::none,
+                         {parts, k}, &strip, 0x7300'0000u + i);
+    }
+    if (l.hidden) {
+        char* const more = strip.more_text();
+        *std::format_to_n(more, 15, "+{}", l.hidden).out = '\0';
+        const lx::ui::child text = strip_text(more, k_text_more, false, 0x7400u);
+        kids[n++] =
+            lx::ui::styled(cell_box(l.cell_y, l.more_x, lx::panel::k_panel_more_width, l.cell_h)
+                               .flex_row()
+                               .items_center()
+                               .pl(lx::layout::px(4.f))
+                               .overflow_hidden(),
+                           text);
+    }
+    return strip_group({kids, n}, 0x7303u);
+}
+
+lx::ui::child build_clock(const lx::panel::clock_item_state&, clock_reducer& host) {
+    auto& strip = *lx::panel::describing_strip();
+    strip.registry().remember(lx::panel::item_id::clock, host);
+    const lx::panel::panel_layout& l = strip.committed();
+    if (l.clock_w <= 0)
+        return nullptr;
+    const lx::ui::child text[1] = {
+        strip_text(strip.clock_text_storage(),
+                   l.clock_flags & lx::panel::bell_flag_pressed ? k_text_focused
+                   : l.clock_flags & lx::panel::bell_flag_hover ? k_text_focused
+                                                                : k_text,
+                   false, 0x7700u)};
+    return strip_button(cell_box(l.cell_y, l.clock_x, l.clock_w, l.cell_h)
+                            .flex_row()
+                            .items_center()
+                            .justify_center(),
+                        lx::ui::tok::none, {text, 1u}, &strip, 0x7701u);
+}
+
+lx::ui::child build_logout(const lx::panel::logout_item_state&, logout_reducer& host) {
+    auto& strip = *lx::panel::describing_strip();
+    strip.registry().remember(lx::panel::item_id::logout, host);
+    const lx::panel::panel_layout& l = strip.committed();
+    if (l.logout_w <= 0)
+        return nullptr;
+    const lx::ui::child icon[1] = {
+        lx::ui::icon_view(lx::ui::icon::log_out, 16.f, lx::ui::tok::icon)};
+    return strip_button(cell_box(l.cell_y, l.logout_x, l.logout_w, l.cell_h)
+                            .flex_row()
+                            .items_center()
+                            .justify_center(),
+                        lx::ui::tok::none, icon, &strip, 0x7801u);
+}
+
+lx::ui::child build_capture(const lx::panel::capture_item_state&, capture_reducer& host) {
+    auto& strip = *lx::panel::describing_strip();
+    strip.registry().remember(lx::panel::item_id::capture, host);
+    const lx::panel::panel_layout& l = strip.committed();
+    if (l.capture_w <= 0)
+        return nullptr;
+    const lx::ui::child dot =
+        strip_box(lx::ui::style{}.flex_none().w(lx::layout::px(10.f)).h(lx::layout::px(10.f)),
+                  lx::ui::tok::error, lx::ui::radius::full, {});
+    return lx::ui::styled(cell_box(l.cell_y, l.capture_x, l.capture_w, l.cell_h)
+                              .flex_row()
+                              .items_center()
+                              .justify_center(),
+                          dot);
+}
+
+lx::ui::child build_notice(const lx::panel::notice_item_state&, notice_reducer& host) {
+    auto& strip = *lx::panel::describing_strip();
+    strip.registry().remember(lx::panel::item_id::notice, host);
+    const lx::panel::panel_layout& l = strip.committed();
+    if (l.notice_w <= 0)
+        return nullptr;
+    const lx::ui::child text[1] = {
+        strip_text(strip.notice_storage(), k_text_warning, false, 0x7200u)};
+    return strip_button(cell_box(l.cell_y, l.notice_x, l.notice_w, l.cell_h)
+                            .flex_row()
+                            .items_center()
+                            .pl(lx::layout::px(8.f))
+                            .overflow_hidden(),
+                        lx::ui::tok::none, text, &strip, 0x7201u);
+}
+
+} // namespace
+
+lx::panel::panel_strip* lx::panel::describing_strip() {
+    return strip_of_active_context();
+}
+
+lx::ui::child lx::panel::strip_describe(lx::ui::build_context&) {
+    panel_strip* p = strip_of_active_context();
+    return p ? p->build_ui() : nullptr;
+}
+
+// ── the frame snapshot the item builds read ──────────────────────────────────
+
+const char* lx::panel::panel_strip::task_label(unsigned slot) const {
+    if (!src_.toplevels)
+        return "";
+    const toplevel_record* r = src_.toplevels->record(slot);
+    if (!r)
+        return "untitled";
+    return r->title[0] ? r->title : (r->app_id[0] ? r->app_id : "untitled");
+}
+
+const char* lx::panel::panel_strip::task_letter(unsigned cell, const char* label) {
+    char* const letter = task_letters_[cell % k_max_panel_cells];
+    const char* src = label && label[0] ? label : "?";
+    if (const char* dot = std::strrchr(src, '.'); dot && dot[1])
+        src = dot + 1;
+    letter[0] = src[0] >= 'a' && src[0] <= 'z' ? static_cast<char>(src[0] - 32) : src[0];
+    letter[1] = '\0';
+    return letter;
+}
+
+const std::uint32_t* lx::panel::panel_strip::task_icon_pixels(unsigned slot, int px) {
+    if (!src_.task_icon)
+        return nullptr;
+    return src_.task_icon(slot, px, src_.user);
+}
+
+// ── input forwarding (the context's seat router → the state machine) ─────────
+
+void lx::panel::panel_strip::cell_notify(void* user) {
+    auto& p = *static_cast<panel_strip*>(user);
+    if (!p.ui_ || !p.surface_.valid())
+        return;
+    if (p.surface_.input().pointer_inside()) {
+        const lx::point2i at = p.surface_.root().pointer().position();
+        p.pointer_motion(static_cast<double>(at.x), static_cast<double>(at.y));
+    } else {
+        p.pointer_leave();
+    }
+}
+
+void lx::panel::panel_strip::cell_event(void* user, const lx::ui::pointer_event& e) {
+    auto& p = *static_cast<panel_strip*>(user);
+    if (!p.ui_)
+        return;
+    const unsigned serial = p.ui_->last_press_serial();
+    switch (e.kind) {
+    case lx::ui::pointer_kind::press:
+        p.pointer_button(button_code(e.button), true, serial);
+        break;
+    case lx::ui::pointer_kind::release:
+        p.pointer_button(button_code(e.button), false, 0);
+        break;
+    case lx::ui::pointer_kind::secondary:
+        p.pointer_button(k_btn_right, true, serial);
+        break;
+    case lx::ui::pointer_kind::middle:
+        p.pointer_button(k_btn_middle, true, serial);
+        break;
+    case lx::ui::pointer_kind::wheel:
+        // Discrete steps, positive down, as the state machine has always taken them.
+        p.pointer_scroll(e.dy > 0.f ? 1 : -1);
+        break;
+    default:
+        break;
+    }
+}
+
+bool lx::panel::panel_strip::root_mouse(void* user, const lx::ui::mouse_event& e) {
+    auto& p = *static_cast<panel_strip*>(user);
+    if (!p.ui_)
+        return false;
+    const unsigned serial = p.ui_->last_press_serial();
+    p.pointer_button(button_code(e.button), e.pressed, serial);
+    return true;
+}
+
+void lx::panel::panel_strip::pointer_enter(double x, double y) {
+    if (x >= 0.0 && src_.pointer_entered)
+        src_.pointer_entered(src_.user);
+    pointer_motion(x, y);
+}
+
+void lx::panel::panel_strip::pointer_leave() {
+    if (pressed_ != ~0u || logout_pressed_ || apps_pressed_)
+        dirty_ = true;
+    pressed_ = ~0u;
+    logout_pressed_ = false;
+    logout_pressed_serial_ = 0;
+    apps_pressed_ = false;
+    notice_pressed_ = false;
+    if (ws_pressed_ >= 0 || clock_hovered_ || clock_pressed_)
+        dirty_ = true;
+    ws_pressed_ = -1;
+    clock_hovered_ = false;
+    clock_pressed_ = false;
+    clock_pressed_serial_ = 0;
+    pointer_motion(-1.0, -1.0);
+}
+
+void lx::panel::panel_strip::pointer_motion(double x, double y) {
+    pointer_x_ = x;
+    pointer_y_ = y;
+    // Hover is judged against what is on screen; a redraw only when it moves to another
+    // cell, never per motion event. (The hover painting itself is the engine's: the cells
+    // are interactive nodes and the engine paints their states.)
+    const int hit = panel_hit(committed_, x, y);
+    const unsigned under = hit >= 0 ? committed_.cells[hit].index : ~0u;
+    if (under != hovered_) {
+        hovered_ = under;
+        dirty_ = true;
+    }
+    const bool on_logout = panel_hit_logout(committed_, x, y);
+    if (on_logout != logout_hovered_) {
+        logout_hovered_ = on_logout;
+        dirty_ = true;
+    }
+    const bool on_apps = panel_hit_apps(committed_, x, y);
+    if (on_apps != apps_hovered_) {
+        apps_hovered_ = on_apps;
+        dirty_ = true;
+    }
+    const bool on_clock = committed_.clock_w > 0 && x >= committed_.clock_x &&
+                          x < committed_.clock_x + committed_.clock_w && y >= committed_.cell_y &&
+                          y < committed_.cell_y + committed_.cell_h;
+    if (on_clock != clock_hovered_) {
+        clock_hovered_ = on_clock;
+        dirty_ = true;
+    }
+    // Workspace cells hover (a redraw only when the cell under the pointer changes).
+    if (committed_.ws_count > 0) {
+        const int on_ws = panel_hit_workspace(committed_, x, y);
+        for (unsigned i = 0; i < committed_.ws_count; ++i)
+            if (((committed_.ws[i].flags & ws_cell_hover) != 0) != (static_cast<int>(i) == on_ws))
+                dirty_ = true;
+    }
+}
+
+void lx::panel::panel_strip::pointer_scroll(int steps) {
+    if (steps == 0)
+        return;
+    if (panel_hit_workspace(committed_, pointer_x_, pointer_y_) < 0 || !src_.scroll_workspaces)
+        return;
+    src_.scroll_workspaces(steps > 0 ? 1 : -1, src_.user);
+}
+
+void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned serial) {
+    const double px = pointer_x_, py = pointer_y_;
+    // The clock: press and release on it opens the calendar (its cell is the anchor).
+    {
+        const bool on_clock = committed_.clock_w > 0 && px >= committed_.clock_x &&
+                              px < committed_.clock_x + committed_.clock_w &&
+                              py >= committed_.cell_y && py < committed_.cell_y + committed_.cell_h;
+        if (down && on_clock && src_.clock_popup) {
+            clock_pressed_ = true;
+            clock_pressed_serial_ = serial;
+            dirty_ = true;
+            return;
+        }
+        if (!down && clock_pressed_) {
+            clock_pressed_ = false;
+            dirty_ = true;
+            if (on_clock && src_.clock_popup) {
+                const lx::rect2i cell{committed_.clock_x, committed_.cell_y, committed_.clock_w,
+                                      committed_.cell_h};
+                src_.clock_popup(cell, clock_pressed_serial_, src_.user);
+            }
+            return;
+        }
+    }
+    if (button != k_btn_left)
+        return;
+    const bool on_logout = panel_hit_logout(committed_, px, py);
+    if (down && on_logout) {
+        logout_pressed_ = true;
+        logout_pressed_serial_ = serial;
+        dirty_ = true;
+        return;
+    }
+    if (!down && logout_pressed_) {
+        logout_pressed_ = false;
+        dirty_ = true;
+        if (on_logout && action_fn_)
+            action_fn_(strip_action::logout, 0, action_user_);
+        logout_pressed_serial_ = 0;
+        return;
+    }
+    // Apps: press and release on the button toggles the launcher.
+    const bool on_apps = panel_hit_apps(committed_, px, py);
+    if (down && on_apps) {
+        apps_pressed_ = true;
+        dirty_ = true;
+        return;
+    }
+    if (!down && apps_pressed_) {
+        apps_pressed_ = false;
+        dirty_ = true;
+        if (on_apps && action_fn_)
+            action_fn_(strip_action::apps, 0, action_user_);
+        return;
+    }
+    // A workspace cell: press and release on the same cell shows that workspace.
+    const int on_ws = panel_hit_workspace(committed_, px, py);
+    if (down && on_ws >= 0) {
+        ws_pressed_ = on_ws;
+        dirty_ = true;
+        return;
+    }
+    if (!down && ws_pressed_ >= 0) {
+        const int was = ws_pressed_;
+        ws_pressed_ = -1;
+        dirty_ = true;
+        if (on_ws == was && action_fn_ && static_cast<unsigned>(was) < ws_input_.count)
+            action_fn_(strip_action::workspace, ws_input_.items[was].id, action_user_);
+        return;
+    }
+    // The notice: a click dismisses it.
+    const bool on_notice = panel_hit_notice(committed_, px, py);
+    if (down && on_notice) {
+        notice_pressed_ = true;
+        return;
+    }
+    if (!down && notice_pressed_) {
+        notice_pressed_ = false;
+        if (on_notice)
+            set_notice(nullptr);
+        return;
+    }
+    const int hit = panel_hit(committed_, px, py);
+    const unsigned under = hit >= 0 ? committed_.cells[hit].index : ~0u;
+    if (down) {
+        pressed_ = under;
+        dirty_ = true;
+        return;
+    }
+    const unsigned pressed = pressed_;
+    pressed_ = ~0u;
+    dirty_ = true;
+    if (pressed == ~0u || pressed != under || !src_.toplevels)
+        return;
+    if (log_strip.enabled(lx::trace::level::debug)) {
+        const toplevel_record* r = src_.toplevels->record(pressed);
+        log_strip.debug("click idx={} slot={} title=\"{}\"", hit, pressed, r ? r->title : "");
+    }
+    if (action_fn_)
+        action_fn_(strip_action::task, static_cast<int>(pressed), action_user_);
+    // The process asks the compositor to raise and activate (the wlr activate path
+    // unminimizes and switches workspace too).
+}
+
+// ── the strip proper ─────────────────────────────────────────────────────────
+
+lx::result<void> lx::panel::panel_strip::create(lx::ui::host::context& ui, item_registry& items,
+                                                strip_items want, sources src, action_fn fn,
+                                                void* user, unsigned output_slot) {
+    if (!ui.started())
+        return lx::invalid_argument("panel_strip: the lx.ui.host context is not started");
+    ui_ = &ui;
+    items_ = &items;
+    want_ = want;
+    src_ = src;
+    action_fn_ = fn;
+    action_user_ = user;
+    lx::ui::host::surface_options so{};
+    so.describe = &strip_describe;
+    so.size = {0, k_panel_height};
+    so.opaque = true;
+    so.frame_records = false;
+    if (auto made = surface_.create(*ui_, so); !made) {
+        log_strip.error(made.get_error());
+        return made.get_error();
+    }
+    lx::ui::host::layer_role_options lo{};
+    lo.layer.output_slot = output_slot;
+    lo.layer.level = lx::wayland::layer::top;
+    lo.layer.name_space = "lumen-panel";
+    lo.size = {0, k_panel_height};
+    lo.anchor = lx::wayland::anchor_top | lx::wayland::anchor_left | lx::wayland::anchor_right;
+    lo.exclusive_zone = k_panel_height;
+    if (auto made = role_.create(surface_, lo); !made) {
+        log_strip.error(made.get_error());
+        surface_.destroy();
+        return made.get_error();
+    }
+    role_.set_closed_handler(
+        [](void* user) {
+            auto& p = *static_cast<panel_strip*>(user);
+            p.closed_ = true;
+            log_strip.warn("layer surface closed by the compositor");
+        },
+        this);
+    if (auto shown = surface_.show(); !shown) {
+        log_strip.error(shown.get_error());
+        role_.destroy();
+        surface_.destroy();
+        return shown.get_error();
+    }
+    // Join the describer's table (one slot per strip; destroyed before the surface is).
+    for (panel_strip*& s : strips)
+        if (s == nullptr) {
+            s = this;
+            break;
+        }
+    dirty_ = true;
+    return {};
+}
+
+void lx::panel::panel_strip::attach_headless_for_test(const lx::ui::ui_context& ui,
+                                                      item_registry& items, strip_items want,
+                                                      sources src, int width) {
+    destroy();
+    test_ui_ = &ui;
+    test_width_ = width;
+    items_ = &items;
+    want_ = want;
+    src_ = src;
+    for (panel_strip*& s : strips)
+        if (s == nullptr) {
+            s = this;
+            break;
+        }
+    relayout();
+}
+
+void lx::panel::panel_strip::destroy() {
+    for (panel_strip*& s : strips)
+        if (s == this)
+            s = nullptr;
+    role_.destroy();
+    surface_.destroy();
+    ui_ = nullptr;
+    test_ui_ = nullptr;
+    test_width_ = 0;
+    items_ = nullptr;
+}
+
+lx::panel::panel_strip::~panel_strip() {
+    destroy();
+}
+
+void lx::panel::panel_strip::set_items(strip_items want) {
+    if (want.apps == want_.apps && want.workspaces == want_.workspaces &&
+        want.tasks == want_.tasks && want.clock == want_.clock && want.logout == want_.logout)
+        return;
+    want_ = want;
+    dirty_ = true;
+}
+
+void lx::panel::panel_strip::set_apps(bool shown, bool open) {
+    if (shown == apps_shown_ && open == apps_open_)
+        return;
+    apps_shown_ = shown;
+    apps_open_ = open;
+    dirty_ = true;
+}
+
+void lx::panel::panel_strip::set_notice(const char* text) {
+    const char* t = text ? text : "";
+    if (std::strcmp(t, notice_) == 0)
+        return;
+    *std::format_to_n(notice_, sizeof(notice_) - 1, "{}", t).out = '\0';
+    ++notice_rev_;
+    dirty_ = true;
+}
+
+void lx::panel::panel_strip::set_capturing(bool on) {
+    if (on == capturing_)
+        return;
+    capturing_ = on;
+    dirty_ = true;
+}
+
+void lx::panel::panel_strip::table_changed(unsigned changes) {
+    if (!changes)
+        return;
+    dirty_ = true;
+    // The entry under a still pointer may be a different one now.
+    if (changes & table_list)
+        pointer_motion(pointer_x_, pointer_y_);
+    // A press on an entry that went away is no press.
+    if (pressed_ != ~0u && src_.toplevels && !src_.toplevels->record(pressed_))
+        pressed_ = ~0u;
+}
+
+void lx::panel::panel_strip::clock_changed() {
+    dirty_ = true;
+}
+
+void lx::panel::panel_strip::workspaces_changed() {
+    dirty_ = true;
+}
+
+void lx::panel::panel_strip::theme_changed() {
+    dirty_ = true;
+    request_repaint();
+}
+
+void lx::panel::panel_strip::key_popup(bool opened) {
+    if (opened)
+        popups_.opened();
+    else
+        popups_.closed();
+    if (!role_.valid())
+        return;
+    // on_demand is layer-shell v4's; below it the popup takes the pointer only.
+    if (!role_.set_keyboard_interactivity(popups_.any()
+                                              ? lx::wayland::keyboard_interactivity::on_demand
+                                              : lx::wayland::keyboard_interactivity::none))
+        return;
+    surface_.commit_state();
+}
+
+unsigned lx::panel::panel_strip::fill_task_order() {
+    task_count_ = 0;
+    if (!src_.toplevels || !want_.tasks)
+        return 0;
+    unsigned order[k_max_toplevels];
+    const unsigned n = src_.toplevels->ordered(order, k_max_toplevels);
+    for (unsigned i = 0; i < n && task_count_ < k_max_panel_cells; ++i)
+        if (!src_.task_listed || src_.task_listed(order[i], src_.user))
+            task_order_[task_count_++] = order[i];
+    return task_count_;
+}
+
+void lx::panel::panel_strip::relayout() {
+    ws_input_.count = 0;
+    if (src_.fill_workspaces)
+        src_.fill_workspaces(ws_input_, src_.user);
+    ws_input_.pressed = ws_pressed_;
+    panel_clock clock{};
+    if (src_.fill_clock)
+        src_.fill_clock(clock, src_.user);
+    clock.flags |=
+        (clock_hovered_ ? bell_flag_hover : 0u) | (clock_pressed_ ? bell_flag_pressed : 0u);
+    // The width is the strip's: the text is laid out at this surface's scale.
+    if (clock.width <= 0 && clock.text[0])
+        clock.width = panel_text_width(clock.text, surface_scale());
+    *std::format_to_n(clock_text_, sizeof(clock_text_) - 1, "{}", clock.text).out = '\0';
+    task_view view{};
+    unsigned order[k_max_toplevels];
+    if (want_.tasks) {
+        const unsigned n = fill_task_order();
+        std::memcpy(order, task_order_, n * sizeof(unsigned));
+        view.order = order;
+        view.count = n;
+        view.focused = src_.focused_slot ? src_.focused_slot(src_.user) : ~0u;
+        view.label_rev = src_.toplevels ? src_.toplevels->label_revs() : nullptr;
+        view.icon_rev = src_.toplevels ? src_.toplevels->icon_revs() : nullptr;
+        view.flags = src_.task_flags;
+        view.flags_user = src_.user;
+        view.pressed = pressed_;
+    }
+    layout_panel(view, width(), k_panel_height, pointer_x_, pointer_y_, want_, next_,
+                 panel_logout{true, logout_pressed_},
+                 panel_apps{apps_shown_, apps_open_, apps_pressed_},
+                 panel_notice{notice_[0] != '\0', notice_rev_}, capturing_, &ws_input_, nullptr, 0,
+                 panel_bell{}, false, clock);
+    copy_layout(committed_, next_);
+    ++snapshot_rev_;
+}
+
+lx::gfx::atlas_tile_id lx::panel::panel_strip::icon_tile_of(unsigned slot, unsigned rev,
+                                                            const std::uint32_t* pixels, int px) {
+    if (!pixels || px <= 0 || !surface_.valid())
+        return {};
+    icon_slot& s = icon_tiles_[slot % k_icon_slots];
+    lx::gfx::atlas_tile place{};
+    if (s.index == slot && s.rev == rev && s.px == px && s.tile.valid() &&
+        surface_.atlas().lookup(s.tile, place))
+        return s.tile;
+    // The pixels are premultiplied ARGB (0xAARRGGBB); the atlas wants premultiplied RGBA.
+    std::uint8_t rgba[64 * 64 * 4];
+    if (static_cast<unsigned>(px) > 64)
+        return {};
+    for (int i = 0; i < px * px; ++i) {
+        const std::uint32_t v = pixels[i];
+        rgba[i * 4 + 0] = static_cast<std::uint8_t>((v >> 16) & 0xFF);
+        rgba[i * 4 + 1] = static_cast<std::uint8_t>((v >> 8) & 0xFF);
+        rgba[i * 4 + 2] = static_cast<std::uint8_t>(v & 0xFF);
+        rgba[i * 4 + 3] = static_cast<std::uint8_t>((v >> 24) & 0xFF);
+    }
+    auto made = surface_.atlas().insert(
+        lx::gfx::atlas_format::rgba8, static_cast<unsigned>(px), static_cast<unsigned>(px),
+        std::span<const std::uint8_t>{rgba, sizeof(rgba)}, static_cast<unsigned>(px * 4));
+    if (!made) {
+        log_strip.warn("icon tile insert failed: {}", made.error().message);
+        return {};
+    }
+    s.index = slot;
+    s.rev = rev;
+    s.px = px;
+    s.tile = made.value();
+    return s.tile;
+}
+
+void lx::panel::panel_strip::request_repaint() {
+    if (!surface_.valid())
+        return;
+    // The whole strip: the layout is a function of the session's state, so a state change
+    // re-describes. `set_describer` re-arms the describe (the ledger's paint request alone
+    // repaints the old tree), and the repaint makes the frame worth drawing.
+    surface_.root().set_describer(&strip_describe);
+    surface_.root().add_repaint({0, 0, width(), k_panel_height});
+}
+
+lx::ui::child lx::panel::panel_strip::build_ui() {
+    // §2.2's barrier: nothing draws until both managers' initial dumps are whole.
+    if (!src_.toplevels || !src_.toplevels->synced())
+        return nullptr;
+    // `after_dispatch` laid the strip out at the size it knew; the first frame (and a
+    // configure's) runs after the surface's geometry settled: refresh when it differs.
+    if (next_.width != width() || next_.height != k_panel_height)
+        relayout();
+    const panel_layout& l = next_;
+
+    // What the indicator shows, logged when it changes (a workspace switch, a window
+    // moving): `1* 2+ 3` — * active, + occupied, ! urgent.
+    {
+        char line[sizeof(ws_logged_)];
+        unsigned n = 0;
+        line[0] = '\0';
+        for (unsigned i = 0; i < l.ws_count && i < ws_input_.count; ++i) {
+            const unsigned f = l.ws[i].flags;
+            const auto seg = std::format_to_n(
+                line + n, sizeof(line) - n - 1, "{}{}{}{}{}", i ? " " : "", ws_input_.items[i].name,
+                (f & ws_cell_active) ? "*" : "", (f & ws_cell_occupied) ? "+" : "",
+                (f & ws_cell_urgent) ? "!" : "");
+            *seg.out = '\0';
+            if (seg.size == 0 || n + static_cast<unsigned>(seg.size) >= sizeof(line))
+                break;
+            n += static_cast<unsigned>(seg.size);
+        }
+        if (std::strcmp(line, ws_logged_) != 0) {
+            std::memcpy(ws_logged_, line, sizeof(line));
+            log_strip.info("workspaces [{}]", line[0] ? line : "-");
+        }
+    }
+
+    // The `layout idx=… x=… w=…` lines the smokes parse, on an arrangement change (a size,
+    // an entry count, any position or width) — as the in-shell panel logged them.
+    if (log_strip.enabled(lx::trace::level::debug)) {
+        lx::rect2i diff[1];
+        const unsigned nd = panel_diff(logged_, next_, diff, 1);
+        if (nd == 1 && diff[0].width == next_.width && diff[0].height == next_.height) {
+            for (unsigned i = 0; i < next_.count; ++i) {
+                const toplevel_record* r =
+                    src_.toplevels ? src_.toplevels->record(next_.cells[i].index) : nullptr;
+                log_strip.debug("layout idx={} x={} w={} slot={} title=\"{}\"", i, next_.cells[i].x,
+                                next_.cells[i].w, next_.cells[i].index, r ? r->title : "");
+            }
+            if (next_.hidden)
+                log_strip.debug("layout more={} x={}", next_.hidden, next_.more_x);
+            if (next_.apps_w > 0)
+                log_strip.debug("layout apps x={} w={}", next_.apps_x, next_.apps_w);
+            copy_layout(logged_, next_);
+        }
+    }
+
+    // The items' reducers: their states catch up with the snapshot, the builds re-describe
+    // the subtrees that changed. An idle frame dispatches nothing.
+    const unsigned rev = snapshot_rev_;
+    if (auto* n = static_cast<apps_reducer*>(items_->node(item_id::apps));
+        n && n->state().rev != rev)
+        n->dispatch({rev});
+    if (auto* n = static_cast<ws_reducer*>(items_->node(item_id::workspaces));
+        n && n->state().rev != rev)
+        n->dispatch({rev});
+    if (auto* n = static_cast<tasks_reducer*>(items_->node(item_id::tasks));
+        n && n->state().rev != rev)
+        n->dispatch({rev});
+    if (auto* n = static_cast<clock_reducer*>(items_->node(item_id::clock));
+        n && n->state().rev != rev)
+        n->dispatch({rev});
+    if (auto* n = static_cast<logout_reducer*>(items_->node(item_id::logout));
+        n && n->state().rev != rev)
+        n->dispatch({rev});
+    if (auto* n = static_cast<capture_reducer*>(items_->node(item_id::capture));
+        n && n->state().rev != rev)
+        n->dispatch({rev});
+    if (auto* n = static_cast<notice_reducer*>(items_->node(item_id::notice));
+        n && n->state().rev != rev)
+        n->dispatch({rev});
+
+    // The root: the strip's background over everything, the items' subtrees placed on it.
+    // Each item is a reducer subtree (§3.2); the builds emit its cells from the snapshot.
+    strip_root_props root{};
+    root.flex.style.width = lx::layout::percent(100.f);
+    root.flex.style.height = lx::layout::percent(100.f);
+    root.flex.fill = lx::ui::active_theme().color(lx::ui::tok::panel_background);
+    root.mouse = &root_mouse;
+    root.user = this;
+    lx::ui::child items[k_item_count];
+    unsigned n = 0;
+    items[n++] = lx::ui::reducer<apps_item_state, item_refresh>(
+        apps_item_state{rev}, &item_refresh_state<apps_item_state>, &build_apps, 0x7000'0001u);
+    items[n++] = lx::ui::reducer<workspaces_item_state, item_refresh>(
+        workspaces_item_state{rev}, &item_refresh_state<workspaces_item_state>, &build_workspaces,
+        0x7000'0002u);
+    items[n++] = lx::ui::reducer<tasks_item_state, item_refresh>(
+        tasks_item_state{rev}, &item_refresh_state<tasks_item_state>, &build_tasks, 0x7000'0003u);
+    items[n++] = lx::ui::reducer<clock_item_state, item_refresh>(
+        clock_item_state{rev}, &item_refresh_state<clock_item_state>, &build_clock, 0x7000'0004u);
+    items[n++] = lx::ui::reducer<logout_item_state, item_refresh>(
+        logout_item_state{rev}, &item_refresh_state<logout_item_state>, &build_logout,
+        0x7000'0005u);
+    items[n++] = lx::ui::reducer<capture_item_state, item_refresh>(
+        capture_item_state{rev}, &item_refresh_state<capture_item_state>, &build_capture,
+        0x7000'0006u);
+    items[n++] = lx::ui::reducer<notice_item_state, item_refresh>(
+        notice_item_state{rev}, &item_refresh_state<notice_item_state>, &build_notice,
+        0x7000'0007u);
+    return lx::ui::with_children(lx::ui::describe<strip_root_node, strip_root_props>(root, 0x7000u),
+                                 {items, n});
+}
+
+void lx::panel::panel_strip::after_dispatch() {
+    if (!ui_ || !surface_.valid() || closed_)
+        return;
+    if (!dirty_ && !arranged_)
+        return;
+    relayout();
+    // An arrangement change (a size, an entry count, any position or width) repaints the
+    // whole strip, as the in-shell panel damaged it — the freed cell, the moved ones and
+    // the dirty cells in one pass.
+    lx::rect2i arranged[1];
+    const unsigned na = panel_diff(frame_, next_, arranged, 1);
+    // Sticks until the frame that answers it is logged: a change seen while a frame
+    // callback is outstanding belongs to that frame.
+    arranged_ = arranged_ || (next_.width > 0 &&
+                              (frame_.width == 0 || (na == 1 && arranged[0].width == next_.width &&
+                                                     arranged[0].height == next_.height)));
+    copy_layout(frame_, next_);
+    if (dirty_ || arranged_)
+        request_repaint();
+    dirty_ = false;
+    // The surface's frame loop: a frame when its frame callback allows one and the ledger
+    // has work (our repaint, the engine's hover damage, a configure).
+    if (surface_.frame_due()) {
+        surface_.run_frame();
+        // The `configure w=… h=…` line the session scripts wait for before starting the
+        // first client (run-desktop.sh: the strip reserved): logged when a configure's size
+        // settled — the first, and any later one that changes it.
+        if (surface_.configured()) {
+            const auto settled = surface_.logical_size();
+            if (settled.width != configure_logged_w_ || settled.height != configure_logged_h_) {
+                configure_logged_w_ = settled.width;
+                configure_logged_h_ = settled.height;
+                log_strip.info("configure w={} h={}", settled.width, settled.height);
+            }
+        }
+        if (log_strip.enabled(lx::trace::level::debug) && surface_.stats().frames > 0) {
+            // The `draw entries=…` line the smokes parse: what the last frame showed and
+            // what it damaged (the engine's damage rects; `(full)` the whole strip).
+            int focused = -1;
+            for (unsigned i = 0; i < next_.count; ++i)
+                if (next_.cells[i].flags & cell_focused)
+                    focused = static_cast<int>(i);
+            log_strip.debug("draw entries={} hidden={} focused={} damage={}{} ", next_.count,
+                            next_.hidden, focused, surface_.stats().last_damage_rects,
+                            (arranged_ || surface_.last_damage().full) ? "(full)" : "");
+        }
+        arranged_ = false;
+        if (surface_.stats().frames == 1)
+            log_strip.info("panel drawn {}×{}", width(), k_panel_height);
+    }
+}
