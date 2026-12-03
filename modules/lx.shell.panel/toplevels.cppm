@@ -145,6 +145,7 @@ public:
         --count_;
         changes_ |= table_list;
         renumber_seq();
+        settle_synced();
     }
 
     void wlr_title(void* handle, const char* title) {
@@ -227,6 +228,7 @@ public:
         initial_pending_ = 0;
         changes_ |= table_list;
         renumber_seq();
+        settle_synced();
     }
 
     // ── the zlm side ──
@@ -302,6 +304,22 @@ public:
         changes_ |= table_synced;
     }
 
+    /// Resets the whole table (records, revisions, barrier) for a fresh bind after global
+    /// removal.
+    void reset() {
+        for (toplevel_record& r : records_)
+            r = toplevel_record{};
+        for (unsigned& rev : label_revs_)
+            rev = 0;
+        for (unsigned& rev : icon_revs_)
+            rev = 0;
+        count_ = 0;
+        initial_pending_ = 0;
+        zlm_done_ = false;
+        synced_ = false;
+        changes_ |= table_list | table_synced;
+    }
+
     // ── queries ──
 
     /// The done barrier (§2.2): both initial dumps are whole — the zlm bind dump's done
@@ -328,7 +346,7 @@ public:
     /// how many. Windows the zlm dump has not named yet sort last, by slot.
     unsigned ordered(unsigned* out, unsigned cap) const {
         unsigned n = 0;
-        unsigned pending[16];
+        unsigned pending[k_max_toplevels];
         unsigned np = 0;
         for (unsigned i = 0; i < k_max_toplevels && n < cap; ++i) {
             const toplevel_record& r = records_[i];
@@ -338,8 +356,7 @@ public:
                 out[n++] = i;
                 continue;
             }
-            if (np < std::size(pending))
-                pending[np++] = i;
+            pending[np++] = i;
         }
         if (n < cap)
             for (unsigned i = 0; i < np && n < cap; ++i)
@@ -756,6 +773,8 @@ void toplevel_client::destroy() {
     manager_ = nullptr;
 #endif
     display_ = nullptr;
+    table_.reset();
+    sink_synced_ = false;
 }
 
 toplevel_client::~toplevel_client() {
