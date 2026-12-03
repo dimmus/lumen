@@ -507,6 +507,35 @@ check "run.log — the tee'd artifact — carries exactly one acquired line, the
       1 "$(grep -c "seat-lock: acquired owner=drag-smoke.sh ticket=ticket-" "$DRAG_LOGS/run.log")"
 check "and the broker released the seat" "held=absent queued=0" "$(seat_state)"
 
+echo "input-smoke.sh and vkmark-bench.sh — ticket provenance reaches run.log through the tee:"
+for script_name in input-smoke.sh vkmark-bench.sh; do
+  cp "$ROOT/scripts/$script_name" "$P/scripts/$script_name"
+  check "staged verbatim: $script_name byte for byte" "" "$(cmp -s "$ROOT/scripts/$script_name" "$P/scripts/$script_name" || echo "$script_name")"
+  refs="$(grep -v '^[[:space:]]*#' "$P/scripts/$script_name" \
+           | grep -oE '\$\{?ROOT\}?/scripts/[A-Za-z0-9._-]+' | sed 's|.*/||' | sort -u)"
+  missing=""
+  for name in $refs; do
+    [[ -e "$P/scripts/$name" ]] || missing+=" $name"
+  done
+  check "staged: every \$ROOT/scripts/ reference of $script_name ($(echo $refs))" "" "$missing"
+done
+INPUT_LOGS="$TMP/input-logs"
+env -u LUMEN_SEAT_LOCKED -u LUMEN_SEAT_TICKET -u LUMEN_SEAT_CLASS \
+  XDG_RUNTIME_DIR="$SEAT" LUMEN_BUILD_DIR="$P/build" LUMEN_LOG_DIR="$INPUT_LOGS" \
+  bash "$P/scripts/input-smoke.sh" 1 >"$TMP/input.log" 2>&1; rc=$?
+check "input-smoke without binaries exits 1" 1 "$rc"
+check "input-smoke run.log carries exactly one acquired line" \
+      1 "$(grep -c "seat-lock: acquired owner=input-smoke.sh ticket=ticket-" "$INPUT_LOGS/run.log")"
+check "input-smoke releases the seat" "held=absent queued=0" "$(seat_state)"
+VK_LOGS="$TMP/vkmark-logs"
+env -u LUMEN_SEAT_LOCKED -u LUMEN_SEAT_TICKET -u LUMEN_SEAT_CLASS \
+  XDG_RUNTIME_DIR="$SEAT" LUMEN_BUILD_DIR="$P/build" \
+  bash "$P/scripts/vkmark-bench.sh" --logs "$VK_LOGS" >"$TMP/vkmark.log" 2>&1; rc=$?
+check "vkmark-bench without binaries/vkmark exits 2" 2 "$rc"
+check "vkmark-bench run.log carries exactly one acquired line" \
+      1 "$(grep -c "seat-lock: acquired owner=vkmark-bench.sh ticket=ticket-" "$VK_LOGS/run.log")"
+check "vkmark-bench releases the seat" "held=absent queued=0" "$(seat_state)"
+
 echo "app-smoke.sh — the judge scopes staged-under-budget PSI warns (the extracted judge over fixture log dirs):"
 # The judge python is the smoke's one <<'PY' heredoc, extracted and run exactly as the
 # smoke runs it (same argv), over a log dir of the fixture's own: an empty one passes
@@ -680,6 +709,74 @@ check "the body's ticket echo ties the verdicts to the ticket the broker held" \
       "$(sed -n 's/^seat-lock: acquired .* ticket //p' "$OPTIN_LOGS/optin-broker.log")" \
       "$(sed -n 's/^optin: seat ticket //p' "$OPTIN_LOGS/optin-check.out" | cut -d' ' -f1)"
 check "and the seat is free again" "held=absent queued=0" "$(seat_state)"
+
+echo "diff-hygiene.sh — touched-lines clang-format, no top-level local error, no temp-file leak:"
+H="$TMP/hygiene-repo"
+HTMP="$TMP/hygiene-tmp"
+mkdir -p "$H" "$HTMP"
+cp "$ROOT/.clang-format" "$H/.clang-format"
+git -C "$H" init -q -b main
+printf 'int   dirty_preexisting=1;\nint ok = 2;\n' >"$H/sample.cpp"
+git -C "$H" add .clang-format sample.cpp
+git -C "$H" -c user.email=smoke@harness -c user.name=smoke_harness commit -q -m base
+# Cleanly formatted touch on a file with pre-existing drift outside the diff must PASS
+# with zero stderr 'local:' errors and zero leaked diff-hygiene-fmt.* files.
+printf 'int   dirty_preexisting=1;\nint ok = 2;\nint added_clean = 3;\n' >"$H/sample.cpp"
+(cd "$H" && TMPDIR="$HTMP" bash "$ROOT/scripts/diff-hygiene.sh" HEAD >"$TMP/hyg-clean.out" 2>"$TMP/hyg-clean.err"); rc=$?
+check "clean touched line on a dirty file PASSES diff-hygiene.sh" 0 "$rc"
+check "no bash 'local:' stderr error on clean run" 0 "$(grep -c 'local:' "$TMP/hyg-clean.err")"
+check "no leaked diff-hygiene-fmt.* temp file on clean run" 0 "$(find "$HTMP" -name 'diff-hygiene-fmt.*' | wc -l)"
+# Unformatted touched line must FAIL and still leak zero temp files.
+printf 'int   dirty_preexisting=1;\nint ok = 2;\nint   added_dirty=3;\n' >"$H/sample.cpp"
+(cd "$H" && TMPDIR="$HTMP" bash "$ROOT/scripts/diff-hygiene.sh" HEAD >"$TMP/hyg-bad.out" 2>"$TMP/hyg-bad.err"); rc=$?
+check "unformatted touched line FAILS diff-hygiene.sh" 1 "$rc"
+contains "reports the offending file" "$(cat "$TMP/hyg-bad.err")" "sample.cpp"
+check "no leaked diff-hygiene-fmt.* temp file on failing run" 0 "$(find "$HTMP" -name 'diff-hygiene-fmt.*' | wc -l)"
+# Untracked unformatted C++ file must FAIL (whole body checked).
+git -C "$H" checkout -q -- sample.cpp
+printf 'int   brand_new_bad=4;\n' >"$H/new_file.cpp"
+(cd "$H" && TMPDIR="$HTMP" bash "$ROOT/scripts/diff-hygiene.sh" HEAD >"$TMP/hyg-new.out" 2>"$TMP/hyg-new.err"); rc=$?
+check "unformatted newly added C++ file FAILS diff-hygiene.sh" 1 "$rc"
+contains "names the new file" "$(cat "$TMP/hyg-new.err")" "new_file.cpp"
+check "no leaked diff-hygiene-fmt.* temp file after new-file check" 0 "$(find "$HTMP" -name 'diff-hygiene-fmt.*' | wc -l)"
+
+echo "classify-change.py — SEAT_SURFACE prefix completeness and positional repo CLI:"
+python3 -I - "$ROOT/scripts/classify-change.py" "$H" <<'PY'
+import importlib.util, json, subprocess, sys
+
+spec = importlib.util.spec_from_file_location("classify_change", sys.argv[1])
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+
+fails = 0
+def check(name, want, got):
+    global fails
+    print(f"  {'ok  ' if want == got else 'FAIL'} {name}" + ("" if want == got else f" (want {want!r}, got {got!r})"))
+    fails += want != got
+
+for path in (
+    "modules/lx.shell.policy/policy.cppm",
+    "modules/lx.compositor.xwayland/xwayland.cppm",
+    "modules/lx.shell.panel/app.cppm",
+    "modules/lx.shell.shared/user_bus.cppm",
+    "executables/lumen-panel/main.cpp",
+):
+    v = m.classify([path], "notebook")
+    check(f"{path} classifies seat-surface", True, "seat-surface" in v["classes"])
+    check(f"{path} requires smokes", True, v["required"]["smokes"])
+
+r = subprocess.run([sys.executable, "-I", sys.argv[1], sys.argv[2]], capture_output=True, text=True)
+check("positional REPO invocation exits 0", 0, r.returncode)
+parsed = json.loads(r.stdout) if r.returncode == 0 else {}
+check("positional REPO returns valid JSON with required map", True, isinstance(parsed.get("required"), dict))
+
+r_bad = subprocess.run([sys.executable, "-I", sys.argv[1], sys.argv[2], "--repo", "/"], capture_output=True, text=True)
+check("conflicting positional REPO and --repo exits 2", 2, r_bad.returncode)
+
+sys.exit(1 if fails else 0)
+PY
+cl_rc=$?
+(( cl_rc == 0 )) || fails=$((fails + 1))
 
 echo "inject-input.py — the key table and the pixel mapping:"
 python3 -I - "$ROOT/scripts/inject-input.py" <<'PY'

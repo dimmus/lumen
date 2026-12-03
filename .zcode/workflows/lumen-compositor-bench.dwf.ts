@@ -229,8 +229,9 @@ const memory = await agent("Memory writer", {
     "and .zcode/skills/lumen-memory-writer/SKILL.md — read them first, they are binding. Work in the MAIN " +
     "checkout (this workflow's cwd). Frontmatter summary/modules/topics; the index regenerated with " +
     "scripts/gen-memory-index.py; the commit lands on main directly or is SPOOLED to " +
-    "refs/heads/zcode/memory-spool when the checkout sits on another branch — never committed onto a " +
-    "feature branch (lost on switch-back). Never push.",
+    "refs/heads/zcode/memory-spool (parented on main or the spool when main is its ancestor — " +
+    "NEVER on HEAD or a feature/task tip) when the checkout sits on another branch — never " +
+    "committed onto a feature branch (lost on switch-back). Never push.",
   model: "GLM-5.3-Flash",
 }).ask<MemoryRecord>(
   `Record this cross-compositor comparison. Host: the vmware Arch VM (vmwgfx, GL path, no hardware Vulkan; ` +

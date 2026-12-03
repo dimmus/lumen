@@ -225,6 +225,13 @@ const baseRaw = args.base === undefined ? "HEAD" : String(args.base);
 const baseResolved = baseRaw === "HEAD"
   ? (await world.run("git", ["rev-parse", "HEAD"], { output: { tail: 512 } })).stdout.trim().split("\n").pop() ?? "HEAD"
   : baseRaw;
+// Snapshot main's tip before any task runs so the landing phase can detect an
+// out-of-band movement (such as a polluted memory-spool fast-forwarding an
+// unlanded task tip onto main before the gate/re-gate).
+const runStartMainRun = await world.run("git", ["-C", MAIN_WS, "rev-parse", "--verify", "refs/heads/main"], { output: { tail: 512 } });
+const runStartMain = runStartMainRun.exitCode === 0
+  ? (runStartMainRun.stdout.trim().split("\n").pop() ?? "")
+  : "";
 const wtRootRun = await world.run(
   "bash",
   ["-c", `echo "\${LUMEN_WT_ROOT:-$(dirname '${MAIN_WS}')/lumen-wt}"`],
@@ -377,9 +384,10 @@ const memoryPersona =
   "MAIN checkout at " + MAIN_WS + " (not a task worktree). Frontmatter summary/modules/topics " +
   "(supersedes when replacing), ≤200-char index row, the index regenerated with " +
   "scripts/gen-memory-index.py, the two-strikes Rule-proposal line for repeated traps, and the " +
-  "commit rule: on main directly, or SPOOLED to refs/heads/zcode/memory-spool when the main " +
-  "checkout sits on any other branch (a memory committed onto a feature branch is lost on switch " +
-  "back). When the task packet lists preexistingFindings, add one open row each to .zcode/TODO.md.";
+  "commit rule: on main directly, or SPOOLED to refs/heads/zcode/memory-spool (parented on main or " +
+  "the spool when main is its ancestor — NEVER on HEAD or a task tip) when the main checkout sits " +
+  "on any other branch (a memory committed onto a feature branch is lost on switch back). When the " +
+  "task packet lists preexistingFindings, add one open row each to .zcode/TODO.md.";
 
 const verified: string[] = [];
 const notCovered: string[] = [
@@ -393,6 +401,8 @@ const branchOf = new Map<string, string>();
 const verdictOf = new Map<string, string>();
 /** Per-task computed suite count (ctest -N at baseline) — the gate compares against it. */
 const baselineCountOf = new Map<string, number>();
+/** Known-red tests touched by READY tasks — must pass UNFILTERED at the merged-tree re-gate too. */
+const allTouchedKnownRed = new Set<string>();
 
 artifact.board("tasks", {
   title: "Studio tasks",
@@ -1040,6 +1050,48 @@ for (const card of tasks) {
 
   phase("Gate the finished task on its evidence");
   report({ id: card.id, title: card.title, branch, state: "gate", verdict: "" }, "tasks");
+  // Any known-red test touched by this task's diff MUST pass UNFILTERED by name at
+  // the gate (and its Passed line is recorded in gate reasons); READY is refused
+  // without it so a task repairing a known-red test can never be judged green by
+  // having that test filtered out.
+  const touchedKnownRed: string[] = [];
+  const unfilteredKnownRedLines: string[] = [];
+  const unfilteredKnownRedFailed: string[] = [];
+  if (knownRed.length > 0) {
+    const namesRun = await world.run("git", ["-C", wt, "diff", "--name-only", `${effBase}..HEAD`], { output: { tail: 4096 } });
+    const diffNames = namesRun.stdout.split("\n").map((s) => s.trim()).filter((s) => s !== "");
+    const testsDiffRun = await world.run("git", ["-C", wt, "diff", `${effBase}..HEAD`, "--", "tests/", "CMakeLists.txt"], { output: { tail: 32_768 } });
+    const testsDiffText = testsDiffRun.stdout;
+    for (const kr of knownRed) {
+      const touched = diffNames.some((p) => p.includes(kr)) || testsDiffText.includes(kr);
+      if (!touched) continue;
+      touchedKnownRed.push(kr);
+      const escaped = kr.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const krLog = `${evDir}/ctest-unfiltered-${kr.replace(/[^a-zA-Z0-9._-]+/g, "_")}.log`;
+      const krRun = await world.run(
+        "ctest",
+        ["--test-dir", `${wt}/build/test`, "-R", `^${escaped}$`, "--output-on-failure", "-O", krLog],
+        { timeoutMs: 300_000, output: { tail: 8192 } },
+      );
+      const combined = krRun.stdout + "\n" + krRun.stderr;
+      const passedLine = combined.split("\n").find((l) => l.includes(kr) && l.includes("Passed"))?.trim() ?? "";
+      if (krRun.exitCode === 0 && passedLine !== "") {
+        const record = `${kr} UNFILTERED PASS (${passedLine}; capture: ${krLog})`;
+        unfilteredKnownRedLines.push(record);
+        verified.push(`task ${card.id}: known-red test under repair verified — ${record}`);
+      } else {
+        const failReason = `${kr} UNFILTERED FAIL (exit ${krRun.exitCode}; capture: ${krLog})`;
+        unfilteredKnownRedFailed.push(failReason);
+        allFindings.push({
+          where: `task ${card.id} known_red ${kr}`,
+          what: `task diff touches known-red test "${kr}" which failed its unfiltered gate run`,
+          evidence: failReason,
+          status: "verified",
+          severity: "high",
+        });
+      }
+    }
+  }
   const packet = {
     card,
     branch,
@@ -1055,12 +1107,16 @@ for (const card of tasks) {
     required,
     tolerance: {
       known_red: knownRed,
+      known_red_touched_by_diff: touchedKnownRed,
       app_smoke_tolerated_failset: toleratedFailset,
       note: "owner sign-off items — every non-default value here made red look greener; READY under one carries it explicitly",
     },
     gate_runs: {
       baseline: `tests-enabled configure+build+ctest green before the change (capture: ${evDir}/ctest-baseline.log)`,
       suite: `green after ${gateRounds} fix round(s); ${countLine} (captures: ${suiteCapture.join(", ")}) (tolerated known-red: ${knownRed.length > 0 ? knownRed.join(", ") : "none"})`,
+      known_red_unfiltered: touchedKnownRed.length > 0
+        ? [...unfilteredKnownRedLines, ...unfilteredKnownRedFailed]
+        : "none touched by diff",
       seat: seatEvidence.length > 0 ? seatEvidence : "not run (see notCovered)",
       bench: needBench ? "run (see findings)" : "not required by the diff and not requested",
     },
@@ -1082,9 +1138,24 @@ for (const card of tasks) {
     `Gate this finished Lumen task. Verify the packet against the worktree at ${wt} yourself ` +
       `(read the diff, the tests, the suite definition) before deciding.\n\n${JSON.stringify(packet, null, 2)}`,
   );
-  const gate: GateVerdict = bootEvidenceMissing && modelGate.verdict === "READY"
-    ? { ...modelGate, verdict: "BLOCKED", reasons: [...modelGate.reasons, "Missing native display-manager boot and handoff evidence (ADR 015)"] }
-    : modelGate;
+  let gate: GateVerdict = {
+    ...modelGate,
+    reasons: [...modelGate.reasons, ...unfilteredKnownRedLines],
+  };
+  if (unfilteredKnownRedFailed.length > 0 && gate.verdict === "READY") {
+    gate = {
+      ...gate,
+      verdict: "NOT_READY",
+      reasons: [...gate.reasons, ...unfilteredKnownRedFailed.map((f) => `Known-red test under repair did not pass unfiltered: ${f}`)],
+    };
+  }
+  if (bootEvidenceMissing && gate.verdict === "READY") {
+    gate = {
+      ...gate,
+      verdict: "BLOCKED",
+      reasons: [...gate.reasons, "Missing native display-manager boot and handoff evidence (ADR 015)"],
+    };
+  }
   for (const r of gate.reasons) {
     allFindings.push({
       where: `task ${card.id} gate`,
@@ -1094,7 +1165,10 @@ for (const card of tasks) {
       severity: gate.verdict === "READY" ? "low" : "high",
     });
   }
-  if (gate.verdict === "READY") readyBranches.push(branch);
+  if (gate.verdict === "READY") {
+    readyBranches.push(branch);
+    for (const kr of touchedKnownRed) allTouchedKnownRed.add(kr);
+  }
   branchOf.set(card.id, branch);
   verdictOf.set(card.id, gate.verdict);
   report(
@@ -1190,6 +1264,50 @@ if (readyBranches.length > 0) {
     notCovered.push("merge+push of READY branches — the main checkout was not on a clean main");
   } else {
     const preMerge = (await world.run("git", ["-C", MAIN_WS, "rev-parse", "HEAD"], { output: { tail: 512 } })).stdout.trim().split("\n").pop() ?? "";
+    // Guard against bypassed landing: main may have advanced during this run ONLY
+    // via memory-writer commits touching .zcode/memories/ or .zcode/TODO.md (never
+    // a task tip pulled in by a polluted spool fast-forward or an out-of-band edit).
+    let mainIntact = true;
+    let mainViolation = "";
+    if (runStartMain !== "" && preMerge !== runStartMain) {
+      const anc = await world.run("git", ["-C", MAIN_WS, "merge-base", "--is-ancestor", runStartMain, preMerge], { output: { tail: 512 } });
+      if (anc.exitCode !== 0) {
+        mainIntact = false;
+        mainViolation = `main diverged from run-start ${runStartMain} (now ${preMerge})`;
+      } else {
+        const movedPathsRun = await world.run("git", ["-C", MAIN_WS, "diff", "--name-only", `${runStartMain}..${preMerge}`], { output: { tail: 4096 } });
+        const movedPaths = movedPathsRun.stdout.split("\n").map((s) => s.trim()).filter((s) => s !== "");
+        const unexpected = movedPaths.filter((p) => !p.startsWith(".zcode/memories/") && p !== ".zcode/TODO.md");
+        if (unexpected.length > 0) {
+          mainIntact = false;
+          mainViolation = `main moved outside memory/TODO between ${runStartMain} and ${preMerge}: ${unexpected.slice(0, 10).join(", ")}`;
+        }
+      }
+    }
+    if (mainIntact) {
+      for (const [, taskBranch] of branchOf) {
+        const ahead = await world.run("git", ["-C", MAIN_WS, "rev-list", "--count", `${runStartMain || baseResolved}..${taskBranch}`], { output: { tail: 512 } });
+        const aheadCount = ahead.exitCode === 0 ? Number(ahead.stdout.trim()) : 0;
+        if (aheadCount > 0) {
+          const alreadyIn = await world.run("git", ["-C", MAIN_WS, "merge-base", "--is-ancestor", taskBranch, preMerge], { output: { tail: 512 } });
+          if (alreadyIn.exitCode === 0) {
+            mainIntact = false;
+            mainViolation = `task branch ${taskBranch} is already an ancestor of main (${preMerge}) before landing — possible bypassed merge/spool`;
+            break;
+          }
+        }
+      }
+    }
+    if (!mainIntact) {
+      allFindings.push({
+        where: "merge+push",
+        what: `READY branches (${readyBranches.join(", ")}) were NOT merged: ${mainViolation} — inspect main before landing`,
+        evidence: `runStartMain=${runStartMain} preMerge=${preMerge}`,
+        status: "verified",
+        severity: "high",
+      });
+      notCovered.push("merge+push of READY branches — main moved unexpectedly before landing");
+    } else {
     let mergeOk = true;
     // Merge notices are held back from `verified` until the landing survives the
     // re-gate — a rolled-back merge must not live on as a "merged" evidence row.
@@ -1231,7 +1349,12 @@ if (readyBranches.length > 0) {
       const tests = build !== undefined && build.exitCode === 0
         ? await world.run("ctest", withCapture(suiteArgs(`${MAIN_WS}/build/merge-gate`), `${regateDir}/ctest-merge-regate.log`), { timeoutMs: 1_200_000, output: { tail: 32_768 } })
         : undefined;
-      const fresh = tests === undefined ? ["(no test run)"] : failedTests(tests.stderr + tests.stdout).filter((n) => !knownRed.includes(n));
+      const failedNames = tests === undefined ? [] : failedTests(tests.stderr + tests.stdout);
+      const fresh = tests === undefined
+        ? ["(no test run)"]
+        : tests.exitCode !== 0 && failedNames.length === 0
+          ? ["(ctest exited non-zero without listing failed tests)"]
+          : failedNames.filter((n) => !knownRed.includes(n) || allTouchedKnownRed.has(n));
       if (tests !== undefined && fresh.length === 0) {
         const push = await world.run(
           "git",
@@ -1268,6 +1391,7 @@ if (readyBranches.length > 0) {
         verified.push(`merge attempt rolled back: main reset to ${preMerge} after the merged-tree re-gate failed — nothing landed, branches and worktrees kept`);
         notCovered.push("push — the merged tree is not green");
       }
+    }
     }
   }
 }

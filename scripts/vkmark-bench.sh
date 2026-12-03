@@ -117,6 +117,11 @@ mkdir -p "$LOG_DIR"
 : > "$RUN_LOG"
 exec > >(tee "$RUN_LOG") 2>&1
 TEE_PID=$!
+# The broker's own acquired line predates this redirect (it is printed inside the broker
+# process, before this re-exec'd body starts), so the run's artifact carries the seat
+# provenance itself:
+[[ -n ${LUMEN_SEAT_TICKET:-} ]] &&
+  echo "seat-lock: acquired owner=$(basename "$0") ticket=$LUMEN_SEAT_TICKET"
 close_log() {
   if [[ -n "${TEE_PID:-}" ]]; then
     exec >&- 2>&-

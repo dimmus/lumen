@@ -37,6 +37,9 @@ lumen-input-probe.log
 .idea/
 *.user
 
+# Security / review tool local state
+/.mimosa/
+
 # OS
 .DS_Store
 Thumbs.db

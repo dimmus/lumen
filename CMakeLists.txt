@@ -136,7 +136,7 @@ target_compile_definitions(lx.text PRIVATE
 lumen_add_module_library(lx.layout modules/lx.layout DEPENDS lx.foundation)
 lumen_add_module_library(lx.a11y modules/lx.a11y DEPENDS lx.foundation)
 lumen_add_module_library(lx.scene modules/lx.scene
-    DEPENDS lx.gfx lx.scheduler lx.runtime lx.sync)
+    DEPENDS lx.gfx lx.scheduler lx.runtime lx.sync lx.trace)
 lumen_add_module_library(lx.theme modules/lx.theme DEPENDS lx.foundation lx.gfx lx.runtime lx.trace)
 lumen_add_module_library(lx.ui modules/lx.ui DEPENDS lx.scene lx.text lx.runtime lx.gfx lx.layout lx.a11y lx.theme)
 # Compiled themes (ADR-010 §4.8) and bundled Lucide icons (§5.5): found in the build tree, an
@@ -1348,9 +1348,12 @@ if(LUMEN_BUILD_TESTS)
     set_tests_properties(ui_bench_e2e_dry_run PROPERTIES TIMEOUT 30
         ENVIRONMENT "LUMEN_BUILD_DIR=${CMAKE_BINARY_DIR}")
 
-    # The smoke harness's own plumbing, hermetically: build freshness against a synthetic
-    # Ninja tree (scripts/build-fresh.sh), injection-node lookup against a sysfs fixture
-    # (scripts/inject-devices.sh), and inject-input.py's key table and pixel mapping.
+    # The smoke/bench/hygiene harness plumbing, hermetically: build freshness
+    # (scripts/build-fresh.sh), injection-node lookup (scripts/inject-devices.sh),
+    # seat-session restore, bench warm-up gate, ui-bench --perfetto + broker
+    # ticket provenance (ui-bench, drag-smoke, input-smoke, vkmark-bench,
+    # optin-check), app-smoke & drag-smoke PSI judge scoping, diff-hygiene.sh,
+    # classify-change.py, and inject-input.py's key table and pixel mapping.
     add_test(NAME smoke_harness COMMAND bash "${CMAKE_SOURCE_DIR}/tests/smoke_harness.sh")
     set_tests_properties(smoke_harness PROPERTIES TIMEOUT 60)
 

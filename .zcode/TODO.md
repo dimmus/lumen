@@ -14,7 +14,7 @@ current when an item closes.
   and HTTPS has no credential helper, so the PR of record is the PR-text artifact +
   the merge commit — owner may install `gh` if real PR objects are wanted (then the
   workflows gain a PR step).
-- [ ] **A spool commit parented on a task tip lands that tip by fast-forward — a bypassed
+- [x] **A spool commit parented on a task tip lands that tip by fast-forward — a bypassed
   landing** (found 2026-11-24 with run dwfrun-e4cd1b91; high; source:
   `.zcode/memories/lumen-todo-fixes-round.md`): the memory-writer spool recipe falls back
   to `git rev-parse HEAD` for its parent (lumen-memory-writer.md:31), so f836bc6 was
@@ -27,7 +27,15 @@ current when an item closes.
   main's tip (or the spool tip when main is its ancestor), never a task tip; and the
   landing asserts main moved only by its own merges since the base its tasks were cut
   from — `preMerge` as read at :1134 is too late to see an earlier bypass.
-- [ ] **Studio landing counts untracked tool state as a dirty main** (found 2026-11-24
+  **Closed 2026-12-03** (`6ced711`): `lumen-memory-writer.md` (plus studio and
+  compositor-bench personas) now parents every spool commit on `refs/heads/main` (or the
+  existing spool when `main` is its ancestor), reads that parent's tree into the temporary
+  index, stages `MEMORY.md` alongside the record/INDEX/TODO, and requires
+  `main..zcode/memory-spool` to touch only `.zcode/memories/` and `.zcode/TODO.md` before
+  fast-forwarding; `lumen-development-studio.dwf.ts` snapshots `runStartMain` at start and
+  refuses landing if `main` diverged, moved outside memory/TODO paths, or already contains
+  any task branch tip.
+- [x] **Studio landing counts untracked tool state as a dirty main** (found 2026-11-24
   with run dwfrun-e4cd1b91; medium; source:
   `.zcode/memories/lumen-todo-fixes-round.md`): the landing's clean-main check is
   `git status --porcelain` (lumen-development-studio.dwf.ts:1123-1124), which lists
@@ -39,7 +47,9 @@ current when an item closes.
   (cmake/LumenCXXModules.cmake:51-56), so a blanket `--untracked-files=no` would let an
   untracked source be gated but not pushed — ignore the tool directory and keep the
   check strict, or scope the relaxation to non-source paths.
-- [ ] **known_red filters the test under repair out of every workflow gate** (found
+  **Closed 2026-12-03** (`552cc38`, owner decision): added `/.mimosa/` to `.gitignore`
+  while keeping `git status --porcelain` strict in studio landing.
+- [x] **known_red filters the test under repair out of every workflow gate** (found
   2026-11-24 with run dwfrun-e4cd1b91 — card `known_red: ["smoke_harness"]` for the task
   fixing smoke_harness; medium; source:
   `.zcode/memories/lumen-todo-fixes-round.md`): lumen-development-studio.dwf.ts:529,
@@ -49,6 +59,10 @@ current when an item closes.
   both gatekeepers flagged it. Fix shape: a task whose diff touches a known-red test
   shows that test green UNFILTERED at its gate (run by name, its `Passed` line recorded
   in the gate reasons); READY is refused without it.
+  **Closed 2026-12-03** (`552cc38`): `lumen-development-studio.dwf.ts` runs every
+  `known_red` test touched by a task's diff unfiltered by name with `-O` capture, appends
+  its `Passed` line to gate reasons, refuses `READY` on failure, and excludes touched
+  `known_red` tests from the merged-tree re-gate filter.
 - [ ] **lumen-studio skill: AmendWorkflow drops a run's arguments — restate them in the
   draft before amending** (found 2026-11-24, two amended runs of dwfrun-e4cd1b91; source:
   `.zcode/memories/lumen-todo-fixes-round.md`): `.zcode/skills/lumen-studio/SKILL.md`
@@ -57,7 +71,7 @@ current when an item closes.
   say there: an amended run does not replay finished stages — `world.run` steps execute
   live again (dwfrun-ed413453 re-took the run lock and re-ran the Planner) — so amending
   repairs a run, it never re-issues a landing. A skill edit owes an eval rerun.
-- [ ] **~event_loop() leaks its source-table slots** (found 2026-11-24, review of
+- [x] **~event_loop() leaks its source-table slots** (found 2026-11-24, review of
   invariant-gap-tests; pre-existing; medium): the destructor
   (modules/lx.runtime/lx.runtime.cppm:333-341) unregisters the strand and closes fds but
   never removes the loop's sources from the process-wide table (`loop_state()`,
@@ -68,6 +82,8 @@ current when an item closes.
   `loop.remove_source` calls exist (compositor_impl.cpp:3968, 3983, 3990, 9362). This is
   why test_memory_pressure_cascade runs all four scenarios inside one ctest case.
   Fix shape: remove sources in ~event_loop(), or hand each source an owner hook.
+  **Reconciled 2026-12-03:** already landed on `main` via merge `c5fc565`
+  (`zcode/task/event-loop-slot-leak`, commit `fe97caf`, `.zcode/memories/lumen-event-loop-slot-leak.md`).
 - [ ] **add_source silently no-ops when the process-wide source table is full** (found
   2026-11-24, review of event-loop-slot-leak; pre-existing; low): the leak fix (fe97caf,
   branch `zcode/task/event-loop-slot-leak`) removed the cross-lifetime leak that made a
@@ -95,7 +111,7 @@ current when an item closes.
   caller does this (the four `loop.remove_source` sites: compositor_impl.cpp:3968, 3983,
   3990, 9362 — from the task card, not independently re-verified). Fix shape: require
   `owners[i] == this` in the match before removing.
-- [ ] **compositor::start() has no seat-less mode** (found 2026-11-24, same review;
+- [x] **compositor::start() has no seat-less mode** (found 2026-11-24, same review;
   pre-existing; medium): `logind_session::open()` (compositor_impl.cpp:9592) and
   `begin_input()` (:9744) are unconditional — a compositor built for virtual outputs
   still takes the user's logind session (found via sd_uid_get_display) and opens the
@@ -105,6 +121,9 @@ current when an item closes.
   ticket. Fix shape: a start option that skips logind/input for virtual-outputs
   instances (or broker coordination for test runs); would also give the cascade test a
   hermetic fixture.
+  **Reconciled 2026-12-03:** already landed on `main` via merge `36ee19b`
+  (`zcode/task/seatless-virtual-start`, `.zcode/memories/lumen-seatless-virtual-start.md`);
+  the five non-virtual protocol tests stay tracked in the row immediately below.
 - [ ] **Five non-virtual protocol tests still take the user's logind session on a
   free-display host** (found 2026-11-24 with seatless-virtual-start; pre-existing;
   low): the seat-less start fix (83f99ac, branch `zcode/task/seatless-virtual-start`)
@@ -116,13 +135,16 @@ current when an item closes.
   tty), so a full `ctest -LE bench` on a free-display host is still not session-safe.
   Fix shape: derive seat-less starts for these too if their assertions survive no real
   seat, or broker-coordinate suite runs; re-check once the branch lands.
-- [ ] **text_input_node::insert treats drop_oldest as reject** (found 2026-11-24 with
+- [x] **text_input_node::insert treats drop_oldest as reject** (found 2026-11-24 with
   test_overflow_caps; pre-existing; low): modules/lx.ui/text_input.cppm:934 refuses the
   insertion when `overflow_` is `drop_oldest`, but the enum says "Evict oldest, accept
   new" (lx.runtime/memory.cppm:42) and the partition's own contract
   (text_input.cppm:70-76) names only reject / drop_newest / warn_and_drop. Decide:
   honour drop_oldest or narrow the contract; the test prints the departure and pins
   only "no growth".
+  **Reconciled 2026-12-03:** already landed on `main` via merge `aa2addd`
+  (`zcode/task/text-input-drop-oldest`, commits `4253aaf`+`58aa184`,
+  `.zcode/memories/lumen-text-input-drop-oldest.md`).
 - [x] **text_layout's line cap ignores overflow_action::reject** (found 2026-11-24 with
   test_overflow_caps; pre-existing since f97a813; medium): under `reject` the pass
   succeeds with the lines that fit and `truncated()` set, where the partition's contract
@@ -164,7 +186,7 @@ current when an item closes.
   S2/update +15.4%, is +0.010 us — 100x under ABS_FLOOR_US=1.0 — and bench_ui.cpp never
   calls container_node::add/remove). Line numbers above are base-tree; HEAD: the warn
   block sits at the tail of container_node::add, the latch beside child_overflow_.
-- [ ] **lx.scene's CMake DEPENDS omits lx.trace** (found 2026-11-25 in
+- [x] **lx.scene's CMake DEPENDS omits lx.trace** (found 2026-11-25 in
   scene-container-warn-and-drop's review; pre-existing; low): CMakeLists.txt:139-140
   registers lx.scene with `DEPENDS lx.gfx lx.scheduler lx.runtime lx.sync`, but
   snapshot_buffer.cppm has imported lx.trace since well before base (present at
@@ -173,13 +195,16 @@ current when an item closes.
   The module scanner currently resolves the import so builds stay green; the gap is
   latent and surfaces if scanner resolution ever tightens. One-line fix; fold into
   the next CMakeLists touch.
-- [ ] **scripts/diff-hygiene.sh prints a `local` error on every run and leaks its
+  **Closed 2026-12-03** (`c63831a`): added `lx.trace` to `lx.scene`'s `DEPENDS`.
+- [x] **scripts/diff-hygiene.sh prints a `local` error on every run and leaks its
   format log** (found 2026-11-24, same review; pre-existing; low): line 92 uses `local`
   at top level ("local: can only be used in a function" before the summary line) and the
   clang-format temp file is removed only in the failure branch (:96) — 7
   /tmp/diff-hygiene-fmt.* files left from clean runs. One-line fix each; fold into the
   next scripts/ touch.
-- [ ] **classify-change.py: the SEAT_SURFACE tuple-startswith hole stays open for
+  **Closed 2026-12-03** (`1114ab6`): removed top-level `local`, cleaned temp file on EXIT
+  (respecting `TMPDIR`), pinned in `tests/smoke_harness.sh`.
+- [x] **classify-change.py: the SEAT_SURFACE tuple-startswith hole stays open for
   modules/lx.shell.policy/ and modules/lx.compositor.xwayland/** (found 2026-11-29 with
   gate-classifier-panel-paths; pre-existing; low): b1305f1 added the three ADR-014 panel
   paths to SEAT_SURFACE (scripts/classify-change.py:53-62) because
@@ -190,7 +215,9 @@ current when an item closes.
   touching only one of them classifies `logic` and the gate derives no smoke
   requirement. Fix shape: list both paths explicitly in SEAT_SURFACE, or switch
   SEAT_SURFACE matching to path-segment matching instead of raw prefixes.
-- [ ] **classify-change.py takes no positional argument — the documented invocation
+  **Closed 2026-12-03** (`38cdff6`): added both paths to `SEAT_SURFACE`, pinned in
+  `tests/smoke_harness.sh`.
+- [x] **classify-change.py takes no positional argument — the documented invocation
   `python3 scripts/classify-change.py .` errors** (found 2026-11-29 with
   gate-classifier-panel-paths; pre-existing; low): main() declares only
   --base/--head/--host/--repo/--max-files (scripts/classify-change.py:156-164), so the
@@ -198,6 +225,8 @@ current when an item closes.
   this session); the working equivalent is `python3 scripts/classify-change.py --repo .`
   (repo defaults to cwd). Fix shape: accept an optional positional repo, or fix every
   documented invocation (task cards, skills) to the --repo form.
+  **Closed 2026-12-03** (`38cdff6`): accepted optional positional `REPO` (refusing
+  conflicting positional + `--repo`), pinned in `tests/smoke_harness.sh`.
 - [x] **ADR-014 phase 2a: the required seat A/B is still owed — the tree sits at
   NOT_READY** (found 2026-11-29 with phase2a-shell-shared-extraction; pre-existing in
   the review packet; medium): the pure-move tree d63c350
@@ -262,16 +291,6 @@ current when an item closes.
   Fix shape: the missing-$BUILD failure prints the remedy ("set
   LUMEN_BUILD_DIR=<tests-enabled build>") at the preflight where SHELL_BIN is first
   resolved.
-- [ ] **app-smoke.sh's E6 comment and the t3 commit/NOTES text claim split-less trees
-  "stage nothing and run exactly as before" — false** (found 2026-11-30 with
-  t3-shell-shared-dso-hygiene-n8; introduced by eb0a348; low): the monolith guard
-  (scripts/app-smoke.sh:1480-1481) is not gated on the split marker and every pre-2a
-  build tree ships liblx.shell.so.0.3, so it fires there, staging the build's own
-  monolith where the copy previously resolved the stale /usr/lib one (the t3 worktree's
-  own pre-2a build/test has it, 1,293,136 B). Verdict-unaffected — the simulated pre-2a
-  copy still loads to its connect-failure exit 1 and E6 still judges rc==1 — and
-  arguably an improvement (the copy is self-consistent), but the comment (:1476-1477),
-  both commit messages and evidence NOTES.md:63-64 assert the opposite of the behavior.
 - [x] **app-smoke.sh's E6 comment and the t3 commit/NOTES text claim split-less trees
   "stage nothing and run exactly as before" — false** (found 2026-11-30 with
   t3-shell-shared-dso-hygiene-n8; introduced by eb0a348; low): the monolith guard
@@ -326,7 +345,7 @@ current when an item closes.
   line reads "no panel requested (--no-panel)". No script greps the startup line
   (monitor-smoke's "panel requested on output" is create_panel's per-output line :1568,
   after the gate, untouched).
-- [ ] **settings_ui: after one successful write, an edit that cannot be written raises no
+- [x] **settings_ui: after one successful write, an edit that cannot be written raises no
   banner** (found 2026-11-24 with settings-no-writable-banner; pre-existing; medium):
   `session::repaint()` escalates only from `untouched`
   (executables/lumen-settings/settings_ui.cppm:1258-1262) and the five write-failure
@@ -342,7 +361,8 @@ current when an item closes.
   (settings_ui.cppm:1261), doc comment amended; (f') write-then-fail and (g') recovery
   legs added, red-proven at test_settings_ui.cpp:468 with the fix reverted; ctest 141/141
   -LE bench at HEAD) — gate **READY**; land, then tick. Line numbers above are base-tree.
-- [ ] **Whole-file clang-format debt trips diff-hygiene on most diffs — decision** (found
+  **Reconciled 2026-12-03:** already landed on `main` via merge `c4ffa84`.
+- [x] **Whole-file clang-format debt trips diff-hygiene on most diffs — decision** (found
   2026-11-24 with settings-no-writable-banner; pre-existing; low): settings_ui.cppm is
   not whole-file clean at base and at HEAD alike (`clang-format --dry-run --Werror`
   exit 1, ~360 offending lines; my diff-count 368), test_settings_ui.cpp 9 — so
@@ -375,6 +395,9 @@ current when an item closes.
   at fault, all three new C++ files whole-file clean — diff-hygiene exits 1 with no added
   line at fault. (The script's own
   `local`-at-top-level bug is the row above.)
+  **Closed 2026-12-03** (`1114ab6`, owner decision): `scripts/diff-hygiene.sh` now checks
+  touched lines only on modified C++ files (whole body on newly added C++ files);
+  `AGENTS.md` §4.4 updated to match and pinned in `tests/smoke_harness.sh`.
 - [ ] **The build-run skill's app-smoke notebook baseline is stale** (found 2026-11-25
   with wlr-foreign-toplevel-management; pre-existing; low): `.zcode/skills/lumen-build-run/
   SKILL.md:37-39` documents app-smoke = 177 PASS / 0 WARN / 0 FAIL; a brokered clean-main
@@ -405,7 +428,7 @@ current when an item closes.
   now asserts the broker contract per pass, the two hermeticity guards, and a mechanism
   guard (every `$ROOT/scripts/` reference of the copied ui-bench.sh is staged; the
   verbatim copies are byte-identical).
-- [ ] **ui_bench_e2e_dry_run is not hermetic — it takes a REAL bench ticket** (found
+- [x] **ui_bench_e2e_dry_run is not hermetic — it takes a REAL bench ticket** (found
   2026-11-23, review of smoke-harness-hermetic-broker; pre-existing): `add_test
   (ui_bench_e2e_dry_run` (CMakeLists.txt:1250-1253, TIMEOUT 30) runs
   `scripts/ui-bench.sh --e2e --dry-run --no-build`, whose guard (ui-bench.sh:106-108)
@@ -418,14 +441,17 @@ current when an item closes.
   (~0.14 s ticket; attributed by elimination — smoke_harness left both untouched in
   every isolated run). Fix shape: like smoke_harness's fixture — a wrapper + private
   XDG_RUNTIME_DIR, or a --no-preflight/private-dir path for the dry-run.
-- [ ] **CMakeLists.txt smoke_harness registration comment is stale** (found
+  **Reconciled 2026-12-03:** already fixed on `main` at `39bf33c` (`scripts/ui-bench.sh`
+  exempts `--e2e --dry-run` from taking a seat ticket; verified PASS on live seat).
+- [x] **CMakeLists.txt smoke_harness registration comment is stale** (found
   2026-11-23, same review; low): the comment above the registration
   (CMakeLists.txt:1255-1257) still describes a three-leg harness (build freshness,
   inject-devices lookup, inject-input key table) and omits the bench warm-up gate, the
   --perfetto traced pass and the seat-broker leg the harness now runs. One-line
   comment repair — fold into the next CMakeLists.txt edit rather than a dedicated
   diff.
-- [ ] **input-smoke.sh and vkmark-bench.sh still leak the broker ticket past their own
+  **Closed 2026-12-03** (`c63831a`): comment updated to list all harness legs.
+- [x] **input-smoke.sh and vkmark-bench.sh still leak the broker ticket past their own
   artifacts** (found 2026-11-30 with t1-smoke-provenance-vt-agnostic; pre-existing;
   medium): both re-exec through seat-lock.sh (input-smoke.sh:24-26 `with smoke …`,
   vkmark-bench.sh:75-77 `with bench …`) and tee their run.log (input-smoke.sh:47,
@@ -438,7 +464,9 @@ current when an item closes.
   commits 703fe90/22c5719/a850172). Fix: the same guarded 3-line echo after each
   redirect plus a smoke_harness fixture row each (the drag fixture in
   tests/smoke_harness.sh:255-287, :495-506 is the template).
-- [ ] **lumen-gated-change.dwf.ts runs ctest with no evidence capture — its ctest evidence
+  **Closed 2026-12-03** (`0937f3a`): both scripts echo the acquired broker line after
+  their `tee` redirects, pinned in `tests/smoke_harness.sh`.
+- [x] **lumen-gated-change.dwf.ts runs ctest with no evidence capture — its ctest evidence
   is unquotable under the never-readable rule** (found 2026-11-30 with
   t2-gate-evidence-self-capture; pre-existing at base f167c66; low): the sibling saved
   workflow runs ctest at 6 sites (lumen-gated-change.dwf.ts:199, :212, :319, :409, :431,
@@ -451,6 +479,8 @@ current when an item closes.
   evDirOf pattern at the 6 sites in the change that next touches gated-change;
   mechanical check `grep '"ctest"' .zcode/workflows/*.ts` — every site carries a
   capture.
+  **Closed 2026-12-03** (`552cc38`): all 6 ctest sites capture `-O` into non-clobbering
+  evidence dirs via `evDirOf`/`withCapture`, and verified lines cite the capture paths.
 - [ ] **test_protocol_conformance session-lock rows flake under load** (seen
   2026-11-19 and again 2026-11-23 during heavy parallel session activity — both times
   failing the "session lock" sub-rows, both times PASSING on a quiet standalone rerun;
