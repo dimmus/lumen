@@ -89,7 +89,10 @@ for f in "${files[@]}"; do
 done
 if [[ ${#cxx[@]} -gt 0 ]]; then
   if command -v clang-format >/dev/null 2>&1; then
-    fmtlog=$(mktemp "${TMPDIR:-/tmp}/diff-hygiene-fmt.XXXXXX")
+    fmtlog=$(mktemp "${TMPDIR:-/tmp}/diff-hygiene-fmt.XXXXXX") || {
+      echo "HYGIENE: mktemp failed — cannot run clang-format check" >&2
+      exit 2
+    }
     trap 'rm -f "${fmtlog:-}"' EXIT
     bad_cxx=()
     for f in "${cxx[@]}"; do

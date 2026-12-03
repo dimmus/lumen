@@ -47,11 +47,13 @@ the format. What the skill does not say:
     once main is checked out again". A memory committed onto a feature branch is lost on
     branch switch — that is the failure this spool exists for.
   - Merging the spool (when you find it and main IS checked out):
-    first verify `git -C <main> diff --name-only main..zcode/memory-spool` touches ONLY
-    `.zcode/memories/` and `.zcode/TODO.md` (refuse and report if any non-memory path
-    appears — that indicates a polluted spool parented on a task branch), then run
-    `git -C <main> merge --ff-only zcode/memory-spool` — if it does not fast-forward,
-    stop and report; never resolve spool conflicts yourself.
+    first check `git -C <main> merge-base --is-ancestor main zcode/memory-spool` — if not,
+    stop and report that `zcode/memory-spool` does not fast-forward onto `main` (never
+    resolve spool conflicts yourself). Once ancestry holds, verify that every commit in
+    `git -C <main> log --format=%s main..zcode/memory-spool` starts with `memory:` AND that
+    `git -C <main> diff --name-only main..zcode/memory-spool` touches ONLY `.zcode/memories/`
+    and `.zcode/TODO.md` (refuse and report a polluted spool if any other commit or path
+    appears), then run `git -C <main> merge --ff-only zcode/memory-spool`.
 - **Index rows are generated, not hand-written**: after writing the record, regenerate
   with `python3 scripts/gen-memory-index.py <main>` (from the main checkout's repo root)
   so `MEMORY.md` and `INDEX.md` pick it up and the ≤200-char row cap is enforced. A row
