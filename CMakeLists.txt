@@ -1460,9 +1460,11 @@ if(LUMEN_BUILD_TESTS)
     add_test(NAME test_clock COMMAND test_clock)
 
     # lx.shell.panel (ADR-014 phase 2): the window table's capacity, order and done
-    # barrier; the item contract's registry and key mapping; and the layout parity — the
-    # generalised solver yields lx.shell:panel's geometry on the default item set (§3.3).
-    foreach(panel_test test_panel_toplevels test_panel_item test_panel_layout_parity)
+    # barrier; the item contract's registry and key mapping; the layout parity — the
+    # generalised solver yields lx.shell:panel's geometry on the default item set (§3.3);
+    # and the diff's dirty-rect reporting.
+    foreach(panel_test test_panel_toplevels test_panel_item test_panel_layout_parity
+                       test_panel_diff)
         add_executable(${panel_test} tests/${panel_test}.cpp)
         target_link_libraries(${panel_test} PRIVATE lx.shell.panel)
         lumen_apply_module_properties(${panel_test})
