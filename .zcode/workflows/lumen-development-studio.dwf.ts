@@ -401,6 +401,8 @@ const branchOf = new Map<string, string>();
 const verdictOf = new Map<string, string>();
 /** Per-task computed suite count (ctest -N at baseline) — the gate compares against it. */
 const baselineCountOf = new Map<string, number>();
+/** Known-red tests touched by READY tasks — must pass UNFILTERED at the merged-tree re-gate too. */
+const allTouchedKnownRed = new Set<string>();
 
 artifact.board("tasks", {
   title: "Studio tasks",
@@ -1048,6 +1050,48 @@ for (const card of tasks) {
 
   phase("Gate the finished task on its evidence");
   report({ id: card.id, title: card.title, branch, state: "gate", verdict: "" }, "tasks");
+  // Any known-red test touched by this task's diff MUST pass UNFILTERED by name at
+  // the gate (and its Passed line is recorded in gate reasons); READY is refused
+  // without it so a task repairing a known-red test can never be judged green by
+  // having that test filtered out.
+  const touchedKnownRed: string[] = [];
+  const unfilteredKnownRedLines: string[] = [];
+  const unfilteredKnownRedFailed: string[] = [];
+  if (knownRed.length > 0) {
+    const namesRun = await world.run("git", ["-C", wt, "diff", "--name-only", `${effBase}..HEAD`], { output: { tail: 4096 } });
+    const diffNames = namesRun.stdout.split("\n").map((s) => s.trim()).filter((s) => s !== "");
+    const testsDiffRun = await world.run("git", ["-C", wt, "diff", `${effBase}..HEAD`, "--", "tests/", "CMakeLists.txt"], { output: { tail: 32_768 } });
+    const testsDiffText = testsDiffRun.stdout;
+    for (const kr of knownRed) {
+      const touched = diffNames.some((p) => p.includes(kr)) || testsDiffText.includes(kr);
+      if (!touched) continue;
+      touchedKnownRed.push(kr);
+      const escaped = kr.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const krLog = `${evDir}/ctest-unfiltered-${kr.replace(/[^a-zA-Z0-9._-]+/g, "_")}.log`;
+      const krRun = await world.run(
+        "ctest",
+        ["--test-dir", `${wt}/build/test`, "-R", `^${escaped}$`, "--output-on-failure", "-O", krLog],
+        { timeoutMs: 300_000, output: { tail: 8192 } },
+      );
+      const combined = krRun.stdout + "\n" + krRun.stderr;
+      const passedLine = combined.split("\n").find((l) => l.includes(kr) && l.includes("Passed"))?.trim() ?? "";
+      if (krRun.exitCode === 0 && passedLine !== "") {
+        const record = `${kr} UNFILTERED PASS (${passedLine}; capture: ${krLog})`;
+        unfilteredKnownRedLines.push(record);
+        verified.push(`task ${card.id}: known-red test under repair verified — ${record}`);
+      } else {
+        const failReason = `${kr} UNFILTERED FAIL (exit ${krRun.exitCode}; capture: ${krLog})`;
+        unfilteredKnownRedFailed.push(failReason);
+        allFindings.push({
+          where: `task ${card.id} known_red ${kr}`,
+          what: `task diff touches known-red test "${kr}" which failed its unfiltered gate run`,
+          evidence: failReason,
+          status: "verified",
+          severity: "high",
+        });
+      }
+    }
+  }
   const packet = {
     card,
     branch,
@@ -1063,12 +1107,16 @@ for (const card of tasks) {
     required,
     tolerance: {
       known_red: knownRed,
+      known_red_touched_by_diff: touchedKnownRed,
       app_smoke_tolerated_failset: toleratedFailset,
       note: "owner sign-off items — every non-default value here made red look greener; READY under one carries it explicitly",
     },
     gate_runs: {
       baseline: `tests-enabled configure+build+ctest green before the change (capture: ${evDir}/ctest-baseline.log)`,
       suite: `green after ${gateRounds} fix round(s); ${countLine} (captures: ${suiteCapture.join(", ")}) (tolerated known-red: ${knownRed.length > 0 ? knownRed.join(", ") : "none"})`,
+      known_red_unfiltered: touchedKnownRed.length > 0
+        ? [...unfilteredKnownRedLines, ...unfilteredKnownRedFailed]
+        : "none touched by diff",
       seat: seatEvidence.length > 0 ? seatEvidence : "not run (see notCovered)",
       bench: needBench ? "run (see findings)" : "not required by the diff and not requested",
     },
@@ -1090,9 +1138,24 @@ for (const card of tasks) {
     `Gate this finished Lumen task. Verify the packet against the worktree at ${wt} yourself ` +
       `(read the diff, the tests, the suite definition) before deciding.\n\n${JSON.stringify(packet, null, 2)}`,
   );
-  const gate: GateVerdict = bootEvidenceMissing && modelGate.verdict === "READY"
-    ? { ...modelGate, verdict: "BLOCKED", reasons: [...modelGate.reasons, "Missing native display-manager boot and handoff evidence (ADR 015)"] }
-    : modelGate;
+  let gate: GateVerdict = {
+    ...modelGate,
+    reasons: [...modelGate.reasons, ...unfilteredKnownRedLines],
+  };
+  if (unfilteredKnownRedFailed.length > 0 && gate.verdict === "READY") {
+    gate = {
+      ...gate,
+      verdict: "NOT_READY",
+      reasons: [...gate.reasons, ...unfilteredKnownRedFailed.map((f) => `Known-red test under repair did not pass unfiltered: ${f}`)],
+    };
+  }
+  if (bootEvidenceMissing && gate.verdict === "READY") {
+    gate = {
+      ...gate,
+      verdict: "BLOCKED",
+      reasons: [...gate.reasons, "Missing native display-manager boot and handoff evidence (ADR 015)"],
+    };
+  }
   for (const r of gate.reasons) {
     allFindings.push({
       where: `task ${card.id} gate`,
@@ -1102,7 +1165,10 @@ for (const card of tasks) {
       severity: gate.verdict === "READY" ? "low" : "high",
     });
   }
-  if (gate.verdict === "READY") readyBranches.push(branch);
+  if (gate.verdict === "READY") {
+    readyBranches.push(branch);
+    for (const kr of touchedKnownRed) allTouchedKnownRed.add(kr);
+  }
   branchOf.set(card.id, branch);
   verdictOf.set(card.id, gate.verdict);
   report(
@@ -1283,7 +1349,12 @@ if (readyBranches.length > 0) {
       const tests = build !== undefined && build.exitCode === 0
         ? await world.run("ctest", withCapture(suiteArgs(`${MAIN_WS}/build/merge-gate`), `${regateDir}/ctest-merge-regate.log`), { timeoutMs: 1_200_000, output: { tail: 32_768 } })
         : undefined;
-      const fresh = tests === undefined ? ["(no test run)"] : failedTests(tests.stderr + tests.stdout).filter((n) => !knownRed.includes(n));
+      const failedNames = tests === undefined ? [] : failedTests(tests.stderr + tests.stdout);
+      const fresh = tests === undefined
+        ? ["(no test run)"]
+        : tests.exitCode !== 0 && failedNames.length === 0
+          ? ["(ctest exited non-zero without listing failed tests)"]
+          : failedNames.filter((n) => !knownRed.includes(n) || allTouchedKnownRed.has(n));
       if (tests !== undefined && fresh.length === 0) {
         const push = await world.run(
           "git",

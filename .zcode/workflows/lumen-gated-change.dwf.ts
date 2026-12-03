@@ -123,6 +123,29 @@ const WT_ROOT = (await world.run("bash", ["-c", `echo "\${LUMEN_WT_ROOT:-$(dirna
   .stdout.trim().split("\n").pop() ?? "../lumen-wt";
 const slug = branch.replace(/[^a-zA-Z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "gated";
 const wt = `${WT_ROOT}/gated-${slug}`;
+const todayRun = await world.run("bash", ["-c", "date +%F"], { output: { tail: 64 } });
+const TODAY = todayRun.stdout.trim().split("\n").pop() ?? "";
+
+function suiteArgs(buildDir: string): string[] {
+  return ["--test-dir", buildDir, "--output-on-failure", "-LE", "bench"];
+}
+
+function withCapture(argv: string[], logPath: string): string[] {
+  return [...argv, "-O", logPath];
+}
+
+async function evDirOf(root: string, name: string): Promise<string> {
+  const base = `${root}/evidence/${TODAY}-${name}`;
+  let dir = base;
+  for (let n = 2; (await world.run("test", ["-e", dir], { output: { tail: 8 } })).exitCode === 0; n++) {
+    dir = `${base}-${n}`;
+  }
+  return dir;
+}
+
+async function ensureEvDir(dir: string): Promise<void> {
+  await world.run("mkdir", ["-p", dir], { output: { tail: 256 } });
+}
 
 // The role contracts live in .zcode/agents/*.md — the single source of truth.
 // The personas below only orient and point there; the files are binding.
@@ -194,9 +217,13 @@ const baselineBuild = await world.run("cmake", ["--build", "build/test", "-j2"],
   timeoutMs: 1_200_000,
   output: { tail: 32_768 },
 });
+const mainEvDir = await evDirOf(MAIN_WS, `gated-${slug}-baseline`);
+await ensureEvDir(mainEvDir);
+const baselineLog = `${mainEvDir}/ctest-baseline.log`;
+const baselineCountLog = `${mainEvDir}/ctest-count-baseline.log`;
 const baselineTests =
   baselineBuild.exitCode === 0
-    ? await world.run("ctest", ["--test-dir", "build/test", "--output-on-failure", "-LE", "bench"], { timeoutMs: 900_000, output: { tail: 32_768 } })
+    ? await world.run("ctest", withCapture(suiteArgs("build/test"), baselineLog), { timeoutMs: 900_000, output: { tail: 32_768 } })
     : undefined;
 if (baselineBuild.exitCode !== 0 || baselineTests === undefined || baselineTests.exitCode !== 0) {
   const red: WorkflowReport = {
@@ -204,16 +231,17 @@ if (baselineBuild.exitCode !== 0 || baselineTests === undefined || baselineTests
       "The baseline itself is red — the tree without any change does not build or pass its tests. " +
       "Per the no-degradation rule there is no clean baseline to measure against; fix main first.",
     findings: [],
-    verified: ["the baseline was attempted before any change: " + (baselineBuild.exitCode !== 0 ? "the build failed" : "tests failed")],
+    verified: ["the baseline was attempted before any change: " + (baselineBuild.exitCode !== 0 ? "the build failed" : `tests failed (capture: ${baselineLog})`)],
     notCovered: ["the requested change — never started because the baseline is red"],
   };
   return red;
 }
-const baselineCountRun = await world.run("ctest", ["--test-dir", "build/test", "-N"], { output: { tail: 2048 } });
+const baselineCountRun = await world.run("ctest", ["--test-dir", "build/test", "-N", "-O", baselineCountLog], { output: { tail: 2048 } });
 const baselineCount = ctestTotal(baselineCountRun.stdout + baselineCountRun.stderr);
 verified.push(
   "baseline green before any change: cmake --build build/test (tests-enabled) + ctest --test-dir build/test -LE bench " +
-    `(computed count: ${baselineCount >= 0 ? String(baselineCount) + " tests via ctest -N" : "ctest -N unreadable — counts below are unverified"})`,
+    `(computed count: ${baselineCount >= 0 ? String(baselineCount) + " tests via ctest -N" : "ctest -N unreadable — counts below are unverified"}; ` +
+    `captures: ${baselineLog}, ${baselineCountLog})`,
 );
 log("Baseline is green; creating the worktree (the main checkout stays on its branch)");
 
@@ -305,6 +333,10 @@ const fixer = agent("fixer", { system: fixerPersona, budget: { webSearch: 0 } })
 let gateGreen = false;
 let gateRounds = 0;
 
+const wtEvDir = await evDirOf(wt, `gated-${slug}`);
+await ensureEvDir(wtEvDir);
+const suiteCapture: string[] = [];
+
 phase("Build and test the change");
 for (let round = 1; round <= 3 && !gateGreen; round++) {
   gateRounds = round;
@@ -316,9 +348,11 @@ for (let round = 1; round <= 3 && !gateGreen; round++) {
     await fixer.ask(`The build failed (round ${round}) in ${wt}. Fix it with minimal changes. Tail of the output:\n${(build.stderr + build.stdout).slice(-4000)}`);
     continue;
   }
-  const tests = await world.run("ctest", ["--test-dir", `${wt}/build/test`, "--output-on-failure", "-LE", "bench"], { timeoutMs: 900_000, output: { tail: 32_768 } });
+  const roundLog = `${wtEvDir}/ctest-round${round}.log`;
+  suiteCapture.push(roundLog);
+  const tests = await world.run("ctest", withCapture(suiteArgs(`${wt}/build/test`), roundLog), { timeoutMs: 900_000, output: { tail: 32_768 } });
   if (tests.exitCode !== 0) {
-    await fixer.ask(`The tests failed (round ${round}) in ${wt}. Fix them with minimal changes. Tail of the output:\n${(tests.stderr + tests.stdout).slice(-4000)}`);
+    await fixer.ask(`The tests failed (round ${round}) in ${wt} (capture: ${roundLog}). Fix them with minimal changes. Tail of the output:\n${(tests.stderr + tests.stdout).slice(-4000)}`);
     continue;
   }
   gateGreen = true;
@@ -327,12 +361,12 @@ if (!gateGreen) {
   const red: WorkflowReport = {
     conclusion: "The change never built and passed its tests within the fix budget; the branch holds the partial work.",
     findings: [],
-    verified: verified.concat([`build+ctest attempted for ${gateRounds} fix rounds`]),
+    verified: verified.concat([`build+ctest attempted for ${gateRounds} fix rounds (captures: ${suiteCapture.join(", ") || "none"})`]),
     notCovered: ["review — never reached", "the final gate — never reached"],
   };
   return red;
 }
-verified.push(`change green after ${gateRounds} fix round(s): tests-enabled build+ctest in ${wt}/build/test`);
+verified.push(`change green after ${gateRounds} fix round(s): tests-enabled build+ctest in ${wt}/build/test (captures: ${suiteCapture.join(", ")})`);
 
 phase("Review the diff");
 const reviewer = agent("reviewer", { system: reviewerPersona, budget: { webSearch: 0 } });
@@ -406,9 +440,11 @@ if (toFix.length > 0) {
       await fixer.ask(`After applying review fixes the build failed (round ${round}). Tail:\n${(build.stderr + build.stdout).slice(-4000)}`);
       continue;
     }
-    const tests = await world.run("ctest", ["--test-dir", `${wt}/build/test`, "--output-on-failure", "-LE", "bench"], { timeoutMs: 900_000, output: { tail: 32_768 } });
+    const fixLog = `${wtEvDir}/ctest-fix-regate-r${round}.log`;
+    suiteCapture.push(fixLog);
+    const tests = await world.run("ctest", withCapture(suiteArgs(`${wt}/build/test`), fixLog), { timeoutMs: 900_000, output: { tail: 32_768 } });
     if (tests.exitCode !== 0) {
-      await fixer.ask(`After applying review fixes the tests failed (round ${round}). Tail:\n${(tests.stderr + tests.stdout).slice(-4000)}`);
+      await fixer.ask(`After applying review fixes the tests failed (round ${round}; capture: ${fixLog}). Tail:\n${(tests.stderr + tests.stdout).slice(-4000)}`);
       continue;
     }
     gateGreen = true;
@@ -419,17 +455,19 @@ if (toFix.length > 0) {
       findings: reportFindings.map((f) =>
         f.disposition === "fixed" ? { ...f, disposition: "deferred-to-user" as const } : f,
       ),
-      verified: verified.concat(["confirmed findings were applied; build+ctest re-gate attempted"]),
+      verified: verified.concat([`confirmed findings were applied; build+ctest re-gate attempted (captures: ${suiteCapture.join(", ")})`]),
       notCovered: ["the final gate — the tree is red after applying fixes"],
     };
     return red;
   }
-  verified.push("confirmed findings applied, then build+ctest green again");
+  verified.push(`confirmed findings applied, then build+ctest green again (captures: ${suiteCapture.join(", ")})`);
 }
 
 phase("Final gate: the full suite and the evidence the diff requires");
-const finalTests = await world.run("ctest", ["--test-dir", `${wt}/build/test`, "--output-on-failure", "-LE", "bench"], { timeoutMs: 900_000, output: { tail: 32_768 } });
-const finalCountRun = await world.run("ctest", ["--test-dir", `${wt}/build/test`, "-N"], { output: { tail: 2048 } });
+const finalLog = `${wtEvDir}/ctest-final.log`;
+const finalCountLog = `${wtEvDir}/ctest-count-final.log`;
+const finalTests = await world.run("ctest", withCapture(suiteArgs(`${wt}/build/test`), finalLog), { timeoutMs: 900_000, output: { tail: 32_768 } });
+const finalCountRun = await world.run("ctest", ["--test-dir", `${wt}/build/test`, "-N", "-O", finalCountLog], { output: { tail: 2048 } });
 const finalCount = ctestTotal(finalCountRun.stdout + finalCountRun.stderr);
 const countNote =
   baselineCount >= 0 && finalCount >= 0
@@ -437,7 +475,7 @@ const countNote =
       ? `suite count computed at the gate: ${finalCount} (baseline ${baselineCount})`
       : `INVALID as a suite run: the tree registered ${finalCount} tests against the baseline's ${baselineCount} — tests were dropped`
     : "suite count not computable (ctest -N unreadable on one side)";
-verified.push(`final gate: tests-enabled ctest on the finished change (${wt}/build/test, bench label excluded); ${countNote}`);
+verified.push(`final gate: tests-enabled ctest on the finished change (${wt}/build/test, bench label excluded; captures: ${finalLog}, ${finalCountLog}); ${countNote}`);
 
 // Seat smokes: required by the classifier for seat-surface changes, addable by
 // the operator for anything. The scripts are brokered (scripts/seat-lock.sh).
