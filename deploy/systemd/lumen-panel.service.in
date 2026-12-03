@@ -1,0 +1,28 @@
+# lumen-panel: the top strip as its own process (ADR-014 §1.4): an unprivileged
+# layer-shell client — one strip per output, the window table, workspaces, the clock and
+# its calendar, the launcher link. Mirrors the shell's supervision, as §1.4 says: a crash
+# restarts it (the zone hold keeps the strip's space meanwhile), a clean exit (the session
+# ending) does not. No ordering against lumen-shell.service (§1.4): the task list,
+# workspaces and logout must work while the shell is down.
+#
+# Opt-in at phase 2 (ADR-014 §6): nothing pulls it in yet — the default session keeps the
+# strip in lumen-shell, and lumen-compositor.service's Wants= is the phase-4 switchover.
+# Start it by hand beside `lumen-shell --no-panel`:
+#   systemctl --user start lumen-panel
+[Unit]
+Description=Lumen top panel
+Documentation=https://github.com/dimmus/lumen/blob/main/docs/architecture.md
+PartOf=graphical-session.target
+After=graphical-session.target lumen-compositor.service
+# Only inside a running session: `systemctl --user start lumen-panel` alone does nothing.
+Requisite=graphical-session.target
+StartLimitIntervalSec=30s
+StartLimitBurst=5
+
+[Service]
+Type=exec
+ExecStart=@LUMEN_BINDIR@/lumen-panel
+# Essential to the graphical session: the strips reserve every output's top edge.
+Slice=session.slice
+Restart=on-failure
+RestartSec=300ms

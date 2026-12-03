@@ -34,9 +34,14 @@ endfunction()
 
 lumen_stage(deploy/systemd/lumen-compositor.service.in lumen-compositor.service)
 lumen_stage(deploy/systemd/lumen-shell.service.in lumen-shell.service)
+# The panel's unit (ADR-014 §1.4): staged and installed like the shell's, but opt-in —
+# nothing pulls it in (the compositor's Wants= is the phase-4 switchover), so starting it
+# inside a running session is the user's call.
+lumen_stage(deploy/systemd/lumen-panel.service.in lumen-panel.service)
 file(INSTALL DESTINATION "${_unit_dir}" TYPE FILE FILES
     "${LUMEN_STAGE_DIR}/lumen-compositor.service"
     "${LUMEN_STAGE_DIR}/lumen-shell.service"
+    "${LUMEN_STAGE_DIR}/lumen-panel.service"
     "${LUMEN_SOURCE_DIR}/deploy/systemd/lumen-shutdown.target")
 
 lumen_stage(deploy/wayland-sessions/lumen.desktop.in lumen.desktop)
