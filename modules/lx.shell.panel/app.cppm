@@ -282,9 +282,11 @@ struct bus_source final : public lx::runtime::event_source {
 
 namespace {
 
-/// Reads `size` bytes of `fd` (the compositor's sealed memfd) into `out`. False when the
-/// read falls short (the caller closes the fd either way).
-[[nodiscard]] bool read_config_fd(int fd, std::string& out, std::size_t size) {
+/// Reads `size` bytes of `fd` (the compositor's sealed memfd) into `out`. 0 on success,
+/// the failing errno (EIO on a short read) otherwise — the warn names it, and the
+/// diagnosis of ticket evidence points at the compositor's config fan-out (see the
+/// task report: the same report fd is sent to every consumer with no per-send dup).
+[[nodiscard]] int read_config_fd(int fd, std::string& out, std::size_t size) {
     out.clear();
     out.resize(size);
     std::size_t got = 0;
@@ -293,13 +295,13 @@ namespace {
         if (n < 0) {
             if (errno == EINTR)
                 continue;
-            return false;
+            return errno;
         }
         if (n == 0)
-            return false;
+            return EIO;
         got += static_cast<std::size_t>(n);
     }
-    return true;
+    return 0;
 }
 
 constexpr lx::trace::category log_wire{"panel.wire"};
@@ -471,11 +473,11 @@ void lx::panel::panel_app::on_capture(bool active) {
 
 void lx::panel::panel_app::on_config(int fd, unsigned size, unsigned generation) {
     std::string bytes;
-    const bool read = read_config_fd(fd, bytes, size);
+    const int read_err = read_config_fd(fd, bytes, size);
     ::close(fd);
-    if (!read) {
-        log_app.warn("config generation {}: the memfd could not be read ({} bytes)", generation,
-                     size);
+    if (read_err != 0) {
+        log_app.warn("config generation {}: the memfd could not be read ({} bytes, errno={})",
+                     generation, size, read_err);
         return;
     }
     lx::config::config_text text = lx::config::split_layers(bytes);
