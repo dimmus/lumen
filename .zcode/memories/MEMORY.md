@@ -32,6 +32,7 @@
 - [notebook hw](lumen-notebook-hw.md) — The user's HP test notebook (iritur): HD 5500 + GTX 950M (NVK), 3200x1800 eDP scale 2, lis3lv02d accelerometer;
 - [panel blur fix](lumen-panel-blur-fix.md) — Blur manager rebinds per-connection via pre-connect global_handler; live blur rebuilds panels; first hasvk blur pixels; gates BLOCKED ×2 then closed by committed gate-time smokes
 - [panel config keys](lumen-panel-config-keys.md) — ADR-014 4.2: seven [panel] booleans (default true, live) in lx.config+deploy, 7c0b7af..fcc6632 READY 2026-11-29; ctest 154→155, test_panel_config 35/0; noise 4/4/0+1; landing owed
+- [panel core module](lumen-panel-core-module.md) — ADR-014 phase 2 panel core: lx.shell.panel facade+8 partitions, 7d1cad4..8e1de0b READY 2026-12-03; ctest 156→159 green, smokes brokered PASS; noise 11/10/1+0; not merged at record time
 - [perfetto bench baseline](lumen-perfetto-bench-baseline.md) — ui-bench --perfetto = traced pass refusing measurement flags; bench timeline instrumented (spans bracket their own clock reads); first hasvk baseline traces at 9aa7b4d
 - [portal appearance settings](lumen-portal-appearance-settings.md) — xdg-desktop-portal-lumen serves impl.portal.Settings v1 → org.freedesktop.appearance; Zed followed light/dark/live; Nov-16 seat reds were the concurrent-session family, closed by redo
 - [prime offload](lumen-prime-offload.md) — PrefersNonDefaultGPU / discrete-GPU launch in lumen-shell (2026-10-29): merged PR #71;

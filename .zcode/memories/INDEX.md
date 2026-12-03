@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (75 records, generated 2026-12-03)
+# Memory index by module (76 records, generated 2026-12-03)
 
 ## (general)
 
@@ -22,6 +22,7 @@
 
 ## cmake
 
+- **panel core module** (2026-12-03) — ADR-014 phase 2 panel core: lx.shell.panel facade+8 partitions, 7d1cad4..8e1de0b READY 2026-12-03; ctest 156→159 green, smokes brokered PASS; noise 11/10/1+0; not merged at record time  [topics: adr014, panel, foreign-toplevel, dbus, review-noise]
 - **cmake45 drop std shim** (2026-12-02) — CMake 4.5.1 builds std itself (@cmake_cxx_std@synth_N), colliding with lumen-std; shim dropped (a24e7a2, merge 2fe0d85), floor 4.5; 652/652 build, 150/151 ctest (session-lock pre-existing A/B)  [topics: cmake, cxx-modules, std-module, build, presets, session-lock]
 - **adr014 phase2a shell shared** (2026-11-29) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4  [topics: adr014, module-extraction, pure-move, app-smoke, broker, review-noise]
 
@@ -160,8 +161,13 @@
 - **prime offload** (2026-10-29) — PrefersNonDefaultGPU / discrete-GPU launch in lumen-shell (2026-10-29): merged PR #71;
 - **notebook hw** (undated) — The user's HP test notebook (iritur): HD 5500 + GTX 950M (NVK), 3200x1800 eDP scale 2, lis3lv02d accelerometer;
 
+## lx.shell.panel
+
+- **panel core module** (2026-12-03) — ADR-014 phase 2 panel core: lx.shell.panel facade+8 partitions, 7d1cad4..8e1de0b READY 2026-12-03; ctest 156→159 green, smokes brokered PASS; noise 11/10/1+0; not merged at record time  [topics: adr014, panel, foreign-toplevel, dbus, review-noise]
+
 ## lx.shell.shared
 
+- **panel core module** (2026-12-03) — ADR-014 phase 2 panel core: lx.shell.panel facade+8 partitions, 7d1cad4..8e1de0b READY 2026-12-03; ctest 156→159 green, smokes brokered PASS; noise 11/10/1+0; not merged at record time  [topics: adr014, panel, foreign-toplevel, dbus, review-noise]
 - **adr014 phase2a regate land** (2026-11-30) — Phase 2a re-gated on merged base and landed (5 merges + push); ctest 150/150 ×2 trees, 6 seat runs PASS, E6 green on split tree; fixes bff0f08+abe7e54 branch-only — landing owed; noise 3/3/0+1  [topics: adr014, regate, landing, pure-move, review-noise]
 - **adr014 t5 completion land** (2026-11-30) — t5 completion 2026-11-30: pins+startup-line fix+ADR append at 5d34761; ctest 151/151; app-smoke PSI row recurred (3rd) → STOP branch-only; optin tickets session-observed only; noise 4/4/0+1  [topics: adr014, no-panel, dbus, review-noise, app-smoke, evidence-provenance]
 - **adr014 t5 no panel shell dbus** (2026-11-30) — t5 2026-11-30: --no-panel + io.lumen.Shell §5.3 on the shell user bus; ctest 151/151; final-tree app-smoke FAIL on harness-cgroup PSI row, opt-in stale at 6654207 → NOT_READY; noise 10/10/0+1  [topics: adr014, no-panel, dbus, review-noise, app-smoke]
@@ -179,6 +185,7 @@
 
 ## lx.ui
 
+- **panel core module** (2026-12-03) — ADR-014 phase 2 panel core: lx.shell.panel facade+8 partitions, 7d1cad4..8e1de0b READY 2026-12-03; ctest 156→159 green, smokes brokered PASS; noise 11/10/1+0; not merged at record time  [topics: adr014, panel, foreign-toplevel, dbus, review-noise]
 - **invariant gap tests** (2026-11-24) — 4 invariants-GAP tests (f936cda..976b3a1): GPU-pool row closed on hasvk; 3 rows narrowed; 2 overflow departures found; ctest 142→146; start() takes the seat, 3rd start()/process fails  [topics: invariants, overflow, memory-pressure, present-mode]
 - **text input drop oldest** (2026-11-24) — drop_oldest honoured (4253aaf+58aa184): evict front at char boundary; review caught suffix-before-prefix memmove text corruption shipped green, fixed+pinned; 141/141, goldens 5/5; noise 2/2/0/1  [topics: text-input, overflow, drop-oldest, utf8, memmove, review-noise]
 - **settings key capture seat** (2026-11-17) — ADR-013 key capture proven live (Super+Shift+y, splice gen 57→58, reserved Super+Escape refuses); trap: injected Super-chords trip the tap grab mid-chord — open TODO row  [topics: bindings, capture, adr-013]
@@ -234,6 +241,7 @@
 
 ## tests
 
+- **panel core module** (2026-12-03) — ADR-014 phase 2 panel core: lx.shell.panel facade+8 partitions, 7d1cad4..8e1de0b READY 2026-12-03; ctest 156→159 green, smokes brokered PASS; noise 11/10/1+0; not merged at record time  [topics: adr014, panel, foreign-toplevel, dbus, review-noise]
 - **adr014 t5 completion land** (2026-11-30) — t5 completion 2026-11-30: pins+startup-line fix+ADR append at 5d34761; ctest 151/151; app-smoke PSI row recurred (3rd) → STOP branch-only; optin tickets session-observed only; noise 4/4/0+1  [topics: adr014, no-panel, dbus, review-noise, app-smoke, evidence-provenance]
 - **adr014 t5 no panel shell dbus** (2026-11-30) — t5 2026-11-30: --no-panel + io.lumen.Shell §5.3 on the shell user bus; ctest 151/151; final-tree app-smoke FAIL on harness-cgroup PSI row, opt-in stale at 6654207 → NOT_READY; noise 10/10/0+1  [topics: adr014, no-panel, dbus, review-noise, app-smoke]
 - **psi warn attribution** (2026-11-30) — t1 2026-11-30: PSI warn scoping in both smoke judges, source-named warns, tickets on disk (7bc2927..34e4bab); bench COULD-NOT-RUN parked (warm-host), READY unmerged; noise 4/4/0, 3/3/0+1  [topics: psi, app-smoke, judge, optin-check, evidence-provenance, ui-bench, cgroup, review-noise]
