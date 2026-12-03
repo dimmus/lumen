@@ -53,7 +53,14 @@ LUMEN_TEST(toplevels_add_and_order) {
     // its snapshot); a change after it is.
     t.wlr_title(a, "Terminal");
     t.wlr_app_id(a, "foot");
+    t.wlr_state(a, lx::panel::wlr_minimized);
+    CHECKF(t.by_handle(a) && (t.by_handle(a)->wlr_flags & lx::panel::wlr_minimized) != 0 &&
+               (t.by_handle(a)->wlr_flags & lx::panel::wlr_activated) == 0,
+           "minimized bit set and distinct from activated");
     t.wlr_state(a, lx::panel::wlr_activated);
+    CHECKF(t.by_handle(a) && (t.by_handle(a)->wlr_flags & lx::panel::wlr_activated) != 0 &&
+               (t.by_handle(a)->wlr_flags & lx::panel::wlr_minimized) == 0,
+           "activated bit is non-zero and replaces minimized");
     t.wlr_output_enter(a, 1);
     CHECKF(t.by_handle(a) && t.by_handle(a)->label_rev == 0, "the initial fill is no revision");
     t.wlr_title(a, "Terminal II");

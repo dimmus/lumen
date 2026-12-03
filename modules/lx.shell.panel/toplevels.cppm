@@ -41,10 +41,10 @@ enum toplevel_flag : unsigned {
 };
 /// zwlr_foreign_toplevel_handle_v1.state bits (v3).
 enum wlr_state : unsigned {
-    wlr_activated = 0x0,
-    wlr_minimized = 0x1,
-    wlr_maximized = 0x2,
-    wlr_fullscreen = 0x4,
+    wlr_activated = 1u << 0,
+    wlr_minimized = 1u << 1,
+    wlr_maximized = 1u << 2,
+    wlr_fullscreen = 1u << 3,
 };
 inline constexpr unsigned k_title_bytes = 128;
 inline constexpr unsigned k_app_id_bytes = 96;
