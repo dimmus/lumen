@@ -1,7 +1,7 @@
 ---
 name: lumen-gate-classifier-panel-paths
-description: "2026-11-29 notebook: ADR-014 §1.3 gate hole closed BEFORE the paths exist — classify-change.py SEAT_SURFACE gains modules/lx.shell.panel/, modules/lx.shell.shared/, executables/lumen-panel/; 1 commit b1305f1 on base 882b3dd, +5 lines one file; gate READY unmerged; the same tuple-startswith prefix hole stays open for lx.shell.policy/ and lx.compositor.xwayland/"
-summary: "Gate hole: classify-change.py SEAT_SURFACE + ADR-014 panel paths (b1305f1 READY 2026-11-29, unmerged); panel-only diff now derives smokes; noise 2/2/0 + 2 preexisting; policy/xwayland hole in TODO"
+description: "2026-11-29 notebook: ADR-014 §1.3 gate hole closed BEFORE the paths exist — classify-change.py SEAT_SURFACE gains modules/lx.shell.panel/, modules/lx.shell.shared/, executables/lumen-panel/; 1 commit b1305f1 on base 882b3dd, +5 lines one file; gate READY (merged into main since); the tuple-startswith holes left open for lx.shell.policy/ and lx.compositor.xwayland/ (plus the positional-REPO TODO) closed 2026-12-03 by harness-hygiene 38cdff6"
+summary: "Gate hole: classify-change.py SEAT_SURFACE + ADR-014 panel paths (b1305f1, merged); panel-only diff derives smokes; noise 2/2/0 + 2 preexisting — both closed 2026-12-03 by harness-hygiene 38cdff6"
 modules: scripts, docs
 topics: gate, classifier, seat-surface, review-noise
 metadata:
@@ -43,3 +43,8 @@ Both are open rows in .zcode/TODO.md (2026-11-29).
 Rule proposal: the tuple-startswith prefix hole is recorded here three times (the panel paths fixed; lx.shell.policy and lx.compositor.xwayland still open) — first archive record of the class, so the mechanical check now, before a fourth instance: reviewer checklist item "a new or renamed module path is probed against every classifier prefix and added to SEAT_SURFACE when it does not match, in the same change" — or classify by path segments instead of raw prefixes.
 
 Related: [[lumen-zlm-panel-adr014-phase1]] (the ADR-014 phase-1 record this gate work protects), [[lumen-harness-review-green]] (the derived-evidence contract the classifier feeds), [[lumen-notebook-hw]].
+
+Update 2026-12-03 ([[lumen-harness-hygiene]]): both residuals closed by `38cdff6` (merged into
+main 5409fae) — SEAT_SURFACE now lists `modules/lx.shell.policy/` and
+`modules/lx.compositor.xwayland/`, and the script accepts an optional positional `REPO`;
+both pinned in tests/smoke_harness.sh, the TODO rows ticked in abf298f.

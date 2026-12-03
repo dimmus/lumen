@@ -92,3 +92,8 @@ Related: [[lumen-gate-evidence-self-capture-closeout]] (detail),
 [[lumen-smoke-provenance-vt-agnostic]] (9th strike + the broker-echo fix this task's smokes
 predate), [[lumen-harness-evals-green]] (the eval-rerun rule),
 [[lumen-unit-pair-green-closeout]] (the clobber's origin), [[lumen-notebook-hw]].
+
+Update 2026-12-03 ([[lumen-harness-hygiene]]): the last 6 uncaptured sites — all of
+lumen-gated-change.dwf.ts — capture `-O` now (552cc38, merged into main 5409fae); all 14
+`"ctest"` sites across .zcode/workflows/*.ts self-capture. The proposal's grep is green and
+the TODO row it cited is closed.
