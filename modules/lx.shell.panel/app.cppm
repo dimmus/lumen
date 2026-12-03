@@ -188,6 +188,15 @@ private:
     unsigned pointer_output_ = ~0u;
     /// The strips' after_dispatch is due (the sinks poke it).
     bool tick_pending_ = false;
+    /// A workspace view change was consumed in needs_tick() and awaits after_tick().
+    bool workspaces_pending_ = false;
+    /// True when any strip/table/workspace/calendar work awaits after_tick().
+    [[nodiscard]] bool needs_tick() {
+        if (workspaces_.bound() && workspaces_.view().take_changed())
+            workspaces_pending_ = true;
+        return tick_pending_ || workspaces_pending_ ||
+               toplevels_.table().pending_changes() != table_none || calendar_.needs_dispatch();
+    }
     /// The user bus opens once a strip has drawn (N1 as amended); the link attaches then.
     bool bus_open_ = false;
     bool any_strip_drawn_ = false;
@@ -203,10 +212,11 @@ private:
 struct tick_source final : public lx::runtime::event_source {
     explicit tick_source(panel_app& a) : app{a} {}
     bool prepare(lx::runtime::clock_time& timeout) override {
-        timeout = app.tick_pending_ ? 0 : -1;
-        return app.tick_pending_;
+        const bool due = app.needs_tick();
+        timeout = due ? 0 : -1;
+        return due;
     }
-    bool check() override { return app.tick_pending_; }
+    bool check() override { return app.needs_tick(); }
     bool dispatch() override {
         app.tick_pending_ = false;
         app.after_tick();
@@ -572,11 +582,18 @@ void lx::panel::panel_app::request_logout() {
 }
 
 void lx::panel::panel_app::after_tick() {
+    const unsigned table_changes = toplevels_.table().drain_changes();
+    if (table_changes != table_none)
+        for (auto& o : outputs_)
+            if (o.strip_created)
+                o.strip.table_changed(table_changes);
     // The workspace view's done (the strips redraw what differs), then the strips.
-    if (workspaces_.bound() && workspaces_.view().take_changed())
+    if (workspaces_pending_ || (workspaces_.bound() && workspaces_.view().take_changed())) {
+        workspaces_pending_ = false;
         for (auto& o : outputs_)
             if (o.strip_created)
                 o.strip.workspaces_changed();
+    }
     for (auto& o : outputs_)
         if (o.strip_created) {
             o.strip.after_dispatch();

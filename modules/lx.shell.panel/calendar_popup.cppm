@@ -57,6 +57,9 @@ public:
                             settings_fn on_settings, void* user);
     void close();
     [[nodiscard]] bool is_open() const { return surface_.valid(); }
+    [[nodiscard]] bool needs_dispatch() const {
+        return surface_.valid() && (close_pending_ || surface_.frame_due());
+    }
     void configure(const lx::config::clock_settings& settings, std::time_t now);
     void update_time(std::time_t now);
     void after_dispatch();
