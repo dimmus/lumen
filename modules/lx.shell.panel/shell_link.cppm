@@ -65,6 +65,7 @@ public:
 private:
     friend struct link_events;
     [[nodiscard]] bool discover();
+    [[nodiscard]] bool accept_sender(const char* sender);
     void subscribe();
     void handle_launch_failed(const char* id, const char* name, const char* message);
     void handle_properties_changed(const char* member, bool open, bool has_open);
@@ -77,6 +78,7 @@ private:
     char notice_[lx::shell::k_launch_notice_max]{};
     bool launcher_open_ = false;
     bool discovering_ = false;
+    std::int64_t last_discover_ns_ = 0;
 };
 
 } // namespace lx::panel

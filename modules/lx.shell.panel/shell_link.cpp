@@ -2,7 +2,7 @@ module;
 
 #ifdef LUMEN_HAS_LOGIND
 #include <string.h>
-#include <stdio.h>
+#include <time.h>
 #include <systemd/sd-bus.h>
 #endif
 
@@ -23,6 +23,20 @@ constexpr lx::trace::category log_link{"panel.link"};
     return n && n[0] == ':';
 }
 
+[[nodiscard]] std::int64_t now_mono_ns() {
+    timespec ts{};
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return static_cast<std::int64_t>(ts.tv_sec) * 1'000'000'000ll + ts.tv_nsec;
+}
+
+template <std::size_t N>
+void copy_bounded(char (&dst)[N], const char* src) {
+    const auto r = std::format_to_n(dst, N - 1, "{}", src ? src : "");
+    *r.out = '\0';
+}
+
+constexpr std::int64_t k_discover_cooldown_ns = 5'000'000'000ll;
+
 /// sd_bus_error_free's cleanup for early returns.
 struct error_guard {
     sd_bus_error err{};
@@ -40,6 +54,8 @@ struct link_events {
     /// LaunchFailed(id, name, message): the notice text the strip shows.
     static int on_failed(sd_bus_message* m, void* user, sd_bus_error*) {
         auto& link = *static_cast<shell_link*>(user);
+        if (!link.accept_sender(sd_bus_message_get_sender(m)))
+            return 0;
         const char *id = nullptr, *name = nullptr, *message = nullptr;
         if (sd_bus_message_read(m, "sss", &id, &name, &message) < 0)
             return 0;
@@ -50,6 +66,8 @@ struct link_events {
     /// PropertiesChanged(interface, changed{sv}, invalidated{as}): LauncherOpen.
     static int on_props(sd_bus_message* m, void* user, sd_bus_error*) {
         auto& link = *static_cast<shell_link*>(user);
+        if (!link.accept_sender(sd_bus_message_get_sender(m)))
+            return 0;
         const char* interface = nullptr;
         if (sd_bus_message_read(m, "s", &interface) < 0)
             return 0;
@@ -88,9 +106,37 @@ struct link_events {
     }
 };
 
+bool shell_link::accept_sender(const char* sender) {
+    if (!unique_name(sender))
+        return false;
+    if (shell_[0])
+        return std::strcmp(sender, shell_) == 0;
+    if (!bus_)
+        return false;
+    sd_bus* bus = static_cast<sd_bus*>(bus_);
+    sd_bus_error probe_err = SD_BUS_ERROR_NULL;
+    sd_bus_message* intro = nullptr;
+    bool ok = false;
+    const int r = sd_bus_call_method(bus, sender, lx::shell::k_shell_path,
+                                     "org.freedesktop.DBus.Introspectable", "Introspect",
+                                     &probe_err, &intro, "");
+    if (r >= 0 && intro) {
+        const char* xml = nullptr;
+        if (sd_bus_message_read(intro, "s", &xml) >= 0 && xml &&
+            std::strstr(xml, "interface name=\"io.lumen.Shell\"")) {
+            copy_bounded(shell_, sender);
+            ok = true;
+        }
+        sd_bus_message_unref(intro);
+    }
+    sd_bus_error_free(&probe_err);
+    return ok;
+}
+
 bool shell_link::discover() {
     if (discovering_)
         return false;
+    last_discover_ns_ = now_mono_ns();
     discovering_ = true;
     struct clear {
         shell_link* l;
@@ -118,7 +164,7 @@ bool shell_link::discover() {
             const char* xml = nullptr;
             if (sd_bus_message_read(intro, "s", &xml) >= 0 && xml &&
                 std::strstr(xml, "interface name=\"io.lumen.Shell\"")) {
-                std::snprintf(shell_, sizeof(shell_) - 1, "%s", name);
+                copy_bounded(shell_, name);
                 found = true;
             }
             sd_bus_message_unref(intro);
@@ -150,7 +196,6 @@ bool shell_link::attach(void* bus, shell_link_sink sink) {
     if (bus_ && bus_ == bus)
         return true;
     detach();
-    ;
     bus_ = bus;
     sink_ = sink;
     if (!discover()) {
@@ -180,7 +225,7 @@ bool shell_link::attach(void* bus, shell_link_sink sink) {
     if (sd_bus_get_property(b, shell_, lx::shell::k_shell_path, lx::shell::k_shell_interface,
                             "LaunchNotice", &e.err, &reply, "s") >= 0 &&
         sd_bus_message_read(reply, "s", &notice) >= 0 && notice && notice[0]) {
-        std::snprintf(notice_, sizeof(notice_) - 1, "%s", notice);
+        copy_bounded(notice_, notice);
         if (sink_.launch_failed)
             sink_.launch_failed(notice_, sink_.user);
     }
@@ -192,20 +237,17 @@ bool shell_link::attach(void* bus, shell_link_sink sink) {
 
 void shell_link::detach() {
 #ifdef LUMEN_HAS_LOGIND
-    auto* b = static_cast<sd_bus*>(bus_);
     if (failed_)
         sd_bus_slot_unref(static_cast<sd_bus_slot*>(failed_));
     if (props_)
         sd_bus_slot_unref(static_cast<sd_bus_slot*>(props_));
     failed_ = props_ = nullptr;
-    if (b) {
-        // Only our slots are gone; the bus itself is the owner's (:user_bus's).
-    }
 #endif
     bus_ = nullptr;
     shell_[0] = '\0';
     notice_[0] = '\0';
     launcher_open_ = false;
+    last_discover_ns_ = 0;
 }
 
 shell_link::~shell_link() {
@@ -214,8 +256,12 @@ shell_link::~shell_link() {
 
 bool shell_link::toggle_launcher() {
 #ifdef LUMEN_HAS_LOGIND
-    if (!bus_ || !shell_[0])
+    if (!bus_)
         return false;
+    if (!shell_[0]) {
+        if (now_mono_ns() - last_discover_ns_ < k_discover_cooldown_ns || !discover())
+            return false;
+    }
     sd_bus* bus = static_cast<sd_bus*>(bus_);
     error_guard e;
     sd_bus_message* reply = nullptr;
@@ -271,8 +317,6 @@ void shell_link::process() {
         detach();
         return;
     }
-    if (!shell_[0])
-        discover(); // a signal may have named a new shell since
 #endif
 }
 
@@ -280,8 +324,8 @@ void shell_link::handle_launch_failed(const char* id, const char* name, const ch
     // The launcher's opening drops only the strip's notice row; the text is the shell's
     // report ("LaunchFailed: message" when it did not send one).
     (void)id;
-    std::snprintf(notice_, sizeof(notice_) - 1, "%s",
-                  message && message[0] ? message : (name && name[0] ? name : "launch failed"));
+    copy_bounded(notice_,
+                 message && message[0] ? message : (name && name[0] ? name : "launch failed"));
     if (sink_.launch_failed)
         sink_.launch_failed(notice_, sink_.user);
 }
@@ -313,6 +357,9 @@ bool shell_link::toggle_launcher() {
 void shell_link::set_pointer_output(const char*) {}
 void shell_link::process() {}
 bool shell_link::discover() {
+    return false;
+}
+bool shell_link::accept_sender(const char*) {
     return false;
 }
 void shell_link::subscribe() {}
