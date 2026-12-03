@@ -185,8 +185,12 @@ void shell_link::subscribe() {
                             lx::shell::k_shell_path, lx::shell::k_shell_interface, "LaunchFailed",
                             &link_events::on_failed, this);
     if (!props_)
+        // PropertiesChanged is announced on the D-Bus Properties interface — the header's
+        // interface is org.freedesktop.DBus.Properties; the interface whose property
+        // changed rides in the body (on_props reads it there). A match on io.lumen.Shell
+        // never fires, and the launcher's open latch would go stale.
         sd_bus_match_signal(bus, reinterpret_cast<sd_bus_slot**>(&props_), nullptr,
-                            lx::shell::k_shell_path, lx::shell::k_shell_interface,
+                            lx::shell::k_shell_path, "org.freedesktop.DBus.Properties",
                             "PropertiesChanged", &link_events::on_props, this);
 }
 

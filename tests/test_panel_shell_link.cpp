@@ -1,0 +1,388 @@
+// The panel's shell link (:shell_link, ADR-014 §5.3) against the real server partition
+// (lx.shell.shared's shell_dbus_server) over a socketpair: the ListNames + Introspect
+// discovery, the ToggleLauncher request, the LauncherOpen readback at attach and its
+// announced changes, the launch-failure notice (the LaunchFailed signal, its fallback
+// texts, the LaunchNotice readback for a link that binds while it lives), the
+// PointerOutput/SetPointerOutput round trip, and re-discovery after the shell restarts
+// — by interface match on the next signal.
+//
+// Harness notes. A direct socketpair connection has no bus driver, so the harness stubs
+// the one member the link's discovery calls (ListNames, answering the connection's peer
+// name) and stamps outgoing signals with that peer name as their sender via
+// sd_bus_set_sender — on the real user bus the daemon does both. The server end is
+// pumped on a helper thread while the link's synchronous calls run (and while a signal's
+// accept_sender probe runs — it is a synchronous call too); property emits run with the
+// pump stopped, so one thread at a time touches the server connection.
+#include "lumen_test.hpp"
+
+#ifdef LUMEN_HAS_LOGIND
+#include <sys/socket.h>
+
+#include <systemd/sd-bus.h>
+#endif
+
+import std;
+import lx.foundation;
+import lx.shell.panel;
+import lx.shell.shared;
+
+namespace {
+
+#ifdef LUMEN_HAS_LOGIND
+
+using lx::panel::shell_link_sink;
+using lx::shell::shell_dbus_host;
+using lx::shell::shell_dbus_server;
+
+constexpr const char* k_peer = ":1.0"; // the server connection's peer name on this pair
+
+/// What the interface told the shell, recorded (the stub host from test_shell_dbus).
+struct host_log {
+    unsigned toggles = 0;
+    bool open = false;
+    unsigned sets = 0;
+    char output[32] = "";
+};
+
+shell_dbus_host stub_host(host_log& log) {
+    return {
+        .toggle_launcher = [](void* user) { ++static_cast<host_log*>(user)->toggles; },
+        .launcher_open = [](void* user) { return static_cast<host_log*>(user)->open; },
+        .pointer_output =
+            [](char* out, unsigned cap, void* user) {
+                *std::format_to_n(out, cap - 1, "{}", static_cast<host_log*>(user)->output).out =
+                    '\0';
+            },
+        .set_pointer_output =
+            [](const char* output, void* user) {
+                auto& l = *static_cast<host_log*>(user);
+                *std::format_to_n(l.output, sizeof(l.output) - 1, "{}", output ? output : "").out =
+                    '\0';
+                ++l.sets;
+            },
+        .user = &log};
+}
+
+/// What the link told the strip, recorded.
+struct sink_log {
+    unsigned open_calls = 0;
+    bool open_state = false;
+    unsigned failed_calls = 0;
+    char text[128] = "";
+};
+
+shell_link_sink make_sink(sink_log& log) {
+    return {.launcher_open =
+                [](bool open, void* user) {
+                    auto& l = *static_cast<sink_log*>(user);
+                    ++l.open_calls;
+                    l.open_state = open;
+                },
+            .launch_failed =
+                [](const char* text, void* user) {
+                    auto& l = *static_cast<sink_log*>(user);
+                    ++l.failed_calls;
+                    *std::format_to_n(l.text, sizeof(l.text) - 1, "{}", text ? text : "").out =
+                        '\0';
+                },
+            .user = &log};
+}
+
+/// The one driver member the link's discovery calls: ListNames answering this
+/// connection's peer name (the real driver's, minimized to the harness).
+int list_names(sd_bus_message* m, void*, sd_bus_error*) {
+    return sd_bus_reply_method_return(m, "as", 1, k_peer);
+}
+
+const sd_bus_vtable k_driver_vtable[] = {
+    SD_BUS_VTABLE_START(0),
+    SD_BUS_METHOD("ListNames", "", "as", list_names, 0),
+    SD_BUS_VTABLE_END,
+};
+
+/// A socketpair pair of connections: the shell's end (the shell_dbus_server object and
+/// the driver stub are attached by the tests) and the panel's end. `pump()` runs the
+/// server end on a helper thread — the link's synchronous calls, and the Introspect
+/// probe inside a signal's accept_sender, block their caller until the peer answers, so
+/// the harness answers from a helper thread while the test drives the panel end.
+/// Property emits run with the pump stopped, so one thread at a time touches the server
+/// connection.
+struct peer {
+    sd_bus* server = nullptr;
+    sd_bus* client = nullptr;
+    sd_bus_slot* driver_slot = nullptr;
+    std::atomic<bool> pumping{false};
+    std::thread pump_thread{};
+
+    peer() {
+        int fds[2];
+        if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, fds) != 0)
+            throw lumen_test::assertion_error("socketpair");
+        sd_id128_t id{};
+        (void)sd_id128_randomize(&id);
+        sd_bus_new(&server);
+        sd_bus_set_fd(server, fds[0], fds[0]);
+        sd_bus_set_server(server, 1, id);
+        sd_bus_start(server);
+        // Outgoing signals carry the peer name as the sender; on a direct connection
+        // nothing stamps senders, and the link refuses signals from unknown senders.
+        sd_bus_set_sender(server, k_peer);
+        sd_bus_add_object_vtable(server, &driver_slot, "/org/freedesktop/DBus",
+                                 "org.freedesktop.DBus", k_driver_vtable, nullptr);
+        sd_bus_new(&client);
+        sd_bus_set_fd(client, fds[1], fds[1]);
+        sd_bus_start(client);
+    }
+
+    ~peer() {
+        stop_pump();
+        sd_bus_flush_close_unref(client);
+        sd_bus_flush_close_unref(server);
+    }
+
+    void pump() {
+        stop_pump();
+        pumping.store(true);
+        sd_bus* s = server;
+        std::atomic<bool>* flag = &pumping;
+        pump_thread = std::thread([s, flag] {
+            while (flag->load()) {
+                sd_bus_process(s, nullptr);
+                std::this_thread::sleep_for(std::chrono::microseconds(200));
+            }
+        });
+    }
+
+    void stop_pump() {
+        if (!pump_thread.joinable())
+            return;
+        pumping.store(false);
+        pump_thread.join();
+    }
+
+    /// Runs `fn` (the link's synchronous call) with the server end being pumped.
+    template <typename F>
+    auto served(F&& fn) {
+        pump();
+        if constexpr (std::is_void_v<std::invoke_result_t<F&>>) {
+            fn();
+            stop_pump();
+            return;
+        } else {
+            auto r = fn();
+            stop_pump();
+            return r;
+        }
+    }
+
+    /// Processes the panel's end until `pred` or ~2 s pass. Runs pumped: a first signal
+    /// from a shell the link has not met yet sends accept_sender's Introspect probe —
+    /// a synchronous call the peer must answer while the loop runs. Emits happen before
+    /// settle, with the pump stopped, so one thread at a time touches the server.
+    template <typename F>
+    bool settle(F&& pred, lx::panel::shell_link& link) {
+        pump();
+        bool ok = false;
+        for (int i = 0; i < 4000 && !ok; ++i) {
+            ok = pred();
+            link.process();
+            std::this_thread::sleep_for(std::chrono::microseconds(500));
+        }
+        stop_pump();
+        return ok;
+    }
+};
+
+#endif // LUMEN_HAS_LOGIND
+
+} // namespace
+
+#ifdef LUMEN_HAS_LOGIND
+
+LUMEN_TEST(shell_link_discovers_and_reads) {
+    // The discovery: ListNames, then the Introspect probe at the object path. With the
+    // shell found, attach reads the launcher's open state and any live notice — a fresh
+    // client's view — and tells the strip both.
+    peer p;
+    host_log h;
+    shell_dbus_server server;
+    LUMEN_CHECK(server.attach(p.server, stub_host(h)));
+    h.open = true;
+    constexpr long long t = 1'000'000'000LL;
+    server.launch_failed("org.app.Org", "Org App", "Could not start Org App: gone", t);
+
+    sink_log s;
+    lx::panel::shell_link link;
+    const bool ok = p.served([&] { return link.attach(p.client, make_sink(s)); });
+    LUMEN_CHECK(ok);
+    LUMEN_CHECK(link.attached());
+    LUMEN_CHECK(link.shell_name() == std::string_view{k_peer});
+    // The readbacks: open true, the live notice text.
+    LUMEN_CHECK(s.open_calls == 1 && s.open_state);
+    LUMEN_CHECK(link.launcher_open());
+    LUMEN_CHECK(s.failed_calls == 1);
+    LUMEN_CHECK(s.text == std::string_view{"Could not start Org App: gone"});
+}
+
+LUMEN_TEST(shell_link_toggle_and_pointer_output) {
+    // The strip's two requests reach the shell: ToggleLauncher (the Apps button) and
+    // SetPointerOutput (the pointer's last output, "" when it left every panel). The
+    // PointerOutput readback answers what is stored for a link that binds late.
+    peer p;
+    host_log h;
+    shell_dbus_server server;
+    LUMEN_CHECK(server.attach(p.server, stub_host(h)));
+    sink_log s;
+    lx::panel::shell_link link;
+    LUMEN_CHECK(p.served([&] { return link.attach(p.client, make_sink(s)); }));
+
+    LUMEN_CHECK(p.served([&] { return link.toggle_launcher(); }));
+    LUMEN_CHECK(h.toggles == 1);
+    LUMEN_CHECK(p.served([&] { return link.toggle_launcher(); }));
+    LUMEN_CHECK(h.toggles == 2);
+
+    // SetPointerOutput is a synchronous call too: served() answers its peer.
+    p.served([&] { link.set_pointer_output("DP-1"); });
+    LUMEN_CHECK(h.sets == 1 && h.output == std::string_view{"DP-1"});
+    p.served([&] { link.set_pointer_output("HDMI-A-1"); });
+    LUMEN_CHECK(h.sets == 2 && h.output == std::string_view{"HDMI-A-1"});
+    p.served([&] { link.set_pointer_output(""); });
+    LUMEN_CHECK(h.sets == 3 && h.output[0] == '\0');
+    // The readback answers what is stored (a late-binding panel learns it too).
+    sd_bus_error err = SD_BUS_ERROR_NULL;
+    sd_bus_message* reply = nullptr;
+    const int r = p.served([&] {
+        return sd_bus_get_property(p.client, k_peer, lx::shell::k_shell_path,
+                                   lx::shell::k_shell_interface, "PointerOutput", &err, &reply,
+                                   "s");
+    });
+    LUMEN_CHECK(r >= 0);
+    const char* v = nullptr;
+    LUMEN_CHECK(sd_bus_message_read(reply, "s", &v) > 0 && v && v[0] == '\0');
+    sd_bus_message_unref(reply);
+    sd_bus_error_free(&err);
+}
+
+LUMEN_TEST(shell_link_open_state_is_announced) {
+    // The launcher's open state changed while the link lives: the PropertiesChanged
+    // signal flips the sink and the latch, both ways. The announcement carries the live
+    // property value — the stub host's `open`, which the test moves with the announce.
+    peer p;
+    host_log h;
+    shell_dbus_server server;
+    LUMEN_CHECK(server.attach(p.server, stub_host(h)));
+    sink_log s;
+    lx::panel::shell_link link;
+    LUMEN_CHECK(p.served([&] { return link.attach(p.client, make_sink(s)); }));
+    LUMEN_CHECK(s.open_calls == 1 && !s.open_state);
+    LUMEN_CHECK(!link.launcher_open());
+
+    h.open = true;
+    server.launcher_open_changed(true);
+    LUMEN_CHECK(p.settle([&] { return s.open_calls == 2; }, link));
+    LUMEN_CHECK(s.open_state && link.launcher_open());
+
+    h.open = false;
+    server.launcher_open_changed(false);
+    LUMEN_CHECK(p.settle([&] { return s.open_calls == 3; }, link));
+    LUMEN_CHECK(!s.open_state && !link.launcher_open());
+}
+
+LUMEN_TEST(shell_link_launch_failed_signal) {
+    // LaunchFailed while the link lives: the notice text reaches the strip — the
+    // message, else the app name, else the plain fallback. The LaunchNotice property
+    // announcement riding the same emit names no open state: the latch is untouched.
+    peer p;
+    host_log h;
+    shell_dbus_server server;
+    LUMEN_CHECK(server.attach(p.server, stub_host(h)));
+    sink_log s;
+    lx::panel::shell_link link;
+    LUMEN_CHECK(p.served([&] { return link.attach(p.client, make_sink(s)); }));
+    const unsigned opens_after_attach = s.open_calls;
+
+    constexpr long long t = 1'000'000'000LL;
+    server.launch_failed("org.app.Org", "Org App", "Could not start Org App: gone", t);
+    LUMEN_CHECK(p.settle([&] { return s.failed_calls == 1; }, link));
+    LUMEN_CHECK(s.text == std::string_view{"Could not start Org App: gone"});
+    LUMEN_CHECK(s.open_calls == opens_after_attach);
+
+    // A link that binds while the notice lives reads the same text (the LaunchNotice
+    // readback of a late-binding client) — asserted while a non-empty notice is live.
+    sink_log s2;
+    lx::panel::shell_link link2;
+    LUMEN_CHECK(p.served([&] { return link2.attach(p.client, make_sink(s2)); }));
+    LUMEN_CHECK(s2.failed_calls == 1 &&
+                s2.text == std::string_view{"Could not start Org App: gone"});
+
+    // An empty message falls back to the app's name, an empty name to the plain text;
+    // the notice the server keeps (its LaunchNotice readback) stays the message's.
+    server.launch_failed("other.id", "Other", "", t);
+    LUMEN_CHECK(p.settle([&] { return s.failed_calls == 2; }, link));
+    LUMEN_CHECK(s.text == std::string_view{"Other"});
+    server.launch_failed("third.id", "", "", t);
+    LUMEN_CHECK(p.settle([&] { return s.failed_calls == 3; }, link));
+    LUMEN_CHECK(s.text == std::string_view{"launch failed"});
+}
+
+LUMEN_TEST(shell_link_waits_for_the_shell_then_attaches) {
+    // No shell on the bus yet: attach stays closed but the matches catch the shell's
+    // first signal — discovery by interface match on the sender.
+    peer p;
+    host_log h;
+    shell_dbus_server server;
+    sink_log s;
+    lx::panel::shell_link link;
+    const bool attached_without_shell =
+        p.served([&] { return link.attach(p.client, make_sink(s)); });
+    LUMEN_CHECK(!attached_without_shell);
+    LUMEN_CHECK(link.shell_name()[0] == '\0');
+
+    LUMEN_CHECK(server.attach(p.server, stub_host(h)));
+    h.open = true; // the announcement carries the live property value
+    server.launcher_open_changed(true);
+    LUMEN_CHECK(p.settle([&] { return s.open_calls == 1; }, link));
+    LUMEN_CHECK(link.shell_name() == std::string_view{k_peer});
+    LUMEN_CHECK(link.launcher_open());
+    // And the found shell answers the strip's requests.
+    LUMEN_CHECK(p.served([&] { return link.toggle_launcher(); }));
+    LUMEN_CHECK(h.toggles == 1);
+}
+
+LUMEN_TEST(shell_link_rediscovery_after_a_restart) {
+    // The shell went away: the next request fails and forgets it (its restart is
+    // re-discovered on the next signal, by interface match), and the fresh shell's
+    // state arrives through the same link.
+    peer p;
+    host_log h;
+    shell_dbus_server server;
+    LUMEN_CHECK(server.attach(p.server, stub_host(h)));
+    sink_log s;
+    lx::panel::shell_link link;
+    LUMEN_CHECK(p.served([&] { return link.attach(p.client, make_sink(s)); }));
+    LUMEN_CHECK(p.served([&] { return link.toggle_launcher(); }));
+    LUMEN_CHECK(h.toggles == 1);
+
+    // The shell's object goes (the process restarting): the toggle fails.
+    server.detach();
+    const bool toggle_after_death = p.served([&] { return link.toggle_launcher(); });
+    LUMEN_CHECK(!toggle_after_death);
+    LUMEN_CHECK(h.toggles == 1);
+
+    // The fresh shell announces itself: the link re-discovers by interface match and
+    // its state flows again.
+    LUMEN_CHECK(server.attach(p.server, stub_host(h)));
+    h.open = true; // the announcement carries the live property value
+    server.launcher_open_changed(true);
+    LUMEN_CHECK(p.settle([&] { return s.open_calls == 2; }, link));
+    LUMEN_CHECK(link.shell_name() == std::string_view{k_peer});
+    LUMEN_CHECK(link.launcher_open());
+    LUMEN_CHECK(p.served([&] { return link.toggle_launcher(); }));
+    LUMEN_CHECK(h.toggles == 2);
+}
+
+#endif // LUMEN_HAS_LOGIND
+
+int main(int argc, char** argv) {
+    return lumen_test::run_all(argc, argv);
+}
