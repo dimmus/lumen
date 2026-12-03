@@ -400,7 +400,7 @@ void lx::panel::panel_app::destroy_strip(unsigned output_slot) {
 
 void lx::panel::panel_app::on_global(lx::wayland::display& d, std::uint32_t name,
                                      const char* interface, std::uint32_t version) {
-    if (std::strcmp(interface, "zwlr_foreign_toplevel_management_v1") == 0) {
+    if (std::strcmp(interface, "zwlr_foreign_toplevel_manager_v1") == 0) {
         wlr_name_ = name;
         wlr_version_ = version < 3 ? version : 3;
     } else if (std::strcmp(interface, "zlm_panel_v1") == 0) {
