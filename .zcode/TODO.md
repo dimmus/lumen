@@ -6,6 +6,42 @@ current when an item closes.
 
 ## Now
 
+- [ ] **panel-executable-tests-deploy NOT_READY: `panel_app::run` installs `global_handler`
+  after `client_.connect()` — `lumen-panel` draws no strip on a real seat** (found 2026-12-04
+  by gatekeeper brokered seat probe `ticket-20261204015050-794207-32690`, source:
+  `.zcode/memories/lumen-panel-executable-tests-deploy.md`; defect originates in base
+  `panel-core-module` `8e1de0b`, blocks `zcode/task/panel-executable-tests-deploy` `c4ccfa3`;
+  high): `modules/lx.shell.panel/app.cppm:912` calls `client_.set_global_handler(this)` AFTER
+  `client_.connect(...)` at `:895`, while `display::connect` runs two `wl_display_roundtrip`
+  passes (`modules/lx.wayland.client/display.cpp:361-363`) and `on_output_done` sets
+  `o.announced_ = true` before its null-handler check (`:747-753`) — initial globals and
+  outputs are silently lost, leaving `lumen-panel` an idle process with zero strips, zero
+  window table, zero workspaces, zero zone hold, and zero shell link. Fix shape: move
+  `set_global_handler` before `connect` (matching `modules/lx.shell/lx.shell.cppm:2518-2519`),
+  add a runtime/unit regression pin (and consider guarding/replaying post-connect
+  `set_global_handler` in `lx.wayland.client`), then re-run the brokered opt-in seat probe
+  (`lumen-shell --no-panel` + `lumen-panel`) with logs captured under `evidence/`.
+- [ ] **`shell_link::on_props` discards the `PropertiesChanged` body interface string** (found
+  2026-12-04 in review of `panel-executable-tests-deploy`; pre-existing in `panel-core-module`;
+  low; source: `.zcode/memories/lumen-panel-executable-tests-deploy.md`):
+  `modules/lx.shell.panel/shell_link.cpp:71-73` reads `interface` from the `PropertiesChanged`
+  body (`sd_bus_message_read(m, "s", &interface)`) and never compares it against
+  `lx::shell::k_shell_interface`; line 104 passes literal `"LauncherOpen"` to
+  `handle_properties_changed` whose first parameter is unnamed/discarded (`:337`). Safe today
+  because `accept_sender` gates the sender and the match pins `/io/lumen/Shell`, but a second
+  interface at `/io/lumen/Shell` with a `LauncherOpen` property would be conflated into the
+  latch. Fix shape: early-return in `on_props` unless `interface && std::strcmp(interface,
+  lx::shell::k_shell_interface) == 0`, with a unit test row in `tests/test_panel_shell_link.cpp`.
+- [ ] **`shell_link` restart-recovery comments overstate `"re-discovers on the next signal"`**
+  (found 2026-12-04 in review of `panel-executable-tests-deploy`; pre-existing in
+  `panel-core-module`; low; source: `.zcode/memories/lumen-panel-executable-tests-deploy.md`,
+  `.zcode/memories/lumen-panel-core-module.md`): `modules/lx.shell.panel/shell_link.cppm:12`
+  and `tests/test_panel_shell_link.cpp:6-7` claim the link re-discovers on the next signal
+  after a shell restart, but with the dead shell's unique name still cached `accept_sender`
+  drops a new sender's signals without probing (`shell_link.cpp:112-113`) until a failed
+  toggle clears the cache (`:278-280`). Fix shape: fix either the comments or the restart
+  recovery path (e.g., watch `NameOwnerChanged` for the cached unique name or re-probe on
+  mismatch with cooldown) when `io.lumen.Shell` §5.2 stabilizes.
 - [ ] **Push/merge policy flipped — the pre-2026-11-19 "never pushed without asking"
   notes elsewhere in this file are historical** (owner standing rule, 2026-11-19): all
   positive work (gate-READY) now ends committed, merged into main by the run
