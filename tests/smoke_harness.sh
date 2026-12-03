@@ -507,6 +507,35 @@ check "run.log — the tee'd artifact — carries exactly one acquired line, the
       1 "$(grep -c "seat-lock: acquired owner=drag-smoke.sh ticket=ticket-" "$DRAG_LOGS/run.log")"
 check "and the broker released the seat" "held=absent queued=0" "$(seat_state)"
 
+echo "input-smoke.sh and vkmark-bench.sh — ticket provenance reaches run.log through the tee:"
+for script_name in input-smoke.sh vkmark-bench.sh; do
+  cp "$ROOT/scripts/$script_name" "$P/scripts/$script_name"
+  check "staged verbatim: $script_name byte for byte" "" "$(cmp -s "$ROOT/scripts/$script_name" "$P/scripts/$script_name" || echo "$script_name")"
+  refs="$(grep -v '^[[:space:]]*#' "$P/scripts/$script_name" \
+           | grep -oE '\$\{?ROOT\}?/scripts/[A-Za-z0-9._-]+' | sed 's|.*/||' | sort -u)"
+  missing=""
+  for name in $refs; do
+    [[ -e "$P/scripts/$name" ]] || missing+=" $name"
+  done
+  check "staged: every \$ROOT/scripts/ reference of $script_name ($(echo $refs))" "" "$missing"
+done
+INPUT_LOGS="$TMP/input-logs"
+env -u LUMEN_SEAT_LOCKED -u LUMEN_SEAT_TICKET -u LUMEN_SEAT_CLASS \
+  XDG_RUNTIME_DIR="$SEAT" LUMEN_BUILD_DIR="$P/build" LUMEN_LOG_DIR="$INPUT_LOGS" \
+  bash "$P/scripts/input-smoke.sh" 1 >"$TMP/input.log" 2>&1; rc=$?
+check "input-smoke without binaries exits 1" 1 "$rc"
+check "input-smoke run.log carries exactly one acquired line" \
+      1 "$(grep -c "seat-lock: acquired owner=input-smoke.sh ticket=ticket-" "$INPUT_LOGS/run.log")"
+check "input-smoke releases the seat" "held=absent queued=0" "$(seat_state)"
+VK_LOGS="$TMP/vkmark-logs"
+env -u LUMEN_SEAT_LOCKED -u LUMEN_SEAT_TICKET -u LUMEN_SEAT_CLASS \
+  XDG_RUNTIME_DIR="$SEAT" LUMEN_BUILD_DIR="$P/build" \
+  bash "$P/scripts/vkmark-bench.sh" --logs "$VK_LOGS" >"$TMP/vkmark.log" 2>&1; rc=$?
+check "vkmark-bench without binaries/vkmark exits 2" 2 "$rc"
+check "vkmark-bench run.log carries exactly one acquired line" \
+      1 "$(grep -c "seat-lock: acquired owner=vkmark-bench.sh ticket=ticket-" "$VK_LOGS/run.log")"
+check "vkmark-bench releases the seat" "held=absent queued=0" "$(seat_state)"
+
 echo "app-smoke.sh — the judge scopes staged-under-budget PSI warns (the extracted judge over fixture log dirs):"
 # The judge python is the smoke's one <<'PY' heredoc, extracted and run exactly as the
 # smoke runs it (same argv), over a log dir of the fixture's own: an empty one passes

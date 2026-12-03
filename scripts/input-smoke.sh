@@ -46,6 +46,11 @@ mkdir -p "$LOG_DIR"
 # stopped at stage 3 looked identical to one that completed with no events.
 exec > >(tee "$RUN_LOG") 2>&1
 TEE_PID=$!
+# The broker's own acquired line predates this redirect (it is printed inside the broker
+# process, before this re-exec'd body starts), so the run's artifact carries the seat
+# provenance itself:
+[[ -n ${LUMEN_SEAT_TICKET:-} ]] &&
+  echo "seat-lock: acquired owner=$(basename "$0") ticket=$LUMEN_SEAT_TICKET"
 
 # Closing our end of the pipe is what lets the tee finish; waiting for it is what keeps
 # the last lines on disk and on the terminal before the prompt returns. Installed before
