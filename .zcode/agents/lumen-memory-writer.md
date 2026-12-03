@@ -19,25 +19,37 @@ the format. What the skill does not say:
     memory + index + TODO files on `main` directly (subject `memory: <topic>`), never push.
   - anything else (a gated run left the checkout on a feature branch) → **spool**: write
     the files in the working tree, then commit them to `refs/heads/zcode/memory-spool`
-    via a temporary index so the feature branch's history and HEAD stay untouched:
+    via a temporary index so the feature branch's history and HEAD stay untouched. The
+    spool parent MUST be `refs/heads/main` (or `refs/heads/zcode/memory-spool` when `main`
+    is its ancestor) — NEVER `HEAD` or a task tip, or a later `merge --ff-only` on `main`
+    would silently land the unmerged task branch ahead of its gate:
 
     ```bash
     cd <main>
+    main_tip=$(git rev-parse --verify refs/heads/main)
+    spool_tip=$(git rev-parse -q --verify refs/heads/zcode/memory-spool || true)
+    if [[ -n "$spool_tip" ]] && git merge-base --is-ancestor "$main_tip" "$spool_tip"; then
+      parent="$spool_tip"
+    else
+      parent="$main_tip"
+    fi
     tmpidx=$(mktemp)                       # capture the path BEFORE unsetting
     export GIT_INDEX_FILE=$tmpidx
-    git read-tree HEAD
-    git add .zcode/memories/<file> .zcode/memories/INDEX.md .zcode/TODO.md
+    git read-tree "$parent"
+    git add .zcode/memories/<file> .zcode/memories/INDEX.md .zcode/memories/MEMORY.md .zcode/TODO.md
     tree=$(git write-tree)
-    parent=$(git rev-parse -q --verify refs/heads/zcode/memory-spool || git rev-parse HEAD)
     commit=$(git commit-tree "$tree" -p "$parent" -m "memory: <topic>")
     git update-ref refs/heads/zcode/memory-spool "$commit"
     unset GIT_INDEX_FILE; rm -f "$tmpidx"
     ```
 
-    Report "spooled to zcode/memory-spool — merge with `git merge zcode/memory-spool`
+    Report "spooled to zcode/memory-spool — merge with `git merge --ff-only zcode/memory-spool`
     once main is checked out again". A memory committed onto a feature branch is lost on
     branch switch — that is the failure this spool exists for.
   - Merging the spool (when you find it and main IS checked out):
+    first verify `git -C <main> diff --name-only main..zcode/memory-spool` touches ONLY
+    `.zcode/memories/` and `.zcode/TODO.md` (refuse and report if any non-memory path
+    appears — that indicates a polluted spool parented on a task branch), then run
     `git -C <main> merge --ff-only zcode/memory-spool` — if it does not fast-forward,
     stop and report; never resolve spool conflicts yourself.
 - **Index rows are generated, not hand-written**: after writing the record, regenerate

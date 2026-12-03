@@ -225,6 +225,13 @@ const baseRaw = args.base === undefined ? "HEAD" : String(args.base);
 const baseResolved = baseRaw === "HEAD"
   ? (await world.run("git", ["rev-parse", "HEAD"], { output: { tail: 512 } })).stdout.trim().split("\n").pop() ?? "HEAD"
   : baseRaw;
+// Snapshot main's tip before any task runs so the landing phase can detect an
+// out-of-band movement (such as a polluted memory-spool fast-forwarding an
+// unlanded task tip onto main before the gate/re-gate).
+const runStartMainRun = await world.run("git", ["-C", MAIN_WS, "rev-parse", "--verify", "refs/heads/main"], { output: { tail: 512 } });
+const runStartMain = runStartMainRun.exitCode === 0
+  ? (runStartMainRun.stdout.trim().split("\n").pop() ?? "")
+  : "";
 const wtRootRun = await world.run(
   "bash",
   ["-c", `echo "\${LUMEN_WT_ROOT:-$(dirname '${MAIN_WS}')/lumen-wt}"`],
@@ -377,9 +384,10 @@ const memoryPersona =
   "MAIN checkout at " + MAIN_WS + " (not a task worktree). Frontmatter summary/modules/topics " +
   "(supersedes when replacing), ≤200-char index row, the index regenerated with " +
   "scripts/gen-memory-index.py, the two-strikes Rule-proposal line for repeated traps, and the " +
-  "commit rule: on main directly, or SPOOLED to refs/heads/zcode/memory-spool when the main " +
-  "checkout sits on any other branch (a memory committed onto a feature branch is lost on switch " +
-  "back). When the task packet lists preexistingFindings, add one open row each to .zcode/TODO.md.";
+  "commit rule: on main directly, or SPOOLED to refs/heads/zcode/memory-spool (parented on main or " +
+  "the spool when main is its ancestor — NEVER on HEAD or a task tip) when the main checkout sits " +
+  "on any other branch (a memory committed onto a feature branch is lost on switch back). When the " +
+  "task packet lists preexistingFindings, add one open row each to .zcode/TODO.md.";
 
 const verified: string[] = [];
 const notCovered: string[] = [
@@ -1190,6 +1198,50 @@ if (readyBranches.length > 0) {
     notCovered.push("merge+push of READY branches — the main checkout was not on a clean main");
   } else {
     const preMerge = (await world.run("git", ["-C", MAIN_WS, "rev-parse", "HEAD"], { output: { tail: 512 } })).stdout.trim().split("\n").pop() ?? "";
+    // Guard against bypassed landing: main may have advanced during this run ONLY
+    // via memory-writer commits touching .zcode/memories/ or .zcode/TODO.md (never
+    // a task tip pulled in by a polluted spool fast-forward or an out-of-band edit).
+    let mainIntact = true;
+    let mainViolation = "";
+    if (runStartMain !== "" && preMerge !== runStartMain) {
+      const anc = await world.run("git", ["-C", MAIN_WS, "merge-base", "--is-ancestor", runStartMain, preMerge], { output: { tail: 512 } });
+      if (anc.exitCode !== 0) {
+        mainIntact = false;
+        mainViolation = `main diverged from run-start ${runStartMain} (now ${preMerge})`;
+      } else {
+        const movedPathsRun = await world.run("git", ["-C", MAIN_WS, "diff", "--name-only", `${runStartMain}..${preMerge}`], { output: { tail: 4096 } });
+        const movedPaths = movedPathsRun.stdout.split("\n").map((s) => s.trim()).filter((s) => s !== "");
+        const unexpected = movedPaths.filter((p) => !p.startsWith(".zcode/memories/") && p !== ".zcode/TODO.md");
+        if (unexpected.length > 0) {
+          mainIntact = false;
+          mainViolation = `main moved outside memory/TODO between ${runStartMain} and ${preMerge}: ${unexpected.slice(0, 10).join(", ")}`;
+        }
+      }
+    }
+    if (mainIntact) {
+      for (const [, taskBranch] of branchOf) {
+        const ahead = await world.run("git", ["-C", MAIN_WS, "rev-list", "--count", `${runStartMain || baseResolved}..${taskBranch}`], { output: { tail: 512 } });
+        const aheadCount = ahead.exitCode === 0 ? Number(ahead.stdout.trim()) : 0;
+        if (aheadCount > 0) {
+          const alreadyIn = await world.run("git", ["-C", MAIN_WS, "merge-base", "--is-ancestor", taskBranch, preMerge], { output: { tail: 512 } });
+          if (alreadyIn.exitCode === 0) {
+            mainIntact = false;
+            mainViolation = `task branch ${taskBranch} is already an ancestor of main (${preMerge}) before landing — possible bypassed merge/spool`;
+            break;
+          }
+        }
+      }
+    }
+    if (!mainIntact) {
+      allFindings.push({
+        where: "merge+push",
+        what: `READY branches (${readyBranches.join(", ")}) were NOT merged: ${mainViolation} — inspect main before landing`,
+        evidence: `runStartMain=${runStartMain} preMerge=${preMerge}`,
+        status: "verified",
+        severity: "high",
+      });
+      notCovered.push("merge+push of READY branches — main moved unexpectedly before landing");
+    } else {
     let mergeOk = true;
     // Merge notices are held back from `verified` until the landing survives the
     // re-gate — a rolled-back merge must not live on as a "merged" evidence row.
@@ -1268,6 +1320,7 @@ if (readyBranches.length > 0) {
         verified.push(`merge attempt rolled back: main reset to ${preMerge} after the merged-tree re-gate failed — nothing landed, branches and worktrees kept`);
         notCovered.push("push — the merged tree is not green");
       }
+    }
     }
   }
 }
