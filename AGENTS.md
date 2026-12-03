@@ -331,10 +331,11 @@ return err;
 - Do not hand-edit `build/generated/GeneratedProtocols.cmake`
 - Prefer **minimal dependency edges** — match `docs/uml/01-package-layers.mmd` (and the
   `layer_graph` ctest enforces the downward-only rule)
-- **Format and hygiene**: `.clang-format` is the style contract — changed C++ files pass
-  `clang-format --dry-run --Werror`; `scripts/diff-hygiene.sh <base>` before committing
-  (line endings per `.gitattributes` — a CRLF flip is invisible to `git diff` because
-  commit normalizes it — whole-file rewrites, format)
+- **Format and hygiene**: `.clang-format` is the style contract — run
+  `scripts/diff-hygiene.sh <base>` before committing (line endings per `.gitattributes` —
+  a CRLF flip is invisible to `git diff` because commit normalizes it — whole-file
+  rewrites, and `clang-format --dry-run --Werror` on touched lines of modified C++ files
+  and the whole body of new C++ files)
 
 ### 4.5 Wayland protocols
 

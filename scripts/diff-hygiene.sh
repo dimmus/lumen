@@ -10,8 +10,9 @@
 #      flipping endings; two incidents before .gitattributes pinned LF.)
 #   2. Whole-file rewrites: a large file where ~every line changed is almost
 #      never intentional — name it before review does.
-#   3. clang-format --dry-run --Werror on the changed C++ files (.clang-format
-#      is the contract; style was previously unenforced → churn in every diff).
+#   3. clang-format --dry-run --Werror on touched lines of modified C++ files
+#      and the whole body of newly added C++ files (.clang-format is the
+#      contract; pre-existing whole-file drift outside the diff is not blamed).
 #
 #   scripts/diff-hygiene.sh [BASE]     # default HEAD: the working-tree diff
 #
@@ -81,20 +82,52 @@ for f in "${files[@]}"; do
   fi
 done
 
-# --- 3: clang-format on changed C++ ------------------------------------------
+# --- 3: clang-format on touched lines of changed C++ --------------------------
 cxx=()
 for f in "${files[@]}"; do
   case "$f" in *.cpp|*.cppm|*.cc|*.cxx|*.h|*.hpp) [[ -f "$f" ]] && cxx+=("$f") ;; esac
 done
 if [[ ${#cxx[@]} -gt 0 ]]; then
   if command -v clang-format >/dev/null 2>&1; then
-    # --Werror makes every needed reformat an error; -n writes nothing.
-    local fmtlog; fmtlog=$(mktemp /tmp/diff-hygiene-fmt.XXXXXX)
-    if ! clang-format --dry-run --Werror --style=file "${cxx[@]}" >/dev/null 2>"$fmtlog"; then
-      echo "HYGIENE: clang-format disagrees on:" >&2
-      grep -oE '^[^ ]+\.(cpp|cppm|h|hpp)' "$fmtlog" 2>/dev/null | sort -u | sed 's/^/  /' >&2
-      rm -f "$fmtlog"
-      echo "  run: clang-format -i --style=file <files> (the .clang-format file is the contract)" >&2
+    fmtlog=$(mktemp "${TMPDIR:-/tmp}/diff-hygiene-fmt.XXXXXX")
+    trap 'rm -f "${fmtlog:-}"' EXIT
+    bad_cxx=()
+    for f in "${cxx[@]}"; do
+      if ! git cat-file -e "$BASE:$f" 2>/dev/null; then
+        # Newly added / untracked C++ file: check the entire file.
+        if ! clang-format --dry-run --Werror --style=file "$f" >/dev/null 2>"$fmtlog"; then
+          bad_cxx+=("$f")
+        fi
+      else
+        # Existing C++ file: check only added/modified lines against $BASE so
+        # pre-existing whole-file formatting debt does not block unrelated diffs.
+        mapfile -t line_args < <(
+          git diff -U0 "$BASE" -- "$f" | awk '
+            /^@@ -[0-9]+(,[0-9]+)? \+[0-9]+(,[0-9]+)? @@/ {
+              s = $3
+              sub(/^\+/, "", s)
+              n = split(s, p, ",")
+              start = p[1] + 0
+              cnt = (n == 2) ? (p[2] + 0) : 1
+              if (cnt > 0) {
+                printf "--lines=%d:%d\n", start, start + cnt - 1
+              }
+            }
+          '
+        )
+        if [[ ${#line_args[@]} -gt 0 ]]; then
+          if ! clang-format "${line_args[@]}" --dry-run --Werror --style=file "$f" >/dev/null 2>"$fmtlog"; then
+            bad_cxx+=("$f")
+          fi
+        fi
+      fi
+    done
+    rm -f "$fmtlog"
+    fmtlog=""
+    if [[ ${#bad_cxx[@]} -gt 0 ]]; then
+      echo "HYGIENE: clang-format disagrees on touched lines in:" >&2
+      printf '  %s\n' "${bad_cxx[@]}" >&2
+      echo "  run: git-clang-format --style=file $BASE (or clang-format -i --style=file on new files; .clang-format is the contract)" >&2
       fail=1
     fi
   else

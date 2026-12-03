@@ -681,6 +681,36 @@ check "the body's ticket echo ties the verdicts to the ticket the broker held" \
       "$(sed -n 's/^optin: seat ticket //p' "$OPTIN_LOGS/optin-check.out" | cut -d' ' -f1)"
 check "and the seat is free again" "held=absent queued=0" "$(seat_state)"
 
+echo "diff-hygiene.sh — touched-lines clang-format, no top-level local error, no temp-file leak:"
+H="$TMP/hygiene-repo"
+HTMP="$TMP/hygiene-tmp"
+mkdir -p "$H" "$HTMP"
+cp "$ROOT/.clang-format" "$H/.clang-format"
+git -C "$H" init -q -b main
+printf 'int   dirty_preexisting=1;\nint ok = 2;\n' >"$H/sample.cpp"
+git -C "$H" add .clang-format sample.cpp
+git -C "$H" -c user.email=smoke@harness -c user.name=smoke_harness commit -q -m base
+# Cleanly formatted touch on a file with pre-existing drift outside the diff must PASS
+# with zero stderr 'local:' errors and zero leaked diff-hygiene-fmt.* files.
+printf 'int   dirty_preexisting=1;\nint ok = 2;\nint added_clean = 3;\n' >"$H/sample.cpp"
+(cd "$H" && TMPDIR="$HTMP" bash "$ROOT/scripts/diff-hygiene.sh" HEAD >"$TMP/hyg-clean.out" 2>"$TMP/hyg-clean.err"); rc=$?
+check "clean touched line on a dirty file PASSES diff-hygiene.sh" 0 "$rc"
+check "no bash 'local:' stderr error on clean run" 0 "$(grep -c 'local:' "$TMP/hyg-clean.err")"
+check "no leaked diff-hygiene-fmt.* temp file on clean run" 0 "$(find "$HTMP" -name 'diff-hygiene-fmt.*' | wc -l)"
+# Unformatted touched line must FAIL and still leak zero temp files.
+printf 'int   dirty_preexisting=1;\nint ok = 2;\nint   added_dirty=3;\n' >"$H/sample.cpp"
+(cd "$H" && TMPDIR="$HTMP" bash "$ROOT/scripts/diff-hygiene.sh" HEAD >"$TMP/hyg-bad.out" 2>"$TMP/hyg-bad.err"); rc=$?
+check "unformatted touched line FAILS diff-hygiene.sh" 1 "$rc"
+contains "reports the offending file" "$(cat "$TMP/hyg-bad.err")" "sample.cpp"
+check "no leaked diff-hygiene-fmt.* temp file on failing run" 0 "$(find "$HTMP" -name 'diff-hygiene-fmt.*' | wc -l)"
+# Untracked unformatted C++ file must FAIL (whole body checked).
+git -C "$H" checkout -q -- sample.cpp
+printf 'int   brand_new_bad=4;\n' >"$H/new_file.cpp"
+(cd "$H" && TMPDIR="$HTMP" bash "$ROOT/scripts/diff-hygiene.sh" HEAD >"$TMP/hyg-new.out" 2>"$TMP/hyg-new.err"); rc=$?
+check "unformatted newly added C++ file FAILS diff-hygiene.sh" 1 "$rc"
+contains "names the new file" "$(cat "$TMP/hyg-new.err")" "new_file.cpp"
+check "no leaked diff-hygiene-fmt.* temp file after new-file check" 0 "$(find "$HTMP" -name 'diff-hygiene-fmt.*' | wc -l)"
+
 echo "inject-input.py — the key table and the pixel mapping:"
 python3 -I - "$ROOT/scripts/inject-input.py" <<'PY'
 import importlib.util, re, sys
