@@ -383,6 +383,28 @@ LUMEN_TEST(shell_link_rediscovery_after_a_restart) {
 
 #endif // LUMEN_HAS_LOGIND
 
+LUMEN_TEST(panel_startup_registers_the_global_handler_before_connect) {
+    // app.cppm must hand the display its global handler before client_.connect(): the
+    // connect's two roundtrips dispatch the registry's globals, and a handler
+    // registered afterwards misses the toplevel pair's announcements — neither bind
+    // ever runs (lx.shell.cppm sets its views' connection's handler before the connect
+    // for the same reason). Pinned on the source text: run()'s set_global_handler call
+    // sits before its connect call, each exactly once.
+    std::ifstream in{std::filesystem::path{LUMEN_SOURCE_DIR} / "modules/lx.shell.panel/app.cppm"};
+    LUMEN_CHECK(in.is_open());
+    const std::string text{std::istreambuf_iterator<char>{in}, {}};
+    LUMEN_CHECK(!text.empty());
+    const std::string handler{"client_.set_global_handler(this);"};
+    const std::string connect{"client_.connect({.name = config.display})"};
+    const auto handler_at = text.find(handler);
+    const auto connect_at = text.find(connect);
+    LUMEN_CHECK(handler_at != std::string::npos);
+    LUMEN_CHECK(connect_at != std::string::npos);
+    LUMEN_CHECK(text.find(handler, handler_at + 1) == std::string::npos);
+    LUMEN_CHECK(text.find(connect, connect_at + 1) == std::string::npos);
+    LUMEN_CHECK(handler_at < connect_at);
+}
+
 int main(int argc, char** argv) {
     return lumen_test::run_all(argc, argv);
 }

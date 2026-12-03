@@ -349,6 +349,11 @@ const char* lx::panel::panel_app::connector_of(unsigned output_slot) const {
 void lx::panel::panel_app::create_strip(unsigned output_slot) {
     if (output_slot >= std::size(outputs_))
         return;
+    // The host takes no surface before its start: an output whose first wl_output.done
+    // arrived inside connect()'s roundtrips gets its strip from run()'s sweep after the
+    // start (one announcing later finds the host up and goes straight through).
+    if (!ui_host_.started())
+        return;
     output_record& o = outputs_[output_slot];
     if (o.strip_created)
         return;
@@ -892,6 +897,13 @@ int lx::panel::panel_app::run(panel_config config) {
     }
     arm_clock_timer();
     calendar_.init(ui_host_);
+    // The globals this client binds itself: the toplevels' pair and the ext-workspace
+    // manager (the display's own kinds were bound by connect). The handler set before
+    // the connect hears its globals as they are announced — connect's two roundtrips
+    // dispatch them; registered afterwards, the toplevel globals' on_global never runs
+    // and neither bind ever happens (lx.shell.cppm sets its handler before the connect
+    // for the same reason).
+    client_.set_global_handler(this);
     if (auto connected = client_.connect({.name = config.display}); !connected) {
         ::close(sfd);
         log_app.error(connected.get_error());
@@ -907,9 +919,13 @@ int lx::panel::panel_app::run(panel_config config) {
         log_app.error(started.get_error());
         return fail("lx.ui.host context failed to start");
     }
-    // The globals this client binds itself: the toplevels' pair and the ext-workspace
-    // manager (the display's own kinds were bound by connect).
-    client_.set_global_handler(this);
+    // The strips for the outputs that were already up: their first wl_output.done landed
+    // inside connect's roundtrips, when on_output_added still had no surface host to
+    // create on (create_strip skipped them). Idempotent per output; a later output takes
+    // the on_output_added path as before.
+    for (unsigned slot = 0; slot < client_.output_capacity(); ++slot)
+        if (client_.output_at(slot))
+            create_strip(slot);
     // The loop: the connection, the strips' tick (before the frame sources the strips
     // create), the signals, the clock's wall boundary, the user bus.
     lx::wayland::display_source wayland{client_, loop_, lx::runtime::task{[this] {

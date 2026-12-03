@@ -1484,6 +1484,8 @@ if(LUMEN_BUILD_TESTS)
     lumen_apply_module_properties(test_panel_shell_link)
     lumen_link_platform(test_panel_shell_link)
     target_include_directories(test_panel_shell_link PRIVATE tests)
+    # The startup-ordering pin reads modules/lx.shell.panel/app.cppm of this tree.
+    target_compile_definitions(test_panel_shell_link PRIVATE LUMEN_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
     add_test(NAME test_panel_shell_link COMMAND test_panel_shell_link)
     set_tests_properties(test_panel_shell_link PROPERTIES TIMEOUT 60)
 
