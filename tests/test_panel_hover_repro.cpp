@@ -828,6 +828,7 @@ int client_main(int fd, const lx::gfx::client_tier want) {
     source.detach();
     d.disconnect();
     std::printf("  %d checks, %d failed\n", g_ran, g_failed);
+    std::fflush(stdout); // the child exits via _exit, which skips stdio's flush
     return g_failed;
 }
 
