@@ -18,6 +18,12 @@ current when an item closes.
   defaults (`modules/lx.shell/bridge.cppm:321-323` succeeds on the same memfd by using `::pread()` at
   offset `got`). Fix shape: switch `read_config_fd` to `::pread(fd, out.data() + got, size - got,
   static_cast<off_t>(got))` (matching `bridge.cppm`), with a unit test feeding an EOF-positioned memfd.
+  **Closed 2026-12-04** (`ff6f429`, merged `4614e23`): `read_config_fd` reads by offset
+  (`::pread` at `got`, mirroring `bridge.cppm`), pinned by
+  `panel_config_read_reads_an_eof_offset_memfd` driving the production reader through the
+  `config_reader` seam with an EOF-offset memfd (counterfactual-verified: `::read` fails it);
+  the brokered seat probe (`ticket-20261204070951-1046935-3663`) records
+  `zlm_panel_v1.config → config_done(1, 1, 0, 0)` and zero `errno=` warns — the config applies live.
 - [ ] **`panel_app::on_global` zeroes `zlm_name_`/`wlr_name_` immediately after bind —
   `on_global_remove` teardown check is unreachable dead code** (found 2026-12-04 in review of
   `panel-startup-and-shell-link-fix`; pre-existing at base `c4ccfa3` / `panel-core-module`;
@@ -26,7 +32,12 @@ current when an item closes.
   `toplevels_.bind(...)`, so `on_global_remove` (`:452-458`, checking `name == zlm_name_ ||
   name == wlr_name_`) can never trigger because Wayland global names are non-zero. Fix shape:
   keep the bound global names (track bound state via `toplevels_.bound()` instead of zeroing)
-  so global removal tears down `toplevels_` cleanly.
+  so global removal tears down `toplevels_` cleanly. **Closed 2026-12-04** (`fc2bb63`, merged
+  `4614e23`): the names stay set after the bind (the `!toplevels_.bound()` guard already
+  prevents rebinding); the startup wire pin asserts both names survive the bind and that
+  removing the wlr global through `globals::global_removed` tears the toplevels down and
+  zeroes both names while the workspace manager stays bound (counterfactual-verified:
+  restoring the zeroing fails the pin at `CHECK(zlm != 0 && wlr != 0)`).
 - [ ] **`shell_link::discover()` probes its own D-Bus unique name without skipping it** (found
   2026-12-04 in review of `panel-startup-and-shell-link-fix`; pre-existing at base `c4ccfa3` /
   `panel-core-module`; low; source: `.zcode/memories/lumen-panel-startup-and-shell-link-fix.md`):
@@ -34,7 +45,14 @@ current when an item closes.
   and runs synchronous `introspect_shell(bus, name)` without comparing against the connection's
   own unique name (`sd_bus_get_unique_name`), burning `k_probe_timeout_us` (50 ms; previously 25 s)
   whenever its own name precedes the shell's or no shell is present. Fix shape: fetch own unique
-  name once and skip it in `discover()`.
+  name once and skip it in `discover()`. **Attempted and left open 2026-12-04**
+  (`panel-p2-close-not-ready`): the 5-line skip was written and green in end-to-end runs, but
+  no hermetic pin exists in the socketpair harness — its client is not a bus client and has no
+  unique name (`sd_bus_get_unique_name` → `-EINVAL`, even owning-thread after successful
+  calls), incoming messages carry no sender, and making it a bus client breaks the harness
+  (Hello dies `EBADR` against the reply-sender validation and the harness's `sd_bus_set_sender`
+  stamping). Next attempt needs a name-assigning bus in the loop (a real `dbus-daemon` under
+  the test's control) or a production seam that does not depend on bus-client state.
 - [ ] **panel-executable-tests-deploy NOT_READY: `panel_app::run` installs `global_handler`
   after `client_.connect()` — `lumen-panel` draws no strip on a real seat** (found 2026-12-04
   by gatekeeper brokered seat probe `ticket-20261204015050-794207-32690`, source:
@@ -50,6 +68,12 @@ current when an item closes.
   add a runtime/unit regression pin (and consider guarding/replaying post-connect
   `set_global_handler` in `lx.wayland.client`), then re-run the brokered opt-in seat probe
   (`lumen-shell --no-panel` + `lumen-panel`) with logs captured under `evidence/`.
+  **Closed 2026-12-04** (`4562cb8` + `6707b05`, merged `4614e23`): `run()` registers the
+  global handler before the connect through `panel_app::connect_to_display`, and the startup
+  wire pin drives that same member (counterfactual-verified: inverting the order inside the
+  member fails the pin); the brokered opt-in seat probe passes 13/13
+  (`ticket-20261204070951-1046935-3663` — all four startup markers, a drawn strip at
+  19246 px / 228 colours, `zlm_shell_v1` binds=0, zero errno warns).
 - [ ] **`shell_link::on_props` discards the `PropertiesChanged` body interface string** (found
   2026-12-04 in review of `panel-executable-tests-deploy`; pre-existing in `panel-core-module`;
   low; source: `.zcode/memories/lumen-panel-executable-tests-deploy.md`):
