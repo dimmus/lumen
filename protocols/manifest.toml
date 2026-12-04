@@ -335,3 +335,38 @@ module = "lx.wayland.protocols.input_method"
 name = "virtual-keyboard-unstable-v1"
 path = "virtual-keyboard-unstable-v1.xml"
 module = "lx.wayland.protocols.virtual_keyboard"
+
+# The next four protocols. Each one's wire unit, tests and README text land with their own
+# change; until then this is glue only — no global is advertised, clients see nothing new
+# on the wire.
+#
+# zwlr_virtual_pointer_manager_v1 v2 (wlr-protocols): a client-created pointer device, the
+# pointer sibling of zwp_virtual_keyboard_v1 above — what wlrctl and wayvnc's input path
+# speak.
+[[wlr.protocol]]
+name = "wlr-virtual-pointer-unstable-v1"
+path = "unstable/wlr-virtual-pointer-unstable-v1.xml"
+module = "lx.wayland.protocols.virtual_pointer"
+
+# zwlr_gamma_control_manager_v1 v1 (wlr-protocols): a client-set gamma table per output —
+# gammastep, wlsunset.
+[[wlr.protocol]]
+name = "wlr-gamma-control-unstable-v1"
+path = "unstable/wlr-gamma-control-unstable-v1.xml"
+module = "lx.wayland.protocols.gamma_control"
+
+# wp_drm_lease_device_v1 family (staging): a client leases DRM objects the compositor does
+# not drive — SteamVR and Monado's direct mode.
+[[upstream.protocol]]
+name = "drm-lease-v1"
+path = "staging/drm-lease/drm-lease-v1.xml"
+source = "wayland-protocols"
+module = "lx.wayland.protocols.drm_lease"
+
+# ext_transient_seat_manager_v1 v1 (staging): a client asks for an additional wl_seat that
+# lives as long as its transient seat object — driven by the virtual input protocols above.
+[[upstream.protocol]]
+name = "ext-transient-seat-v1"
+path = "staging/ext-transient-seat/ext-transient-seat-v1.xml"
+source = "wayland-protocols"
+module = "lx.wayland.protocols.transient_seat"
