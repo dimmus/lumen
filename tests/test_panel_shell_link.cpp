@@ -421,8 +421,12 @@ LUMEN_TEST(shell_link_refuses_a_foreign_interface_announce) {
                                          "io.other.Interface", k_foreign_vtable, nullptr) >= 0);
     LUMEN_CHECK(sd_bus_emit_properties_changed(p.server, lx::shell::k_shell_path,
                                                "io.other.Interface", "LauncherOpen", nullptr) >= 0);
-    // Everything queued crosses the pair; nothing may fire.
-    p.settle([] { return false; }, link);
+    // A deterministic barrier instead of a sleep: one connection carries messages in
+    // order, so when the ToggleLauncher round trip comes back, the announce queued before
+    // it has crossed the pair too — process the link's end and nothing may fire.
+    LUMEN_CHECK(p.served([&] { return link.toggle_launcher(); }));
+    LUMEN_CHECK(h.toggles == 1);
+    link.process();
     LUMEN_CHECK(s.open_calls == opens_after_attach);
     LUMEN_CHECK(!link.launcher_open());
 
