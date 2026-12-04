@@ -48,6 +48,19 @@ current when an item closes.
   release-starvation candidate (probe A above), NOT this change having failed; its
   sufficiency is unproven until the probe runs.
 
+- [ ] **The hover-tick poke commit's security scan is open — no security claim exists for
+  `d721a3d` either way** (found 2026-12-04 at the commit of `d721a3d` on
+  `zcode/task/panel-hover-tick-fix`; low; source: the fixer round on
+  `panel-hover-tick-fix`; the Mimosa pre-commit hook reported `scanner_enobufs`
+  (incomplete scan) and passed under its compatibility policy, and the full audit could
+  not be re-run — the Mimosa MCP tools (`security_scan_*`) are not exposed to the agent
+  roles, re-confirmed for the fixer 2026-12-04):
+  the diff itself introduces no new attack surface (plain function pointers between
+  process-internal components; the sink's user word is the process's own `output_record`;
+  no wire parsing, no privileged globals), but the scan being open must not read as
+  "audited". Fix shape: the gate stage re-runs the Mimosa scan (deep) over the merged
+  tree and records the sealed result before any security claim is made.
+
 - [x] **`lumen-panel` `read_config_fd` uses `::read()` on a memfd left at EOF — every non-empty
   `zlm_panel_v1.config` fails with synthetic EIO (`errno=5`)** (found 2026-12-04 in review of
   `panel-startup-and-shell-link-fix`; pre-existing at base `c4ccfa3` / `panel-core-module`;

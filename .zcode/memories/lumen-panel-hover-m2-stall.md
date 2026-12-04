@@ -107,6 +107,12 @@ transition; poke_tick (items.cpp:962-968) sets tick_pending_ (app.cppm:83). The 
 complementary — the poke is necessary regardless; a stall persisting on the seat after it
 is the release-starvation candidate (probe A above), NOT this change having failed.
 
+**2026-12-04 gate carry (same branch):** d721a3d landed with the Mimosa pre-commit hook
+reporting scanner_enobufs under its compatibility pass; no full audit exists — the Mimosa
+MCP tools are not exposed to the agent roles (fixer re-confirmed 2026-12-04). No security
+claim for the commit either way. Gate: treat the scan as OPEN — re-run via Mimosa MCP
+over the merged tree before any security claim.
+
 Rule proposal (third recorded strike of the Mimosa-hook-declines-a-standard-pattern class —
 std::printf forms declined in the invariant-gap round, `.exec`→`.match` scanner-forced in
 the gate-evidence round, now execv): add one line to `.zcode/skills/lumen-testing/SKILL.md`
