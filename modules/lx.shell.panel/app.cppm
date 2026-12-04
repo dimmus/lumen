@@ -106,6 +106,14 @@ private:
     [[nodiscard]] int fail(const char* what);
     void teardown();
 
+    /// run()'s connect path, and the startup wire pin's subject (globals::connect drives
+    /// this member): the global handler is registered BEFORE the connect — the connect's
+    /// two roundtrips dispatch the registry's globals into on_global, and the toplevels'
+    /// pair and the workspace manager bind right there. Registered after the connect,
+    /// the toplevel globals' on_global never runs and neither bind ever happens
+    /// (lx.shell.cppm sets its handler before the connect for the same reason).
+    [[nodiscard]] lx::result<void> connect_to_display(const char* socket_name);
+
     /// The strips (one per output known to the display).
     void create_strip(unsigned output_slot);
     void destroy_strip(unsigned output_slot);
@@ -208,17 +216,19 @@ private:
 
 /// The startup pin's seam (tests/test_panel_shell_link.cpp; panel_app is its friend):
 /// run()'s registration-then-connect order — and its inversion — replayed without
-/// running the whole loop (strips, themes, the user bus). The register-early sequence is
-/// run()'s own two lines; the pin asserts on the wire what that order produces.
+/// running the whole loop (strips, themes, the user bus). The production order drives
+/// panel_app::connect_to_display itself, run()'s own member, so an ordering broken
+/// there fails the pin; `handler_first = false` replays the inversion the ordering
+/// exists to prevent.
 struct globals final {
-    /// Registers `app` as its connection's global handler before the connect when
-    /// `handler_first`, after it otherwise. True when the connect succeeded.
+    /// Connects `app`, registering it as its connection's global handler before the
+    /// connect when `handler_first` (the production path), after it otherwise. True when
+    /// the connect succeeded.
     static bool connect(panel_app& app, const char* socket_name, bool handler_first) {
         if (handler_first)
-            app.client_.set_global_handler(&app);
+            return app.connect_to_display(socket_name).ok();
         const bool ok = app.client_.connect({.name = socket_name}).ok();
-        if (!handler_first)
-            app.client_.set_global_handler(&app);
+        app.client_.set_global_handler(&app);
         return ok;
     }
     /// on_global's binds: the toplevels' pair and the ext-workspace manager.
@@ -889,6 +899,17 @@ void lx::panel::panel_app::on_action(strip_action action, int arg, void* user) {
     }
 }
 
+lx::result<void> lx::panel::panel_app::connect_to_display(const char* socket_name) {
+    // The globals this client binds itself: the toplevels' pair and the ext-workspace
+    // manager (the display's own kinds were bound by connect). The handler set before
+    // the connect hears its globals as they are announced — connect's two roundtrips
+    // dispatch them; registered afterwards, the toplevel globals' on_global never runs
+    // and neither bind ever happens (lx.shell.cppm sets its handler before the connect
+    // for the same reason).
+    client_.set_global_handler(this);
+    return client_.connect({.name = socket_name});
+}
+
 void lx::panel::panel_app::on_clock_tick() {
     ++clock_rev_;
     calendar_.update_time(time(nullptr));
@@ -939,14 +960,9 @@ int lx::panel::panel_app::run(panel_config config) {
     }
     arm_clock_timer();
     calendar_.init(ui_host_);
-    // The globals this client binds itself: the toplevels' pair and the ext-workspace
-    // manager (the display's own kinds were bound by connect). The handler set before
-    // the connect hears its globals as they are announced — connect's two roundtrips
-    // dispatch them; registered afterwards, the toplevel globals' on_global never runs
-    // and neither bind ever happens (lx.shell.cppm sets its handler before the connect
-    // for the same reason).
-    client_.set_global_handler(this);
-    if (auto connected = client_.connect({.name = config.display}); !connected) {
+    // One connect path, shared with the startup wire pin: connect_to_display registers
+    // the global handler before the connect (the ordering's why lives on the member).
+    if (auto connected = connect_to_display(config.display); !connected) {
         ::close(sfd);
         log_app.error(connected.get_error());
         return fail("cannot connect to the Wayland display");

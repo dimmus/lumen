@@ -519,6 +519,9 @@ LUMEN_TEST(panel_startup_registers_the_global_handler_before_connect) {
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
     {
         // Handler first (run()'s order): both session views bind during the connect.
+        // globals::connect's production arm drives panel_app::connect_to_display — the
+        // member run() itself connects through — so the pin holds only while run()'s
+        // own path keeps the ordering.
         lx::panel::panel_app app;
         LUMEN_CHECK(lx::panel::globals::connect(app, cfg.socket_name, true));
         LUMEN_CHECK(lx::panel::globals::toplevels_bound(app));
