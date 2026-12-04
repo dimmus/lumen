@@ -20,11 +20,21 @@ current when an item closes.
   the engine-side interaction callback never fires —
   `strip_cell_node::on_interaction_changed` (`items.cpp:100`) → `cell_notify` →
   `pointer_motion` is not invoked on hover transitions for these cells. A control click DOES
-  redraw (the button path works, brokered ticket-20261204094601-1211794-29220). Fix shape:
-  an lx.ui interaction-plumbing investigation — why `on_interaction_changed` is not called
-  on pointer-motion hover transitions for `panel_cell` nodes on the standalone panel's
-  surface (compare the in-shell strip's node setup and `lx.ui`'s hover routing), then a wire
-  pin like the M2 protocol (inject hover between two cells, assert a commit).
+  redraw (the button path works, brokered ticket-20261204094601-1211794-29220).
+  **Localized 2026-12-04** (t1-panel-hover-repro, commit 52dc2e1, memory
+  `lumen-panel-hover-m2-stall`): the engine chain is exonerated —
+  `tests/test_panel_hover_repro.cpp` runs the identical chain hermetically under the
+  panel's own loop shape and it completes on every motion on cpu AND the `--vulkan` probe
+  tier; the live wire (the panel's own capture) proves client dispatch ran and the
+  frame-callback throttle is excluded (#43.done precedes the first motion). Surviving
+  candidate: explicit-sync release starvation (`waiting_release_`, surface.cpp:626/699,
+  wire-silent — `wl_buffer.release` is ignored under explicit sync, swapchain.cppm:368) —
+  reachable only under the live compositor's syncobj global, which the in-process test
+  compositor does not advertise. Fix shape: run `LUMEN_UI_BACKEND=cpu lumen-panel` on the
+  live seat (probe A) — hover repainting on cpu pins the break to the explicit-sync
+  release path (lx.compositor release-point signaling or lx.gfx's wait), not to lx.ui,
+  lx.shell.panel or the frame loop; then fix at the layer the probe names. The repro's
+  rows are the pin the fix must keep green.
 
 - [x] **`lumen-panel` `read_config_fd` uses `::read()` on a memfd left at EOF — every non-empty
   `zlm_panel_v1.config` fails with synthetic EIO (`errno=5`)** (found 2026-12-04 in review of

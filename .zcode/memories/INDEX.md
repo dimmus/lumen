@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (80 records, generated 2026-12-04)
+# Memory index by module (81 records, generated 2026-12-04)
 
 ## (general)
 
@@ -91,6 +91,7 @@
 
 ## lx.compositor
 
+- **panel hover m2 stall** (2026-12-04) — Repro test_panel_hover_repro exonerates the engine chain on cpu+vulkan; the M2 hover stall narrows to explicit-sync release starvation (waiting_release_), wire-silent; probe: cpu-tier lumen-panel.  [topics: hover, panel, syncobj, frame-loop]
 - **psi warn attribution** (2026-11-30) — t1 2026-11-30: PSI warn scoping in both smoke judges, source-named warns, tickets on disk (7bc2927..34e4bab); bench COULD-NOT-RUN parked (warm-host), READY unmerged; noise 4/4/0, 3/3/0+1  [topics: psi, app-smoke, judge, optin-check, evidence-provenance, ui-bench, cgroup, review-noise]
 - **zlm panel adr014 phase1** (2026-11-28) — ADR-014 phase 1: zlm_panel_v1 + zone-hold owner set, d074ef0..f8cc5cd READY 2026-11-28; ctest 153→154, smokes PASS, bench in spread; noise 4/4/0; not merged at record time  [topics: protocol, observer, zone-hold, panel, session-state, review-noise]
 - **wlr foreign toplevel management closeout** (2026-11-25) — wlr-foreign-toplevel close-out: full semantics + artifact paths (evidence/2026-11-25-wlr-foreign-toplevel/), heaptrack-wrapper fuckup, 2026-11-26 suite drift  [topics: protocol, observer, taskbar, waybar]
@@ -128,6 +129,7 @@
 
 ## lx.gfx
 
+- **panel hover m2 stall** (2026-12-04) — Repro test_panel_hover_repro exonerates the engine chain on cpu+vulkan; the M2 hover stall narrows to explicit-sync release starvation (waiting_release_), wire-silent; probe: cpu-tier lumen-panel.  [topics: hover, panel, syncobj, frame-loop]
 - **invariant gap tests** (2026-11-24) — 4 invariants-GAP tests (f936cda..976b3a1): GPU-pool row closed on hasvk; 3 rows narrowed; 2 overflow departures found; ctest 142→146; start() takes the seat, 3rd start()/process fails  [topics: invariants, overflow, memory-pressure, present-mode]
 - **vulkan capture green** (2026-11-15) — Vulkan capture parity: SIGUSR1 read-back 3.33 ms, window capture + capture-dmabuf in lx.gfx behind void*; Z7 root-caused to fence-fd reuse; app-smoke 176/0/1 with all backend rows PASS  [topics: vulkan, capture]
 - **vulkan capture green rounds** (undated) — Close-out chronology split from [[lumen-vulkan-capture-green]] —  [LONG (232 lines — split candidate)]
@@ -177,6 +179,7 @@
 ## lx.shell.panel
 
 - **panel executable tests deploy** (2026-12-04) — ADR-014 p2 lumen-panel bin+unit+tests (1641c20..c4ccfa3) NOT_READY 2026-12-04: ctest 159→162 green, smokes PASS, seat probe blank (set_global_handler after connect); noise 3/3/0+2  [topics: adr014, panel, dbus, systemd, wayland-client, seat-probe, review-noise]
+- **panel hover m2 stall** (2026-12-04) — Repro test_panel_hover_repro exonerates the engine chain on cpu+vulkan; the M2 hover stall narrows to explicit-sync release starvation (waiting_release_), wire-silent; probe: cpu-tier lumen-panel.  [topics: hover, panel, syncobj, frame-loop]
 - **panel p2 closeout rounds** (2026-12-04) — panel-p2 review+gate 2026-12-04: noise 6/6/0 +2 preexisting; tip 7a6e81b unmerged/unpushed → NOT_READY; GATES final-tree claim stale, tip probe missing, smokes uncited; on_config size cap row added  [topics: adr014, panel, review-noise, gate-provenance, seat-probe, todo-bookkeeping]
 - **panel p2 closeout** (2026-12-04) — ADR-014 p2 close-out 2026-12-04: fixes merged (4614e23/6f20701/76f780e), ctest 157/157, probe 13/13; discover() self-skip left open; NOT_READY landing gap on tip 7a6e81b — see closeout-rounds  [topics: adr014, panel, wayland-client, dbus-harness, seat-probe, review-noise]
 - **panel startup and shell link fix** (2026-12-04) — ADR-014 p2 panel fixes (4562cb8..adb1845) NOT_READY 2026-12-04: ctest 157/157, seat probe 11/11 PASS, blocked by pin bypass (ad930b1) + stale smokes; noise 10/10/0+3  [topics: adr014, panel, dbus, wayland-client, seat-probe, review-noise]
@@ -211,6 +214,7 @@
 
 ## lx.ui.host
 
+- **panel hover m2 stall** (2026-12-04) — Repro test_panel_hover_repro exonerates the engine chain on cpu+vulkan; the M2 hover stall narrows to explicit-sync release starvation (waiting_release_), wire-silent; probe: cpu-tier lumen-panel.  [topics: hover, panel, syncobj, frame-loop]
 - **tray menu uaf** (2026-11-24) — Tray-menu UAF fixed (a89cbad..63941df): close_from() freed ui_context inside its own key delivery; ASan seat repro 1/1, post-fix 30/30; injection dead-window 10:01-10:52; noise 5/5/0/1  [topics: asan, use-after-free, menu, tray, popup, seat]
 - **ui phase5** (2026-10-29) — ADR-010 Phase 5 (shell adoption + deletion) started 2026-10-29 by workflows on branch claude/ui-phase5;
 - **gpu ui engine plan** (2026-10-24) — GPUI-style primitive renderer plan and phase history (ADR-010: PRs #31–#54, #74–#77); Phase 5 deleted the retained-widget API; shell/portal/lx.app all on lx.ui.host  [topics: adr-010, ui-engine]
