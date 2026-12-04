@@ -537,15 +537,19 @@ void lx::panel::panel_strip::pointer_enter(double x, double y) {
 }
 
 void lx::panel::panel_strip::pointer_leave() {
-    if (pressed_ != ~0u || logout_pressed_ || apps_pressed_)
+    if (pressed_ != ~0u || logout_pressed_ || apps_pressed_) {
         dirty_ = true;
+        poke_tick();
+    }
     pressed_ = ~0u;
     logout_pressed_ = false;
     logout_pressed_serial_ = 0;
     apps_pressed_ = false;
     notice_pressed_ = false;
-    if (ws_pressed_ >= 0 || clock_hovered_ || clock_pressed_)
+    if (ws_pressed_ >= 0 || clock_hovered_ || clock_pressed_) {
         dirty_ = true;
+        poke_tick();
+    }
     ws_pressed_ = -1;
     clock_hovered_ = false;
     clock_pressed_ = false;
@@ -564,16 +568,19 @@ void lx::panel::panel_strip::pointer_motion(double x, double y) {
     if (under != hovered_) {
         hovered_ = under;
         dirty_ = true;
+        poke_tick();
     }
     const bool on_logout = panel_hit_logout(committed_, x, y);
     if (on_logout != logout_hovered_) {
         logout_hovered_ = on_logout;
         dirty_ = true;
+        poke_tick();
     }
     const bool on_apps = panel_hit_apps(committed_, x, y);
     if (on_apps != apps_hovered_) {
         apps_hovered_ = on_apps;
         dirty_ = true;
+        poke_tick();
     }
     const bool on_clock = committed_.clock_w > 0 && x >= committed_.clock_x &&
                           x < committed_.clock_x + committed_.clock_w && y >= committed_.cell_y &&
@@ -581,13 +588,16 @@ void lx::panel::panel_strip::pointer_motion(double x, double y) {
     if (on_clock != clock_hovered_) {
         clock_hovered_ = on_clock;
         dirty_ = true;
+        poke_tick();
     }
     // Workspace cells hover (a redraw only when the cell under the pointer changes).
     if (committed_.ws_count > 0) {
         const int on_ws = panel_hit_workspace(committed_, x, y);
         for (unsigned i = 0; i < committed_.ws_count; ++i)
-            if (((committed_.ws[i].flags & ws_cell_hover) != 0) != (static_cast<int>(i) == on_ws))
+            if (((committed_.ws[i].flags & ws_cell_hover) != 0) != (static_cast<int>(i) == on_ws)) {
                 dirty_ = true;
+                poke_tick();
+            }
     }
 }
 
@@ -946,6 +956,14 @@ lx::gfx::atlas_tile_id lx::panel::panel_strip::icon_tile_of(unsigned slot, unsig
     s.px = px;
     s.tile = made.value();
     return s.tile;
+}
+
+void lx::panel::panel_strip::poke_tick() {
+    // The transition that dirtied the strip needs the process's tick (after_dispatch) to
+    // become a relayout+repaint: hover wakes nothing else — the loop would sleep with
+    // dirty_ set (ADR-014 M2). Null sink (the headless fixtures): nothing.
+    if (src_.request_tick)
+        src_.request_tick(src_.user);
 }
 
 void lx::panel::panel_strip::request_repaint() {

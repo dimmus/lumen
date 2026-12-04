@@ -151,6 +151,10 @@ namespace {
 
 lx::panel::panel_strip* g_test_strip = nullptr;
 
+/// The request_tick sink's poke counter (the sink is a plain function pointer, so the
+/// counter lives here, not in a capture).
+unsigned g_pokes = 0;
+
 lx::ui::child describe_test_strip(lx::ui::build_context&) {
     return g_test_strip ? g_test_strip->describe_for_test() : nullptr;
 }
@@ -379,6 +383,95 @@ LUMEN_TEST(item_live_toggle) {
     fx.attach(off);
     CHECKF(fx.strip.committed().clock_x == clock_x && fx.strip.committed().count == count,
            "an identical want relayouts the same strip");
+}
+
+LUMEN_TEST(panel_strip_hover_pokes_tick) {
+    // ADR-014 phase 2 M2's fix: a hover TRANSITION dirties the strip, but dirty_ alone
+    // never wakes the process — after_dispatch runs only from the tick source, and the
+    // tick source dispatches only when poked (its needs_tick reads tick_pending_ and
+    // friends, never the strip's dirty_). The pin: pointer_motion/pointer_leave call the
+    // request_tick sink exactly on their dirty transitions, a motion that transitions
+    // nothing pokes nothing, a null sink (the headless fixtures' default) stays a no-op,
+    // and the poke allocates nothing.
+    strip_fixture fx;
+    fx.src.request_tick = [](void*) { ++g_pokes; };
+    fx.src.fill_workspaces = [](lx::panel::panel_ws_input& out, void*) {
+        // Two cells: the indicator hides below two (the layout's own rule).
+        out.count = 2;
+        *std::format_to_n(out.items[0].name, sizeof(out.items[0].name) - 1, "1").out = '\0';
+        *std::format_to_n(out.items[1].name, sizeof(out.items[1].name) - 1, "2").out = '\0';
+        out.items[0].flags = lx::panel::ws_cell_active;
+        out.items[0].id = 0;
+        out.items[1].id = 1;
+    };
+    g_pokes = 0;
+    // The Apps button needs the shell link's LauncherOpen fact to be laid out.
+    fx.strip.set_apps(true, false);
+    fx.attach(lx::panel::strip_items{}); // every item on
+
+    const lx::panel::panel_layout& l = fx.strip.committed();
+    CHECKF(l.count == 2, "two task entries laid out");
+    CHECKF(l.ws_count == 2, "both workspace cells laid out");
+    CHECKF(l.apps_w > 0 && l.clock_w > 0 && l.logout_w > 0, "apps, clock and logout present");
+    const double cy = (l.cell_y + l.cell_h) / 2.0;
+    const double c0x = l.cells[0].x + l.cells[0].w / 2.0;
+    const double c1x = l.cells[1].x + l.cells[1].w / 2.0;
+    const double ws0x = l.ws[0].x + l.ws[0].w / 2.0;
+    const double appsx = l.apps_x + l.apps_w / 2.0;
+    const double logoutx = l.logout_x + l.logout_w / 2.0;
+    const double clockx = l.clock_x + l.clock_w / 2.0;
+    // The gap between the workspace block and the entries (k_panel_gap wide): in the
+    // cell band, on no cell at all.
+    const double gapx = (l.ws[1].x + l.ws[1].w + l.cells[0].x) / 2.0;
+    CHECKF(g_pokes == 0, "attaching pokes nothing");
+
+    fx.strip.pointer_motion(c0x, cy);
+    CHECKF(g_pokes == 1, "hover onto an entry is a transition: one poke");
+    fx.strip.pointer_motion(c0x + 1.0, cy);
+    CHECKF(g_pokes == 1, "motion within a cell transitions nothing: no poke");
+
+    // Two transitions (entry→entry, entry→gap) and their pokes cost no allocation.
+    const unsigned long long before = g_allocations.load(std::memory_order_relaxed);
+    fx.strip.pointer_motion(c1x, cy);
+    fx.strip.pointer_motion(gapx, cy);
+    CHECKF(g_pokes == 3, "entry→entry and entry→gap: one poke each");
+#if LUMEN_TEST_ALLOC_COUNTING
+    CHECKF(g_allocations.load(std::memory_order_relaxed) == before,
+           "a hover transition and its poke must allocate 0 times (got %llu)",
+           g_allocations.load(std::memory_order_relaxed) - before);
+#else
+    (void)before;
+#endif
+
+    fx.strip.pointer_motion(ws0x, cy);
+    CHECKF(g_pokes == 4,
+           "entering a workspace cell (no entry under the pointer): the ws site pokes");
+    fx.strip.pointer_motion(appsx, cy);
+    CHECKF(g_pokes == 5, "entering the Apps button: the apps site pokes");
+    fx.strip.pointer_motion(logoutx, cy);
+    CHECKF(g_pokes == 7, "apps→logout: the apps exit and the logout enter each poke");
+    fx.strip.pointer_motion(clockx, cy);
+    CHECKF(g_pokes == 9, "logout→clock: the logout exit and the clock enter each poke");
+    fx.strip.pointer_motion(clockx + 1.0, cy);
+    CHECKF(g_pokes == 9, "motion within the clock transitions nothing: no poke");
+    fx.strip.pointer_leave();
+    CHECKF(g_pokes == 10, "leave with the clock hovered: pointer_leave's own dirty site pokes; "
+                          "the tail pointer_motion finds every hover already settled");
+
+    fx.strip.pointer_motion(c0x, cy);
+    CHECKF(g_pokes == 11, "hover onto an entry again");
+    fx.strip.pointer_button(0x110, true); // the press's dirty is the button path, not this pin
+    CHECKF(g_pokes == 11, "the press itself pokes nothing");
+    fx.strip.pointer_leave();
+    CHECKF(g_pokes == 13, "leave with a press held: the press-state site pokes once and the "
+                          "tail pointer_motion pokes the hover loss");
+
+    // The null sink (the headless fixtures' default): a transition stays a plain no-op
+    // and the strip works unchanged.
+    fx.src.request_tick = nullptr;
+    fx.attach(lx::panel::strip_items{});
+    fx.strip.pointer_motion(c1x, cy);
+    CHECKF(g_pokes == 13, "a null sink pokes nothing; attach_headless_for_test works unchanged");
 }
 
 int main(int argc, char** argv) {

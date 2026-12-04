@@ -1,7 +1,7 @@
 ---
 name: lumen-panel-hover-m2-stall
 description: "Verified 2026-12-04, notebook iritur: the M2 hover stall's engine chain (router→frame loop→set_hovered→on_interaction_changed→cell_notify→commit) is sound hermetically on cpu AND vulkan (13 PROBE-OK on hasvk); surviving candidate explicit-sync release starvation (waiting_release_), wire-silent. Task READY at tip 3ffd8db, review noise 5 raised/5 confirmed/0 refuted."
-summary: "test_panel_hover_repro (READY tip 3ffd8db, review 5/5/0) exonerates the hover chain cpu+vulkan; M2 stall narrows to explicit-sync release starvation; next probe A: cpu lumen-panel."
+summary: "M2 stall: two complementary wire-silent legs — the missing tick wake (fixed, panel-hover-tick-fix d721a3d) and explicit-sync release starvation; probe A (cpu lumen-panel) decides on the seat."
 modules: lx.ui.host, lx.shell.panel, lx.gfx, lx.compositor
 topics: hover, panel, syncobj, frame-loop
 metadata:
@@ -47,7 +47,8 @@ cpu = implicit sync → wl_buffer.release frees images (releases flowed live at 
 :262). Hover repainting on cpu confirms the explicit-sync release path as the break layer
 (compositor-side release-point signaling in lx.compositor, or the client wait in
 lx.gfx:drm_timeline/swapchain) — the fix is NOT in lx.ui's hover routing, NOT in
-lx.shell.panel, NOT in the frame loop. Until then, the in-shell strip's 240/240 contrast
+lx.shell.panel, NOT in the frame loop (addendum below: a second wire-silent leg — the
+missing tick wake — WAS in lx.shell.panel; fixed in panel-hover-tick-fix d721a3d). Until then, the in-shell strip's 240/240 contrast
 (the same compositor signals release points for the shell's surfaces) is the open
 compositor-side question. Probes B/C in
 evidence/2026-12-04-t1-panel-hover-repro/DIAGNOSIS.md (in the task worktree
@@ -93,6 +94,24 @@ e2cf754, 3ffd8db); diff = CMakeLists.txt +12 (registers ctest `test_panel_hover_
   3ffd8db was READY, awaiting merge + push + merged-tree re-gate. The fix commits touch
   only probe plumbing and citations — the localization above stands. Live wire context
   from the panel-p2 M-gates round: [[lumen-panel-p2-closeout-rounds]].
+
+**2026-12-04 addendum (fix branch zcode/task/panel-hover-tick-fix, commit d721a3d):** the
+"only wire-silent mechanism" claim above is outdated — a second wire-silent leg existed in
+lx.shell.panel and is fixed there: at base nothing woke the process's tick source on a pure
+hover (dirty_ set; needs_tick() app.cppm:204-210 never reads it; tick_source slept;
+after_tick → after_dispatch — dirty_'s only consumer, app.cppm:695/710 → items.cpp:1088-1108
+— never ran): zero ticks, zero commits, zero client requests, so the record's "motions
+produce zero client requests" is equally and more simply explained by this leg. Fix:
+request_tick sink on panel_strip::sources (items.cppm:131), poked at every dirty_=true
+transition; poke_tick (items.cpp:962-968) sets tick_pending_ (app.cppm:83). The legs are
+complementary — the poke is necessary regardless; a stall persisting on the seat after it
+is the release-starvation candidate (probe A above), NOT this change having failed.
+
+**2026-12-04 gate carry (same branch):** d721a3d landed with the Mimosa pre-commit hook
+reporting scanner_enobufs under its compatibility pass; no full audit exists — the Mimosa
+MCP tools are not exposed to the agent roles (fixer re-confirmed 2026-12-04). No security
+claim for the commit either way. Gate: treat the scan as OPEN — re-run via Mimosa MCP
+over the merged tree before any security claim.
 
 Rule proposal (third recorded strike of the Mimosa-hook-declines-a-standard-pattern class —
 std::printf forms declined in the invariant-gap round, `.exec`→`.match` scanner-forced in

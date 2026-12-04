@@ -146,6 +146,9 @@ private:
     static void fill_clock(panel_clock& out, void* user);
     static void clock_popup(const lx::rect2i& cell, unsigned serial, void* user);
     static void pointer_entered(void* user);
+    /// The strip's pointer transition dirtied it (the hover commit's wake: the tick
+    /// source is what runs after_dispatch; hover produces no other loop event).
+    static void request_tick(void* user);
     /// The calendar opens on the strip whose clock was clicked (§3.4: the popup is a
     /// popup_role of that strip's layer role; it takes the keyboard while open).
     void open_calendar(output_record& o, const lx::rect2i& cell, unsigned serial);
@@ -473,6 +476,7 @@ void lx::panel::panel_app::create_strip(unsigned output_slot) {
     src.fill_clock = &panel_app::fill_clock;
     src.clock_popup = &panel_app::clock_popup;
     src.pointer_entered = &panel_app::pointer_entered;
+    src.request_tick = &panel_app::request_tick;
     if (auto made =
             o.strip.create(ui_host_, items_, want_, src, &panel_app::on_action, &o, output_slot);
         !made) {
@@ -901,6 +905,10 @@ void lx::panel::panel_app::pointer_entered(void* user) {
     // §5.3: the launcher opens on the output the pointer was last on, when no window is
     // focused. Fire-and-forget; a dead shell reports through the next ToggleLauncher.
     a.get_link().set_pointer_output(a.connector_of(rec.slot));
+}
+
+void lx::panel::panel_app::request_tick(void* user) {
+    static_cast<output_record*>(user)->app->poke_tick();
 }
 
 void lx::panel::panel_app::open_calendar(output_record& o, const lx::rect2i& cell,

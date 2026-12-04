@@ -35,6 +35,52 @@ current when an item closes.
   release path (lx.compositor release-point signaling or lx.gfx's wait), not to lx.ui,
   lx.shell.panel or the frame loop; then fix at the layer the probe names. The repro's
   rows are the pin the fix must keep green.
+  **Addendum 2026-12-04** (fix branch `zcode/task/panel-hover-tick-fix`, commit `d721a3d`,
+  memory `lumen-panel-hover-m2-stall`): the localization above missed a second wire-silent
+  leg in lx.shell.panel itself — pure hover dirtied the strip but woke no tick
+  (`needs_tick()`, app.cppm:204-210, never reads `dirty_`; the tick source slept;
+  `after_dispatch`, its only consumer, app.cppm:695/710 → items.cpp:1088-1108, never ran)
+  → zero ticks, zero commits, zero client requests. Fixed: a `request_tick` sink on
+  `panel_strip::sources` (items.cppm:131), poked at every `dirty_` transition;
+  `poke_tick` (items.cpp:962-968) sets `tick_pending_` (app.cppm:83); pinned by
+  `test_panel_item` `panel_strip_hover_pokes_tick`. The legs are complementary — the poke
+  is necessary regardless; a stall persisting on the live seat after this change is the
+  release-starvation candidate (probe A above), NOT this change having failed; its
+  sufficiency is unproven until the probe runs.
+  **Probe A ran 2026-12-04** (`evidence/2026-12-04-m2-probe-a/`, brokered ticket
+  `ticket-20261204173721-1424700-11619`): with `LUMEN_UI_BACKEND=cpu` the hover was STILL
+  dead (40/40 motions delivered, 0 commits) — the explicit-sync release-starvation
+  candidate is REFUTED; combined with the code read (the tick setters at app.cppm
+  :488/:571/:600/:619/:662/:738/:743/:969 never include the motion path) the stall is the
+  missing tick wake, and the fix above is the complete correction. M2/M3 seat re-gate
+  rides the fix's landing.
+
+- [ ] **`panel_strip::pointer_button`'s press-path `dirty_` sites carry no tick poke — a
+  pressed highlight effectively never paints** (found 2026-12-04 in review of
+  `panel-hover-tick-fix`, confirmed pre-existing at base `9c3ec7a`; low; source:
+  `.zcode/memories/lumen-panel-hover-tick-fix.md` and the run's gate):
+  `modules/lx.shell.panel/items.cpp:622, :627, :642, :647, :657, :662, :671, :698, :703`
+  set `dirty_` with no `poke_tick()`, while `needs_tick()` (app.cppm:204-210) reads only
+  `tick_pending_`/`workspaces_pending_`/table/calendar — none set by a bare press — so the
+  pressed state only paints when coincident async consequences (calendar open, activation,
+  table updates) tick, and `pressed_` is already false by then. Deliberately out of the
+  fix card's scope (which named only `pointer_motion`/`pointer_leave` sites); the hover fix
+  landed first because M2 gated on it. Fix shape: the same `poke_tick()` call at the press
+  sites (or a press-path transition predicate), pinned beside
+  `panel_strip_hover_pokes_tick` in `test_panel_item`.
+
+- [ ] **The hover-tick poke commit's security scan is open — no security claim exists for
+  `d721a3d` either way** (found 2026-12-04 at the commit of `d721a3d` on
+  `zcode/task/panel-hover-tick-fix`; low; source: the fixer round on
+  `panel-hover-tick-fix`; the Mimosa pre-commit hook reported `scanner_enobufs`
+  (incomplete scan) and passed under its compatibility policy, and the full audit could
+  not be re-run — the Mimosa MCP tools (`security_scan_*`) are not exposed to the agent
+  roles, re-confirmed for the fixer 2026-12-04):
+  the diff itself introduces no new attack surface (plain function pointers between
+  process-internal components; the sink's user word is the process's own `output_record`;
+  no wire parsing, no privileged globals), but the scan being open must not read as
+  "audited". Fix shape: the gate stage re-runs the Mimosa scan (deep) over the merged
+  tree and records the sealed result before any security claim is made.
 
 - [x] **`lumen-panel` `read_config_fd` uses `::read()` on a memfd left at EOF — every non-empty
   `zlm_panel_v1.config` fails with synthetic EIO (`errno=5`)** (found 2026-12-04 in review of
