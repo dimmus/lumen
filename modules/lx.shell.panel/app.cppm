@@ -250,9 +250,15 @@ struct globals final {
     /// set after the bind — on_global_remove's teardown guard matches them.
     [[nodiscard]] static std::uint32_t zlm_name(const panel_app& app) { return app.zlm_name_; }
     [[nodiscard]] static std::uint32_t wlr_name(const panel_app& app) { return app.wlr_name_; }
-    /// Drives on_global_remove against the app's own connection (the removal pin).
+    /// Drives the removal pin through the connection's own registry-entry dispatch:
+    /// `display::on_global_remove` is the function the wire's registry listener calls
+    /// (its seat/output/singleton classification first, then the fallthrough into the
+    /// global handler — panel_app::on_global_remove). Only libwayland's demarshal of
+    /// the event stays unexercised: no production path withdraws the toplevels'
+    /// globals (they are permanent), so a compositor-issued removal for one is not
+    /// reachable from a pin.
     static void global_removed(panel_app& app, std::uint32_t name) {
-        app.on_global_remove(app.client_, name);
+        app.client_.on_global_remove(name);
     }
 };
 
@@ -317,12 +323,14 @@ struct bus_source final : public lx::runtime::event_source {
             return false;
         }
         timeout = bus.timeout_ms();
-        // A deadline sd-bus already counts as passed is work due NOW: report the
-        // source ready, or nothing would ever run process() — the fd never turns
-        // readable for it, and the 0-timeout wake alone spun the loop at ~830k
-        // prepare/s (the panel burned one core at idle on the notebook, M4's
-        // 10 s window measured ~10 s of CPU).
-        return timeout == 0;
+        // A deadline sd-bus already counts as passed comes through here as a 0
+        // timeout and ends the loop's wait now — the fd never turns readable for
+        // it. The loop reads only the timeout out of prepare and discards its
+        // return (dispatch is check()'s call alone), so there is nothing to
+        // report ready from here. The 0-timeout wake without check()'s deadline
+        // term spun the loop at ~830k prepare/s: the panel burned one core at
+        // idle on the notebook, M4's 10 s window measured ~10 s of CPU.
+        return false;
     }
     bool check() override {
         // A deadline sd-bus already counts as passed is work due NOW — the fd

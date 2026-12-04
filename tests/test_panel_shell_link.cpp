@@ -489,9 +489,11 @@ LUMEN_TEST(shell_link_probe_is_bounded_when_a_peer_never_answers) {
 
 /// A real xdg toplevel on the compositor, driven from a plain wayland-client
 /// connection: mapped with a shm buffer (the compositor announces mapped windows),
-/// so the wlr manager's dump to a v3-bound panel carries the parent event (null
-/// without a mapped parent) — the event whose NULL listener slot aborted the whole
-/// panel on any desktop with a window.
+/// so the wlr manager's dump to a v3-bound panel carries the parent event — both
+/// wire shapes of it: null (a bare toplevel) and the mapped parent (a second
+/// toplevel set as the first's parent; the compositor reuses the client's existing
+/// listened handle for it, no new object). Opcode 7's NULL listener slot aborted
+/// the whole panel on any desktop with a window.
 struct xdg_client_globals {
     wl_compositor* comp = nullptr;
     xdg_wm_base* base = nullptr;
@@ -535,16 +537,10 @@ void run_xdg_toplevel_client(const char* socket) {
     wl_display_roundtrip(d);
     wl_display_roundtrip(d);
     if (g.comp && g.base && g.shm) {
-        wl_surface* s = wl_compositor_create_surface(g.comp);
-        g.xs = xdg_wm_base_get_xdg_surface(g.base, s);
-        (void)xdg_surface_get_toplevel(g.xs);
-        const xdg_surface_listener surface_listener = {xdg_client_configure};
-        xdg_surface_add_listener(g.xs, &surface_listener, &g);
-        wl_surface_commit(s);
-        for (int i = 0; i < 100 && !g.configured; ++i)
-            wl_display_roundtrip(d);
-        if (g.configured) {
-            xdg_surface_ack_configure(g.xs, g.serial);
+        // Mapped with a shm buffer: the compositor announces mapped windows to the
+        // wlr manager's clients. The buffer proxy lives until wl_display_disconnect,
+        // like every proxy the client leaks here.
+        const auto map_with_shm = [&](wl_surface* s) {
             const int mem = ::memfd_create("lumen-panel-pin-client", 0);
             const int stride = 64 * 4;
             if (mem >= 0 && ::ftruncate(mem, stride * 64) == 0) {
@@ -553,10 +549,38 @@ void run_xdg_toplevel_client(const char* socket) {
                     wl_shm_pool_create_buffer(pool, 0, 64, 64, stride, WL_SHM_FORMAT_ARGB8888);
                 wl_surface_attach(s, buf, 0, 0);
                 wl_surface_damage(s, 0, 0, 64, 64);
-                wl_surface_commit(s); // mapped: the wlr manager announces it
+                wl_surface_commit(s);
                 wl_shm_pool_destroy(pool);
                 ::close(mem);
             }
+        };
+        wl_surface* s = wl_compositor_create_surface(g.comp);
+        g.xs = xdg_wm_base_get_xdg_surface(g.base, s);
+        xdg_toplevel* tl = xdg_surface_get_toplevel(g.xs);
+        const xdg_surface_listener surface_listener = {xdg_client_configure};
+        xdg_surface_add_listener(g.xs, &surface_listener, &g);
+        wl_surface_commit(s);
+        for (int i = 0; i < 100 && !g.configured; ++i)
+            wl_display_roundtrip(d);
+        if (g.configured) {
+            xdg_surface_ack_configure(g.xs, g.serial);
+            map_with_shm(s); // mapped: the wlr manager announces it (parent: null)
+        }
+        // A second toplevel as the first's child: the dump's parent event for it
+        // carries the base's real handle — the mapped-parent wire shape (a bare
+        // toplevel only ever drives opcode 7 with null).
+        xdg_client_globals child;
+        wl_surface* cs = wl_compositor_create_surface(g.comp);
+        xdg_surface* cxs = xdg_wm_base_get_xdg_surface(g.base, cs);
+        xdg_toplevel* ctl = xdg_surface_get_toplevel(cxs);
+        xdg_toplevel_set_parent(ctl, tl);
+        xdg_surface_add_listener(cxs, &surface_listener, &child);
+        wl_surface_commit(cs);
+        for (int i = 0; i < 100 && !child.configured; ++i)
+            wl_display_roundtrip(d);
+        if (child.configured) {
+            xdg_surface_ack_configure(cxs, child.serial);
+            map_with_shm(cs); // mapped: announced with the base as its parent
         }
         // Long enough for the compositor's wlr dump to reach the panel's listener.
         for (int i = 0; i < 120; ++i) {
@@ -622,19 +646,20 @@ LUMEN_TEST(panel_startup_registers_the_global_handler_before_connect) {
         const std::uint32_t zlm = lx::panel::globals::zlm_name(app);
         const std::uint32_t wlr = lx::panel::globals::wlr_name(app);
         LUMEN_CHECK(zlm != 0 && wlr != 0);
-        // A real xdg toplevel lands on the compositor: its wlr dump reaches the
-        // panel's v3 handle listener — including the parent event (null without a
-        // mapped parent), whose NULL slot aborted the panel on any desktop with a
-        // window. The bound table takes the row and stays whole.
+        // Real xdg toplevels land on the compositor: their wlr dump reaches the
+        // panel's v3 handle listener — including the parent event in both wire
+        // shapes, null (the bare toplevel) and the mapped parent (the child), the
+        // event whose NULL slot aborted the panel on any desktop with a window.
+        // The bound table takes both rows and stays whole.
         std::thread xdg{run_xdg_toplevel_client, cfg.socket_name};
         unsigned rows = 0;
-        for (int i = 0; i < 300 && rows == 0; ++i) {
+        for (int i = 0; i < 300 && rows < 2; ++i) {
             lx::panel::globals::pump(app); // run()'s loop does this in production
             rows = lx::panel::globals::toplevels_count(app);
             std::this_thread::sleep_for(std::chrono::milliseconds(10));
         }
         xdg.join();
-        LUMEN_CHECK(rows >= 1);
+        LUMEN_CHECK(rows >= 2); // the child's announce is the mapped-parent event
         lx::panel::globals::global_removed(app, wlr);
         LUMEN_CHECK(!lx::panel::globals::toplevels_bound(app));
         LUMEN_CHECK(lx::panel::globals::zlm_name(app) == 0 &&
