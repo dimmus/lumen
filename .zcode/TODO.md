@@ -6,6 +6,35 @@ current when an item closes.
 
 ## Now
 
+- [ ] **`lumen-panel` `read_config_fd` uses `::read()` on a memfd left at EOF — every non-empty
+  `zlm_panel_v1.config` fails with synthetic EIO (`errno=5`)** (found 2026-12-04 in review of
+  `panel-startup-and-shell-link-fix`; pre-existing at base `c4ccfa3` / `panel-core-module`;
+  medium; source: `.zcode/memories/lumen-panel-startup-and-shell-link-fix.md`):
+  `modules/lx.shell.panel/app.cppm:294` reads the compositor's sealed config memfd with `::read()`,
+  but `compositor_impl::build_config_report` (`modules/lx.compositor/compositor_impl.cpp:5261-5278`)
+  writes the memfd via `::write()` leaving the shared open-file-description offset at EOF — so
+  `::read()` returns 0 bytes (reported as synthetic `EIO`, `errno=5` in `seat-probe/lumen-panel.log:117`)
+  and `lumen-panel` never applies `config.toml` `[panel]`/`[clock]` settings on the seat, running on
+  defaults (`modules/lx.shell/bridge.cppm:321-323` succeeds on the same memfd by using `::pread()` at
+  offset `got`). Fix shape: switch `read_config_fd` to `::pread(fd, out.data() + got, size - got,
+  static_cast<off_t>(got))` (matching `bridge.cppm`), with a unit test feeding an EOF-positioned memfd.
+- [ ] **`panel_app::on_global` zeroes `zlm_name_`/`wlr_name_` immediately after bind —
+  `on_global_remove` teardown check is unreachable dead code** (found 2026-12-04 in review of
+  `panel-startup-and-shell-link-fix`; pre-existing at base `c4ccfa3` / `panel-core-module`;
+  low; source: `.zcode/memories/lumen-panel-startup-and-shell-link-fix.md`):
+  `modules/lx.shell.panel/app.cppm:437` sets `zlm_name_ = wlr_name_ = 0;` immediately after
+  `toplevels_.bind(...)`, so `on_global_remove` (`:452-458`, checking `name == zlm_name_ ||
+  name == wlr_name_`) can never trigger because Wayland global names are non-zero. Fix shape:
+  keep the bound global names (track bound state via `toplevels_.bound()` instead of zeroing)
+  so global removal tears down `toplevels_` cleanly.
+- [ ] **`shell_link::discover()` probes its own D-Bus unique name without skipping it** (found
+  2026-12-04 in review of `panel-startup-and-shell-link-fix`; pre-existing at base `c4ccfa3` /
+  `panel-core-module`; low; source: `.zcode/memories/lumen-panel-startup-and-shell-link-fix.md`):
+  `modules/lx.shell.panel/shell_link.cpp:180` iterates every unique name returned by `ListNames`
+  and runs synchronous `introspect_shell(bus, name)` without comparing against the connection's
+  own unique name (`sd_bus_get_unique_name`), burning `k_probe_timeout_us` (50 ms; previously 25 s)
+  whenever its own name precedes the shell's or no shell is present. Fix shape: fetch own unique
+  name once and skip it in `discover()`.
 - [ ] **panel-executable-tests-deploy NOT_READY: `panel_app::run` installs `global_handler`
   after `client_.connect()` — `lumen-panel` draws no strip on a real seat** (found 2026-12-04
   by gatekeeper brokered seat probe `ticket-20261204015050-794207-32690`, source:
