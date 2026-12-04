@@ -35,6 +35,18 @@ current when an item closes.
   release path (lx.compositor release-point signaling or lx.gfx's wait), not to lx.ui,
   lx.shell.panel or the frame loop; then fix at the layer the probe names. The repro's
   rows are the pin the fix must keep green.
+  **Addendum 2026-12-04** (fix branch `zcode/task/panel-hover-tick-fix`, commit `d721a3d`,
+  memory `lumen-panel-hover-m2-stall`): the localization above missed a second wire-silent
+  leg in lx.shell.panel itself — pure hover dirtied the strip but woke no tick
+  (`needs_tick()`, app.cppm:204-210, never reads `dirty_`; the tick source slept;
+  `after_dispatch`, its only consumer, app.cppm:695/710 → items.cpp:1088-1108, never ran)
+  → zero ticks, zero commits, zero client requests. Fixed: a `request_tick` sink on
+  `panel_strip::sources` (items.cppm:131), poked at every `dirty_` transition;
+  `poke_tick` (items.cpp:962-968) sets `tick_pending_` (app.cppm:83); pinned by
+  `test_panel_item` `panel_strip_hover_pokes_tick`. The legs are complementary — the poke
+  is necessary regardless; a stall persisting on the live seat after this change is the
+  release-starvation candidate (probe A above), NOT this change having failed; its
+  sufficiency is unproven until the probe runs.
 
 - [x] **`lumen-panel` `read_config_fd` uses `::read()` on a memfd left at EOF — every non-empty
   `zlm_panel_v1.config` fails with synthetic EIO (`errno=5`)** (found 2026-12-04 in review of
