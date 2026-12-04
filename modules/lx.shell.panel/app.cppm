@@ -250,9 +250,15 @@ struct globals final {
     /// set after the bind — on_global_remove's teardown guard matches them.
     [[nodiscard]] static std::uint32_t zlm_name(const panel_app& app) { return app.zlm_name_; }
     [[nodiscard]] static std::uint32_t wlr_name(const panel_app& app) { return app.wlr_name_; }
-    /// Drives on_global_remove against the app's own connection (the removal pin).
+    /// Drives the removal pin through the connection's own registry-entry dispatch:
+    /// `display::on_global_remove` is the function the wire's registry listener calls
+    /// (its seat/output/singleton classification first, then the fallthrough into the
+    /// global handler — panel_app::on_global_remove). Only libwayland's demarshal of
+    /// the event stays unexercised: no production path withdraws the toplevels'
+    /// globals (they are permanent), so a compositor-issued removal for one is not
+    /// reachable from a pin.
     static void global_removed(panel_app& app, std::uint32_t name) {
-        app.on_global_remove(app.client_, name);
+        app.client_.on_global_remove(name);
     }
 };
 
