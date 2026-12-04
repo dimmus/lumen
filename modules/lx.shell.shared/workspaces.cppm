@@ -119,6 +119,11 @@ public:
     /// arrive with the next dispatch.
     void bind(void* registry, unsigned name, unsigned version);
     void destroy();
+    /// Detaches without protocol calls: the connection is already gone (a
+    /// client_.connect() that failed after the global's announcement bound it), the
+    /// proxies went with the freed display and destroying them again is the recorded
+    /// lumen-panel-blur-fix UAF. The destructor's destroy() then finds them null.
+    void forget();
     [[nodiscard]] bool bound() const { return manager_ != nullptr; }
     /// Received a `done` at least once.
     [[nodiscard]] bool synced() const { return synced_; }
@@ -519,12 +524,26 @@ void lx::shell::workspace_client::destroy() {
     synced_ = false;
 }
 
+void lx::shell::workspace_client::forget() {
+    for (int i = 0; i < static_cast<int>(k_max_shell_workspaces); ++i)
+        if (view_.get(i))
+            view_.remove_workspace(i);
+    for (int g = 0; g < static_cast<int>(k_max_shell_ws_groups); ++g)
+        if (view_.group(g))
+            view_.remove_group(g);
+    manager_ = nullptr;
+    synced_ = false;
+}
+
 #else
 
 struct lx::shell::workspace_client::events {};
 void lx::shell::workspace_client::bind(void*, unsigned, unsigned) {}
 void lx::shell::workspace_client::activate(int) {}
 void lx::shell::workspace_client::destroy() { manager_ = nullptr; }
+void lx::shell::workspace_client::forget() {
+    manager_ = nullptr;
+}
 
 #endif
 

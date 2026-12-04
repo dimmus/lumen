@@ -37,6 +37,32 @@ void copy_bounded(char (&dst)[N], const char* src) {
 
 constexpr std::int64_t k_discover_cooldown_ns = 5'000'000'000ll;
 
+/// One discovery probe's wait: a local-bus peer answers Introspect in microseconds, and
+/// a peer that never answers must not hold the strip's thread for sd-bus's 25 s default
+/// (a real session bus can carry several such peers — the dev notebook's carries four,
+/// which froze the loop ~125 s on the first scan before the bound).
+constexpr std::uint64_t k_probe_timeout_us = 50'000;
+
+/// Introspect `sender` at the shell's object path under the probe timeout. Null when the
+/// peer does not answer in time or keeps no object there (the error is freed here).
+[[nodiscard]] sd_bus_message* introspect_shell(sd_bus* bus, const char* sender) {
+    sd_bus_message* m = nullptr;
+    if (sd_bus_message_new_method_call(bus, &m, sender, lx::shell::k_shell_path,
+                                       "org.freedesktop.DBus.Introspectable", "Introspect") < 0)
+        return nullptr;
+    sd_bus_error err = SD_BUS_ERROR_NULL;
+    sd_bus_message* reply = nullptr;
+    const int r = sd_bus_call(bus, m, k_probe_timeout_us, &err, &reply);
+    sd_bus_message_unref(m);
+    sd_bus_error_free(&err);
+    if (r < 0) {
+        if (reply)
+            sd_bus_message_unref(reply);
+        return nullptr;
+    }
+    return reply;
+}
+
 /// sd_bus_error_free's cleanup for early returns.
 struct error_guard {
     sd_bus_error err{};
@@ -70,6 +96,11 @@ struct link_events {
             return 0;
         const char* interface = nullptr;
         if (sd_bus_message_read(m, "s", &interface) < 0)
+            return 0;
+        // The announcing interface rides in the body, and a peer may serve several at
+        // one object path: another interface's "LauncherOpen" is not the launcher's.
+        // The match on io.lumen.Shell decides whether the dict is read at all.
+        if (!interface || std::strcmp(interface, lx::shell::k_shell_interface) != 0)
             return 0;
         bool has_open = false;
         bool open = false;
@@ -114,13 +145,9 @@ bool shell_link::accept_sender(const char* sender) {
     if (!bus_)
         return false;
     sd_bus* bus = static_cast<sd_bus*>(bus_);
-    sd_bus_error probe_err = SD_BUS_ERROR_NULL;
-    sd_bus_message* intro = nullptr;
+    sd_bus_message* intro = introspect_shell(bus, sender);
     bool ok = false;
-    const int r = sd_bus_call_method(bus, sender, lx::shell::k_shell_path,
-                                     "org.freedesktop.DBus.Introspectable", "Introspect",
-                                     &probe_err, &intro, "");
-    if (r >= 0 && intro) {
+    if (intro) {
         const char* xml = nullptr;
         if (sd_bus_message_read(intro, "s", &xml) >= 0 && xml &&
             std::strstr(xml, "interface name=\"io.lumen.Shell\"")) {
@@ -129,7 +156,6 @@ bool shell_link::accept_sender(const char* sender) {
         }
         sd_bus_message_unref(intro);
     }
-    sd_bus_error_free(&probe_err);
     return ok;
 }
 
@@ -155,12 +181,8 @@ bool shell_link::discover() {
         if (!unique_name(name))
             continue;
         // One probe per unique name: the interface serves io.lumen.Shell at the path.
-        sd_bus_error probe_err = SD_BUS_ERROR_NULL;
-        sd_bus_message* intro = nullptr;
-        const int r = sd_bus_call_method(bus, name, lx::shell::k_shell_path,
-                                         "org.freedesktop.DBus.Introspectable", "Introspect",
-                                         &probe_err, &intro, "");
-        if (r >= 0 && intro) {
+        sd_bus_message* intro = introspect_shell(bus, name);
+        if (intro) {
             const char* xml = nullptr;
             if (sd_bus_message_read(intro, "s", &xml) >= 0 && xml &&
                 std::strstr(xml, "interface name=\"io.lumen.Shell\"")) {
@@ -169,7 +191,6 @@ bool shell_link::discover() {
             }
             sd_bus_message_unref(intro);
         }
-        sd_bus_error_free(&probe_err);
         if (found)
             break;
     }
@@ -185,8 +206,12 @@ void shell_link::subscribe() {
                             lx::shell::k_shell_path, lx::shell::k_shell_interface, "LaunchFailed",
                             &link_events::on_failed, this);
     if (!props_)
+        // PropertiesChanged is announced on the D-Bus Properties interface — the header's
+        // interface is org.freedesktop.DBus.Properties; the interface whose property
+        // changed rides in the body (on_props reads it there). A match on io.lumen.Shell
+        // never fires, and the launcher's open latch would go stale.
         sd_bus_match_signal(bus, reinterpret_cast<sd_bus_slot**>(&props_), nullptr,
-                            lx::shell::k_shell_path, lx::shell::k_shell_interface,
+                            lx::shell::k_shell_path, "org.freedesktop.DBus.Properties",
                             "PropertiesChanged", &link_events::on_props, this);
 }
 

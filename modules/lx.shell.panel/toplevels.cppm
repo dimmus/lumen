@@ -464,6 +464,11 @@ public:
                             panel_session_sink sink);
 
     void destroy();
+    /// Detaches without protocol calls: the connection is already gone (a
+    /// client_.connect() that failed after on_global bound these), the proxies went with
+    /// the freed display and destroying them again is the recorded lumen-panel-blur-fix
+    /// UAF. The destructor's destroy() then finds them null.
+    void forget();
     [[nodiscard]] bool bound() const { return manager_ != nullptr; }
     [[nodiscard]] toplevel_table& table() { return table_; }
     [[nodiscard]] const toplevel_table& table() const { return table_; }
@@ -779,6 +784,14 @@ void toplevel_client::destroy() {
 
 toplevel_client::~toplevel_client() {
     destroy();
+}
+
+void toplevel_client::forget() {
+    zlm_ = nullptr;
+    manager_ = nullptr;
+    display_ = nullptr;
+    table_.reset();
+    sink_synced_ = false;
 }
 
 void toplevel_client::sink_synced() {

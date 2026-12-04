@@ -299,6 +299,17 @@ lumen_apply_module_properties(lumen-shell)
 lumen_check_executable_layers(lumen-shell lx.shell)
 lumen_link_platform_parts(lumen-shell wayland_client xkb text systemd)
 
+# The panel process (ADR-014 §1.1/§1.3): the unprivileged client over lx.shell.panel. It
+# links lx.shell.panel and never lx.shell — the layer check refuses an upward edge here,
+# and the built artifact is pinned by the panel_executable_links ctest (§1.3's). Opt-in
+# until phase 4: the default session's strip stays in lumen-shell; no unit pulls
+# lumen-panel in yet (lumen-panel.service exists, compositor's Wants= is the switchover).
+add_executable(lumen-panel executables/lumen-panel/main.cpp)
+target_link_libraries(lumen-panel PRIVATE lx.shell.panel)
+lumen_apply_module_properties(lumen-panel)
+lumen_check_executable_layers(lumen-panel lx.shell.panel)
+lumen_link_platform_parts(lumen-panel wayland_client systemd)
+
 # lumen-ctl: the running session's control tool, a Varlink client of the compositor's
 # control socket (design-session-and-wm S.8). Plain C++ on libsystemd (sd-varlink, sd-json,
 # sd-bus for the units): no Lumen module, so it starts in a millisecond. sd-varlink is public
@@ -325,7 +336,7 @@ endif()
 # install time instead (cmake/LumenInstallSession.cmake).
 set(LUMEN_BINDIR "${CMAKE_BINARY_DIR}")
 set(LUMEN_DEFAULT_CONFIG "${CMAKE_SOURCE_DIR}/deploy/lumen/config.toml")
-foreach(_unit lumen-compositor.service lumen-shell.service)
+foreach(_unit lumen-compositor.service lumen-shell.service lumen-panel.service)
     configure_file("${CMAKE_SOURCE_DIR}/deploy/systemd/${_unit}.in"
         "${CMAKE_BINARY_DIR}/share/systemd/user/${_unit}" @ONLY)
 endforeach()
@@ -636,7 +647,7 @@ install(TARGETS ${_lumen_module_targets}
 # Compute paths between install directories, without embedding the configured prefix.
 file(RELATIVE_PATH _lumen_bin_to_lib "${CMAKE_INSTALL_FULL_BINDIR}" "${CMAKE_INSTALL_FULL_LIBDIR}")
 file(RELATIVE_PATH _lumen_libexec_to_lib "${CMAKE_INSTALL_FULL_LIBEXECDIR}" "${CMAKE_INSTALL_FULL_LIBDIR}")
-foreach(_target lumen-compositor lumen-shell lumen-settings lumen-ui-demo lumen-ctl)
+foreach(_target lumen-compositor lumen-shell lumen-panel lumen-settings lumen-ui-demo lumen-ctl)
     if(TARGET ${_target})
         set_target_properties(${_target} PROPERTIES
             BUILD_RPATH_USE_ORIGIN ON
@@ -652,7 +663,7 @@ if(LUMEN_PORTAL_BUILT)
         INSTALL_RPATH_USE_LINK_PATH FALSE)
     target_link_options(xdg-desktop-portal-lumen PRIVATE "LINKER:--enable-new-dtags")
 endif()
-install(TARGETS lumen-compositor lumen-shell lumen-settings lumen-ui-demo
+install(TARGETS lumen-compositor lumen-shell lumen-panel lumen-settings lumen-ui-demo
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 if(TARGET lumen-ctl)
     install(TARGETS lumen-ctl RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
@@ -1449,9 +1460,11 @@ if(LUMEN_BUILD_TESTS)
     add_test(NAME test_clock COMMAND test_clock)
 
     # lx.shell.panel (ADR-014 phase 2): the window table's capacity, order and done
-    # barrier; the item contract's registry and key mapping; and the layout parity — the
-    # generalised solver yields lx.shell:panel's geometry on the default item set (§3.3).
-    foreach(panel_test test_panel_toplevels test_panel_item test_panel_layout_parity)
+    # barrier; the item contract's registry and key mapping; the layout parity — the
+    # generalised solver yields lx.shell:panel's geometry on the default item set (§3.3);
+    # and the diff's dirty-rect reporting.
+    foreach(panel_test test_panel_toplevels test_panel_item test_panel_layout_parity
+                       test_panel_diff)
         add_executable(${panel_test} tests/${panel_test}.cpp)
         target_link_libraries(${panel_test} PRIVATE lx.shell.panel)
         lumen_apply_module_properties(${panel_test})
@@ -1461,6 +1474,28 @@ if(LUMEN_BUILD_TESTS)
     endforeach()
     # The parity test drives both solvers: the shell's (its task model) beside the panel's.
     target_link_libraries(test_panel_layout_parity PRIVATE lx.shell)
+
+    # test_panel_shell_link: the panel's io.lumen.Shell client (:shell_link, §5.3) against
+    # the real server partition over a socketpair — the discovery, ToggleLauncher, the
+    # LauncherOpen readback and its announced changes, the launch-failure notice (signal
+    # and readback), PointerOutput/SetPointerOutput, the 50 ms discovery-probe bound —
+    # and the startup pin: the global handler registered before client_.connect binds the
+    # session views on the connect's globals (in-process, one virtual output).
+    add_executable(test_panel_shell_link tests/test_panel_shell_link.cpp)
+    target_link_libraries(test_panel_shell_link PRIVATE lx.shell.panel lx.shell.shared
+                                                       lx.compositor)
+    lumen_apply_module_properties(test_panel_shell_link)
+    lumen_link_platform(test_panel_shell_link)
+    target_include_directories(test_panel_shell_link PRIVATE tests)
+    add_test(NAME test_panel_shell_link COMMAND test_panel_shell_link)
+    set_tests_properties(test_panel_shell_link PROPERTIES TIMEOUT 120)
+
+    # ADR-014 §1.3: the built lumen-panel must not link lx.shell — the artifact-level pin
+    # for the module edge the layer graph refuses at configure time. Runs the script on
+    # the binary this tree built.
+    add_test(NAME panel_executable_links
+        COMMAND bash "${CMAKE_SOURCE_DIR}/tests/test_panel_link.sh"
+            "$<TARGET_FILE:lumen-panel>")
 
     add_executable(test_clock_popup tests/test_clock_popup.cpp)
     target_link_libraries(test_clock_popup PRIVATE lx.compositor lx.shell lx.ui.host)

@@ -155,6 +155,77 @@ lx::ui::child describe_test_strip(lx::ui::build_context&) {
     return g_test_strip ? g_test_strip->describe_for_test() : nullptr;
 }
 
+/// The headless-strip harness the steady-frame test uses, factored: the UI resources,
+/// one ui_root over a draw list, a two-window toplevel table (one focused) and the strip
+/// attached at 1280 px. `attach(want)` re-attaches — the same relayout the strip's next
+/// frame would run with the new item set (after_dispatch itself is the surface's, not
+/// the headless harness's).
+struct strip_fixture {
+    lx::text::face_cache faces{};
+    lx::text::shape_cache shapes{};
+    lx::text::itemizer items_text{};
+    lx::gfx::atlas atlas{};
+    lx::text::glyph_cache glyphs{atlas};
+    lx::ui::icon_cache icons{atlas};
+    lx::ui::ui_resources res{};
+    lx::runtime::memory_arena arena{512 * 1024};
+    lx::ui::ui_root root{arena};
+    std::unique_ptr<lx::scene::draw_list> list = std::make_unique<lx::scene::draw_list>();
+    lx::panel::toplevel_table table{};
+    lx::panel::item_registry reg{};
+    lx::panel::panel_strip::sources src{};
+    lx::panel::panel_strip strip{};
+
+    strip_fixture() {
+        res.text = {{&faces, &shapes, &items_text}, &glyphs, nullptr};
+        res.icons = &icons;
+        lx::ui::set_ui_resources(res);
+        void* a = reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x8008));
+        void* b = reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x8010));
+        (void)table.wlr_add(a);
+        (void)table.wlr_add(b);
+        table.wlr_title(a, "Terminal");
+        table.wlr_title(b, "Browser");
+        table.wlr_state(a, lx::panel::wlr_activated);
+        table.wlr_done(a);
+        table.wlr_done(b);
+        table.zlm_created(a, 1);
+        table.zlm_created(b, 2);
+        table.zlm_done();
+        (void)table.drain_changes();
+        src.toplevels = &table;
+        src.task_listed = [](unsigned, void*) { return true; };
+        src.task_flags = [](unsigned, void*) { return 0u; };
+        src.fill_clock = [](lx::panel::panel_clock& out, void*) {
+            *std::format_to_n(out.text, sizeof(out.text) - 1, "Mon, 03 Dec  10:30").out = '\0';
+            out.width = 96;
+            out.rev = 7;
+        };
+        src.focused_slot = [](void* u) {
+            auto& t = *static_cast<lx::panel::toplevel_table*>(u);
+            return t.slot_of(reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x8008)));
+        };
+        src.user = &table;
+    }
+
+    ~strip_fixture() {
+        strip.destroy();
+        g_test_strip = nullptr;
+        lx::ui::set_ui_resources({});
+    }
+
+    void attach(const lx::panel::strip_items& want) {
+        strip.attach_headless_for_test(root.context(), reg, want, src, 1280);
+        g_test_strip = &strip;
+        root.set_describer(&describe_test_strip);
+        root.set_bounds({0, 0, 1280, lx::panel::k_panel_height});
+        // Warm-up: the first build remembers the item reducers, the second settles layout.
+        CHECKF(root.tick(*list), "initial strip frame succeeds");
+        lx::ui::invalidate_layout(*root.tree());
+        CHECKF(root.tick(*list), "warm-up frame succeeds");
+    }
+};
+
 } // namespace
 
 LUMEN_TEST(panel_strip_build_and_steady_frame) {
@@ -237,6 +308,77 @@ LUMEN_TEST(panel_strip_build_and_steady_frame) {
     g_test_strip = nullptr;
     strip.destroy();
     lx::ui::set_ui_resources({});
+}
+
+LUMEN_TEST(item_live_toggle) {
+    // §4.2: a [panel] key applies live — `false` removes the item from every strip at
+    // the next frame, and the keys the strip records are the ones the solver multiplies
+    // in. The capture indicator and the notice are not user items: no toggle touches
+    // them. The headless harness applies the new set by re-attaching (the same relayout
+    // the next frame's after_dispatch would run; after_dispatch itself is the surface's,
+    // seat-proven wiring).
+    strip_fixture fx;
+    lx::panel::strip_items want{}; // every key on — the default
+    fx.attach(want);
+    CHECKF(fx.strip.items().apps && fx.strip.items().workspaces && fx.strip.items().tasks &&
+               fx.strip.items().clock && fx.strip.items().logout,
+           "the default set is on");
+    CHECKF(fx.strip.committed().clock_w > 0, "the clock's cell is laid out");
+    CHECKF(fx.strip.committed().count == 2, "both windows listed");
+    CHECKF(fx.reg.marked() == 7, "all item reducers remembered");
+
+    // The Apps key flipped off: the want records at once; the next frame drops the
+    // button and the tasks entries shift into its place (an arrangement change).
+    lx::panel::strip_items off = want;
+    off.apps = false;
+    fx.strip.set_items(off);
+    CHECKF(!fx.strip.items().apps && fx.strip.items().clock, "the want recorded live");
+    fx.attach(off);
+    CHECKF(fx.strip.committed().apps_w == 0, "the Apps button is gone");
+    CHECKF(fx.strip.committed().clock_w > 0 && fx.strip.committed().count == 2,
+           "the other items are untouched");
+    CHECKF(fx.reg.marked() == 7, "the reducers are remembered even with an item off");
+
+    // The clock key off too: its cell goes, the logout button and the tasks stay.
+    off.clock = false;
+    fx.strip.set_items(off);
+    fx.attach(off);
+    CHECKF(fx.strip.committed().clock_w == 0, "the clock's cell is gone");
+    CHECKF(fx.strip.committed().logout_w > 0 && fx.strip.committed().count == 2,
+           "logout and the task entries stay");
+
+    // The capture indicator is not a user item: capturing survives every toggle.
+    fx.strip.set_capturing(true);
+    fx.attach(off);
+    CHECKF(fx.strip.committed().capture_w > 0, "the privacy indicator shows");
+    CHECKF(fx.strip.committed().clock_w == 0, "still without the clock");
+    off.clock = true;
+    fx.strip.set_items(off);
+    fx.attach(off);
+    CHECKF(fx.strip.committed().clock_w > 0 && fx.strip.committed().capture_w > 0,
+           "the clock returns; the indicator stays");
+    fx.strip.set_capturing(false);
+    fx.attach(off);
+    CHECKF(fx.strip.committed().capture_w == 0, "the indicator clears again");
+
+    // The notice is not a user item either: it shows over a stripped set, and clearing
+    // it drops only it.
+    fx.strip.set_notice("could not start Org App");
+    fx.attach(off);
+    CHECKF(fx.strip.committed().notice_w > 0 && fx.strip.committed().count == 0,
+           "the notice takes the entries' place");
+    fx.strip.set_notice(nullptr);
+    fx.attach(off);
+    CHECKF(fx.strip.committed().notice_w == 0 && fx.strip.committed().count == 2,
+           "cleared, the entries return");
+
+    // Setting the same want again leaves the solver's input identical (a no-op toggle).
+    const int clock_x = fx.strip.committed().clock_x;
+    const unsigned count = fx.strip.committed().count;
+    fx.strip.set_items(off);
+    fx.attach(off);
+    CHECKF(fx.strip.committed().clock_x == clock_x && fx.strip.committed().count == count,
+           "an identical want relayouts the same strip");
 }
 
 int main(int argc, char** argv) {

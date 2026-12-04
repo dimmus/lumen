@@ -106,6 +106,14 @@ private:
     [[nodiscard]] int fail(const char* what);
     void teardown();
 
+    /// run()'s connect path, and the startup wire pin's subject (globals::connect drives
+    /// this member): the global handler is registered BEFORE the connect — the connect's
+    /// two roundtrips dispatch the registry's globals into on_global, and the toplevels'
+    /// pair and the workspace manager bind right there. Registered after the connect,
+    /// the toplevel globals' on_global never runs and neither bind ever happens
+    /// (lx.shell.cppm sets its handler before the connect for the same reason).
+    [[nodiscard]] lx::result<void> connect_to_display(const char* socket_name);
+
     /// The strips (one per output known to the display).
     void create_strip(unsigned output_slot);
     void destroy_strip(unsigned output_slot);
@@ -206,6 +214,48 @@ private:
     std::string notice_{};
 };
 
+/// The startup pin's seam (tests/test_panel_shell_link.cpp; panel_app is its friend):
+/// run()'s registration-then-connect order — and its inversion — replayed without
+/// running the whole loop (strips, themes, the user bus). The production order drives
+/// panel_app::connect_to_display itself, run()'s own member, so an ordering broken
+/// there fails the pin; `handler_first = false` replays the inversion the ordering
+/// exists to prevent.
+struct globals final {
+    /// Connects `app`, registering it as its connection's global handler before the
+    /// connect when `handler_first` (the production path), after it otherwise. True when
+    /// the connect succeeded.
+    static bool connect(panel_app& app, const char* socket_name, bool handler_first) {
+        if (handler_first)
+            return app.connect_to_display(socket_name).ok();
+        const bool ok = app.client_.connect({.name = socket_name}).ok();
+        app.client_.set_global_handler(&app);
+        return ok;
+    }
+    /// on_global's binds: the toplevels' pair and the ext-workspace manager.
+    [[nodiscard]] static bool toplevels_bound(const panel_app& app) {
+        return app.toplevels_.bound();
+    }
+    [[nodiscard]] static bool workspaces_bound(const panel_app& app) {
+        return app.workspaces_.bound();
+    }
+    /// The registry names of the bound toplevel globals (0: not seen/bound). They stay
+    /// set after the bind — on_global_remove's teardown guard matches them.
+    [[nodiscard]] static std::uint32_t zlm_name(const panel_app& app) { return app.zlm_name_; }
+    [[nodiscard]] static std::uint32_t wlr_name(const panel_app& app) { return app.wlr_name_; }
+    /// Drives on_global_remove against the app's own connection (the removal pin).
+    static void global_removed(panel_app& app, std::uint32_t name) {
+        app.on_global_remove(app.client_, name);
+    }
+};
+
+/// The config-read seam (tests/test_panel_shell_link.cpp): read_config_fd lives in this
+/// file's anonymous namespace, so the pin drives it through this struct — the
+/// production reader, not a copy.
+struct config_reader final {
+    /// read_config_fd's verdict: 0, or the failing errno.
+    [[nodiscard]] static int read(int fd, std::string& out, std::size_t size);
+};
+
 /// The strips' tick source: after the display's dispatch (registration order: the loop
 /// dispatches sources in order), before the surface frame sources added later — the
 /// relayout and repaint requests of one iteration land, then the frames draw them.
@@ -282,29 +332,39 @@ struct bus_source final : public lx::runtime::event_source {
 
 namespace {
 
-/// Reads `size` bytes of `fd` (the compositor's sealed memfd) into `out`. False when the
-/// read falls short (the caller closes the fd either way).
-[[nodiscard]] bool read_config_fd(int fd, std::string& out, std::size_t size) {
+/// Reads `size` bytes of `fd` (the compositor's sealed memfd) into `out`. 0 on success,
+/// the failing errno (EIO on hitting EOF short) otherwise — the warn names it. The read
+/// is by offset (::pread, as lx.shell's bridge.cppm reads the same kind of fd): the
+/// compositor's build_config_report writes the memfd with a ::write loop, which leaves
+/// the open file description's offset at EOF, and the received fd shares that
+/// description — an offset-ful ::read would start there and return 0 bytes (the seat
+/// probe's synthetic EIO=5 on every non-empty config). A closed fd would fail with
+/// EBADF=9 instead.
+[[nodiscard]] int read_config_fd(int fd, std::string& out, std::size_t size) {
     out.clear();
     out.resize(size);
     std::size_t got = 0;
     while (got < size) {
-        const ssize_t n = ::read(fd, out.data() + got, size - got);
+        const ssize_t n = ::pread(fd, out.data() + got, size - got, static_cast<off_t>(got));
         if (n < 0) {
             if (errno == EINTR)
                 continue;
-            return false;
+            return errno;
         }
         if (n == 0)
-            return false;
+            return EIO;
         got += static_cast<std::size_t>(n);
     }
-    return true;
+    return 0;
 }
 
 constexpr lx::trace::category log_wire{"panel.wire"};
 
 } // namespace
+
+int lx::panel::config_reader::read(int fd, std::string& out, std::size_t size) {
+    return read_config_fd(fd, out, size);
+}
 
 long long lx::panel::panel_app::now_realtime_ns() {
     timespec ts{};
@@ -326,8 +386,20 @@ void lx::panel::panel_app::teardown() {
     calendar_.close();
     link_.detach();
     bus_.close();
-    toplevels_.destroy();
-    workspaces_.destroy();
+    // The handler (set before the connect, 4562cb8) binds the toplevels' pair and the
+    // workspace manager during connect's dispatch; a client_.connect() that fails after
+    // that — a roundtrip error or a required global missing mid-connect — has already
+    // disconnected (display::fail), the proxies went with the freed wl_display and
+    // destroying them again is the recorded lumen-panel-blur-fix UAF (lx.shell guards its
+    // background-effect manager the same way). Without the connection they are dropped
+    // unbound; with it, the protocol goodbyes still run.
+    if (client_.connected()) {
+        toplevels_.destroy();
+        workspaces_.destroy();
+    } else {
+        toplevels_.forget();
+        workspaces_.forget();
+    }
     for (output_record& o : outputs_)
         if (o.strip_created) {
             o.strip.destroy();
@@ -348,6 +420,11 @@ const char* lx::panel::panel_app::connector_of(unsigned output_slot) const {
 
 void lx::panel::panel_app::create_strip(unsigned output_slot) {
     if (output_slot >= std::size(outputs_))
+        return;
+    // The host takes no surface before its start: an output whose first wl_output.done
+    // arrived inside connect()'s roundtrips gets its strip from run()'s sweep after the
+    // start (one announcing later finds the host up and goes straight through).
+    if (!ui_host_.started())
         return;
     output_record& o = outputs_[output_slot];
     if (o.strip_created)
@@ -395,7 +472,7 @@ void lx::panel::panel_app::destroy_strip(unsigned output_slot) {
 
 void lx::panel::panel_app::on_global(lx::wayland::display& d, std::uint32_t name,
                                      const char* interface, std::uint32_t version) {
-    if (std::strcmp(interface, "zwlr_foreign_toplevel_management_v1") == 0) {
+    if (std::strcmp(interface, "zwlr_foreign_toplevel_manager_v1") == 0) {
         wlr_name_ = name;
         wlr_version_ = version < 3 ? version : 3;
     } else if (std::strcmp(interface, "zlm_panel_v1") == 0) {
@@ -427,7 +504,9 @@ void lx::panel::panel_app::on_global(lx::wayland::display& d, std::uint32_t name
         sink.user = this;
         if (toplevels_.bind(d, d.native_registry(), zlm_name_, zlm_version_, wlr_name_,
                             wlr_version_, sink)) {
-            zlm_name_ = wlr_name_ = 0; // bound; the globals' removals tear it down
+            // The names stay set: on_global_remove matches them for the teardown (the
+            // bind guard above — !toplevels_.bound() — already keeps this from
+            // rebinding on anything but a fresh announcement).
             log_wire.info("toplevels bound");
         } else {
             log_app.error("cannot bind the panel's toplevel globals; exiting");
@@ -466,11 +545,11 @@ void lx::panel::panel_app::on_capture(bool active) {
 
 void lx::panel::panel_app::on_config(int fd, unsigned size, unsigned generation) {
     std::string bytes;
-    const bool read = read_config_fd(fd, bytes, size);
+    const int read_err = read_config_fd(fd, bytes, size);
     ::close(fd);
-    if (!read) {
-        log_app.warn("config generation {}: the memfd could not be read ({} bytes)", generation,
-                     size);
+    if (read_err != 0) {
+        log_app.warn("config generation {}: the memfd could not be read ({} bytes, errno={})",
+                     generation, size, read_err);
         return;
     }
     lx::config::config_text text = lx::config::split_layers(bytes);
@@ -842,6 +921,17 @@ void lx::panel::panel_app::on_action(strip_action action, int arg, void* user) {
     }
 }
 
+lx::result<void> lx::panel::panel_app::connect_to_display(const char* socket_name) {
+    // The globals this client binds itself: the toplevels' pair and the ext-workspace
+    // manager (the display's own kinds were bound by connect). The handler set before
+    // the connect hears its globals as they are announced — connect's two roundtrips
+    // dispatch them; registered afterwards, the toplevel globals' on_global never runs
+    // and neither bind ever happens (lx.shell.cppm sets its handler before the connect
+    // for the same reason).
+    client_.set_global_handler(this);
+    return client_.connect({.name = socket_name});
+}
+
 void lx::panel::panel_app::on_clock_tick() {
     ++clock_rev_;
     calendar_.update_time(time(nullptr));
@@ -892,7 +982,9 @@ int lx::panel::panel_app::run(panel_config config) {
     }
     arm_clock_timer();
     calendar_.init(ui_host_);
-    if (auto connected = client_.connect({.name = config.display}); !connected) {
+    // One connect path, shared with the startup wire pin: connect_to_display registers
+    // the global handler before the connect (the ordering's why lives on the member).
+    if (auto connected = connect_to_display(config.display); !connected) {
         ::close(sfd);
         log_app.error(connected.get_error());
         return fail("cannot connect to the Wayland display");
@@ -907,9 +999,6 @@ int lx::panel::panel_app::run(panel_config config) {
         log_app.error(started.get_error());
         return fail("lx.ui.host context failed to start");
     }
-    // The globals this client binds itself: the toplevels' pair and the ext-workspace
-    // manager (the display's own kinds were bound by connect).
-    client_.set_global_handler(this);
     // The loop: the connection, the strips' tick (before the frame sources the strips
     // create), the signals, the clock's wall boundary, the user bus.
     lx::wayland::display_source wayland{client_, loop_, lx::runtime::task{[this] {
@@ -936,6 +1025,15 @@ int lx::panel::panel_app::run(panel_config config) {
     loop_.add_source(&clock_tick);
     bus_source bus_tick{*this, bus_};
     loop_.add_source(&bus_tick);
+    // The strips for the outputs that were already up: their first wl_output.done landed
+    // inside connect's roundtrips, when on_output_added still had no surface host to
+    // create on (create_strip skipped them). Idempotent per output; a later output takes
+    // the on_output_added path as before. Registered last of all — each create_strip adds
+    // its surface's frame source to the loop, and the loop dispatches sources in
+    // registration order (the display's dispatch first, then the tick, then the frames).
+    for (unsigned slot = 0; slot < client_.output_capacity(); ++slot)
+        if (client_.output_at(slot))
+            create_strip(slot);
     // Run until a signal, the session's end, or a closed strip ends it.
     const int code = loop_.run();
     ::close(sfd);
