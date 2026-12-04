@@ -933,13 +933,6 @@ int lx::panel::panel_app::run(panel_config config) {
         log_app.error(started.get_error());
         return fail("lx.ui.host context failed to start");
     }
-    // The strips for the outputs that were already up: their first wl_output.done landed
-    // inside connect's roundtrips, when on_output_added still had no surface host to
-    // create on (create_strip skipped them). Idempotent per output; a later output takes
-    // the on_output_added path as before.
-    for (unsigned slot = 0; slot < client_.output_capacity(); ++slot)
-        if (client_.output_at(slot))
-            create_strip(slot);
     // The loop: the connection, the strips' tick (before the frame sources the strips
     // create), the signals, the clock's wall boundary, the user bus.
     lx::wayland::display_source wayland{client_, loop_, lx::runtime::task{[this] {
@@ -966,6 +959,15 @@ int lx::panel::panel_app::run(panel_config config) {
     loop_.add_source(&clock_tick);
     bus_source bus_tick{*this, bus_};
     loop_.add_source(&bus_tick);
+    // The strips for the outputs that were already up: their first wl_output.done landed
+    // inside connect's roundtrips, when on_output_added still had no surface host to
+    // create on (create_strip skipped them). Idempotent per output; a later output takes
+    // the on_output_added path as before. Registered last of all — each create_strip adds
+    // its surface's frame source to the loop, and the loop dispatches sources in
+    // registration order (the display's dispatch first, then the tick, then the frames).
+    for (unsigned slot = 0; slot < client_.output_capacity(); ++slot)
+        if (client_.output_at(slot))
+            create_strip(slot);
     // Run until a signal, the session's end, or a closed strip ends it.
     const int code = loop_.run();
     ::close(sfd);
