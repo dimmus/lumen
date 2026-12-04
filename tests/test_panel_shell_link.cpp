@@ -433,6 +433,45 @@ LUMEN_TEST(shell_link_refuses_a_foreign_interface_announce) {
     sd_bus_slot_unref(foreign_slot);
 }
 
+LUMEN_TEST(shell_link_probe_is_bounded_when_a_peer_never_answers) {
+    // 25d5633 bounded the discovery probes to 50 ms: a bus peer that never answers must
+    // not hold the strip's thread for sd-bus's 25 s default (the first-scan freeze the
+    // dev notebook's four deaf peers produced). accept_sender's Introspect probe is the
+    // synchronous path a signal walks — here the server end is never pumped, so the
+    // probe can only end at its timeout; it must come back promptly and refuse the
+    // sender rather than latch anything.
+    peer p;
+    sink_log s;
+    lx::panel::shell_link link;
+    // No shell object on the peer: attach stays closed but arms the matches.
+    LUMEN_CHECK(!p.served([&] { return link.attach(p.client, make_sink(s)); }));
+    LUMEN_CHECK(link.shell_name()[0] == '\0');
+    // A peer that announces without answering probes: the interface's vtable goes on
+    // after attach (sd-bus refuses emits for unregistered interfaces), the announce
+    // crosses with the pump stopped (one thread at a time touches the server), and the
+    // probe it triggers finds only silence.
+    sd_bus_slot* announce_slot = nullptr;
+    LUMEN_CHECK(sd_bus_add_object_vtable(p.server, &announce_slot, lx::shell::k_shell_path,
+                                         "io.other.Interface", k_foreign_vtable, nullptr) >= 0);
+    LUMEN_CHECK(sd_bus_emit_properties_changed(p.server, lx::shell::k_shell_path,
+                                               "io.other.Interface", "LauncherOpen", nullptr) >= 0);
+    LUMEN_CHECK(sd_bus_flush(p.server) >= 0);
+    const auto t0 = std::chrono::steady_clock::now();
+    link.process(); // dispatches the announce: accept_sender probes, the peer never answers
+    const auto ms =
+        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0)
+            .count();
+    // The wait happened (the bound held it, not an instant refusal) and stayed near it —
+    // far under the 25 s default the bound replaces.
+    LUMEN_CHECK(ms >= 40);
+    LUMEN_CHECK(ms < 2'000);
+    // The probe failed: the sender is not the shell, nothing latched.
+    LUMEN_CHECK(link.shell_name()[0] == '\0');
+    LUMEN_CHECK(s.open_calls == 0);
+    LUMEN_CHECK(!link.launcher_open());
+    sd_bus_slot_unref(announce_slot);
+}
+
 #endif // LUMEN_HAS_LOGIND
 
 LUMEN_TEST(panel_startup_registers_the_global_handler_before_connect) {
