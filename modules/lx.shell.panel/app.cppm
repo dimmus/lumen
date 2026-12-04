@@ -283,9 +283,13 @@ struct bus_source final : public lx::runtime::event_source {
 namespace {
 
 /// Reads `size` bytes of `fd` (the compositor's sealed memfd) into `out`. 0 on success,
-/// the failing errno (EIO on a short read) otherwise — the warn names it, and the
-/// diagnosis of ticket evidence points at the compositor's config fan-out (see the
-/// task report: the same report fd is sent to every consumer with no per-send dup).
+/// the failing errno (EIO on hitting EOF short) otherwise — the warn names it. The seat
+/// probe's errno=5 is panel-side, not the compositor's fan-out: build_config_report
+/// creates a fresh sealed memfd per send (compositor_impl.cpp), but its ::write loop
+/// leaves the open file description's offset at EOF, and ::read on the received fd (the
+/// transfer shares that description) starts there — 0 bytes, reported as EIO. The shell
+/// reads the same kind of fd fine because bridge.cppm reads with pread, which ignores
+/// the offset (a closed fd would fail with EBADF=9 instead).
 [[nodiscard]] int read_config_fd(int fd, std::string& out, std::size_t size) {
     out.clear();
     out.resize(size);
