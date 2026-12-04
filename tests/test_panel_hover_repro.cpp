@@ -365,7 +365,7 @@ cell_probe g_cells[2];
 
 /// The strip mirror's state machine (the items.cpp:485-567 half that concerns task cells).
 struct strip_probe {
-    int hovered = -1;                 ///< the strip's hovered_ (items.cpp:563)
+    int hovered = -1;                 ///< the strip's hovered_ (items.cpp:564-565)
     bool dirty = false;               ///< the strip's dirty_ (items.cpp:566)
     std::uint64_t notify_calls = 0;   ///< cell_notify reached (L5)
     std::uint64_t notify_guarded = 0; ///< the items.cpp:487-488 guard returned early
