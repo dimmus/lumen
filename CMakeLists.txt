@@ -1670,6 +1670,18 @@ if(LUMEN_BUILD_TESTS)
     add_test(NAME test_ui_host COMMAND test_ui_host)
     set_tests_properties(test_ui_host PROPERTIES TIMEOUT 180)
 
+    # ADR-014 phase 2 M2 (t1-panel-hover-repro): the hermetic hover-chain repro — the
+    # panel's cell design on an lx.ui.host surface against the in-process compositor,
+    # counting every link of router → frame loop → node hover → cell notify → commit, and
+    # naming the break the live session's wire only implies.
+    add_executable(test_panel_hover_repro tests/test_panel_hover_repro.cpp)
+    target_link_libraries(test_panel_hover_repro PRIVATE lx.compositor lx.wayland.client lx.ui.host)
+    lumen_apply_module_properties(test_panel_hover_repro)
+    lumen_link_platform(test_panel_hover_repro)
+    target_include_directories(test_panel_hover_repro PRIVATE tests "${LUMEN_GENERATED_DIR}")
+    add_test(NAME test_panel_hover_repro COMMAND test_panel_hover_repro)
+    set_tests_properties(test_panel_hover_repro PROPERTIES TIMEOUT 120)
+
     # Part C (design-app-compat-capture): pointer constraints, relative pointer, gestures —
     # in-process against a real compositor with injected relative motion and gestures.
     add_executable(test_pointer_protocols tests/test_pointer_protocols.cpp)
