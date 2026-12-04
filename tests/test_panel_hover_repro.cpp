@@ -827,7 +827,10 @@ int client_main(int fd, const lx::gfx::client_tier want) {
     ctx.stop();
     source.detach();
     d.disconnect();
-    std::printf("  %d checks, %d failed\n", g_ran, g_failed);
+    if (g_probe)
+        std::printf("  %d checks, %d divergences\n", g_ran, g_probe_failed);
+    else
+        std::printf("  %d checks, %d failed\n", g_ran, g_failed);
     std::fflush(stdout); // the child exits via _exit, which skips stdio's flush
     return g_failed;
 }
@@ -884,8 +887,7 @@ int main(int argc, char** argv) {
     pump_on.store(false, std::memory_order_release);
     pump_thread.join();
     if (probe_vulkan)
-        std::printf("vulkan probe: %d rows, %d divergences (diagnostic output, never gates)\n",
-                    g_ran, g_probe_failed);
+        std::printf("vulkan probe: totals in the child's summary above (never gates)\n");
     else
         std::printf("%d failed\n", failed);
     return failed == 0 ? 0 : 1;
