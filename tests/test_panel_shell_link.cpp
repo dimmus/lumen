@@ -15,7 +15,10 @@
 // pump stopped, so one thread at a time touches the server connection.
 #include "lumen_test.hpp"
 
+#include <errno.h>
+
 #include <poll.h>
+#include <sys/mman.h>
 #include <unistd.h>
 
 #ifdef LUMEN_HAS_LOGIND
@@ -535,6 +538,41 @@ LUMEN_TEST(panel_startup_registers_the_global_handler_before_connect) {
         LUMEN_CHECK(!lx::panel::globals::toplevels_bound(late));
         LUMEN_CHECK(!lx::panel::globals::workspaces_bound(late));
     }
+}
+
+LUMEN_TEST(panel_config_read_reads_an_eof_offset_memfd) {
+    // The compositor writes the config memfd with a ::write loop, which leaves the
+    // open file description's offset at EOF — and the fd the panel receives shares
+    // that description, so an offset-ful ::read starts at EOF and returns 0 bytes (the
+    // synthetic EIO/errno=5 every non-empty zlm_panel_v1.config hit on the seat before
+    // the fix, while the shell read the same generation fine: bridge.cppm reads with
+    // ::pread). read_config_fd reads by offset and must hand back the full report.
+    constexpr std::string_view report =
+        "# lumen\n[panel]\napps = true\nclock = true\n[clock]\nshow_seconds = false\n";
+    const int fd = ::memfd_create("lumen-panel-config-pin", 0);
+    LUMEN_CHECK(fd >= 0);
+    if (fd < 0)
+        return;
+    std::size_t written = 0;
+    while (written < report.size()) {
+        const ssize_t n = ::write(fd, report.data() + written, report.size() - written);
+        if (n <= 0)
+            break;
+        written += static_cast<std::size_t>(n);
+    }
+    LUMEN_CHECK(written == report.size());
+    // As the compositor's ::write loop leaves it: the offset sits at EOF.
+    const off_t at = ::lseek(fd, 0, SEEK_CUR);
+    LUMEN_CHECK(static_cast<std::size_t>(at) == report.size());
+    // The full report comes back (0 = success), reading from offset 0 despite the fd's
+    // own offset.
+    std::string bytes;
+    LUMEN_CHECK(lx::panel::config_reader::read(fd, bytes, report.size()) == 0);
+    LUMEN_CHECK(bytes == report);
+    // A size beyond the content still names the failure (EOF short) instead of looping.
+    std::string beyond;
+    LUMEN_CHECK(lx::panel::config_reader::read(fd, beyond, report.size() + 8) == EIO);
+    ::close(fd);
 }
 
 int main(int argc, char** argv) {

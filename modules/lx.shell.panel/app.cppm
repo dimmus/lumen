@@ -240,6 +240,14 @@ struct globals final {
     }
 };
 
+/// The config-read seam (tests/test_panel_shell_link.cpp): read_config_fd lives in this
+/// file's anonymous namespace, so the pin drives it through this struct — the
+/// production reader, not a copy.
+struct config_reader final {
+    /// read_config_fd's verdict: 0, or the failing errno.
+    [[nodiscard]] static int read(int fd, std::string& out, std::size_t size);
+};
+
 /// The strips' tick source: after the display's dispatch (registration order: the loop
 /// dispatches sources in order), before the surface frame sources added later — the
 /// relayout and repaint requests of one iteration land, then the frames draw them.
@@ -317,19 +325,19 @@ struct bus_source final : public lx::runtime::event_source {
 namespace {
 
 /// Reads `size` bytes of `fd` (the compositor's sealed memfd) into `out`. 0 on success,
-/// the failing errno (EIO on hitting EOF short) otherwise — the warn names it. The seat
-/// probe's errno=5 is panel-side, not the compositor's fan-out: build_config_report
-/// creates a fresh sealed memfd per send (compositor_impl.cpp), but its ::write loop
-/// leaves the open file description's offset at EOF, and ::read on the received fd (the
-/// transfer shares that description) starts there — 0 bytes, reported as EIO. The shell
-/// reads the same kind of fd fine because bridge.cppm reads with pread, which ignores
-/// the offset (a closed fd would fail with EBADF=9 instead).
+/// the failing errno (EIO on hitting EOF short) otherwise — the warn names it. The read
+/// is by offset (::pread, as lx.shell's bridge.cppm reads the same kind of fd): the
+/// compositor's build_config_report writes the memfd with a ::write loop, which leaves
+/// the open file description's offset at EOF, and the received fd shares that
+/// description — an offset-ful ::read would start there and return 0 bytes (the seat
+/// probe's synthetic EIO=5 on every non-empty config). A closed fd would fail with
+/// EBADF=9 instead.
 [[nodiscard]] int read_config_fd(int fd, std::string& out, std::size_t size) {
     out.clear();
     out.resize(size);
     std::size_t got = 0;
     while (got < size) {
-        const ssize_t n = ::read(fd, out.data() + got, size - got);
+        const ssize_t n = ::pread(fd, out.data() + got, size - got, static_cast<off_t>(got));
         if (n < 0) {
             if (errno == EINTR)
                 continue;
@@ -345,6 +353,10 @@ namespace {
 constexpr lx::trace::category log_wire{"panel.wire"};
 
 } // namespace
+
+int lx::panel::config_reader::read(int fd, std::string& out, std::size_t size) {
+    return read_config_fd(fd, out, size);
+}
 
 long long lx::panel::panel_app::now_realtime_ns() {
     timespec ts{};
