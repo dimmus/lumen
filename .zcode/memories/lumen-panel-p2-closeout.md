@@ -93,3 +93,29 @@ and the gate greps for it.
 Rule proposal: **smoke-flake alternates** — a smoke FAIL whose row is in a documented flake
 family is dispositioned by one alternate run with both tickets recorded; a second consecutive
 fail is a regression to stop on.
+
+**Update 2026-12-04 (later, main `76f780e`): the ADR-014 M1–M5 gates ran and reshaped the
+tree.** Two seat bugs found and fixed by the gates themselves: (1) the panel's wlr v3 handle
+listener had no `parent` slot — the compositor sends `parent` in every dump to v3 clients
+(`sync_parent`, wire_wlr_foreign_toplevel.cpp:338), so any mapped window aborted the panel
+("listener function for opcode 7 … is NULL"; the opt-in probe never saw it — it runs no xdg
+toplevels); fixed `c8a43f0`, pinned by a real mapped xdg client in the startup pin
+(counterfactual: slot removed → the exact seat abort). (2) `bus_source::prepare` reported
+sd-bus's timeout but `check()` honored only fd-readability — a standing expired deadline
+woke the loop at 0-timeout ~830k/s without ever dispatching `process()`: one core at idle
+(9989 ms CPU per 10 s vs the shell's 0); fixed `633ff6c` (prepare ready at `timeout_ms()==0`,
+check matches; A/B `panel-idle-fixed2` ticket-20261204083728-1127300-14163: ctxt=0 cpu_ms=0).
+Gate verdicts on `633ff6c` (3 brokered rounds per config, `…/m-gates/M-GATES.md`): M1 pass
+(panel 11.7–12.2 MB ≤ default shell 12.4–13.2 MB; total increase ~2.6–2.9 MB goes to the
+owner), M4 pass, M5 pass (panel starts ~2 ms faster), **M2 FAIL for the opt-in strip**: 240
+hover alternations reach the surface on the wire, zero hover-driven commits (default 240/240
+at p50 0.5 ms) — `strip_cell_node::on_interaction_changed` never fires on hover transitions
+(clicks DO redraw); filed as an open TODO row, M3 unmeasurable until fixed.
+**Measurement lessons (notebook)**: `scripts/inject-input.py --pointer` defaults to the VM's
+event2 — pass the held uinput mouse's node (`/tmp/uinput-mouse.log` records it); this
+kernel's `smaps_rollup` has no `RssAnon` field (use `Pss_Anon`, same field both sides);
+`/proc/*/status` has no `ctxt_switches:` — N8's method sums `voluntary_` +
+`nonvoluntary_ctxt_switches`; libwayland debug stamps are **UTC** (`calendar.timegm`, not
+`mktime`); bridge CLOCK_MONOTONIC→epoch **in-session** (an offset measured minutes later
+drifts tens of ms under NTP slewing); the strip commits immediately rather than on frame
+callbacks, so a hover pin reads p50 ≈ 0.5 ms.

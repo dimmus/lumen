@@ -465,3 +465,45 @@ all six §5.3 sub-checks PASS. Tickets: app-smoke ticket-20261130224133-1706947-
 ticket-20261130225221-1727630-9101. Evidence:
 `/home/dimmus/lumen-wt/t2-t5-completion-regate-land/evidence/2026-11-30-t2-t5-completion-regate-land/`
 (ctest logs, app-smoke.log + the run's logs dir, optin-check/).
+
+**Phase 2 panel side landed and gated (2026-12-04, main `633ff6c`, notebook iritur).** The
+standalone panel's core (`lx.shell.panel`, `executables/lumen-panel`, the opt-in
+`lumen-panel.service`), the close-out of the two NOT_READY items (the startup wire pin now
+drives `run()`'s own connect path — `panel_app::connect_to_display`, counterfactual-verified;
+`read_config_fd` reads the compositor's sealed memfd by offset — `::pread` at `got`, so
+`zlm_panel_v1.config` applies live: the seat probe records
+`config(fd 9, 11107, 1) → config_done(1, 1, 0, 0)` with zero errno warns, where before every
+non-empty generation died with the synthetic EIO and the panel ran on defaults), and the
+kept-bound-global-names fix ride the merges `4614e23` → `6f20701` → `76f780e` (branch
+`zcode/task/panel-p2-close-not-ready`, ctest 157/157, 162 registered on every landing).
+The gates themselves found and fixed two seat bugs: the panel's wlr v3 handle listener had
+no `parent` slot and aborted on any desktop with a mapped window (`c8a43f0`, pinned by a
+real mapped xdg client in the startup pin), and the bus source's expired-deadline handling
+spun a full core at idle (`633ff6c`, M4's A/B: 9989 ms/10 s → 0/10 s).
+
+Default configuration unchanged: brokered drag-smoke PASS
+(ticket-20261204084636-1143658-28179) and app-smoke PASS with the five documented notebook
+WARN rows (ticket-20261204085040-1148279-18937). Opt-in probe 13/13
+(ticket-20261204090052-1165250-7111): the four startup markers, a drawn strip at 19266 px /
+225 colours, `zlm_shell_v1` advertised with binds=0, zero protocol errors.
+
+M1–M5 A/B (3 brokered rounds per configuration, `evidence/2026-12-04-panel-p2-m-gates/`,
+record `M-GATES.md` there; scale 1, two squares as task entries, 240 alternated hovers over
+the first two task cells' centers): **M1 pass** — default shell RssAnon 12.4–13.2 MB fresh/idle
+(this kernel's rollup field is `Pss_Anon`; both sides read the same field), `--no-panel` shell
+3.3 MB, panel 11.7–12.2 MB, so the panel stays under the default shell and the opt-in total
+increases by ~2.6–2.9 MB — that total goes to the owner per the gate's wording. **M4 pass** —
+0 (once 3) context switches per 10 s on every process, both configurations. **M5 pass** —
+exec → first strip commit p50: default 13.8–14.3 ms, opt-in 11.8–12.0 ms. **M2 fail for the
+opt-in strip** — the wire carries all 240 hover alternations to the panel's surface, yet not
+one hover-driven commit happens (1/240 in every round; the default strip commits 240/240 at
+p50 ≈ 0.5 ms): the engine-side interaction callback
+(`strip_cell_node::on_interaction_changed` → `cell_notify`) never fires on hover transitions,
+so the strip never repaints on hover; a control click does redraw (button path works, brokered
+ticket-20261204094601-1211794-29220). **M3 is unmeasurable for the opt-in strip until M2 is
+fixed** (no hover-driven frames to divide; the default side measures ~577–589 µs/frame for
+the whole shell process). Phase 2 therefore stays opt-in-only — the default session is
+untouched, and phase 4's switchover waits on M2/M3 per the fallback rules. The hover defect
+is filed as an open row in `.zcode/TODO.md`. The `discover()` self-name skip was evaluated
+and left open: no hermetic pin exists in the socketpair harness (no unique names on a
+server-mode socketpair; bus-client Hello dies `EBADR` against `sd_bus_set_sender`).

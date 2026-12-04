@@ -6,6 +6,26 @@ current when an item closes.
 
 ## Now
 
+- [ ] **`lumen-panel`'s strip never repaints on hover — the opt-in strip's task cells give no
+  hover feedback, failing ADR-014 phase 2's M2 (and blocking M3's measurement)** (found
+  2026-12-04 by the M1–M5 A/B gates on the notebook, main `633ff6c`; high for the phase 2
+  acceptance; source: `evidence/2026-12-04-panel-p2-m-gates/M-GATES.md` and the ADR-014
+  Phase 2 as-built):
+  the wire carries all 240 injected hover alternations to the panel's surface
+  (`wl_pointer#28.motion(…, 240/464, 16)` — the two task cells' centers, parsed from the
+  strip's own layout log), but no hover-driven commit ever happens (1/240 in every round;
+  the in-shell default strip commits 240/240 at p50 ≈ 0.5 ms under the identical protocol).
+  The panel-side state machine is correct on its face (`panel_strip::pointer_motion`,
+  `modules/lx.shell.panel/items.cpp:556`, sets `dirty_` when `panel_hit`'s cell changes);
+  the engine-side interaction callback never fires —
+  `strip_cell_node::on_interaction_changed` (`items.cpp:100`) → `cell_notify` →
+  `pointer_motion` is not invoked on hover transitions for these cells. A control click DOES
+  redraw (the button path works, brokered ticket-20261204094601-1211794-29220). Fix shape:
+  an lx.ui interaction-plumbing investigation — why `on_interaction_changed` is not called
+  on pointer-motion hover transitions for `panel_cell` nodes on the standalone panel's
+  surface (compare the in-shell strip's node setup and `lx.ui`'s hover routing), then a wire
+  pin like the M2 protocol (inject hover between two cells, assert a commit).
+
 - [ ] **`lumen-panel` `read_config_fd` uses `::read()` on a memfd left at EOF — every non-empty
   `zlm_panel_v1.config` fails with synthetic EIO (`errno=5`)** (found 2026-12-04 in review of
   `panel-startup-and-shell-link-fix`; pre-existing at base `c4ccfa3` / `panel-core-module`;
