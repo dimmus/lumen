@@ -167,6 +167,12 @@ int run_child(lx::gfx::client_tier want) {
         return 1;
     }
     std::fflush(stdout);
+    // fork-without-exec (the security hook blocks execv here): only the calling thread
+    // survives, so a pump thread holding an allocator lock at this instant could leave
+    // the child deadlocked on its first allocation — a theoretical flake inherent to the
+    // exec-less shape. Mitigated here: stdio flushed before the fork, the child closes
+    // every descriptor but stdio + its command socket, and it never touches the parent's
+    // dispatch_lock. Revisit if a hang ever appears under load.
     const pid_t child = ::fork();
     if (child == 0) {
         ::close(sv[0]);
