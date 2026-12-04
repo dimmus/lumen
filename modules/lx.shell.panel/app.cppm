@@ -317,9 +317,21 @@ struct bus_source final : public lx::runtime::event_source {
             return false;
         }
         timeout = bus.timeout_ms();
-        return false;
+        // A deadline sd-bus already counts as passed is work due NOW: report the
+        // source ready, or nothing would ever run process() — the fd never turns
+        // readable for it, and the 0-timeout wake alone spun the loop at ~830k
+        // prepare/s (the panel burned one core at idle on the notebook, M4's
+        // 10 s window measured ~10 s of CPU).
+        return timeout == 0;
     }
-    bool check() override { return ready_; }
+    bool check() override {
+        // A deadline sd-bus already counts as passed is work due NOW — the fd
+        // never turns readable for it, so readiness alone would never dispatch
+        // it (the prepare()'s 0-timeout alone spun the loop at ~830k wake/s:
+        // the panel burned one core at idle, M4's 10 s window measured ~10 s
+        // of CPU on the notebook).
+        return ready_ || (bus.is_open() && bus.timeout_ms() == 0);
+    }
     bool dispatch() override {
         ready_ = false;
         bus.process();
