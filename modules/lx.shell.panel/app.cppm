@@ -317,12 +317,14 @@ struct bus_source final : public lx::runtime::event_source {
             return false;
         }
         timeout = bus.timeout_ms();
-        // A deadline sd-bus already counts as passed is work due NOW: report the
-        // source ready, or nothing would ever run process() — the fd never turns
-        // readable for it, and the 0-timeout wake alone spun the loop at ~830k
-        // prepare/s (the panel burned one core at idle on the notebook, M4's
-        // 10 s window measured ~10 s of CPU).
-        return timeout == 0;
+        // A deadline sd-bus already counts as passed comes through here as a 0
+        // timeout and ends the loop's wait now — the fd never turns readable for
+        // it. The loop reads only the timeout out of prepare and discards its
+        // return (dispatch is check()'s call alone), so there is nothing to
+        // report ready from here. The 0-timeout wake without check()'s deadline
+        // term spun the loop at ~830k prepare/s: the panel burned one core at
+        // idle on the notebook, M4's 10 s window measured ~10 s of CPU.
+        return false;
     }
     bool check() override {
         // A deadline sd-bus already counts as passed is work due NOW — the fd
