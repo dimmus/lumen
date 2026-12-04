@@ -64,6 +64,20 @@ current when an item closes.
   the memfd — but the asymmetry invites the cap. Fix shape: mirror the bridge's bound in
   `on_config` (or inside `read_config_fd`), pinned by an over-size row beside
   `panel_config_read_reads_an_eof_offset_memfd`.
+- [ ] **`panel_strip::pointer_button`'s dirty sites still poke nothing — a pressed
+  highlight effectively never paints** (found 2026-12-04 in review of
+  `panel-hover-tick-fix`; pre-existing at base `9c3ec7a`; low; source:
+  `.zcode/memories/lumen-panel-hover-tick-fix.md`): the hover fix (`d721a3d`) poked only
+  the `pointer_motion`/`pointer_leave` sites its card named; `pointer_button`'s ten dirty
+  sites (`modules/lx.shell.panel/items.cpp:622`, :627, :642, :647, :657, :662, :671,
+  :677, :698, :703 — all inside pointer_button's 612-770 span) set `dirty_` with no poke,
+  and the Wayland fd dispatch a press arrives on does not satisfy `needs_tick()`
+  (app.cppm:205-208 reads only tick_pending_/workspaces_pending_/table/calendar) — a
+  press's paint waits for async consequences (calendar open, activation, table updates),
+  and by the time a release fires them, `pressed_` is already false. Deliberately outside
+  d721a3d's card. Fix shape: poke through the same `request_tick` sink at
+  pointer_button's transition sites, pinned by exact poke counts in `test_panel_item`
+  beside `panel_strip_hover_pokes_tick`.
 - [x] **`panel_app::on_global` zeroes `zlm_name_`/`wlr_name_` immediately after bind —
   `on_global_remove` teardown check is unreachable dead code** (found 2026-12-04 in review of
   `panel-startup-and-shell-link-fix`; pre-existing at base `c4ccfa3` / `panel-core-module`;

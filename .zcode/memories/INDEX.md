@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (81 records, generated 2026-12-04)
+# Memory index by module (82 records, generated 2026-12-04)
 
 ## (general)
 
@@ -180,6 +180,7 @@
 
 - **panel executable tests deploy** (2026-12-04) — ADR-014 p2 lumen-panel bin+unit+tests (1641c20..c4ccfa3) NOT_READY 2026-12-04: ctest 159→162 green, smokes PASS, seat probe blank (set_global_handler after connect); noise 3/3/0+2  [topics: adr014, panel, dbus, systemd, wayland-client, seat-probe, review-noise]
 - **panel hover m2 stall** (2026-12-04) — test_panel_hover_repro (READY tip 3ffd8db, review 5/5/0) exonerates the hover chain cpu+vulkan; M2 stall narrows to explicit-sync release starvation; next probe A: cpu lumen-panel.  [topics: hover, panel, syncobj, frame-loop]
+- **panel hover tick fix** (2026-12-04) — d721a3d (READY 319d275, review 3/3/0+1): panel hover transitions poke the request_tick sink → tick_pending_; pinned in test_panel_item 158/158; gate smokes never ran lumen-panel — probe A decides.  [topics: hover, tick, panel, frame-loop]
 - **panel p2 closeout rounds** (2026-12-04) — panel-p2 review+gate 2026-12-04: noise 6/6/0 +2 preexisting; tip 7a6e81b unmerged/unpushed → NOT_READY; GATES final-tree claim stale, tip probe missing, smokes uncited; on_config size cap row added  [topics: adr014, panel, review-noise, gate-provenance, seat-probe, todo-bookkeeping]
 - **panel p2 closeout** (2026-12-04) — ADR-014 p2 close-out 2026-12-04: fixes merged (4614e23/6f20701/76f780e), ctest 157/157, probe 13/13; discover() self-skip left open; NOT_READY landing gap on tip 7a6e81b — see closeout-rounds  [topics: adr014, panel, wayland-client, dbus-harness, seat-probe, review-noise]
 - **panel startup and shell link fix** (2026-12-04) — ADR-014 p2 panel fixes (4562cb8..adb1845) NOT_READY 2026-12-04: ctest 157/157, seat probe 11/11 PASS, blocked by pin bypass (ad930b1) + stale smokes; noise 10/10/0+3  [topics: adr014, panel, dbus, wayland-client, seat-probe, review-noise]
