@@ -1478,16 +1478,17 @@ if(LUMEN_BUILD_TESTS)
     # test_panel_shell_link: the panel's io.lumen.Shell client (:shell_link, §5.3) against
     # the real server partition over a socketpair — the discovery, ToggleLauncher, the
     # LauncherOpen readback and its announced changes, the launch-failure notice (signal
-    # and readback), PointerOutput/SetPointerOutput.
+    # and readback), PointerOutput/SetPointerOutput, the 50 ms discovery-probe bound —
+    # and the startup pin: the global handler registered before client_.connect binds the
+    # session views on the connect's globals (in-process, one virtual output).
     add_executable(test_panel_shell_link tests/test_panel_shell_link.cpp)
-    target_link_libraries(test_panel_shell_link PRIVATE lx.shell.panel lx.shell.shared)
+    target_link_libraries(test_panel_shell_link PRIVATE lx.shell.panel lx.shell.shared
+                                                       lx.compositor)
     lumen_apply_module_properties(test_panel_shell_link)
     lumen_link_platform(test_panel_shell_link)
     target_include_directories(test_panel_shell_link PRIVATE tests)
-    # The startup-ordering pin reads modules/lx.shell.panel/app.cppm of this tree.
-    target_compile_definitions(test_panel_shell_link PRIVATE LUMEN_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
     add_test(NAME test_panel_shell_link COMMAND test_panel_shell_link)
-    set_tests_properties(test_panel_shell_link PROPERTIES TIMEOUT 60)
+    set_tests_properties(test_panel_shell_link PROPERTIES TIMEOUT 120)
 
     # ADR-014 §1.3: the built lumen-panel must not link lx.shell — the artifact-level pin
     # for the module edge the layer graph refuses at configure time. Runs the script on

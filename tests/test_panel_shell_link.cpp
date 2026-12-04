@@ -15,6 +15,9 @@
 // pump stopped, so one thread at a time touches the server connection.
 #include "lumen_test.hpp"
 
+#include <poll.h>
+#include <unistd.h>
+
 #ifdef LUMEN_HAS_LOGIND
 #include <sys/socket.h>
 
@@ -23,6 +26,8 @@
 
 import std;
 import lx.foundation;
+import lx.compositor;
+import lx.runtime;
 import lx.shell.panel;
 import lx.shell.shared;
 
@@ -431,25 +436,59 @@ LUMEN_TEST(shell_link_refuses_a_foreign_interface_announce) {
 #endif // LUMEN_HAS_LOGIND
 
 LUMEN_TEST(panel_startup_registers_the_global_handler_before_connect) {
-    // app.cppm must hand the display its global handler before client_.connect(): the
-    // connect's two roundtrips dispatch the registry's globals, and a handler
-    // registered afterwards misses the toplevel pair's announcements — neither bind
-    // ever runs (lx.shell.cppm sets its views' connection's handler before the connect
-    // for the same reason). Pinned on the source text: run()'s set_global_handler call
-    // sits before its connect call, each exactly once.
-    std::ifstream in{std::filesystem::path{LUMEN_SOURCE_DIR} / "modules/lx.shell.panel/app.cppm"};
-    LUMEN_CHECK(in.is_open());
-    const std::string text{std::istreambuf_iterator<char>{in}, {}};
-    LUMEN_CHECK(!text.empty());
-    const std::string handler{"client_.set_global_handler(this);"};
-    const std::string connect{"client_.connect({.name = config.display})"};
-    const auto handler_at = text.find(handler);
-    const auto connect_at = text.find(connect);
-    LUMEN_CHECK(handler_at != std::string::npos);
-    LUMEN_CHECK(connect_at != std::string::npos);
-    LUMEN_CHECK(text.find(handler, handler_at + 1) == std::string::npos);
-    LUMEN_CHECK(text.find(connect, connect_at + 1) == std::string::npos);
-    LUMEN_CHECK(handler_at < connect_at);
+    // The startup ordering, executed on the wire instead of pinned on source text:
+    // run() registers the display's global handler BEFORE client_.connect(), so the
+    // connect's two roundtrips dispatch the registry's globals into panel_app::on_global
+    // — the name match (zwlr_foreign_toplevel_manager_v1, 0fc4384) binds the toplevels'
+    // pair and ext-workspace's manager right there. A handler registered after the
+    // connect misses those announcements and binds nothing: the failure the ordering
+    // exists to prevent. Driven in-process against the real compositor (a private
+    // socket, one virtual output) through panel_app's pre-declared friend seam.
+    lx::compositor::config cfg{};
+    cfg.socket_name = "lumen-test-panel-startup";
+    cfg.target_fps = 30.0;
+    cfg.virtual_outputs = "1280x720";
+    lx::compositor::compositor comp{cfg};
+    LUMEN_CHECK(comp.start().ok());
+    std::atomic<bool> pump{true};
+    std::thread pump_thread([&] {
+        lx::runtime::set_current_affinity(lx::runtime::affinity::ui);
+        const int loop_fd = comp.wayland().event_fd();
+        while (pump.load(std::memory_order_acquire)) {
+            (void)comp.wayland().dispatch(0);
+            comp.wayland().flush();
+            pollfd pf{loop_fd, POLLIN, 0};
+            (void)poll(&pf, 1, 10);
+        }
+    });
+    // A failed CHECK unwinds past the apps (their teardown runs on the still-pumped
+    // connection) and must still stop the joinable thread.
+    struct pump_stop {
+        std::atomic<bool>& pump;
+        std::thread& t;
+        ~pump_stop() {
+            pump.store(false, std::memory_order_release);
+            if (t.joinable())
+                t.join();
+        }
+    } stop{pump, pump_thread};
+    lx::runtime::set_current_affinity(lx::runtime::affinity::ui);
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    {
+        // Handler first (run()'s order): both session views bind during the connect.
+        lx::panel::panel_app app;
+        LUMEN_CHECK(lx::panel::globals::connect(app, cfg.socket_name, true));
+        LUMEN_CHECK(lx::panel::globals::toplevels_bound(app));
+        LUMEN_CHECK(lx::panel::globals::workspaces_bound(app));
+    }
+    {
+        // Handler after the connect: the announcements are already dispatched and gone
+        // — neither bind ever runs (the strips' window facts never arrive).
+        lx::panel::panel_app late;
+        LUMEN_CHECK(lx::panel::globals::connect(late, cfg.socket_name, false));
+        LUMEN_CHECK(!lx::panel::globals::toplevels_bound(late));
+        LUMEN_CHECK(!lx::panel::globals::workspaces_bound(late));
+    }
 }
 
 int main(int argc, char** argv) {

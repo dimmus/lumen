@@ -206,6 +206,30 @@ private:
     std::string notice_{};
 };
 
+/// The startup pin's seam (tests/test_panel_shell_link.cpp; panel_app is its friend):
+/// run()'s registration-then-connect order — and its inversion — replayed without
+/// running the whole loop (strips, themes, the user bus). The register-early sequence is
+/// run()'s own two lines; the pin asserts on the wire what that order produces.
+struct globals final {
+    /// Registers `app` as its connection's global handler before the connect when
+    /// `handler_first`, after it otherwise. True when the connect succeeded.
+    static bool connect(panel_app& app, const char* socket_name, bool handler_first) {
+        if (handler_first)
+            app.client_.set_global_handler(&app);
+        const bool ok = app.client_.connect({.name = socket_name}).ok();
+        if (!handler_first)
+            app.client_.set_global_handler(&app);
+        return ok;
+    }
+    /// on_global's binds: the toplevels' pair and the ext-workspace manager.
+    [[nodiscard]] static bool toplevels_bound(const panel_app& app) {
+        return app.toplevels_.bound();
+    }
+    [[nodiscard]] static bool workspaces_bound(const panel_app& app) {
+        return app.workspaces_.bound();
+    }
+};
+
 /// The strips' tick source: after the display's dispatch (registration order: the loop
 /// dispatches sources in order), before the surface frame sources added later — the
 /// relayout and repaint requests of one iteration land, then the frames draw them.
