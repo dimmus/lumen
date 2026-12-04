@@ -328,8 +328,20 @@ void lx::panel::panel_app::teardown() {
     calendar_.close();
     link_.detach();
     bus_.close();
-    toplevels_.destroy();
-    workspaces_.destroy();
+    // The handler (set before the connect, 4562cb8) binds the toplevels' pair and the
+    // workspace manager during connect's dispatch; a client_.connect() that fails after
+    // that — a roundtrip error or a required global missing mid-connect — has already
+    // disconnected (display::fail), the proxies went with the freed wl_display and
+    // destroying them again is the recorded lumen-panel-blur-fix UAF (lx.shell guards its
+    // background-effect manager the same way). Without the connection they are dropped
+    // unbound; with it, the protocol goodbyes still run.
+    if (client_.connected()) {
+        toplevels_.destroy();
+        workspaces_.destroy();
+    } else {
+        toplevels_.forget();
+        workspaces_.forget();
+    }
     for (output_record& o : outputs_)
         if (o.strip_created) {
             o.strip.destroy();
