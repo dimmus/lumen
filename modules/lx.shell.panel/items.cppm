@@ -124,6 +124,11 @@ public:
         /// The pointer came onto this strip (§5.3's PointerOutput: where the launcher
         /// opens when no window is focused).
         void (*pointer_entered)(void* user) = nullptr;
+        /// The pointer state machine dirtied the strip (a hover transition): the process
+        /// pokes its tick, so after_dispatch relayouts and repaints it — hover produces
+        /// no other loop wakeup, and without the poke the loop sleeps with dirty_ set
+        /// and the hover commit never lands (ADR-014 M2).
+        void (*request_tick)(void* user) = nullptr;
     };
 
     /// What a click asked the process to do (strip_action) — and where an activation token
@@ -250,6 +255,10 @@ private:
     /// `task_listed` applied).
     unsigned fill_task_order();
     void request_repaint();
+    /// The pointer state machine dirtied the strip: the process's tick must run for the
+    /// relayout+repaint (after_dispatch is the tick source's alone), so the strip pokes
+    /// it through the request_tick sink. Null sink (headless fixtures): nothing.
+    void poke_tick();
     /// The atlas tile of an entry's icon (its pixels converted into the context's atlas;
     /// cached per slot and icon revision).
     lx::gfx::atlas_tile_id icon_tile(unsigned slot, unsigned icon_rev, const std::uint32_t* pixels,
