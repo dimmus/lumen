@@ -529,6 +529,18 @@ LUMEN_TEST(panel_startup_registers_the_global_handler_before_connect) {
         LUMEN_CHECK(lx::panel::globals::connect(app, cfg.socket_name, true));
         LUMEN_CHECK(lx::panel::globals::toplevels_bound(app));
         LUMEN_CHECK(lx::panel::globals::workspaces_bound(app));
+        // The bound globals keep their registry names after the bind (zeroing them
+        // after bind made on_global_remove's teardown guard dead code): removing the
+        // wlr global matches the guard and tears the toplevels down; the workspaces
+        // manager's global did not go and stays bound.
+        const std::uint32_t zlm = lx::panel::globals::zlm_name(app);
+        const std::uint32_t wlr = lx::panel::globals::wlr_name(app);
+        LUMEN_CHECK(zlm != 0 && wlr != 0);
+        lx::panel::globals::global_removed(app, wlr);
+        LUMEN_CHECK(!lx::panel::globals::toplevels_bound(app));
+        LUMEN_CHECK(lx::panel::globals::zlm_name(app) == 0 &&
+                    lx::panel::globals::wlr_name(app) == 0);
+        LUMEN_CHECK(lx::panel::globals::workspaces_bound(app));
     }
     {
         // Handler after the connect: the announcements are already dispatched and gone

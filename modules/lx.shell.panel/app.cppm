@@ -238,6 +238,14 @@ struct globals final {
     [[nodiscard]] static bool workspaces_bound(const panel_app& app) {
         return app.workspaces_.bound();
     }
+    /// The registry names of the bound toplevel globals (0: not seen/bound). They stay
+    /// set after the bind — on_global_remove's teardown guard matches them.
+    [[nodiscard]] static std::uint32_t zlm_name(const panel_app& app) { return app.zlm_name_; }
+    [[nodiscard]] static std::uint32_t wlr_name(const panel_app& app) { return app.wlr_name_; }
+    /// Drives on_global_remove against the app's own connection (the removal pin).
+    static void global_removed(panel_app& app, std::uint32_t name) {
+        app.on_global_remove(app.client_, name);
+    }
 };
 
 /// The config-read seam (tests/test_panel_shell_link.cpp): read_config_fd lives in this
@@ -496,7 +504,9 @@ void lx::panel::panel_app::on_global(lx::wayland::display& d, std::uint32_t name
         sink.user = this;
         if (toplevels_.bind(d, d.native_registry(), zlm_name_, zlm_version_, wlr_name_,
                             wlr_version_, sink)) {
-            zlm_name_ = wlr_name_ = 0; // bound; the globals' removals tear it down
+            // The names stay set: on_global_remove matches them for the teardown (the
+            // bind guard above — !toplevels_.bound() — already keeps this from
+            // rebinding on anything but a fresh announcement).
             log_wire.info("toplevels bound");
         } else {
             log_app.error("cannot bind the panel's toplevel globals; exiting");
