@@ -26,7 +26,7 @@ current when an item closes.
   surface (compare the in-shell strip's node setup and `lx.ui`'s hover routing), then a wire
   pin like the M2 protocol (inject hover between two cells, assert a commit).
 
-- [ ] **`lumen-panel` `read_config_fd` uses `::read()` on a memfd left at EOF — every non-empty
+- [x] **`lumen-panel` `read_config_fd` uses `::read()` on a memfd left at EOF — every non-empty
   `zlm_panel_v1.config` fails with synthetic EIO (`errno=5`)** (found 2026-12-04 in review of
   `panel-startup-and-shell-link-fix`; pre-existing at base `c4ccfa3` / `panel-core-module`;
   medium; source: `.zcode/memories/lumen-panel-startup-and-shell-link-fix.md`):
@@ -44,7 +44,17 @@ current when an item closes.
   `config_reader` seam with an EOF-offset memfd (counterfactual-verified: `::read` fails it);
   the brokered seat probe (`ticket-20261204070951-1046935-3663`) records
   `zlm_panel_v1.config → config_done(1, 1, 0, 0)` and zero `errno=` warns — the config applies live.
-- [ ] **`panel_app::on_global` zeroes `zlm_name_`/`wlr_name_` immediately after bind —
+- [ ] **`panel_app::on_config` passes the wire-provided size straight into `read_config_fd`'s
+  `out.resize(size)` with no cap** (found 2026-12-04 in review of `panel-p2-close-not-ready`;
+  pre-existing; low; source: `.zcode/memories/lumen-panel-p2-closeout-rounds.md`):
+  `modules/lx.shell.panel/app.cppm` (`on_config` → `read_config_fd(fd, bytes, size)`) resizes
+  the report buffer to whatever integer the wire carried, unlike the shell bridge's defensive
+  cap (`modules/lx.shell/bridge.cppm:317`, `size <= 8u * 256u * 1024u + 4096u`). Unreachable
+  harm in the current trust model — the peer is the privileged session compositor that created
+  the memfd — but the asymmetry invites the cap. Fix shape: mirror the bridge's bound in
+  `on_config` (or inside `read_config_fd`), pinned by an over-size row beside
+  `panel_config_read_reads_an_eof_offset_memfd`.
+- [x] **`panel_app::on_global` zeroes `zlm_name_`/`wlr_name_` immediately after bind —
   `on_global_remove` teardown check is unreachable dead code** (found 2026-12-04 in review of
   `panel-startup-and-shell-link-fix`; pre-existing at base `c4ccfa3` / `panel-core-module`;
   low; source: `.zcode/memories/lumen-panel-startup-and-shell-link-fix.md`):
@@ -73,7 +83,7 @@ current when an item closes.
   (Hello dies `EBADR` against the reply-sender validation and the harness's `sd_bus_set_sender`
   stamping). Next attempt needs a name-assigning bus in the loop (a real `dbus-daemon` under
   the test's control) or a production seam that does not depend on bus-client state.
-- [ ] **panel-executable-tests-deploy NOT_READY: `panel_app::run` installs `global_handler`
+- [x] **panel-executable-tests-deploy NOT_READY: `panel_app::run` installs `global_handler`
   after `client_.connect()` — `lumen-panel` draws no strip on a real seat** (found 2026-12-04
   by gatekeeper brokered seat probe `ticket-20261204015050-794207-32690`, source:
   `.zcode/memories/lumen-panel-executable-tests-deploy.md`; defect originates in base

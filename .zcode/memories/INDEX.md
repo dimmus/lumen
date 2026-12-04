@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (79 records, generated 2026-12-04)
+# Memory index by module (80 records, generated 2026-12-04)
 
 ## (general)
 
@@ -22,7 +22,8 @@
 
 ## .zcode
 
-- **panel p2 closeout** (2026-12-04) — ADR-014 p2 close-out 2026-12-04: 3 commits merged 4614e23, ctest 157/157, probe 13/13 (19246 px/228 col, binds=0, zero errno warns); discover() self-name skip left open (no hermetic pin)  [topics: adr014, panel, wayland-client, dbus-harness, seat-probe, review-noise]
+- **panel p2 closeout rounds** (2026-12-04) — panel-p2 review+gate 2026-12-04: noise 6/6/0 +2 preexisting; tip 7a6e81b unmerged/unpushed → NOT_READY; GATES final-tree claim stale, tip probe missing, smokes uncited; on_config size cap row added  [topics: adr014, panel, review-noise, gate-provenance, seat-probe, todo-bookkeeping]
+- **panel p2 closeout** (2026-12-04) — ADR-014 p2 close-out 2026-12-04: fixes merged (4614e23/6f20701/76f780e), ctest 157/157, probe 13/13; discover() self-skip left open; NOT_READY landing gap on tip 7a6e81b — see closeout-rounds  [topics: adr014, panel, wayland-client, dbus-harness, seat-probe, review-noise]
 
 ## cmake
 
@@ -138,6 +139,7 @@
 
 ## lx.runtime
 
+- **panel p2 closeout rounds** (2026-12-04) — panel-p2 review+gate 2026-12-04: noise 6/6/0 +2 preexisting; tip 7a6e81b unmerged/unpushed → NOT_READY; GATES final-tree claim stale, tip probe missing, smokes uncited; on_config size cap row added  [topics: adr014, panel, review-noise, gate-provenance, seat-probe, todo-bookkeeping]
 - **psi warn attribution** (2026-11-30) — t1 2026-11-30: PSI warn scoping in both smoke judges, source-named warns, tickets on disk (7bc2927..34e4bab); bench COULD-NOT-RUN parked (warm-host), READY unmerged; noise 4/4/0, 3/3/0+1  [topics: psi, app-smoke, judge, optin-check, evidence-provenance, ui-bench, cgroup, review-noise]
 - **event loop slot leak** (2026-11-24) — Slot leak fixed (fe97caf): ~event_loop() reclaims own source-table slots via owners[]; pre-fix red 4/5 artifact-backed; ctest 142/142; closes the 3rd-start() bug; noise 3/3/0/3  [topics: event-loop, leak, destructor, source-table, compositor-restart]
 - **invariant gap tests** (2026-11-24) — 4 invariants-GAP tests (f936cda..976b3a1): GPU-pool row closed on hasvk; 3 rows narrowed; 2 overflow departures found; ctest 142→146; start() takes the seat, 3rd start()/process fails  [topics: invariants, overflow, memory-pressure, present-mode]
@@ -175,7 +177,8 @@
 ## lx.shell.panel
 
 - **panel executable tests deploy** (2026-12-04) — ADR-014 p2 lumen-panel bin+unit+tests (1641c20..c4ccfa3) NOT_READY 2026-12-04: ctest 159→162 green, smokes PASS, seat probe blank (set_global_handler after connect); noise 3/3/0+2  [topics: adr014, panel, dbus, systemd, wayland-client, seat-probe, review-noise]
-- **panel p2 closeout** (2026-12-04) — ADR-014 p2 close-out 2026-12-04: 3 commits merged 4614e23, ctest 157/157, probe 13/13 (19246 px/228 col, binds=0, zero errno warns); discover() self-name skip left open (no hermetic pin)  [topics: adr014, panel, wayland-client, dbus-harness, seat-probe, review-noise]
+- **panel p2 closeout rounds** (2026-12-04) — panel-p2 review+gate 2026-12-04: noise 6/6/0 +2 preexisting; tip 7a6e81b unmerged/unpushed → NOT_READY; GATES final-tree claim stale, tip probe missing, smokes uncited; on_config size cap row added  [topics: adr014, panel, review-noise, gate-provenance, seat-probe, todo-bookkeeping]
+- **panel p2 closeout** (2026-12-04) — ADR-014 p2 close-out 2026-12-04: fixes merged (4614e23/6f20701/76f780e), ctest 157/157, probe 13/13; discover() self-skip left open; NOT_READY landing gap on tip 7a6e81b — see closeout-rounds  [topics: adr014, panel, wayland-client, dbus-harness, seat-probe, review-noise]
 - **panel startup and shell link fix** (2026-12-04) — ADR-014 p2 panel fixes (4562cb8..adb1845) NOT_READY 2026-12-04: ctest 157/157, seat probe 11/11 PASS, blocked by pin bypass (ad930b1) + stale smokes; noise 10/10/0+3  [topics: adr014, panel, dbus, wayland-client, seat-probe, review-noise]
 - **panel core module** (2026-12-03) — ADR-014 phase 2 panel core: lx.shell.panel facade+8 partitions, 7d1cad4..8e1de0b READY 2026-12-03; ctest 156→159 green, smokes brokered PASS; noise 11/10/1+0; not merged at record time  [topics: adr014, panel, foreign-toplevel, dbus, review-noise]
 
@@ -258,7 +261,8 @@
 ## tests
 
 - **panel executable tests deploy** (2026-12-04) — ADR-014 p2 lumen-panel bin+unit+tests (1641c20..c4ccfa3) NOT_READY 2026-12-04: ctest 159→162 green, smokes PASS, seat probe blank (set_global_handler after connect); noise 3/3/0+2  [topics: adr014, panel, dbus, systemd, wayland-client, seat-probe, review-noise]
-- **panel p2 closeout** (2026-12-04) — ADR-014 p2 close-out 2026-12-04: 3 commits merged 4614e23, ctest 157/157, probe 13/13 (19246 px/228 col, binds=0, zero errno warns); discover() self-name skip left open (no hermetic pin)  [topics: adr014, panel, wayland-client, dbus-harness, seat-probe, review-noise]
+- **panel p2 closeout rounds** (2026-12-04) — panel-p2 review+gate 2026-12-04: noise 6/6/0 +2 preexisting; tip 7a6e81b unmerged/unpushed → NOT_READY; GATES final-tree claim stale, tip probe missing, smokes uncited; on_config size cap row added  [topics: adr014, panel, review-noise, gate-provenance, seat-probe, todo-bookkeeping]
+- **panel p2 closeout** (2026-12-04) — ADR-014 p2 close-out 2026-12-04: fixes merged (4614e23/6f20701/76f780e), ctest 157/157, probe 13/13; discover() self-skip left open; NOT_READY landing gap on tip 7a6e81b — see closeout-rounds  [topics: adr014, panel, wayland-client, dbus-harness, seat-probe, review-noise]
 - **panel startup and shell link fix** (2026-12-04) — ADR-014 p2 panel fixes (4562cb8..adb1845) NOT_READY 2026-12-04: ctest 157/157, seat probe 11/11 PASS, blocked by pin bypass (ad930b1) + stale smokes; noise 10/10/0+3  [topics: adr014, panel, dbus, wayland-client, seat-probe, review-noise]
 - **panel core module** (2026-12-03) — ADR-014 phase 2 panel core: lx.shell.panel facade+8 partitions, 7d1cad4..8e1de0b READY 2026-12-03; ctest 156→159 green, smokes brokered PASS; noise 11/10/1+0; not merged at record time  [topics: adr014, panel, foreign-toplevel, dbus, review-noise]
 - **adr014 t5 completion land** (2026-11-30) — t5 completion 2026-11-30: pins+startup-line fix+ADR append at 5d34761; ctest 151/151; app-smoke PSI row recurred (3rd) → STOP branch-only; optin tickets session-observed only; noise 4/4/0+1  [topics: adr014, no-panel, dbus, review-noise, app-smoke, evidence-provenance]

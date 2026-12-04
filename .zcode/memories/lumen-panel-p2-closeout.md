@@ -1,7 +1,7 @@
 ---
 name: lumen-panel-p2-closeout
-description: "2026-12-04 notebook: ADR-014 p2 close-out — startup pin drives run()'s own connect_to_display, config memfd ::pread (errno=5 gone, config_done(1,1,0,0) on seat), kept global names; 3 commits 6707b05..fc2bb63 merged 4614e23, ctest 157/157 (162 reg), probe 13/13 (19246 px/228 col, binds=0); discover() self-skip LEFT OPEN (no hermetic pin)"
-summary: "ADR-014 p2 close-out 2026-12-04: 3 commits merged 4614e23, ctest 157/157, probe 13/13 (19246 px/228 col, binds=0, zero errno warns); discover() self-name skip left open (no hermetic pin)"
+description: "2026-12-04 notebook: ADR-014 p2 close-out — startup pin drives run()'s own connect_to_display, config memfd ::pread (errno=5 gone, config_done(1,1,0,0) on seat), kept global names; 3 commits 6707b05..fc2bb63 merged 4614e23, ctest 157/157 (162 reg), probe 13/13 (19246 px/228 col, binds=0); discover() self-skip LEFT OPEN (no hermetic pin); tree later grew review-round commits — final tip 7a6e81b NOT_READY unmerged, see lumen-panel-p2-closeout-rounds"
+summary: "ADR-014 p2 close-out 2026-12-04: fixes merged (4614e23/6f20701/76f780e), ctest 157/157, probe 13/13; discover() self-skip left open; NOT_READY landing gap on tip 7a6e81b — see closeout-rounds"
 modules: lx.shell.panel, tests, .zcode
 topics: adr014, panel, wayland-client, dbus-harness, seat-probe, review-noise
 metadata:
@@ -13,8 +13,11 @@ Verified 2026-12-04 on the **notebook** ([[lumen-notebook-hw]]; i915+nouveau, ha
 Vulkan). Task `panel-p2-close-not-ready`, worktree
 `/home/dimmus/lumen-wt/panel-p2-close-not-ready`, branch
 `zcode/task/panel-p2-close-not-ready` (cut from `panel-startup-and-shell-link-fix` `adb1845`).
-Final tree **`fc2bb63`**; landed as merge **`4614e23`** on main, merged tree re-gated
-(ctest 157/157, 162 registered) and pushed (main `6c41fe7..4614e23`).
+Tree at this record's writing **`fc2bb63`**, landed as merge **`4614e23`** on main, merged
+tree re-gated (ctest 157/157, 162 registered), pushed (main `6c41fe7..4614e23`). (Superseded
+same day by the review round: the branch grew `10451b9`/`3df2fb2`/`7a6e81b` — the task's
+final tree is `7a6e81b`, left unmerged/unpushed at the NOT_READY verdict;
+[[lumen-panel-p2-closeout-rounds]].)
 
 **Built / fixed** (3 commits, each with an executed counterfactual):
 - `6707b05` — the startup wire pin's production arm drives `panel_app::connect_to_display`,
@@ -35,9 +38,7 @@ Final tree **`fc2bb63`**; landed as merge **`4614e23`** on main, merged tree re-
   connection — toplevels torn down, both names zeroed, workspaces stay bound.
   Counterfactual: restoring the zeroing fails at `CHECK(zlm != 0 && wlr != 0)`.
 
-**disclaimer:** this record documents the 5th-strike item (bypassed/vacuous pin) as CLOSED:
-the seam's call site is inside `run()` itself, and the counterfactual runs against the
-production member — not a copy behind a flag.
+**disclaimer:** the 5th-strike item (bypassed/vacuous pin) is CLOSED here — the seam's call site is inside `run()`, the counterfactual runs against the production member.
 
 **Left open — `discover()` skips its own unique bus name** (TODO row current): the 5-line
 skip (`sd_bus_get_unique_name` + strcmp-skip) was written and green end-to-end, but **no
@@ -66,8 +67,7 @@ production seam independent of bus-client state. The harness findings are new (n
   `config_done(1, 1, 0, 0)` (the config now applies live; before the fix every non-empty
   generation died synthetic-EIO and the panel ran on defaults), `zlm_shell_v1` advertised +
   `binds=0` + no protocol error, grim 3200×1800 with **19246 differing px / 228 unique
-  strip colours** (supersedes 19249/226 and 19234/229; round-1 numbers and the 03:28
-  pre-final tickets appear nowhere in the new record).
+  strip colours** (supersedes 19249/226 and 19234/229; no round-1 or 03:28 tickets remain).
 - Landed: merge `4614e23` (main content identical to the gated branch over
   modules/tests/CMakeLists/deploy/executables — diff empty), re-gated (157/157, 162 reg),
   pushed main + the task branch over SSH.
@@ -81,8 +81,7 @@ counterfactual run, not asserted.
 don't reach for bus-client mode — the server-mode socketpair has no name assignment and the
 Hello handshake conflicts with `sd_bus_set_sender`; either run a real `dbus-daemon` in the
 test or design the production code so the self-name is derivable without bus-client state.
-And when a smoke row in the T1/T3 family fails once, run the alternate before calling it a
-regression — but keep both logs.
+And a T1/T3-family smoke FAIL gets one alternate run before it is a regression — keep both logs.
 
 Rule proposal: **counterfactual-first pins** — a pin whose counterfactual was not executed
 this session is not evidence (the ask's 5th-strike discipline, now three strikes as a class:
