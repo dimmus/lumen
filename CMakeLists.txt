@@ -1486,7 +1486,7 @@ if(LUMEN_BUILD_TESTS)
                                                        lx.compositor)
     lumen_apply_module_properties(test_panel_shell_link)
     lumen_link_platform(test_panel_shell_link)
-    target_include_directories(test_panel_shell_link PRIVATE tests)
+    target_include_directories(test_panel_shell_link PRIVATE tests "${LUMEN_GENERATED_DIR}")
     add_test(NAME test_panel_shell_link COMMAND test_panel_shell_link)
     set_tests_properties(test_panel_shell_link PROPERTIES TIMEOUT 120)
 

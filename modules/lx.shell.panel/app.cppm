@@ -238,6 +238,14 @@ struct globals final {
     [[nodiscard]] static bool workspaces_bound(const panel_app& app) {
         return app.workspaces_.bound();
     }
+    /// The window table's row count (the wire pin's positive check after a real
+    /// toplevel lands).
+    [[nodiscard]] static unsigned toplevels_count(const panel_app& app) {
+        return app.toplevels_.table().count();
+    }
+    /// Dispatches the app's connection once (the pin's pump: run()'s loop is what
+    /// dispatches in production).
+    static void pump(panel_app& app) { (void)app.client_.dispatch(0).ok(); }
     /// The registry names of the bound toplevel globals (0: not seen/bound). They stay
     /// set after the bind — on_global_remove's teardown guard matches them.
     [[nodiscard]] static std::uint32_t zlm_name(const panel_app& app) { return app.zlm_name_; }

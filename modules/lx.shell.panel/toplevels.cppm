@@ -565,6 +565,8 @@ void toplevel_output_leave(void* data, zwlr_foreign_toplevel_handle_v1* h, wl_ou
 void toplevel_state(void* data, zwlr_foreign_toplevel_handle_v1* h, wl_array* states);
 void toplevel_handle_done(void* data, zwlr_foreign_toplevel_handle_v1* h);
 void toplevel_closed(void* data, zwlr_foreign_toplevel_handle_v1* h);
+void toplevel_parent(void* data, zwlr_foreign_toplevel_handle_v1* h,
+                     zwlr_foreign_toplevel_handle_v1* parent);
 
 const zwlr_foreign_toplevel_handle_v1_listener k_handle_listener = {
     .title = toplevel_title,
@@ -574,6 +576,7 @@ const zwlr_foreign_toplevel_handle_v1_listener k_handle_listener = {
     .state = toplevel_state,
     .done = toplevel_handle_done,
     .closed = toplevel_closed,
+    .parent = toplevel_parent,
 };
 
 const zwlr_foreign_toplevel_manager_v1_listener k_manager_listener = {
@@ -647,6 +650,12 @@ void toplevel_closed(void* data, zwlr_foreign_toplevel_handle_v1* h) {
     c.table().wlr_remove(h);
     zwlr_foreign_toplevel_handle_v1_destroy(h);
 }
+
+// wlr v3's parent (the compositor sends it in every dump, null without a mapped
+// parent): consumed but not tracked — the table's dialog rule runs on zlm's modal
+// flag (M13), not on wlr parent facts. Leaving the slot null aborted the whole
+// panel ("listener function for opcode 7 … is NULL") on any desktop with a window.
+void toplevel_parent(void*, zwlr_foreign_toplevel_handle_v1*, zwlr_foreign_toplevel_handle_v1*) {}
 
 } // namespace
 #endif // LUMEN_PANEL_FOREIGN_TOPLEVEL

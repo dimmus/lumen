@@ -18,8 +18,14 @@
 #include <errno.h>
 
 #include <poll.h>
+#include <string.h>
 #include <sys/mman.h>
 #include <unistd.h>
+
+#include <stdlib.h>
+#include <wayland-client.h>
+
+#include "xdg-shell-client-protocol.h"
 
 #ifdef LUMEN_HAS_LOGIND
 #include <sys/socket.h>
@@ -481,6 +487,86 @@ LUMEN_TEST(shell_link_probe_is_bounded_when_a_peer_never_answers) {
 
 #endif // LUMEN_HAS_LOGIND
 
+/// A real xdg toplevel on the compositor, driven from a plain wayland-client
+/// connection: mapped with a shm buffer (the compositor announces mapped windows),
+/// so the wlr manager's dump to a v3-bound panel carries the parent event (null
+/// without a mapped parent) — the event whose NULL listener slot aborted the whole
+/// panel on any desktop with a window.
+struct xdg_client_globals {
+    wl_compositor* comp = nullptr;
+    xdg_wm_base* base = nullptr;
+    wl_shm* shm = nullptr;
+    xdg_surface* xs = nullptr;
+    uint32_t serial = 0;
+    bool configured = false;
+};
+
+void xdg_client_global(void* data, wl_registry* r, uint32_t name, const char* iface,
+                       uint32_t version) {
+    auto& g = *static_cast<xdg_client_globals*>(data);
+    if (std::strcmp(iface, "wl_compositor") == 0)
+        g.comp = static_cast<wl_compositor*>(
+            wl_registry_bind(r, name, &wl_compositor_interface, version < 5 ? version : 5));
+    if (std::strcmp(iface, "xdg_wm_base") == 0)
+        g.base = static_cast<xdg_wm_base*>(
+            wl_registry_bind(r, name, &xdg_wm_base_interface, version < 1 ? version : 1));
+    if (std::strcmp(iface, "wl_shm") == 0)
+        g.shm = static_cast<wl_shm*>(
+            wl_registry_bind(r, name, &wl_shm_interface, version < 1 ? version : 1));
+}
+
+void xdg_client_configure(void* data, xdg_surface* xs, uint32_t serial) {
+    auto& g = *static_cast<xdg_client_globals*>(data);
+    g.serial = serial;
+    g.configured = true;
+    (void)xs;
+}
+
+void run_xdg_toplevel_client(const char* socket) {
+    setenv("WAYLAND_DISPLAY", socket, 1);
+    wl_display* d = wl_display_connect(nullptr);
+    if (!d)
+        return;
+    xdg_client_globals g;
+    wl_registry* registry = wl_display_get_registry(d);
+    const wl_registry_listener reg_listener = {xdg_client_global,
+                                               [](void*, wl_registry*, uint32_t) {}};
+    wl_registry_add_listener(registry, &reg_listener, &g);
+    wl_display_roundtrip(d);
+    wl_display_roundtrip(d);
+    if (g.comp && g.base && g.shm) {
+        wl_surface* s = wl_compositor_create_surface(g.comp);
+        g.xs = xdg_wm_base_get_xdg_surface(g.base, s);
+        (void)xdg_surface_get_toplevel(g.xs);
+        const xdg_surface_listener surface_listener = {xdg_client_configure};
+        xdg_surface_add_listener(g.xs, &surface_listener, &g);
+        wl_surface_commit(s);
+        for (int i = 0; i < 100 && !g.configured; ++i)
+            wl_display_roundtrip(d);
+        if (g.configured) {
+            xdg_surface_ack_configure(g.xs, g.serial);
+            const int mem = ::memfd_create("lumen-panel-pin-client", 0);
+            const int stride = 64 * 4;
+            if (mem >= 0 && ::ftruncate(mem, stride * 64) == 0) {
+                wl_shm_pool* pool = wl_shm_create_pool(g.shm, mem, stride * 64);
+                wl_buffer* buf =
+                    wl_shm_pool_create_buffer(pool, 0, 64, 64, stride, WL_SHM_FORMAT_ARGB8888);
+                wl_surface_attach(s, buf, 0, 0);
+                wl_surface_damage(s, 0, 0, 64, 64);
+                wl_surface_commit(s); // mapped: the wlr manager announces it
+                wl_shm_pool_destroy(pool);
+                ::close(mem);
+            }
+        }
+        // Long enough for the compositor's wlr dump to reach the panel's listener.
+        for (int i = 0; i < 120; ++i) {
+            wl_display_roundtrip(d);
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+    }
+    wl_display_disconnect(d);
+}
+
 LUMEN_TEST(panel_startup_registers_the_global_handler_before_connect) {
     // The startup ordering, executed on the wire instead of pinned on source text:
     // run() registers the display's global handler BEFORE client_.connect(), so the
@@ -536,6 +622,19 @@ LUMEN_TEST(panel_startup_registers_the_global_handler_before_connect) {
         const std::uint32_t zlm = lx::panel::globals::zlm_name(app);
         const std::uint32_t wlr = lx::panel::globals::wlr_name(app);
         LUMEN_CHECK(zlm != 0 && wlr != 0);
+        // A real xdg toplevel lands on the compositor: its wlr dump reaches the
+        // panel's v3 handle listener — including the parent event (null without a
+        // mapped parent), whose NULL slot aborted the panel on any desktop with a
+        // window. The bound table takes the row and stays whole.
+        std::thread xdg{run_xdg_toplevel_client, cfg.socket_name};
+        unsigned rows = 0;
+        for (int i = 0; i < 300 && rows == 0; ++i) {
+            lx::panel::globals::pump(app); // run()'s loop does this in production
+            rows = lx::panel::globals::toplevels_count(app);
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        xdg.join();
+        LUMEN_CHECK(rows >= 1);
         lx::panel::globals::global_removed(app, wlr);
         LUMEN_CHECK(!lx::panel::globals::toplevels_bound(app));
         LUMEN_CHECK(lx::panel::globals::zlm_name(app) == 0 &&
