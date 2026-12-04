@@ -1,7 +1,7 @@
 ---
 name: lumen-panel-hover-m2-stall
-description: "Verified 2026-12-04, notebook iritur: the M2 hover stall's engine chain (router→frame loop→set_hovered→on_interaction_changed→cell_notify→commit) is sound hermetically on cpu AND vulkan; the surviving candidate is explicit-sync release starvation (waiting_release_), wire-silent."
-summary: "Repro test_panel_hover_repro exonerates the engine chain on cpu+vulkan; the M2 hover stall narrows to explicit-sync release starvation (waiting_release_), wire-silent; probe: cpu-tier lumen-panel."
+description: "Verified 2026-12-04, notebook iritur: the M2 hover stall's engine chain (router→frame loop→set_hovered→on_interaction_changed→cell_notify→commit) is sound hermetically on cpu AND vulkan (13 PROBE-OK on hasvk); surviving candidate explicit-sync release starvation (waiting_release_), wire-silent. Task READY at tip 3ffd8db, review noise 5 raised/5 confirmed/0 refuted."
+summary: "test_panel_hover_repro (READY tip 3ffd8db, review 5/5/0) exonerates the hover chain cpu+vulkan; M2 stall narrows to explicit-sync release starvation; next probe A: cpu lumen-panel."
 modules: lx.ui.host, lx.shell.panel, lx.gfx, lx.compositor
 topics: hover, panel, syncobj, frame-loop
 metadata:
@@ -54,3 +54,48 @@ evidence/2026-12-04-t1-panel-hover-repro/DIAGNOSIS.md (in the task worktree
 ../lumen-wt/t1-panel-hover-repro). Disproven here: the wire (delivery),
 the loop dispatch pass, the frame-callback throttle, the hover resolve, the cell_notify
 guard, the panel state machine.
+
+**2026-12-04 close-out (t1-panel-hover-repro finished):** branch zcode/task/t1-panel-hover-repro,
+5 commits on base 892752e, tip 3ffd8db (52dc2e1 repro + review fixes 5095b9f, b859134,
+e2cf754, 3ffd8db); diff = CMakeLists.txt +12 (registers ctest `test_panel_hover_repro`,
+#122, TIMEOUT 120) + tests/test_panel_hover_repro.cpp +900 — no product code.
+
+- Gate **READY**: tests-enabled ctest 163 registered (162 baseline), 158 run (−5 bench
+  labels), 100% green (evidence/…/ctest-fix-regate-r1.log); diff-hygiene clean vs 892752e;
+  layer graph clean; the gatekeeper re-ran build+ctest at the exact tip. Seat smokes
+  (drag-smoke, app-smoke, both VERDICT: PASS, brokered tickets) were hygiene only — neither
+  drives a panel-strip hover, so live hover behavior stayed untested.
+- Review noise: **raised 5 / confirmed 5 / refuted 0 / preexisting 0**.
+- Fixes from review: 5095b9f — the child's summary line never reached ctest/pipe captures:
+  `::_exit(code)` (test :181) skips stdio's flush, so the fully-buffered "N checks, M
+  failed" was silently dropped (fixed: `std::fflush` at :840). b859134 — the `--vulkan`
+  parent summary printed the parent's fork-copied counters ("0 rows, 0 divergences" beside
+  13 child PROBE rows); now cites the child's real counts. e2cf754 — hovered_ cite drift.
+  3ffd8db — the fork hazard recorded at :170-175. The gatekeeper re-verified the review's
+  one claimed remaining citation drift and refuted it — the committed cites are exact.
+- Fuckup (trap): the Mimosa security hook blocked execv/argv construction twice, forcing
+  **fork-without-exec** in a process with a live pump thread: fork → `fflush` (:169) →
+  `sanitize_client_fds` (:92-106, keeps only stdio + the socketpair) → `client_main` in
+  place → `_exit` (:181). Residual hazard (review finding 5, theoretical): if the pump
+  thread holds an allocator lock at the fork instant, the child can deadlock on its first
+  allocation — stable across every run this session; suspect this shape if a fork-based
+  test ever hangs under load.
+- Counterfactual limitation (accepted knowingly): the in-process compositor does not
+  advertise wp_linux_drm_syncobj_manager_v1 (test :48; surface.cpp:392 gates `explicit_sync`
+  on it), so `waiting_release_` starvation — the surviving suspect — is NOT forceable
+  hermetically; both counterfactual rows pass trivially because the chain already works.
+  Probe C (teach the in-process compositor syncobj) is a compositor change, outside this
+  task's tests/+CMake scope; DIAGNOSIS.md names it.
+- Host: notebook iritur confirmed (card0=nouveau, card1=i915). Post-fix `--vulkan` probe at
+  the tip: 13 PROBE-OK, 0 divergences on real hasvk (gatekeeper's own run; the archived
+  repro-vulkan-run1.log predates the fix commits and lacks the then-dropped summary line).
+- Landing pending at record time: main sat at fd1777a (this record's first round); tip
+  3ffd8db was READY, awaiting merge + push + merged-tree re-gate. The fix commits touch
+  only probe plumbing and citations — the localization above stands. Live wire context
+  from the panel-p2 M-gates round: [[lumen-panel-p2-closeout-rounds]].
+
+Rule proposal (third recorded strike of the Mimosa-hook-declines-a-standard-pattern class —
+std::printf forms declined in the invariant-gap round, `.exec`→`.match` scanner-forced in
+the gate-evidence round, now execv): add one line to `.zcode/skills/lumen-testing/SKILL.md`
+test-authoring guidance — fork-based client tests fork + sanitize fds + call the client body
+in place (never execv; the hook blocks argv construction) and flush stdio before `_exit`.
