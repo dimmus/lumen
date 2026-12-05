@@ -1057,6 +1057,11 @@ void lx::panel::panel_app::request_tick(void* user) {
 
 void lx::panel::panel_app::open_calendar(output_record& o, const lx::rect2i& cell,
                                          unsigned serial) {
+    // One popup at a time (open_history's own discipline, mirrored): a click on the
+    // clock drops the history menu first — its keyboard flip uncounts through
+    // menu_closed — so two on_demand surfaces of this client never stand open together
+    // with an undefined focus between them.
+    close_history_menu();
     if (calendar_.is_open()) {
         calendar_.close(); // a second press toggles it, as the shell's clock did
         return;
