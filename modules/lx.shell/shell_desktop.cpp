@@ -320,13 +320,20 @@ void lx::shell::shell_app::start_desktop_services() {
         log_link.info("io.lumen.Shell at {} on {}", k_shell_path, bus_.unique_name());
     if (note_server_.attach(bus_.bus(), notes_))
         (void)bus_.request_name(k_notifications_name, nullptr, nullptr);
-    (void)tray_.attach(bus_);
+    // The tray is the strip's (ADR-014 §5.1, phase 3): under --no-panel it belongs to
+    // lumen-panel and the shell runs none. The notification server and its name stay
+    // unconditional — the server remains the shell's (§5.2).
+    if (strip_enabled(config_))
+        (void)tray_.attach(bus_);
     for (auto& o : outputs_)
         if (o->bar)
             attach_widgets(*o);
-    log_notify.info("notifications and tray on the user bus as {} (next id {}, "
+    // The tray's mention follows the strip gate (the startup-line rule: the default
+    // path's text is unchanged; under --no-panel the shell runs no tray).
+    log_notify.info("notifications{} on the user bus as {} (next id {}, "
                     "do not disturb {})",
-                    bus_.unique_name(), notes_.next_id(), notes_.dnd_manual() ? "on" : "off");
+                    strip_enabled(config_) ? " and tray" : "", bus_.unique_name(), notes_.next_id(),
+                    notes_.dnd_manual() ? "on" : "off");
 }
 
 void lx::shell::shell_app::stop_desktop_services() {
