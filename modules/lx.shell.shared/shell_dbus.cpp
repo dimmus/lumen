@@ -145,8 +145,9 @@ struct lx::shell::shell_dbus_server::events {
         const char* key_s = key ? key : "";
         const char* token_s = token ? token : "";
         // The host's invoke sends the relay (activation_token) and the org.freedesktop
-        // .Notifications pair in its own order; a refusal emits nothing.
-        (void)s.host_.invoke(id, key_s, token_s, s.host_.user);
+        // .Notifications pair in its own order; a refusal (or no host) emits nothing.
+        if (s.host_.invoke)
+            (void)s.host_.invoke(id, key_s, token_s, s.host_.user);
         if (log_link.enabled(lx::trace::level::debug))
             log_link.debug("io.lumen.Shell: Invoke {} key=\"{}\" token={}", id, key_s,
                            *token_s ? "yes" : "no");

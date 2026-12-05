@@ -603,12 +603,17 @@ LUMEN_TEST(get_state_shape) {
     st = read_state(call(p, "GetState", ""));
     LUMEN_CHECK(st.unread == 0 && st.history.size() == 2);
 
-    // No host: the neutral default, answered without dying (one vtable per path).
+    // No host: the neutral default, answered without dying (one vtable per path) —
+    // every §5.2 member included.
     server.detach();
     shell_dbus_server bare;
     LUMEN_CHECK(bare.attach(p.server, {}));
     st = read_state(call(p, "GetState", ""));
     LUMEN_CHECK(!st.owned && !st.dnd && st.unread == 0 && st.history.empty());
+    (void)call(p, "SetDnd", "b", 1);
+    (void)call(p, "ClearHistory", "");
+    (void)call(p, "Forget", "u", 1u);
+    (void)call(p, "Invoke", "uss", 1u, "ok", "tok");
 }
 
 // The history table's cap (§3.5): fixed at the model's default bound; a history
