@@ -928,6 +928,78 @@ LUMEN_TEST(gl_composite_skips_zero_alpha_and_applies_opacity_once) {
     LUMEN_CHECK(near(at(out, W, 24, 4).r, 128, 6));
 }
 
+// The whole-output filter's post-pass under multi-rect damage: each damage rect's copy
+// must actually be taken (a scissor left on from the composite clips glCopyTexSubImage2D)
+// and filtered, or a rect keeps the previous frame's filtered pixels. This is the test
+// that pins the scissor fix — frame 2's content differs from frame 1's, so stale copies
+// fail the assertion.
+LUMEN_TEST(gl_output_filter_applies_to_both_damage_rects) {
+    auto* device = shared_device();
+    if (!device)
+        return;
+
+    constexpr unsigned W = 64, H = 32;
+    auto target = lx::gfx::gl_scanout_target::create(*device, W, H, k_xrgb);
+    LUMEN_CHECK(static_cast<bool>(target));
+
+    lx::gfx::gl_compositor comp;
+    LUMEN_CHECK(static_cast<bool>(comp.initialize(*device)));
+    comp.set_output_filter(lx::gfx::grayscale_output_filter());
+
+    // Frame 1: red left, blue right — every pixel filtered once, whole target.
+    std::vector<unsigned char> halves(static_cast<std::size_t>(W) * H * 4);
+    for (unsigned y = 0; y < H; ++y)
+        for (unsigned x = 0; x < W; ++x) {
+            unsigned char* px = halves.data() + (y * W + x) * 4u;
+            const bool left = x < W / 2u;
+            px[0] = left ? 255u : 0u;
+            px[1] = 0u;
+            px[2] = left ? 0u : 255u;
+            px[3] = 255u;
+        }
+    LUMEN_CHECK(static_cast<bool>(comp.upload_rgba(1, W, H, halves.data())));
+    const auto cmd1 = quad(1, {0, 0, static_cast<int>(W), static_cast<int>(H)});
+    close_fence(comp.composite(target.value(), lx::color::rgb(0.f, 0.f, 0.f), &cmd1, 1, {}));
+
+    // Frame 2: pure white, composited under TWO damage rects with a gap between them —
+    // adjacent halves would merge into one (damage_region's 1.25 bbox rule) and the
+    // multi-rect path would never run. The strip between the rects keeps frame 1's
+    // filtered pixels: it is neither redrawn nor blitted nor filtered, which is what the
+    // gap asserts.
+    const auto white = solid(W, H, 255, 255, 255);
+    LUMEN_CHECK(static_cast<bool>(comp.upload_rgba(2, W, H, white.data())));
+    const auto cmd2 = quad(2, {0, 0, static_cast<int>(W), static_cast<int>(H)});
+    lx::gfx::damage_region region{};
+    region.add({0, 0, 20, static_cast<int>(H)});
+    region.add({44, 0, 20, static_cast<int>(H)});
+    LUMEN_CHECK(region.count == 2);
+    auto stats =
+        comp.composite_region(target.value(), lx::color::rgb(0.f, 0.f, 0.f), &cmd2, 1, region);
+    LUMEN_CHECK(static_cast<bool>(stats));
+    close_fence(stats);
+
+    // Grayscale of white is white — every pixel of both rects. A rect whose blit was
+    // scissored away keeps the scratch's stale frame-1 grey (≈130 red side, ≈75 blue
+    // side) and fails here.
+    std::vector<unsigned char> raw(static_cast<std::size_t>(W) * H * 4);
+    glBindFramebuffer(GL_FRAMEBUFFER, target.value().framebuffer());
+    glReadPixels(0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, raw.data());
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    LUMEN_CHECK(glGetError() == GL_NO_ERROR);
+    unsigned bad = 0;
+    for (unsigned y = 0; y < H; y += 5u)
+        for (unsigned x = 0; x < W; x += 5u) {
+            const pixel px = at(raw, W, x, y);
+            const bool all_white = near(px.r, 255, 2) && near(px.g, 255, 2) && near(px.b, 255, 2);
+            // In a rect: frame 2's white, filtered. In the gap: frame 1's grey halves
+            // (≈130 red side, ≈75 blue side) — redrawn, blitted and filtered by nothing.
+            const bool in_a_rect = x < 20u || x >= 44u;
+            if (in_a_rect != all_white)
+                ++bad;
+        }
+    LUMEN_CHECK(bad == 0);
+}
+
 int main(int argc, char** argv) {
     const int rc = lumen_test::run_all(argc, argv);
     if (g_drm_fd >= 0)

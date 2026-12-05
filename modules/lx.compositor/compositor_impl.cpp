@@ -159,6 +159,8 @@ static_assert(!valid_dm_returned_fragment(9, "\n"));
     if (kind == static_cast<std::uint64_t>(lx::gfx::output_filter_kind::grayscale))
         f = lx::gfx::grayscale_output_filter();
     else if (kind == static_cast<std::uint64_t>(lx::gfx::output_filter_kind::night_light))
+        // False is unreachable through the config (kelvin clamped to 1500..6500 there and
+        // the math is finite everywhere in between): the identity is the safe answer.
         (void)lx::gfx::night_light_output_filter(static_cast<double>(kelvin), f);
     return f;
 }
@@ -6135,6 +6137,8 @@ void compositor_impl::warm_gl_paths() {
         ++count;
     }
     if (count > 0) {
+        // The 8x5 probe is not an output frame: identity (see capture_paint_gl).
+        gl_compositor_.set_output_filter({});
         if (auto drawn = gl_compositor_.composite(pipe->gl[output_pipeline::k_slots - 1],
                                                   lx::color::rgb(0.f, 0.f, 0.f, 1.f), cmds,
                                                   count, lx::rect2i{0, 0, 8, 5});
@@ -11994,6 +11998,10 @@ bool compositor_impl::capture_paint_gl(void* user, unsigned framebuffer, unsigne
                                        lx::point2i offset, const gfx::damage_region& region) {
     auto* ctx = static_cast<capture_paint_ctx*>(user);
     compositor_impl& c = *ctx->impl;
+    // A capture is window pixels, not the output's composition: the identity filter (the
+    // output path sets its own per frame). Vulkan keeps captures identity the same way,
+    // per target.
+    c.gl_compositor_.set_output_filter({});
     auto painted = c.painter_.paint_gl_capture(c.gl_compositor_, *c.ui_gl_, framebuffer, width,
                                                height, *ctx->snap, {blits, count}, offset, clear,
                                                region, &c.chrome_atlas_);
