@@ -375,9 +375,7 @@ struct invoke_seam final {
     }
     /// invokes_pending(): the tick gate's term (a waiting-but-unexpired token must cost
     /// no wake).
-    [[nodiscard]] static bool gate_pending(panel_app& app) {
-        return app.invokes_pending();
-    }
+    [[nodiscard]] static bool gate_pending(panel_app& app) { return app.invokes_pending(); }
     /// The app's own link (the Invoke a branch produced is read on the wire).
     static lx::panel::shell_link& link(panel_app& app) { return app.link_; }
 };

@@ -481,9 +481,8 @@ LUMEN_TEST(bell_invoke_without_activation_goes_on_without_a_token) {
     LUMEN_CHECK(server.attach(p.server, stub_host(h)));
     sink_log s;
     lx::panel::panel_app app;
-    LUMEN_CHECK(p.served([&] {
-        return lx::panel::invoke_seam::link(app).attach(p.client, make_sink(s));
-    }));
+    LUMEN_CHECK(
+        p.served([&] { return lx::panel::invoke_seam::link(app).attach(p.client, make_sink(s)); }));
     // The Invoke is a synchronous bus call: it runs served (the peer answers).
     p.served([&] { lx::panel::invoke_seam::request(app, 5u, "ok"); });
     LUMEN_CHECK(h.invokes == 1 && h.invoke_id == 5);
@@ -505,9 +504,8 @@ LUMEN_TEST(bell_invoke_overflow_rejects_without_a_slot) {
     LUMEN_CHECK(server.attach(p.server, stub_host(h)));
     sink_log s;
     lx::panel::panel_app app;
-    LUMEN_CHECK(p.served([&] {
-        return lx::panel::invoke_seam::link(app).attach(p.client, make_sink(s));
-    }));
+    LUMEN_CHECK(
+        p.served([&] { return lx::panel::invoke_seam::link(app).attach(p.client, make_sink(s)); }));
     LUMEN_CHECK(lx::panel::invoke_seam::stuff(app, 4));
     LUMEN_CHECK(lx::panel::invoke_seam::waiting(app) == 4);
     LUMEN_CHECK(!lx::panel::invoke_seam::gate_pending(app)); // occupied, none expired
@@ -564,9 +562,8 @@ LUMEN_TEST(bell_invoke_token_expiry_drains_without_a_token) {
     // The connected client binds xdg_activation_v1 (announced) and wl_seat — the
     // production state the mint needs (the startup pin's drive; run()'s own member).
     LUMEN_CHECK(lx::panel::globals::connect(app, cfg.socket_name, true));
-    LUMEN_CHECK(p.served([&] {
-        return lx::panel::invoke_seam::link(app).attach(p.client, make_sink(s));
-    }));
+    LUMEN_CHECK(
+        p.served([&] { return lx::panel::invoke_seam::link(app).attach(p.client, make_sink(s)); }));
     for (unsigned i = 0; i < 4; ++i)
         p.served([&] {
             lx::panel::invoke_seam::request(app, 20u + i, i % 2 ? "secondary" : "default");
