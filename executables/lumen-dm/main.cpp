@@ -42,6 +42,10 @@ constexpr lx::trace::category log_dm{"lumen.dm"};
 constexpr lx::runtime::clock_time k_repeat_delay_ns = 400'000'000;
 constexpr lx::runtime::clock_time k_repeat_step_ns = 25'000'000;
 constexpr lx::runtime::clock_time k_handoff_wait_ns = 50'000'000;
+// A prompt phase chain (username → authenticating → secret) settles within this
+// window; the form repaints once, at the end of it, instead of flashing through
+// every intermediate prompt.
+constexpr lx::runtime::clock_time k_phase_settle_ns = 50'000'000;
 
 [[nodiscard]] constexpr bool can_retain_frame(dm::phase phase, std::uint64_t requested,
                                               std::uint64_t presented, bool visible) {
@@ -151,6 +155,8 @@ public:
           split_vt_(split_vt) {
         repeat_.set_enabled(false);
         handoff_timeout_.set_enabled(false);
+        settle_.set_enabled(false);
+        form_fade_.set(1.f);
     }
 
     ~greeter() override {
@@ -158,6 +164,7 @@ public:
         loop_.set_after_dispatch({});
         loop_.remove_source(&repeat_);
         loop_.remove_source(&handoff_timeout_);
+        loop_.remove_source(&settle_);
         loop_.remove_source(this);
         if (input_source_) {
             loop_.remove_source(&*input_source_);
@@ -211,6 +218,7 @@ public:
         loop_.add_source(this);
         loop_.add_source(&repeat_);
         loop_.add_source(&handoff_timeout_);
+        loop_.add_source(&settle_);
         kms_.request_frame(frame_revision_);
         if (auto result = kms_.open(); !result)
             return result;
@@ -313,7 +321,11 @@ private:
             return;
         }
         display_present_ = true;
-        if (keyboard_ready_ && form_presented() &&
+        // Readiness waits for the settled, fully faded prompt: the broker must not
+        // take the VT (and interactive logging must not fire) while only the form
+        // headings are on screen. fade_pending_ covers the settle window before the
+        // tween starts; running() covers the fade itself.
+        if (keyboard_ready_ && form_presented() && !fade_pending_ && !form_fade_.running() &&
             conversation_.view().state == dm::phase::username) {
             if (split_vt_ && !presentation_reported_) {
                 if (!kernel_presented_) {
@@ -331,8 +343,13 @@ private:
                 log_dm.info("greeter_interactive timestamp_ns={}", loop_.now());
             }
         }
-        if (root_.wants_frame())
+        if (form_fade_.running()) {
+            // The tween is re-sampled by the describer each frame until it settles.
+            root_.set_describer(&describe);
             kms_.request_frame(frame_revision_);
+        } else if (root_.wants_frame()) {
+            kms_.request_frame(frame_revision_);
+        }
     }
 
     [[nodiscard]] static int open_input(const char* path, int flags, void* user) {
@@ -723,7 +740,7 @@ private:
             edit_input([this] { conversation_.cancel(); });
         } else if (!repeated && (sym == XKB_KEY_Return || sym == XKB_KEY_KP_Enter)) {
             reset_compose();
-            conversation_.submit();
+            submit_conversation();
         } else if (conversation_.editable()) {
             const auto mods = keymap.named();
             if (!mods.ctrl && !mods.super)
@@ -813,17 +830,20 @@ private:
 
     void changed() {
         const auto screen = conversation_.view();
-        if (screen.state != last_phase_ || screen.status != last_notice_) {
-            invalidate_form_revision();
+        const bool phase_changed = screen.state != last_phase_;
+        const bool notice_changed = screen.status != last_notice_;
+        if (phase_changed || notice_changed) {
             // A button can call changed() during pointer dispatch: do not reenter the root.
             cancel_pointer_owed_ = true;
         }
-        if (screen.state != last_phase_) {
+        if (phase_changed) {
             reset_compose();
             stop_repeat();
             last_phase_ = screen.state;
+            if (screen.state != dm::phase::authenticating)
+                submitted_.valid = false;
         }
-        if (screen.status != last_notice_) {
+        if (notice_changed) {
             switch (screen.status) {
             case dm::notice::disconnected:
                 log_dm.warn("sign-in service disconnected");
@@ -846,14 +866,60 @@ private:
             last_notice_ = screen.status;
         }
         if (screen.state == dm::phase::started && !stopping_ && engaged_ && session_.is_active()) {
+            invalidate_form_revision();
             begin_handoff();
         } else if (const auto exit = screen.exit_code()) {
             stopping_ = true;
             loop_.quit(*exit);
         } else if (!stopping_) {
-            kms_.request_frame(++frame_revision_);
-            root_.set_describer(&describe);
+            if (phase_changed) {
+                // Prompt phases arrive a few milliseconds apart. Let the chain settle,
+                // then paint once with the final prompt and fade it in.
+                fade_pending_ = true;
+                settle_.schedule_at(loop_.now() + k_phase_settle_ns);
+            } else {
+                // This repaint may be the first look at the settled phase (a notice
+                // arriving inside the settle window): fade it in here, not at settle.
+                if (fade_pending_)
+                    start_body_fade();
+                kms_.request_frame(++frame_revision_);
+                root_.set_describer(&describe);
+            }
         }
+    }
+
+    // Starts (or continues) the body fade-in for the settled phase. Retargeting
+    // while a fade runs keeps already-painted content from blanking for a frame.
+    void start_body_fade() {
+        fade_pending_ = false;
+        if (form_fade_.running())
+            form_fade_.retarget(1.f, lx::ui::k_motion_ms);
+        else
+            form_fade_.start(0.f, 1.f, lx::ui::k_motion_ms);
+    }
+
+    // The settle timer: the pending prompt chain has ended; paint the final prompt
+    // once and fade it in. Paused sessions latch the request until they resume.
+    void settle_phase() {
+        if (stopping_)
+            return;
+        if (fade_pending_)
+            start_body_fade();
+        invalidate_form_revision();
+        root_.set_describer(&describe);
+    }
+
+    // Snapshot what was submitted so the field can hold it, dimmed, while it is
+    // checked. Secret input is kept as a bullet count, never as text.
+    void submit_conversation() {
+        if (const auto screen = conversation_.view(); screen.state == dm::phase::username ||
+                                                      screen.state == dm::phase::visible ||
+                                                      screen.state == dm::phase::secret) {
+            submitted_.text = std::string{screen.visible_value};
+            submitted_.mask_chars = screen.mask_length;
+            submitted_.valid = true;
+        }
+        conversation_.submit();
     }
 
     static lx::ui::child describe(lx::ui::build_context& build) {
@@ -870,10 +936,14 @@ private:
             out[text.size()] = '\0';
             return out;
         };
-        const auto submit = [](int) { active->conversation_.submit(); };
+        const auto submit = [](int) { active->submit_conversation(); };
         const auto cancel = [](int) { active->conversation_.cancel(); };
-        const auto primary = [&](const char* title) -> child {
-            return button(title).tint(tint_color::accent).size(button_size::large).on_press(submit);
+        const auto primary = [&](const char* title, bool enabled = true) -> child {
+            return button(title)
+                .tint(tint_color::accent)
+                .size(button_size::large)
+                .on_press(submit)
+                .disabled(!enabled);
         };
         const auto secondary = button("Cancel")
                                    .style(button_style::outlined_ghost)
@@ -881,6 +951,7 @@ private:
                                    .on_press(cancel);
         const bool editable = active->conversation_.editable();
         const bool message = screen.state == dm::phase::info || screen.state == dm::phase::error;
+        const bool authenticating = screen.state == dm::phase::authenticating;
         std::array<child, 6> parts{};
         std::size_t n = 0;
         parts[n++] = label("LUMEN").color(tok::text_accent).size_px(13).bold();
@@ -897,27 +968,44 @@ private:
                            .gap(px(12)),
                        {parts.data(), n});
         }
+        // Everything below the headings follows the prompt phase: it is painted once
+        // per settled phase and fades in as one body, so a prompt chain cannot flash
+        // the form through its intermediate states.
+        std::array<child, 4> body_parts{};
+        std::size_t b = 0;
         if (const char* status = notice_label(screen.status))
-            parts[n++] = label(status).color(tok::text_muted);
+            body_parts[b++] = label(status).color(tok::text_muted);
         if (!screen.prompt.empty())
-            parts[n++] = label(copy(screen.prompt))
-                             .color(screen.state == dm::phase::error ? tok::error : tok::text);
+            body_parts[b++] = label(copy(screen.prompt))
+                                  .color(screen.state == dm::phase::error ? tok::error : tok::text);
         else if (const char* hint = phase_label(screen.state))
-            parts[n++] = label(hint);
+            body_parts[b++] = label(hint);
 
         if (editable)
-            parts[n++] = dm::greeter_field(screen.visible_value, screen.state == dm::phase::secret,
-                                           screen.mask_length, screen.caret_index);
+            body_parts[b++] =
+                dm::greeter_field(screen.visible_value, screen.state == dm::phase::secret,
+                                  screen.mask_length, screen.caret_index);
+        else if (authenticating && active->submitted_.valid)
+            body_parts[b++] =
+                dm::greeter_field(active->submitted_.text, active->submitted_.mask_chars > 0,
+                                  active->submitted_.mask_chars, 0, false);
+
+        const bool can_submit = editable || message || screen.state == dm::phase::offline;
         std::array<child, 2> actions{};
         std::size_t a = 0;
-        if (screen.state != dm::phase::username &&
-            (editable || message || screen.state == dm::phase::authenticating))
+        if (screen.state != dm::phase::username && (editable || message || authenticating))
             actions[a++] = secondary;
-        if (editable || message || screen.state == dm::phase::offline)
-            actions[a++] = primary(screen.state == dm::phase::offline ? "Retry" : "Continue");
+        if (can_submit || authenticating)
+            actions[a++] =
+                primary(screen.state == dm::phase::offline ? "Retry" : "Continue", can_submit);
         if (a)
-            parts[n++] =
+            body_parts[b++] =
                 div(style{}.w_full().flex_row().justify_end().gap(px(10)), {actions.data(), a});
+
+        const child body =
+            div(style{}.w_full().flex_col().gap(px(12)).opacity(active->form_fade_.value()),
+                {body_parts.data(), b});
+        parts[n++] = body;
 
         const child form =
             div(style{}.w_full().max_w(px(420)).flex_col().gap(px(12)), {parts.data(), n});
@@ -944,11 +1032,25 @@ private:
     std::optional<lx::runtime::fd_source> input_source_{};
     lx::runtime::timer_source repeat_{k_repeat_step_ns, [this] { repeat_key(); }};
     lx::runtime::timer_source handoff_timeout_{0, [this] { stop(); }, false};
+    lx::runtime::timer_source settle_{0, [this] { settle_phase(); }, false};
     dm::conversation conversation_;
     const bool split_vt_;
     lx::rect2i form_{};
     dm::field_hit_map painted_field_{};
     dm::field_hit_map presented_field_{};
+
+    // What the last submit sent, held dimmed on screen only while it is checked.
+    // Secret input never leaves the conversation: only the bullet count is kept.
+    struct submitted_prompt {
+        std::string text;
+        std::size_t mask_chars = 0;
+        bool valid = false;
+    };
+    submitted_prompt submitted_{};
+    // Fades the form body in when a prompt phase settles; 1 when no fade is due.
+    lx::ui::transition form_fade_{};
+    // A phase chain is waiting for its settle paint (or an earlier repaint took it).
+    bool fade_pending_ = false;
     std::uint64_t painted_revision_ = 0;
     std::uint64_t frame_revision_ = 1;
     std::uint64_t form_revision_ = 1;
@@ -989,10 +1091,14 @@ int fail(lx::error error) {
 }
 
 #ifdef LUMEN_DM_TEST_FORM
+// Test clock for the form: the fade tween is sampled deterministically against it.
+std::uint64_t dm_test_ui_clock_ns = 1'000'000'000;
+
 // Exercise the real greeter form and rasterizer without opening logind or a DRM device.
 bool test_form_pixels() {
     lx::runtime::set_current_affinity(lx::runtime::affinity::ui);
     lx::ui::set_active_builtin_theme(lx::ui::appearance::dark);
+    lx::ui::set_ui_clock([] { return dm_test_ui_clock_ns; });
     lx::runtime::event_loop loop{};
     lx::session::logind_session session{};
     greeter view{loop, session, {}, {}};
@@ -1079,6 +1185,124 @@ bool test_form_pixels() {
         view.painted_field_.caret_at(
             {caret_column(), masked_bounds.y + masked_bounds.height / 2}) != 95)
         return false;
+
+    // ── Prompt-phase settle: a phase chain repaints once, faded in ──
+    const auto lit_in_field = [&] {
+        const auto b = view.painted_field_.bounds;
+        int lit = 0;
+        for (int y = b.y; y < b.y + b.height; ++y)
+            for (int x = b.x; x < b.x + b.width; ++x)
+                lit += (pixels[y * bounds.width + x] & 0x00ff'ffffu) != background_xrgb();
+        return lit;
+    };
+    const auto field_snapshot = [&] {
+        const auto b = view.painted_field_.bounds;
+        std::vector<std::uint32_t> out;
+        for (int y = b.y; y < b.y + b.height; ++y)
+            for (int x = b.x; x < b.x + b.width; ++x)
+                out.push_back(pixels[y * bounds.width + x]);
+        return out;
+    };
+    // The held field is the interactive field at 45 % opacity. On the flat skin —
+    // interior pixels the interactive paint leaves exactly at the skin colour, well
+    // clear of the rounded corners, border and caret — the dimmed paint must be the
+    // exact 45 % blend of that colour over the screen background.
+    const auto skin_color = lx::ui::active_theme().color(lx::ui::tok::background);
+    const auto skin_pixel =
+        (channel(skin_color.r) << 16) | (channel(skin_color.g) << 8) | channel(skin_color.b);
+    const auto at = [](std::uint32_t px, int shift) {
+        return static_cast<unsigned>((px >> shift) & 0xffu);
+    };
+    const auto dim_matches = [&](const std::vector<std::uint32_t>& dim,
+                                 const std::vector<std::uint32_t>& full) {
+        const auto b = view.painted_field_.bounds;
+        if (dim.size() != full.size() || b.width <= 24 || b.height <= 24)
+            return false;
+        const auto bg = background_xrgb();
+        int flat = 0;
+        for (int y = b.y + 12; y < b.y + b.height - 12; ++y) {
+            for (int x = b.x + 12; x < b.x + b.width - 12; ++x) {
+                const auto i = static_cast<std::size_t>(y - b.y) * b.width + (x - b.x);
+                if ((full[i] & 0x00ff'ffffu) != skin_pixel)
+                    continue;
+                ++flat;
+                for (const int shift : {0, 8, 16}) {
+                    const unsigned want =
+                        (at(skin_pixel, shift) * 115u + at(bg, shift) * 140u + 127u) / 255u;
+                    if (std::abs(static_cast<int>(at(dim[i], shift)) - static_cast<int>(want)) > 2)
+                        return false;
+                }
+            }
+        }
+        return flat > 50;
+    };
+
+    dm::conversation_test::set_phase(view.conversation_, dm::phase::username);
+    view.conversation_.clear_input();
+    view.conversation_.append("sally");
+    view.submitted_ = {};
+    view.form_fade_.set(1.f);
+    if (!draw_field(&greeter::describe) || lit_in_field() == 0 ||
+        dm::find_field(*view.root_.tree()) == nullptr)
+        return false;
+    const auto interactive_field = field_snapshot();
+
+    // The phase change defers its repaint: nothing moves until the chain settles.
+    const auto before_settle = view.frame_revision_;
+    dm::conversation_test::set_phase(view.conversation_, dm::phase::secret);
+    view.changed();
+    if (view.frame_revision_ != before_settle)
+        return false;
+    lx::runtime::timer_source settle_guard{0, [&] { loop.quit(1); }, false};
+    settle_guard.schedule_at(loop.now() + 1'000'000'000);
+    loop.add_source(&settle_guard);
+    loop.add_source(&view.settle_);
+    const int settled = loop.run();
+    loop.remove_source(&settle_guard);
+    loop.remove_source(&view.settle_);
+    if (settled != 1 || view.frame_revision_ == before_settle || !view.form_fade_.running())
+        return false;
+    // Settled frame at the tween's start: the form body is still invisible.
+    if (!draw_field(&greeter::describe) || lit_in_field() != 0)
+        return false;
+    // Half-way and settled: the body fades in to the same field the username showed.
+    dm_test_ui_clock_ns += 10'000'000;
+    if (!draw_field(&greeter::describe))
+        return false;
+    const auto mid_field = field_snapshot();
+    dm_test_ui_clock_ns += 200'000'000;
+    if (!draw_field(&greeter::describe) || lit_in_field() == 0)
+        return false;
+    const auto full_field = field_snapshot();
+    if (mid_field == full_field)
+        return false;
+    view.form_fade_.set(1.f);
+
+    // While the check runs, the submitted prompt holds the field open: dimmed, no
+    // caret, and visibly different from the interactive field.
+    view.submitted_ = {.text = "sally", .mask_chars = 0, .valid = true};
+    const auto before_check = view.frame_revision_;
+    dm::conversation_test::set_phase(view.conversation_, dm::phase::authenticating);
+    view.changed();
+    if (view.frame_revision_ != before_check)
+        return false;
+    settle_guard.schedule_at(loop.now() + 1'000'000'000);
+    loop.add_source(&settle_guard);
+    loop.add_source(&view.settle_);
+    (void)loop.run();
+    loop.remove_source(&settle_guard);
+    loop.remove_source(&view.settle_);
+    dm_test_ui_clock_ns += 400'000'000;
+    if (!draw_field(&greeter::describe) || lit_in_field() == 0 || caret_column() >= 0 ||
+        dm::find_field(*view.root_.tree()) == nullptr)
+        return false;
+    if (!dim_matches(field_snapshot(), interactive_field))
+        return false;
+    // Without a submitted prompt nothing holds the field open.
+    view.submitted_.valid = false;
+    if (!draw_field(&greeter::describe) || dm::find_field(*view.root_.tree()) != nullptr)
+        return false;
+    view.form_fade_.set(1.f);
 
     // A confirmed user session must still launch if the neutral frame never flips.
     dm::conversation_test::set_phase(view.conversation_, dm::phase::started);
