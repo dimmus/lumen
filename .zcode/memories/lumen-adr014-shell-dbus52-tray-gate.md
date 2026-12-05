@@ -60,3 +60,8 @@ worktree evidence/.../drag-smoke-rigfix-r1.log, app-smoke-rigfix-r1.log. The tas
 evidence is complete; the branch is READY for landing. Trap for the record: NEVER pin
 LUMEN_INJECT_* node numbers across holder generations — they renumber; discovery by
 device name is the contract.
+
+**Landed 2026-12-05:** verified + merged as plain merge **7c1b812** (parents c0e0c00 +
+23ea702) on main, merged-tree re-gate green (ctest 159/159; both brokered smokes PASS on the
+fixed event16 rig, tickets 193311/193336), pushed ff 746a8cb..7c1b812 to origin —
+[[lumen-adr014-shell-dbus52-land]].

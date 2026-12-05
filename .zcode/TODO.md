@@ -1002,6 +1002,25 @@ current when an item closes.
   foreign pressure — run each seat job in its own scope so the watched cgroup is the job's,
   not the harness's. Owner call on the invocation shape (sudo wrapper vs. the broker's
   preflight).
+- [ ] **dbus52 landing evidence: the card's "164 registered / 159 −LE bench" cites one log
+  that holds only half** (found 2026-12-05 by the land-shell-dbus52 review, preexisting from
+  the shell-side task's card; low; memory `lumen-adr014-shell-dbus52-land`): the acceptance
+  cites "ctest-count-gate.log = 164 registered / 159 −LE bench", but the branch packet's
+  `evidence/2026-12-05-shell-side-dbus52-tray-gate/ctest-count-gate.log` holds only
+  `Total Tests: 164` (:167, a single `ctest -N` listing); the green end
+  (`100% tests passed out of 159`) lives in the neighboring `ctest-fix-regate-r1.log:321`.
+  The landing packet's own `ctest-count-regate.log` carries both figures (:162-163). Substance
+  proven on both sides; file attribution imprecise. Close by correcting the citing
+  cards/records (evidence dirs are untracked and never edited in place).
+- [ ] **dbus52 landing evidence: "review fixes 5ab18fa+23ea702 present in the log" matches no
+  evidence log** (found 2026-12-05 by the land-shell-dbus52 review, preexisting from the
+  shell-side task's card; low; memory `lumen-adr014-shell-dbus52-land`): grep over both dbus52
+  evidence packets finds no occurrence of either hash; the underlying fact (fixes in the
+  tested tree) stands on commit ancestry (both are ancestors of tip 23ea702 and of merge
+  7c1b812), build timestamps (lumen-shell built 17:36, one minute after 23ea702) and code pins
+  (tests/test_shell_dbus.cpp:607-618). Close by re-wording the acceptance template ("present
+  in the tested ancestry") or by echoing the tip SHAs into the packet's NOTES provenance line
+  at assembly.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 
