@@ -258,7 +258,7 @@ private:
             workspaces_pending_ = true;
         return tick_pending_ || workspaces_pending_ ||
                toplevels_.table().pending_changes() != table_none || calendar_.needs_dispatch() ||
-               menu_.is_open() || invokes_pending();
+               menu_.needs_dispatch() || invokes_pending();
     }
     /// The user bus opens once a strip has drawn (N1 as amended); the link attaches then.
     bool bus_open_ = false;
