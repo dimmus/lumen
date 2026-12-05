@@ -145,8 +145,9 @@ private:
     strip_root_props props_{};
 };
 
-/// A plain flex row holding one item's cells (the item subtree's wrapper; the cells are
-/// absolutely positioned, so the row itself lays out to nothing).
+/// A plain flex row holding one item's cells (the item subtree's wrapper; absolute at the
+/// surface's origin, so it takes no space in the root's row and its cells' surface-absolute
+/// boxes resolve against a (0,0)-anchored padding box — strip_group below).
 struct strip_group_props {
     lx::ui::flex_props flex{};
 };
@@ -228,6 +229,14 @@ private:
 [[nodiscard]] lx::ui::child strip_group(std::span<const lx::ui::child> children,
                                         lx::ui::element_key key) {
     strip_group_props p{};
+    // The cells' boxes are surface-absolute (the solver's committed geometry); an in-flow
+    // wrapper re-anchors their insets to its own box — two 100%-width wrappers split the
+    // root's flex row and put the tasks cells at +W/2 (ADR-014 M2's painted-vs-solver
+    // divergence). Absolute at the origin: out of the row, insets resolve against a box
+    // that starts at (0,0), so painted geometry equals the committed geometry.
+    p.flex.style.position = lx::layout::positioning::absolute;
+    p.flex.style.inset.top = lx::layout::px(0.f);
+    p.flex.style.inset.left = lx::layout::px(0.f);
     p.flex.style.width = lx::layout::percent(100.f);
     p.flex.style.height = lx::layout::percent(100.f);
     return lx::ui::with_children(lx::ui::describe<strip_group_node, strip_group_props>(p, key),
