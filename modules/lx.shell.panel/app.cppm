@@ -69,6 +69,7 @@ struct panel_config {
 
 /// lumen-panel: the unprivileged top-strip process (ADR-014 §1.1). One thread. It binds no
 /// privileged global; zlm_shell_v1 refuses it like any other binary.
+struct bus_source;
 class panel_app final : public lx::wayland::global_handler {
 public:
     panel_app() = default;
@@ -262,6 +263,12 @@ private:
     /// The user bus opens once a strip has drawn (N1 as amended); the link attaches then.
     bool bus_open_ = false;
     bool any_strip_drawn_ = false;
+    /// The bus source, added to the loop only when the bus opens: the loop arms
+    /// `poll_fd()` once at add_source, and the fd exists then — added earlier (run()'s
+    /// source sweep, the bus still closed), the fd never enters the epoll set and no
+    /// signal ever wakes the link (the shell's own ppoll loop re-reads the fd every
+    /// iteration; the panel's loop does not).
+    bus_source* bus_tick_ = nullptr;
     /// zlm_panel_v1.capture: the privacy indicator follows it.
     bool capture_active_ = false;
     /// The configuration report of the last generation with problems ("" none).
@@ -801,6 +808,10 @@ void lx::panel::panel_app::open_session_bus() {
         log_app.info("no user bus; the launcher link stays closed");
         return;
     }
+    // The fd exists now: arm it in the loop's epoll set (see bus_tick_'s note) — the
+    // link's signals (Changed, PropertiesChanged, LaunchFailed) wake the loop from here.
+    if (bus_tick_)
+        loop_.add_source(bus_tick_);
     shell_link_sink sink{};
     sink.launcher_open = [](bool open, void* user) {
         auto& a = *static_cast<panel_app*>(user);
@@ -1334,7 +1345,10 @@ int lx::panel::panel_app::run(panel_config config) {
     clock_source clock_tick{*this, clock_fd_};
     loop_.add_source(&clock_tick);
     bus_source bus_tick{*this, bus_};
-    loop_.add_source(&bus_tick);
+    // Not added here: the bus opens after the first strip drew (N1 as amended), and the
+    // loop arms poll_fd() once at add_source — open_session_bus adds the source when the
+    // fd exists.
+    bus_tick_ = &bus_tick;
     // The strips for the outputs that were already up: their first wl_output.done landed
     // inside connect's roundtrips, when on_output_added still had no surface host to
     // create on (create_strip skipped them). Idempotent per output; a later output takes

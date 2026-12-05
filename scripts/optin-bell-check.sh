@@ -47,7 +47,6 @@ fi
 BUILD="$WT/build/test"
 SOCKET=lumen-optin-bell
 XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-export LUMEN_SMOKE_SCALE=1
 
 fail() { echo "OPTIN-BELL FAIL: $*" >&2; echo "OPTIN-BELL FAIL: $*"; exit 1; }
 ok() { echo "OPTIN-BELL PASS: $*"; }
@@ -67,6 +66,22 @@ echo "optin-bell: seat ticket ${LUMEN_SEAT_TICKET:-none} class ${LUMEN_SEAT_CLAS
 [[ -x "$BUILD/lumen-compositor" && -x "$BUILD/lumen-shell" && -x "$BUILD/lumen-panel" ]] ||
     fail "no binaries at $BUILD (build the tree first)"
 command -v notify-send >/dev/null || fail "no notify-send"
+
+# The injection nodes (the smokes' rule: by name — the virtual mouse, the internal
+# keyboard — unless LUMEN_INJECT_* says otherwise), and the one injector shape.
+# shellcheck source=inject-devices.sh
+source "$ROOT/scripts/inject-devices.sh"
+inject_pick_devices
+for dev in "$POINTER_DEV" "$KEYBOARD_DEV"; do
+    [[ -c "$dev" ]] || fail "$dev is not an input device node (start the tree's uinput holder)"
+done
+# Positions are LAYOUT (logical) coordinates — the panel's layout lines are logical —
+# read from the compositor's `output … logical=WxH+X+Y` line.
+inject() {
+    sudo -n python3 -I "$ROOT/scripts/inject-input.py" --pointer "$POINTER_DEV" \
+        --keyboard "$KEYBOARD_DEV" ${RELATIVE_DEV:+--relative "$RELATIVE_DEV"} \
+        --layout "$COMP_LOG" "$@"
+}
 
 # The active seat0 session owned by this user (the smokes' rule).
 sid=$(loginctl show-seat seat0 -p ActiveSession --value 2>/dev/null || true)
@@ -125,39 +140,64 @@ LINK=$(await 100 "$PANEL_LOG" 'launcher link open on :1\.[0-9]*') ||
     fail "the panel's shell link never opened"
 ok "the shell link opened ($LINK)"
 
-# ── row 1: bell badge/state ──
+# ── row 1: the bell's switch (SetDnd on the link) and the badge ──
 state() { busctl --user call "$BUSNAME" /io/lumen/Shell io.lumen.Shell GetState 2>&1; }
 ST=$(state)
 [[ "$ST" == *" true "* ]] || { echo "$ST"; fail "GetState not owned at start: $ST"; }
 ok "GetState at start: the shell owns org.freedesktop.Notifications, history empty"
+BELL=$(await 100 "$PANEL_LOG" 'layout bell x=[0-9]+ w=[0-9]+ unread=0') ||
+    { tail -5 "$PANEL_LOG"; fail "the strip never laid the bell out"; }
+ok "the strip draws the indicator ($BELL)"
+
+# A middle click on the bell — KDE's do-not-disturb gesture (ADR-011 N4) — runs the
+# link's SetDnd; the shell persists it and answers with a Changed. DND matters for the
+# badge too: a dnd arrival goes straight into the history, open and unread (N4), so the
+# probe's row is at once counted and invokable — can_invoke needs the entry open.
+BX=$(sed -E 's/.*layout bell x=([0-9]+) w=.*/\1/' <<< "$BELL")
+BW=$(sed -E 's/.*layout bell x=[0-9]+ w=([0-9]+).*/\1/' <<< "$BELL")
+(( BX > 0 && BW > 0 )) || fail "unreadable bell geometry: $BELL"
+inject move $((BX + BW / 2)) 16 || fail "cannot move the pointer to the bell"
+inject button middle click || fail "cannot middle-click"
+for ((i = 0; i < 50; ++i)); do
+    ST=$(state)
+    [[ "$ST" == *" true true "* ]] && break
+    sleep 0.2
+done
+[[ "$ST" == *" true true "* ]] || { echo "$ST"; tail -5 "$SHELL_LOG"; fail "SetDnd did not move the state: $ST"; }
+ok "the bell's middle click set do-not-disturb (GetState dnd=true, the shell persists it)"
+await 100 "$PANEL_LOG" 'bell state: owned=1 dnd=1 unread=0 rows=0' >/dev/null ||
+    { tail -5 "$PANEL_LOG"; fail "the panel never refetched the dnd state"; }
+ok "the panel refetched on the Changed: bell state owned=1 dnd=1"
 
 # notify-send with an action, waiting on it: the sender stays on the bus, so the
 # history row is invokable (has_actions), and its stdout names the action activated.
+# Under dnd it lands straight in the history, open and unread.
 env NOTIFY_SEND="$(command -v notify-send)" bash -c '
     "$NOTIFY_SEND" --app-name="Bell Probe" --action="default=Open" \
         --expire-time=0 "Probe summary" "Probe body" > "'"$NOTIFY_OUT"'" 2>&1
 ' &
 NOTIFY_PID=$!
-sleep 1
-
-ST=$(state)
-[[ "$ST" == *" 1 "* ]] || { echo "$ST"; fail "GetState unread did not move: $ST"; }
-ok "notify-send landed: GetState unread=1 (dnd off, the newest-first row with actions)"
-await 100 "$PANEL_LOG" 'bell state: owned=1 [^ ]* unread=1 rows=1' >/dev/null ||
+for ((i = 0; i < 50; ++i)); do
+    ST=$(state)
+    [[ "$ST" == *" true true 1 "* ]] && break
+    sleep 0.2
+done
+[[ "$ST" == *" true true 1 "* ]] ||
+    { echo "$ST"; tail -5 "$SHELL_LOG"; fail "GetState unread did not move: $ST"; }
+ok "notify-send landed: GetState unread=1 (dnd on: open in the history, actions invokable)"
+await 100 "$PANEL_LOG" 'bell state: owned=1 dnd=1 unread=1 rows=1' >/dev/null ||
     { tail -5 "$PANEL_LOG"; fail "the panel never refetched the bell state"; }
-ok "the panel refetched on the Changed: bell state owned=1 unread=1 rows=1"
+ok "the panel refetched the bell: owned=1 dnd=1 unread=1 rows=1"
 BELL=$(await 100 "$PANEL_LOG" 'layout bell x=[0-9]+ w=[0-9]+ unread=1') ||
-    { tail -5 "$PANEL_LOG"; fail "the strip never laid the bell out"; }
-ok "the strip draws the indicator with its count ($BELL)"
+    { tail -5 "$PANEL_LOG"; fail "the strip never redrew the count"; }
+ok "the strip draws the badge: unread=1 ($BELL)"
 
-# ── row 2: the history menu opens ──
+# ── row 2: the history menu opens (the geometry from the badge's line) ──
 BX=$(sed -E 's/.*layout bell x=([0-9]+) w=.*/\1/' <<< "$BELL")
 BW=$(sed -E 's/.*layout bell x=[0-9]+ w=([0-9]+).*/\1/' <<< "$BELL")
 (( BX > 0 && BW > 0 )) || fail "unreadable bell geometry: $BELL"
-sudo -n python3 -I "$ROOT/scripts/inject-input.py" --compositor-log "$COMP_LOG" \
-    move $((BX + BW / 2)) 16 >/dev/null 2>&1 || fail "cannot move the pointer to the bell"
-sudo -n python3 -I "$ROOT/scripts/inject-input.py" button left click >/dev/null 2>&1 ||
-    fail "cannot click"
+inject move $((BX + BW / 2)) 16 || fail "cannot move the pointer to the bell"
+inject button left click || fail "cannot click"
 await 100 "$PANEL_LOG" 'history menu: 1 rows' >/dev/null ||
     { tail -8 "$PANEL_LOG"; fail "the history menu never opened"; }
 ok "a click on the bell opens the history menu (keyboard flips to on_demand)"
@@ -167,8 +207,7 @@ ok "a click on the bell opens the history menu (keyboard flips to on_demand)"
 # submenu (Open pre-selected); Enter activates it — the panel mints the token, Invokes,
 # and the shell answers ActivationToken then ActionInvoked.
 keytap() {
-    sudo -n python3 -I "$ROOT/scripts/inject-input.py" key "$1" tap >/dev/null 2>&1 ||
-        fail "cannot inject key $1"
+    inject key "$1" tap || fail "cannot inject key $1"
 }
 keytap KEY_DOWN; sleep 0.3
 keytap KEY_DOWN; sleep 0.3
