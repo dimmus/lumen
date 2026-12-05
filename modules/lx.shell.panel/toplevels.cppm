@@ -587,7 +587,9 @@ const zwlr_foreign_toplevel_manager_v1_listener k_manager_listener = {
 void toplevel_manager_handle(void* data, zwlr_foreign_toplevel_manager_v1*,
                              zwlr_foreign_toplevel_handle_v1* h) {
     auto& c = lx::panel::toplevel_client::self(data);
-    c.table().wlr_add(h);
+    // The slot is not needed here — the listener callbacks find their record by
+    // handle, and wlr_add warns (and counts) on a full table itself.
+    (void)c.table().wlr_add(h);
     zwlr_foreign_toplevel_handle_v1_add_listener(h, &k_handle_listener, data);
 }
 

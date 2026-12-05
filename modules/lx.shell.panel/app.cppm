@@ -933,7 +933,8 @@ void lx::panel::panel_app::on_action(strip_action action, int arg, void* user) {
     switch (action) {
     case strip_action::apps:
         // The launcher is the shell's (§5.3); without the link there is nothing to ask.
-        a.get_link().toggle_launcher();
+        if (!a.get_link().toggle_launcher())
+            log_app.warn("the launcher did not toggle (no shell link)");
         break;
     case strip_action::task: {
         if (arg < 0)
