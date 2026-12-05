@@ -118,3 +118,29 @@ Related: [[lumen-adr014-shell-dbus52-tray-gate]] (the landed §5.2 server side),
 [[lumen-adr014-shell-dbus52-land]], [[lumen-panel-p2-closeout]] (strike 1 of the wake
 family), [[lumen-panel-core-module]], [[lumen-adr014-t5-no-panel-shell-dbus]],
 [[lumen-app-smoke-known-noise]].
+
+**2026-12-05/06 night, unblock attempt (post-gate):** the gate's blocking gap (no
+final-tree optin-bell probe run) was attacked with the probe fixes the gatekeeper
+prescribed, committed on the branch: f271677 — start-state normalization (SetDnd false +
+ClearHistory through io.lumen.Shell itself; the shell persists dnd/history in its state
+file, so a run after a failed one inherited dnd=true) and a pointer-focus proof (await
+the compositor's 'focus pointer layer' line before injecting, re-issue up to 3×);
+follow-up — the normalization block originally ran before state() was defined (every
+read died 'command not found'; reordered, committed). Three reruns, three DIFFERENT
+failures: (1) the ordering bug above; (2) normalization PASS (owned/dnd=false/unread=0)
+then the focus variance — 3 move attempts, compositor never logged pointer focus; (3) a
+fresh uinput holder (event16 recycled, ABS+REL+wheel confirmed, EVIOCGKEY all-buttons-up
+— the stuck-button theory died) → the strip drew LATE (vulkan first-frame 229 ms) and
+the panel's shell_link discover missed the shell that was provably on the bus. Forensics:
+injected ABS events DO reach the kernel (injector records match), the compositor opens
+the device, but the WM never processes motion — INTERMITTENTLY: a bare minimal
+compositor processed an injected motion at ~00:10 (cursor-present latency line with the
+injector's own input_us, 29 ns apart) and an identical one at ~00:14 processed nothing;
+a VT away-and-back (logind device re-arm) did not revive it. Conclusion: the seat's
+input pipeline itself is flapping tonight — beyond the probe, the task and the rig.
+State: the branch carries the probe fixes (durable); the gate stays BLOCKED (correctly —
+no genuine final-tree probe verdict exists); tasks panel-tray-move / optin-tray-bell-smokes
+/ m6-asbuilt-landing remain dependency-parked. Next session: healthy-state re-run —
+probably after a reboot (16h+ uptime under two parallel sessions' carnage: the /tmp
+quota flood, the yes wedge, repeated cgroup joins) — then the continuation run
+(re-gate task 2 with the probe, merge, tasks 3-5, M6 + as-built).
