@@ -45,3 +45,18 @@ Verified 2026-12-05 on the **notebook** ([[lumen-notebook-hw]]); facts marked "m
 Rule proposal: **2nd+ strike of the run-to-FAIL stale-rig trap** (dead/stale uinput holder or stale LUMEN_INJECT_* pins: [[lumen-compositor-theme-env-export]] 2026-11-16, [[lumen-snprintf-log-migration]] and [[lumen-perfetto-bench-baseline]] 2026-11-18, here 2026-12-05 with the twist that the harness NOTE detected the bad node and ran anyway): inject-devices.sh should fail closed at preflight — refuse (non-zero exit, no seat work, no ticket burn) when a bound node lacks the axes/bits its role needs (REL_X/REL_Y on the relative node, KEY bits on the keyboard) or an explicit LUMEN_INJECT_* override names a node that no longer matches its class. A printed NOTE has now cost at least one full brokered round per occurrence.
 
 Related: [[lumen-adr014-t5-no-panel-shell-dbus]] (§5.3 + the shell_dbus table pattern this extends), [[lumen-t3-shell-shared-dso-hygiene-n8]] (the N8 3/17-18 signature's attribution), [[lumen-uinput-key-bitmap-format]] (caps via EVIOCGBIT; holders from the current tree), [[lumen-smoke-bench-harness-green-rounds]] (never set LUMEN_INJECT_* on the notebook), [[lumen-app-smoke-known-noise]], [[lumen-notebook-hw]].
+
+**2026-12-05 evening, unblocked:** the gate's BLOCKED rested on a broken injection rig,
+not on the change — the session's uinput holder predated the REL-capable injector world
+and the studio's smoke_env pinned stale node numbers (LUMEN_INJECT_RELATIVE=event3 was
+the real AT keyboard, LUMEN_INJECT_KEYBOARD=event1 the power button), so every
+input-dependent row received zero events. Holder restarted from the current script
+(event16, ABS+REL+wheel), the stale env overrides dropped in favour of discovery by
+name, and both smokes re-run unchanged on 23ea702: drag-smoke PASS
+(ticket-20261205183725-534103-30786; row e now exercises the real Super+left keybinding
+grab) and app-smoke PASS with the documented B6/G11 WARN family only
+(ticket-20261205183801-534958-9169) — N8 passed on the fixed rig, no A/B owed. Logs:
+worktree evidence/.../drag-smoke-rigfix-r1.log, app-smoke-rigfix-r1.log. The task's gate
+evidence is complete; the branch is READY for landing. Trap for the record: NEVER pin
+LUMEN_INJECT_* node numbers across holder generations — they renumber; discovery by
+device name is the contract.
