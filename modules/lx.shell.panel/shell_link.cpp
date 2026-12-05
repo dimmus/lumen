@@ -469,14 +469,17 @@ bool shell_link::refetch_state() {
     int owned = 0, dnd = 0;
     unsigned unread = 0;
     bool ok = sd_bus_message_read(reply, "bbu", &owned, &dnd, &unread) >= 0;
-    history_n_ = 0;
     if (ok) {
         bell_ = {owned != 0, dnd != 0, unread};
         // The history, newest first. The table keeps the wire's cap (§3.5): the server
         // clamps at k_notify_history_max and the parse drops anything beyond — rows the
         // menu's 24 (the panel's own cut) never miss, the oldest are its overflow's.
+        // Parsed against a local count and committed to history_n_ only on a clean
+        // parse: a malformed reply keeps its previous state — the scalars above
+        // included (the menu's rows must not disagree with the indicator).
+        unsigned n = 0;
         if (sd_bus_message_enter_container(reply, SD_BUS_TYPE_ARRAY, "(uxssb)") >= 0) {
-            while (history_n_ < lx::shell::k_notify_history_max &&
+            while (n < lx::shell::k_notify_history_max &&
                    sd_bus_message_peek_type(reply, nullptr, nullptr) != 0) {
                 std::uint32_t id = 0;
                 std::int64_t at = 0;
@@ -486,7 +489,7 @@ bool shell_link::refetch_state() {
                     ok = false;
                     break;
                 }
-                lx::shell::shell_notify_entry& row = history_[history_n_++];
+                lx::shell::shell_notify_entry& row = history_[n++];
                 row.id = id;
                 row.at = at;
                 copy_bounded(row.application, app);
@@ -495,6 +498,8 @@ bool shell_link::refetch_state() {
             }
             sd_bus_message_exit_container(reply);
         }
+        if (ok)
+            history_n_ = n;
     }
     sd_bus_message_unref(reply);
     if (!ok) {
