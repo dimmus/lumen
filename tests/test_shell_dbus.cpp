@@ -299,13 +299,10 @@ shell_dbus_host notify_host(notify_fixture& f) {
                     shell_notify_entry& e = out[i];
                     e.id = note.id;
                     e.at = fx.wall - (fx.now - note.arrived_ns) / 1'000'000'000LL;
-                    *std::format_to_n(e.application, sizeof(e.application) - 1, "{}",
-                                      note.req.app_name)
-                         .out = '\0';
-                    *std::format_to_n(e.summary, sizeof(e.summary) - 1, "{}",
-                                      note.req.summary.empty() ? markup_to_plain(note.req.body)
-                                                               : std::string_view{note.req.summary})
-                         .out = '\0';
+                    copy_bounded(e.application, sizeof(e.application), note.req.app_name);
+                    copy_bounded(e.summary, sizeof(e.summary),
+                                 note.req.summary.empty() ? markup_to_plain(note.req.body)
+                                                          : std::string_view{note.req.summary});
                     bool any = false;
                     for (const notify_action& act : note.req.actions)
                         any = any || fx.center.can_invoke(note.id, act.key);
@@ -602,6 +599,23 @@ LUMEN_TEST(get_state_shape) {
     f.center.mark_read();
     st = read_state(call(p, "GetState", ""));
     LUMEN_CHECK(st.unread == 0 && st.history.size() == 2);
+
+    // The rows' strings go through the shell's copy_bounded (the fixture runs the same
+    // function): non-ASCII fits whole when it fits — a full string keeps its last
+    // character (the pre-fix strip trimmed one even without a cut) — and an over-cap
+    // summary cuts on a code point boundary (the trims own the cut, not the string).
+    const unsigned third = f.push("音乐", "café ✓", false);
+    const std::string wide = std::string(189, 'a') + "音乐"; // 195 B; the cap keeps 191
+    const unsigned fourth = f.push("App Wide", wide.c_str(), false);
+    st = read_state(call(p, "GetState", ""));
+    LUMEN_CHECK(st.history.size() == 4);
+    // The cut: substr holds 189 'a' + a lead and a continuation byte; what arrives is
+    // the 189 'a' alone, valid UTF-8, terminated.
+    LUMEN_CHECK(st.history[0].id == fourth);
+    LUMEN_CHECK(st.history[0].summary == std::string(189, 'a'));
+    // The whole string: every byte arrives.
+    LUMEN_CHECK(st.history[1].id == third);
+    LUMEN_CHECK(st.history[1].application == "音乐" && st.history[1].summary == "café ✓");
 
     // No host: the neutral default, answered without dying (one vtable per path) —
     // every §5.2 member included.

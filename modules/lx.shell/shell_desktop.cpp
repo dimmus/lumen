@@ -66,23 +66,6 @@ std::string literal_label(std::string_view s) {
     return out;
 }
 
-/// Bounded, UTF-8-safe copy of `s` into `out` (`cap` bytes, terminated) — a GetState
-/// history row's string (the notification server's `bounded`, into a fixed array).
-void copy_bounded(char* out, unsigned cap, std::string_view s) {
-    const bool cut = s.size() > cap - 1;
-    if (cut)
-        s = s.substr(0, cap - 1);
-    // Only a cut can land inside a UTF-8 sequence — a whole string keeps its last
-    // character.
-    if (cut) {
-        while (!s.empty() && (static_cast<unsigned char>(s.back()) & 0xC0u) == 0x80u)
-            s.remove_suffix(1);
-        if (!s.empty() && static_cast<unsigned char>(s.back()) >= 0xC0u)
-            s.remove_suffix(1);
-    }
-    *std::format_to_n(out, cap - 1, "{}", s).out = '\0';
-}
-
 /// The file an IconThemePath directory holds for `name` (direct, or a hicolor-like tree).
 std::string find_in_theme_path(const std::string& dir, const std::string& name, int px) {
     if (dir.empty() || name.empty() || name.find('/') != std::string::npos)

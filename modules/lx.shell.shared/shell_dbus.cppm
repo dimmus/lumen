@@ -71,10 +71,27 @@ inline constexpr unsigned k_pointer_output_max = 32;
 /// [notifications] schema allows up to 500, so a history configured above this cap shows
 /// its newest 50 here. The history MENU's 24 rows are the panel's own cut on top of this.
 inline constexpr unsigned k_notify_history_max = 50;
-/// One row's strings (bounded, UTF-8-safe, in lx.shell's host; app_name ≤ 256 and
-/// summary ≤ 1024 on the notification wire itself).
+/// One row's strings' caps (app_name ≤ 256 and summary ≤ 1024 on the notification wire
+/// itself); copy_bounded writes them into the row's fixed arrays.
 inline constexpr unsigned k_notify_application_max = 64;
 inline constexpr unsigned k_notify_summary_max = 192;
+
+/// Bounded, UTF-8-safe copy of `s` into `out` (`cap` bytes, terminated) — a GetState
+/// history row's string (the notification server's `bounded`). Only a cut can land
+/// inside a UTF-8 sequence, so the boundary trims run on a cut alone; a whole string
+/// keeps its last character.
+inline void copy_bounded(char* out, unsigned cap, std::string_view s) {
+    const bool cut = s.size() > cap - 1;
+    if (cut)
+        s = s.substr(0, cap - 1);
+    if (cut) {
+        while (!s.empty() && (static_cast<unsigned char>(s.back()) & 0xC0u) == 0x80u)
+            s.remove_suffix(1);
+        if (!s.empty() && static_cast<unsigned char>(s.back()) >= 0xC0u)
+            s.remove_suffix(1);
+    }
+    *std::format_to_n(out, cap - 1, "{}", s).out = '\0';
+}
 
 /// A GetState history row (a(uxssb)).
 struct shell_notify_entry {
