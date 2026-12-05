@@ -35,6 +35,15 @@ using lx::shell::shell_notify_state;
 
 constexpr const char* k_peer = ":1.0"; // the server connection's peer name on this pair
 
+/// The shape check of a menu row's stamp: "HH:MM" at the head (the local zone's values
+/// are the host's; only the digits-and-colon shape is pinned, never the wall time).
+[[nodiscard]] bool hhmm(std::string_view label) {
+    return label.size() >= 5 && std::isdigit(static_cast<unsigned char>(label[0])) &&
+           std::isdigit(static_cast<unsigned char>(label[1])) && label[2] == ':' &&
+           std::isdigit(static_cast<unsigned char>(label[3])) &&
+           std::isdigit(static_cast<unsigned char>(label[4]));
+}
+
 /// What the interface told the shell, recorded (the §5.3 stub beside the bell's rows).
 struct host_log {
     unsigned toggles = 0;
@@ -459,6 +468,104 @@ LUMEN_TEST(bell_state_recovers_after_a_restart) {
 }
 
 #endif // LUMEN_HAS_LOGIND
+
+// ── the history menu's build over the §5.2 state (no bus; the pure builder) ──
+
+LUMEN_TEST(history_menu_builds_and_caps_the_rows) {
+    // Empty: the two switches, a separator, the "No notifications" header — and nothing
+    // else. "Clear all" is disabled while there is nothing to clear.
+    lx::panel::history_menu_actions actions;
+    const lx::shell::shell_notify_state none{};
+    auto items = lx::panel::build_history_menu(none, nullptr, 0, actions);
+    LUMEN_CHECK(items.size() == 4);
+    LUMEN_CHECK(items[0].label == std::string_view{"_Do not disturb"} &&
+                items[0].id == lx::panel::k_menu_id_dnd &&
+                items[0].toggle_kind == lx::shell::menu_entry::toggle::check);
+    LUMEN_CHECK(items[1].label == std::string_view{"_Clear all"} &&
+                items[1].id == lx::panel::k_menu_id_clear && !items[1].enabled);
+    LUMEN_CHECK(items[2].separator);
+    LUMEN_CHECK(items[3].label == std::string_view{"No notifications"} && items[3].header);
+    LUMEN_CHECK(actions.count() == 0);
+
+    // The dnd check reads the wire's effective bit.
+    const lx::shell::shell_notify_state quiet{.owned = true, .dnd = true, .unread = 0};
+    items = lx::panel::build_history_menu(quiet, nullptr, 0, actions);
+    LUMEN_CHECK(items[0].toggled);
+
+    // Forty rows arrive (newest first, the wire's order): the menu caps at §3.5's fixed
+    // 24, the newest leading — the oldest sixteen are the overflow the cap drops. The
+    // header is gone; "Clear all" is enabled.
+    lx::shell::shell_notify_entry rows[40];
+    for (unsigned i = 0; i < 40; ++i) {
+        lx::shell::shell_notify_entry e{};
+        e.id = 40u - i;
+        e.at = 1'700'000'000 + static_cast<long long>(40 - i);
+        *std::format_to_n(e.application, sizeof(e.application) - 1, "{}",
+                          i == 0 ? "Newest App" : "App")
+             .out = '\0';
+        *std::format_to_n(e.summary, sizeof(e.summary) - 1, "{}", i == 0 ? "the newest" : "row")
+             .out = '\0';
+        rows[i] = e;
+    }
+    const lx::shell::shell_notify_state live{.owned = true, .dnd = false, .unread = 40};
+    items = lx::panel::build_history_menu(live, rows, 40, actions);
+    LUMEN_CHECK(items.size() == 3 + lx::panel::k_history_menu_rows);
+    LUMEN_CHECK(items[1].enabled);
+    // Newest first; the last row kept is the 24th of the forty.
+    LUMEN_CHECK(actions.get(items[3].id)->note_id == 40);
+    LUMEN_CHECK(actions.get(items[items.size() - 1].id)->note_id ==
+                40 - (lx::panel::k_history_menu_rows - 1));
+    // The stamps: "HH:MM" (the local zone's values are the host's, the shape is ours).
+    for (unsigned i = 3; i < items.size(); ++i)
+        LUMEN_CHECK(hhmm(items[i].label));
+    // "App: row" — the application names the summary; the newest's whole tail matches.
+    LUMEN_CHECK(items[3].label.ends_with("Newest App: the newest"));
+    // A row without actions removes itself on a click (Forget): the ids index the
+    // action table, every row's action a remove.
+    for (unsigned i = 3; i < items.size(); ++i) {
+        const lx::panel::history_menu_action* act = actions.get(items[i].id);
+        LUMEN_CHECK(act && !act->open);
+    }
+    LUMEN_CHECK(actions.count() == lx::panel::k_history_menu_rows);
+}
+
+LUMEN_TEST(history_menu_submenu_of_an_invokable_row) {
+    // A row with an invokable action gets the "Open"/"Remove" submenu: the parent row is
+    // never activated (the reserved id), Open invokes the entry's "default" key and
+    // Remove forgets it — the action table carries which is which.
+    lx::shell::shell_notify_entry rows[2]{
+        {.id = 12,
+         .at = 1'700'000'002,
+         .application = "B",
+         .summary = "with actions",
+         .has_actions = true},
+        {.id = 11, .at = 1'700'000'001, .application = "A", .summary = "without"},
+    };
+    const lx::shell::shell_notify_state live{.owned = true, .dnd = false, .unread = 2};
+    lx::panel::history_menu_actions actions;
+    auto items = lx::panel::build_history_menu(live, rows, 2, actions);
+    LUMEN_CHECK(items.size() == 5); // dnd, clear, sep, the submenu's row, the plain row
+    const lx::shell::menu_entry& parent = items[3];
+    LUMEN_CHECK(parent.submenu && parent.id == lx::panel::k_menu_id_submenu);
+    LUMEN_CHECK(parent.children.size() == 2);
+    LUMEN_CHECK(parent.children[0].label == std::string_view{"Open"});
+    LUMEN_CHECK(parent.children[1].label == std::string_view{"Remove"});
+    const lx::panel::history_menu_action* open = actions.get(parent.children[0].id);
+    const lx::panel::history_menu_action* remove = actions.get(parent.children[1].id);
+    LUMEN_CHECK(open && open->open && open->note_id == 12);
+    LUMEN_CHECK(remove && !remove->open && remove->note_id == 12);
+    // The plain row after it: its own remove, its own entry.
+    const lx::panel::history_menu_action* plain = actions.get(items[4].id);
+    LUMEN_CHECK(plain && !plain->open && plain->note_id == 11);
+    LUMEN_CHECK(actions.count() == 3);
+    // The reserved ids name no action; neither does anything past the table.
+    LUMEN_CHECK(actions.get(lx::panel::k_menu_id_dnd) == nullptr &&
+                actions.get(lx::panel::k_menu_id_clear) == nullptr &&
+                actions.get(lx::panel::k_menu_id_submenu) == nullptr && actions.get(99) == nullptr);
+    // The table's reset is the fresh menu's: same builder object, next open, no rows.
+    actions.reset();
+    LUMEN_CHECK(actions.count() == 0 && actions.get(0) == nullptr);
+}
 
 int main(int argc, char** argv) {
     return lumen_test::run_all(argc, argv);

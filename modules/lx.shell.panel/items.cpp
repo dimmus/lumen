@@ -11,6 +11,7 @@ module;
 #include <stdint.h>
 
 #include <string.h>
+#include <time.h>
 
 #include <wayland-client.h>
 
@@ -20,6 +21,7 @@ import std;
 import lx.foundation;
 import lx.gfx;
 import lx.layout;
+import lx.shell.shared;
 import lx.text;
 import lx.trace;
 import lx.ui;
@@ -253,6 +255,7 @@ using logout_reducer = lx::ui::reducer_node<lx::panel::logout_item_state, lx::pa
 using capture_reducer =
     lx::ui::reducer_node<lx::panel::capture_item_state, lx::panel::item_refresh>;
 using notice_reducer = lx::ui::reducer_node<lx::panel::notice_item_state, lx::panel::item_refresh>;
+using bell_reducer = lx::ui::reducer_node<lx::panel::bell_item_state, lx::panel::item_refresh>;
 
 template <typename State>
 void item_refresh_state(State& s, const lx::panel::item_refresh& a) {
@@ -451,6 +454,43 @@ lx::ui::child build_notice(const lx::panel::notice_item_state&, notice_reducer& 
                         lx::ui::tok::none, text, &strip, 0x7201u);
 }
 
+lx::ui::child build_bell(const lx::panel::bell_item_state&, bell_reducer& host) {
+    auto& strip = *lx::panel::describing_strip();
+    strip.registry().remember(lx::panel::item_id::bell, host);
+    const lx::panel::panel_layout& l = strip.committed();
+    if (l.bell_w <= 0)
+        return nullptr;
+    // The notification indicator (N.4): a bell — crossed out under do-not-disturb — and
+    // the unread count beside it, as the in-shell one drew.
+    const bool dnd = (l.bell_flags & lx::panel::bell_flag_dnd) != 0;
+    lx::ui::child parts[2];
+    unsigned k = 0;
+    const lx::ui::child bell[1] = {
+        lx::ui::icon_view(dnd ? lx::ui::icon::bell_off : lx::ui::icon::bell, 16.f,
+                          dnd ? lx::ui::tok::icon_muted : lx::ui::tok::icon)};
+    parts[k++] = lx::ui::styled(lx::ui::style{}.flex_none().flex_row().items_center(), bell[0]);
+    if (l.bell_unread > 0) {
+        char* const count = strip.bell_count_text();
+        *std::format_to_n(count, 7, "{}", l.bell_unread > 999 ? 999u : l.bell_unread).out = '\0';
+        const lx::ui::child label = strip_text(count, k_text_focused, true, 0x7600u);
+        parts[k++] = strip_box(lx::ui::style{}
+                                   .flex_none()
+                                   .h(lx::layout::px(16.f))
+                                   .flex_row()
+                                   .items_center()
+                                   .px(lx::layout::px(6.f))
+                                   .overflow_hidden(),
+                               lx::ui::tok::element_selected, lx::ui::radius::full, {&label, 1u});
+    }
+    return strip_button(cell_box(l.cell_y, l.bell_x, l.bell_w, l.cell_h)
+                            .flex_row()
+                            .items_center()
+                            .pl(lx::layout::px(6.f))
+                            .gap(lx::layout::px(4.f))
+                            .overflow_hidden(),
+                        lx::ui::tok::none, {parts, k}, &strip, 0x7601u);
+}
+
 } // namespace
 
 lx::panel::panel_strip* lx::panel::describing_strip() {
@@ -460,6 +500,91 @@ lx::panel::panel_strip* lx::panel::describing_strip() {
 lx::ui::child lx::panel::strip_describe(lx::ui::build_context&) {
     panel_strip* p = strip_of_active_context();
     return p ? p->build_ui() : nullptr;
+}
+
+// ── the bell's history menu (N4 as amended — the panel's) ────────────────────
+
+int lx::panel::history_menu_actions::add(unsigned note_id, bool open) {
+    if (count_ >= k_history_menu_actions)
+        return -1; // §3.5's overflow: reject — unreachable below, the menu's rows are
+                   // capped before the table fills
+    rows_[count_] = {note_id, open};
+    return static_cast<int>(count_++);
+}
+
+const lx::panel::history_menu_action* lx::panel::history_menu_actions::get(int id) const {
+    if (id < 0 || static_cast<unsigned>(id) >= count_)
+        return nullptr;
+    return &rows_[static_cast<unsigned>(id)];
+}
+
+std::vector<lx::shell::menu_entry>
+lx::panel::build_history_menu(const lx::shell::shell_notify_state& st,
+                              const lx::shell::shell_notify_entry* rows, unsigned n,
+                              history_menu_actions& actions) {
+    std::vector<lx::shell::menu_entry> items;
+    actions.reset();
+    lx::shell::menu_entry dnd{};
+    dnd.label = "_Do not disturb";
+    dnd.id = k_menu_id_dnd;
+    dnd.toggle_kind = lx::shell::menu_entry::toggle::check;
+    // The wire's dnd is the effective one (manual, or capturing and configured to); the
+    // shell's SetDnd persists the manual bit — the menu's check reads what the bell drew.
+    dnd.toggled = st.dnd;
+    items.push_back(std::move(dnd));
+    lx::shell::menu_entry clear{};
+    clear.label = "_Clear all";
+    clear.id = k_menu_id_clear;
+    clear.enabled = n > 0;
+    items.push_back(std::move(clear));
+    lx::shell::menu_entry sep{};
+    sep.separator = true;
+    items.push_back(std::move(sep));
+    if (n == 0) {
+        lx::shell::menu_entry none{};
+        none.label = "No notifications";
+        none.header = true;
+        items.push_back(std::move(none));
+        return items;
+    }
+    // The rows, newest first (the wire's order), at most the menu's fixed cap of 24
+    // (§3.5): the wire holds the newest 50 already, so the rows cut here are the oldest
+    // — the model's own overflow rule, one level further.
+    for (unsigned i = 0; i < n && items.size() - 3 < k_history_menu_rows; ++i) {
+        const lx::shell::shell_notify_entry& row = rows[i];
+        // When it came: the row's unix seconds → the menu's clock ("HH:MM").
+        const std::time_t at = static_cast<std::time_t>(row.at);
+        std::tm tm{};
+        localtime_r(&at, &tm);
+        char when[8];
+        *std::format_to_n(when, sizeof(when) - 1, "{:02}:{:02}", tm.tm_hour, tm.tm_min).out = '\0';
+        std::string label = std::string{when} + "  ";
+        if (row.application[0])
+            label += std::string{row.application} + ": ";
+        label += row.summary;
+        lx::shell::menu_entry entry{};
+        entry.label = std::move(label);
+        if (row.has_actions) {
+            // An action is invokable: a submenu with "Open" (the "default" key — §5.2's
+            // wire carries whether one could be invoked now, not the keys) and "Remove"
+            // (Forget). The submenu's parent row is never activated.
+            entry.submenu = true;
+            entry.id = k_menu_id_submenu;
+            lx::shell::menu_entry open{};
+            open.label = "Open";
+            open.id = actions.add(row.id, true);
+            entry.children.push_back(std::move(open));
+            lx::shell::menu_entry rm{};
+            rm.label = "Remove";
+            rm.id = actions.add(row.id, false);
+            entry.children.push_back(std::move(rm));
+        } else {
+            // A click removes it from the history (Forget), as the shell's menu did.
+            entry.id = actions.add(row.id, false);
+        }
+        items.push_back(std::move(entry));
+    }
+    return items;
 }
 
 // ── the frame snapshot the item builds read ──────────────────────────────────
@@ -555,7 +680,7 @@ void lx::panel::panel_strip::pointer_leave() {
     logout_pressed_serial_ = 0;
     apps_pressed_ = false;
     notice_pressed_ = false;
-    if (ws_pressed_ >= 0 || clock_hovered_ || clock_pressed_) {
+    if (ws_pressed_ >= 0 || clock_hovered_ || clock_pressed_ || bell_pressed_) {
         dirty_ = true;
         poke_tick();
     }
@@ -563,6 +688,9 @@ void lx::panel::panel_strip::pointer_leave() {
     clock_hovered_ = false;
     clock_pressed_ = false;
     clock_pressed_serial_ = 0;
+    bell_pressed_ = false;
+    bell_pressed_button_ = 0;
+    bell_pressed_serial_ = 0;
     pointer_motion(-1.0, -1.0);
 }
 
@@ -639,6 +767,31 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
                                       committed_.cell_h};
                 src_.clock_popup(cell, clock_pressed_serial_, src_.user);
             }
+            return;
+        }
+    }
+    // The bell: press and release on it — a middle click toggles do-not-disturb (KDE's
+    // gesture, ADR-011 N4), any other click the history menu; the source carries the
+    // button and the click's serial (§3.4: the token's press is the menu row's).
+    {
+        const bool on_bell = panel_hit_bell(committed_, px, py);
+        if (down && on_bell) {
+            bell_pressed_ = true;
+            bell_pressed_button_ = button;
+            bell_pressed_serial_ = serial;
+            dirty_ = true;
+            return;
+        }
+        if (!down && bell_pressed_) {
+            bell_pressed_ = false;
+            dirty_ = true;
+            if (on_bell && button == bell_pressed_button_ && src_.bell_click) {
+                const lx::rect2i cell{committed_.bell_x, committed_.cell_y, committed_.bell_w,
+                                      committed_.cell_h};
+                src_.bell_click(cell, bell_pressed_serial_, button, src_.user);
+            }
+            bell_pressed_button_ = 0;
+            bell_pressed_serial_ = 0;
             return;
         }
     }
@@ -814,9 +967,14 @@ lx::panel::panel_strip::~panel_strip() {
 
 void lx::panel::panel_strip::set_items(strip_items want) {
     if (want.apps == want_.apps && want.workspaces == want_.workspaces &&
-        want.tasks == want_.tasks && want.clock == want_.clock && want.logout == want_.logout)
+        want.tasks == want_.tasks && want.clock == want_.clock && want.logout == want_.logout &&
+        want.bell == want_.bell)
         return;
     want_ = want;
+    dirty_ = true;
+}
+
+void lx::panel::panel_strip::bell_changed() {
     dirty_ = true;
 }
 
@@ -911,6 +1069,9 @@ void lx::panel::panel_strip::relayout() {
         clock.width = panel_text_width(clock.text, surface_scale());
     *std::format_to_n(clock_text_, sizeof(clock_text_) - 1, "{}", clock.text).out = '\0';
     task_view view{};
+    panel_bell bell{};
+    if (src_.fill_bell)
+        src_.fill_bell(bell, src_.user);
     unsigned order[k_max_toplevels];
     if (want_.tasks) {
         const unsigned n = fill_task_order();
@@ -928,7 +1089,7 @@ void lx::panel::panel_strip::relayout() {
                  panel_logout{true, logout_pressed_},
                  panel_apps{apps_shown_, apps_open_, apps_pressed_},
                  panel_notice{notice_[0] != '\0', notice_rev_}, capturing_, &ws_input_, nullptr, 0,
-                 panel_bell{}, false, clock);
+                 bell, bell_pressed_, clock);
     copy_layout(committed_, next_);
     ++snapshot_rev_;
 }
@@ -1062,6 +1223,9 @@ lx::ui::child lx::panel::panel_strip::build_ui() {
     if (auto* n = static_cast<notice_reducer*>(items_->node(item_id::notice));
         n && n->state().rev != rev)
         n->dispatch({rev});
+    if (auto* n = static_cast<bell_reducer*>(items_->node(item_id::bell));
+        n && n->state().rev != rev)
+        n->dispatch({rev});
 
     // The root: the strip's background over everything, the items' subtrees placed on it.
     // Each item is a reducer subtree (§3.2); the builds emit its cells from the snapshot.
@@ -1091,6 +1255,8 @@ lx::ui::child lx::panel::panel_strip::build_ui() {
     items[n++] = lx::ui::reducer<notice_item_state, item_refresh>(
         notice_item_state{rev}, &item_refresh_state<notice_item_state>, &build_notice,
         0x7000'0007u);
+    items[n++] = lx::ui::reducer<bell_item_state, item_refresh>(
+        bell_item_state{rev}, &item_refresh_state<bell_item_state>, &build_bell, 0x7000'0008u);
     return lx::ui::with_children(lx::ui::describe<strip_root_node, strip_root_props>(root, 0x7000u),
                                  {items, n});
 }

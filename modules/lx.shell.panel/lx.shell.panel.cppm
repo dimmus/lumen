@@ -7,10 +7,11 @@
 //   :item            the contract: the registry's rows, the reducer/node_observer pattern
 //   :layout          the strip solver and diff (today's layout_panel, generalised)
 //   :toplevels       the window table (zwlr_foreign_toplevel_management + zlm_panel_v1)
-//   :items           the strip: apps, workspaces, tasks, logout, capture indicator, notice
+//   :items           the strip: apps, workspaces, tasks, logout, capture indicator, notice,
+//                    the bell (§5.2's indicator and its history menu)
 //   :clock           the clock text and the calendar's civil-date model
 //   :calendar_popup  the clock item's calendar (a popup_role of the strip's layer role)
-//   :shell_link      io.lumen.Shell's client end (§5.3's launcher link)
+//   :shell_link      io.lumen.Shell's client end (§5.3's launcher link, §5.2's bell)
 //   :app             panel_app: the process (one lx.ui.host context, the loop, the wires)
 
 export module lx.shell.panel;

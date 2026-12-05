@@ -35,8 +35,8 @@ constexpr std::uint32_t k_menu_text_dim = 0xFF8C8C94u;
 }
 
 [[nodiscard]] int tooltip_title_height() {
-    const float size = lx::ui::text_size_px(lx::ui::text_size::small, lx::ui::active_theme(),
-                                            lx::ui::ui_rem_px());
+    const float size =
+        lx::ui::text_size_px(lx::ui::text_size::small, lx::ui::active_theme(), lx::ui::ui_rem_px());
     return std::max(18, static_cast<int>(std::ceil(size * 1.5f)));
 }
 
@@ -50,13 +50,16 @@ constexpr unsigned ret = 0xff0d, kp_enter = 0xff8d, space = 0x20, escape = 0xff1
     return e.enabled && !e.separator && !e.header;
 }
 
-[[nodiscard]] char ascii_lower(char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c + 32) : c; }
+[[nodiscard]] char ascii_lower(char c) {
+    return c >= 'A' && c <= 'Z' ? static_cast<char>(c + 32) : c;
+}
 
 lx::shell::menu_popup* g_menu_describing = nullptr;
 unsigned g_menu_describing_index = 0;
 struct menu_describing_guard {
     menu_describing_guard(lx::shell::menu_popup* m, unsigned i)
-        : previous_{g_menu_describing}, previous_index_{g_menu_describing_index} {
+        : previous_{g_menu_describing},
+          previous_index_{g_menu_describing_index} {
         g_menu_describing = m;
         g_menu_describing_index = i;
     }
@@ -147,8 +150,7 @@ lx::text::font_desc lx::shell::menu_font(lx::text::weight weight, lx::ui::text_s
 
 namespace {
 
-[[nodiscard]] int menu_text_width(const char* text,
-                                  const lx::text::font_desc& font) {
+[[nodiscard]] int menu_text_width(const char* text, const lx::text::font_desc& font) {
     lx::text::text_layout layout{};
     layout.set_text(text ? text : "");
     layout.set_font(font);
@@ -203,8 +205,8 @@ namespace {
 }
 
 /// A label's mnemonic as the text_block's attrs: the letter underlined.
-[[nodiscard]] std::span<const lx::text::text_attr> mnemonic_attrs(std::string_view label, int mn,
-                                                                  std::vector<lx::text::text_attr>& out) {
+[[nodiscard]] std::span<const lx::text::text_attr>
+mnemonic_attrs(std::string_view label, int mn, std::vector<lx::text::text_attr>& out) {
     out.clear();
     if (mn < 0 && label.empty())
         return {out};
@@ -250,15 +252,33 @@ void menu_key_of(const lx::ui::key_event& e, unsigned& sym, char* utf8) {
         return;
     using lx::ui::key;
     switch (e.key) {
-    case key::up: sym = keysym::up; return;
-    case key::down: sym = keysym::down; return;
-    case key::left: sym = keysym::left; return;
-    case key::right: sym = keysym::right; return;
-    case key::home: sym = keysym::home; return;
-    case key::end: sym = keysym::end; return;
-    case key::enter: sym = e.keycode == 96 ? keysym::kp_enter : keysym::ret; return;
-    case key::space: sym = keysym::space; return;
-    case key::escape: sym = keysym::escape; return;
+    case key::up:
+        sym = keysym::up;
+        return;
+    case key::down:
+        sym = keysym::down;
+        return;
+    case key::left:
+        sym = keysym::left;
+        return;
+    case key::right:
+        sym = keysym::right;
+        return;
+    case key::home:
+        sym = keysym::home;
+        return;
+    case key::end:
+        sym = keysym::end;
+        return;
+    case key::enter:
+        sym = e.keycode == 96 ? keysym::kp_enter : keysym::ret;
+        return;
+    case key::space:
+        sym = keysym::space;
+        return;
+    case key::escape:
+        sym = keysym::escape;
+        return;
     default:
         if (e.codepoint >= 0x20 && e.codepoint != 0x7f) {
             sym = e.codepoint < 0x80 ? e.codepoint : 0;
@@ -270,8 +290,7 @@ void menu_key_of(const lx::ui::key_event& e, unsigned& sym, char* utf8) {
 
 /// xdg_positioner anchor / gravity enum values.
 constexpr std::uint32_t pos_anchor_bottom_left = 6, pos_anchor_bottom_right = 7,
-                         pos_gravity_bottom_right = 8, pos_anchor_bottom = 2,
-                         pos_gravity_bottom = 2;
+                        pos_gravity_bottom_right = 8, pos_anchor_bottom = 2, pos_gravity_bottom = 2;
 /// constraint_adjustment bits: slide_x 1, slide_y 2, flip_x 4, flip_y 8.
 constexpr std::uint32_t k_submenu_constraints = 4 | 2 | 1;
 constexpr std::uint32_t k_panel_popup_constraints = 1 | 2 | 8;
@@ -326,9 +345,11 @@ void lx::shell::layout_menu(const std::vector<menu_entry>& items,
     for (const menu_entry& e : items) {
         if (out.count >= k_menu_max_rows)
             break;
-        const int themed_row_h = std::max(k_menu_row_h, static_cast<int>(std::ceil(
-            lx::ui::text_size_px(lx::ui::text_size::ui, lx::ui::active_theme(),
-                                 lx::ui::ui_rem_px()) * 1.625f)));
+        const int themed_row_h = std::max(
+            k_menu_row_h, static_cast<int>(std::ceil(lx::ui::text_size_px(lx::ui::text_size::ui,
+                                                                          lx::ui::active_theme(),
+                                                                          lx::ui::ui_rem_px()) *
+                                                     1.625f)));
         const int h = e.separator ? k_menu_separator_h : themed_row_h;
         out.row[out.count++] = {k_menu_pad, y, 0, h};
         y += h;
@@ -347,7 +368,6 @@ void lx::shell::layout_menu(const std::vector<menu_entry>& items,
     for (unsigned i = 0; i < out.count; ++i)
         out.row[i].width = width - 2 * k_menu_pad;
 }
-
 
 bool lx::shell::menu_popup::open(lx::ui::host::layer_role& layer, lx::rect2i anchor,
                                  std::vector<menu_entry> items, unsigned serial,
@@ -536,8 +556,8 @@ void lx::shell::menu_popup::replace_items(std::vector<menu_entry> items) {
     l.rows.width = w;
     for (unsigned i = 0; i < l.rows.count; ++i)
         l.rows.row[i].width = w - 2 * k_menu_pad;
-    while (l.rows.count > 0 && l.rows.row[l.rows.count - 1].y + l.rows.row[l.rows.count - 1].height >
-                                   h - k_menu_pad)
+    while (l.rows.count > 0 &&
+           l.rows.row[l.rows.count - 1].y + l.rows.row[l.rows.count - 1].height > h - k_menu_pad)
         --l.rows.count;
     l.rows.height = h;
     if (l.selected >= static_cast<int>(l.rows.count))
@@ -662,10 +682,18 @@ void lx::shell::menu_popup::key(unsigned index, unsigned sym, const char* utf8, 
     level& l = level_[top];
     (void)index;
     switch (sym) {
-    case keysym::down: select(top, step(l, l.selected, 1)); return;
-    case keysym::up: select(top, step(l, l.selected, -1)); return;
-    case keysym::home: select(top, step(l, -1, 1)); return;
-    case keysym::end: select(top, step(l, -1, -1)); return;
+    case keysym::down:
+        select(top, step(l, l.selected, 1));
+        return;
+    case keysym::up:
+        select(top, step(l, l.selected, -1));
+        return;
+    case keysym::home:
+        select(top, step(l, -1, 1));
+        return;
+    case keysym::end:
+        select(top, step(l, -1, -1));
+        return;
     case keysym::escape:
         if (top == 0)
             close();
@@ -686,7 +714,8 @@ void lx::shell::menu_popup::key(unsigned index, unsigned sym, const char* utf8, 
         if (l.selected >= 0)
             activate(top, l.selected, serial);
         return;
-    default: break;
+    default:
+        break;
     }
     // A mnemonic letter.
     if (!utf8 || !utf8[0] || utf8[1])
@@ -757,9 +786,8 @@ lx::ui::child lx::shell::menu_popup::build_ui(unsigned index) {
         const lx::rect2i& r = l.rows.row[i];
         row_refs_[index][i] = {this, index, static_cast<int>(i)};
         const bool sel = static_cast<int>(i) == l.selected && selectable(e);
-        const std::uint32_t color = e.header || !e.enabled
-                                        ? k_menu_text_dim
-                                        : (sel ? k_menu_text_selected : k_menu_text);
+        const std::uint32_t color =
+            e.header || !e.enabled ? k_menu_text_dim : (sel ? k_menu_text_selected : k_menu_text);
         lx::ui::child parts[4];
         unsigned p = 0;
 
@@ -768,8 +796,7 @@ lx::ui::child lx::shell::menu_popup::build_ui(unsigned index) {
             lx::ui::quad_style q{};
             q.background = shell_color(k_menu_separator);
             shell_box_props sep{};
-            sep.control.layout =
-                at({6, r.height / 2, r.width - 12, 1});
+            sep.control.layout = at({6, r.height / 2, r.width - 12, 1});
             sep.rest = q;
             rows[n++] = shell_box(sep, {}, 0x9100'0000u + index * 128 + i);
             continue;
@@ -778,22 +805,22 @@ lx::ui::child lx::shell::menu_popup::build_ui(unsigned index) {
         // The indicator column: a check, a radio, or the icon — centred in it (the canvas's
         // {6, 0, 20, h}; an icon at its own 16-px square, 4 in from the row).
         if (e.toggle_kind == menu_entry::toggle::check && e.toggled) {
-            parts[p++] = menu_text_at({6, 0, k_menu_indicator - 8, r.height}, "\xE2\x9C\x93",
-                                      color, menu_font(), mnemonic_attrs("", -1, mnemonic_scratch_),
-                                      0x9101'0000u + index * 128 + i, 0x9101'8000u + index * 128 + i);
+            parts[p++] =
+                menu_text_at({6, 0, k_menu_indicator - 8, r.height}, "\xE2\x9C\x93", color,
+                             menu_font(), mnemonic_attrs("", -1, mnemonic_scratch_),
+                             0x9101'0000u + index * 128 + i, 0x9101'8000u + index * 128 + i);
         } else if (e.toggle_kind == menu_entry::toggle::radio) {
-            parts[p++] = menu_text_at({6, 0, k_menu_indicator - 8, r.height},
-                                      e.toggled ? "\xE2\x97\x8F" : "\xE2\x97\x8B", color,
-                                      menu_font(), mnemonic_attrs("", -1, mnemonic_scratch_),
-                                      0x9102'0000u + index * 128 + i, 0x9102'8000u + index * 128 + i);
+            parts[p++] = menu_text_at(
+                {6, 0, k_menu_indicator - 8, r.height}, e.toggled ? "\xE2\x97\x8F" : "\xE2\x97\x8B",
+                color, menu_font(), mnemonic_attrs("", -1, mnemonic_scratch_),
+                0x9102'0000u + index * 128 + i, 0x9102'8000u + index * 128 + i);
         } else if (!e.icon_name.empty()) {
             if (const lx::gfx::atlas_tile_id tile = icon_tile(index, e.icon_name.c_str(), icon_px);
                 tile.valid()) {
                 // The raster at the pixels it lands on (no clip: at a scale over 1 it is the
                 // square's own device pixels).
-                const lx::ui::child image[1] = {
-                    lx::ui::image(l.surface.atlas(), tile, {icon_px, icon_px},
-                                  0x9103'0000u + index * 128 + i)};
+                const lx::ui::child image[1] = {lx::ui::image(
+                    l.surface.atlas(), tile, {icon_px, icon_px}, 0x9103'0000u + index * 128 + i)};
                 shell_box_props icon_at{};
                 icon_at.control.layout = at({4, (r.height - 16) / 2, 16, 16});
                 parts[p++] = shell_box(icon_at, image, 0x9103'8000u + index * 128 + i);
@@ -807,11 +834,10 @@ lx::ui::child lx::shell::menu_popup::build_ui(unsigned index) {
         if (!e.shortcut.empty()) {
             const int sw = menu_text_width(e.shortcut.c_str(), menu_font());
             if (sw > 0 && right - sw > k_menu_indicator + 24) {
-                parts[p++] = menu_text_at({right - sw, 0, sw, r.height}, e.shortcut.c_str(),
-                                          k_menu_text_dim, menu_font(),
-                                          mnemonic_attrs("", -1, mnemonic_scratch_),
-                                          0x9106'0000u + index * 128 + i,
-                                          0x9106'8000u + index * 128 + i);
+                parts[p++] =
+                    menu_text_at({right - sw, 0, sw, r.height}, e.shortcut.c_str(), k_menu_text_dim,
+                                 menu_font(), mnemonic_attrs("", -1, mnemonic_scratch_),
+                                 0x9106'0000u + index * 128 + i, 0x9106'8000u + index * 128 + i);
                 right -= sw + 16;
             }
         }
@@ -819,19 +845,17 @@ lx::ui::child lx::shell::menu_popup::build_ui(unsigned index) {
             int mn = -1;
             std::string& label = l.label[i];
             label = menu_label(e.label, &mn);
-            parts[p++] = menu_text_at(
-                {k_menu_indicator, 0, right - k_menu_indicator, r.height}, label.c_str(), color,
-                e.header ? menu_header_font() : menu_font(),
-                mnemonic_attrs(label, mn, mnemonic_scratch_),
-                0x9104'0000u + index * 128 + i, 0x9104'8000u + index * 128 + i);
+            parts[p++] =
+                menu_text_at({k_menu_indicator, 0, right - k_menu_indicator, r.height},
+                             label.c_str(), color, e.header ? menu_header_font() : menu_font(),
+                             mnemonic_attrs(label, mn, mnemonic_scratch_),
+                             0x9104'0000u + index * 128 + i, 0x9104'8000u + index * 128 + i);
         }
         if (e.submenu)
-            parts[p++] = menu_text_at({static_cast<int>(r.width) - k_menu_arrow + 6, 0,
-                                       k_menu_arrow - 6, r.height},
-                                      "\xE2\x96\xB8", color, menu_font(),
-                                      mnemonic_attrs("", -1, mnemonic_scratch_),
-                                      0x9107'0000u + index * 128 + i,
-                                      0x9107'8000u + index * 128 + i);
+            parts[p++] = menu_text_at(
+                {static_cast<int>(r.width) - k_menu_arrow + 6, 0, k_menu_arrow - 6, r.height},
+                "\xE2\x96\xB8", color, menu_font(), mnemonic_attrs("", -1, mnemonic_scratch_),
+                0x9107'0000u + index * 128 + i, 0x9107'8000u + index * 128 + i);
 
         // The row: the tree's interactive node; its selection the model's (hover paints
         // through the hover quad, the keyboard's selection through the rest quad).
@@ -861,8 +885,8 @@ lx::ui::child lx::shell::menu_popup::build_ui(unsigned index) {
     for (float& cr : bg.corner_radii)
         cr = static_cast<float>(k_menu_radius);
     menu_root_props root{};
-    root.box.control.layout = lx::ui::style{}.w(lx::layout::percent(100.f)).h(
-        lx::layout::percent(100.f));
+    root.box.control.layout =
+        lx::ui::style{}.w(lx::layout::percent(100.f)).h(lx::layout::percent(100.f));
     root.box.control.focusable = true;
     root.box.rest = bg;
     root.self = this;
@@ -878,6 +902,17 @@ void lx::shell::menu_popup::describe_level(unsigned index) {
         return;
     l.surface.root().set_describer(&menu_describe);
     l.surface.root().add_repaint({0, 0, l.rows.width, l.rows.height});
+}
+
+bool lx::shell::menu_popup::needs_dispatch() const {
+    if (close_pending_from_ < k_menu_max_levels)
+        return true;
+    for (unsigned i = 0; i < levels_; ++i) {
+        const level& l = level_[i];
+        if (l.dirty || (l.surface.valid() && l.surface.frame_due()))
+            return true;
+    }
+    return false;
 }
 
 void lx::shell::menu_popup::after_dispatch() {
@@ -1001,8 +1036,8 @@ lx::ui::child lx::shell::tooltip_popup::build_ui() {
     for (float& cr : bg.corner_radii)
         cr = 6.f;
     shell_box_props root{};
-    root.control.layout = lx::ui::style{}.w(lx::layout::percent(100.f)).h(
-        lx::layout::percent(100.f));
+    root.control.layout =
+        lx::ui::style{}.w(lx::layout::percent(100.f)).h(lx::layout::percent(100.f));
     root.rest = bg;
     return shell_box(root, {kids, n}, 0x9204u);
 }
@@ -1033,5 +1068,6 @@ void lx::shell::tooltip_popup::close() {
     drawn_ = false;
 }
 
-lx::shell::tooltip_popup::~tooltip_popup() { close(); }
-
+lx::shell::tooltip_popup::~tooltip_popup() {
+    close();
+}

@@ -1490,6 +1490,18 @@ if(LUMEN_BUILD_TESTS)
     add_test(NAME test_panel_shell_link COMMAND test_panel_shell_link)
     set_tests_properties(test_panel_shell_link PROPERTIES TIMEOUT 120)
 
+    # test_panel_bell: the bell over the same link (ADR-014 §5.2) — the GetState fetch at
+    # attach (live scalars, newest-first history, the parse's wire cap), the bell's
+    # requests reaching the host (SetDnd, ClearHistory, Forget, Invoke with the caller's
+    # token), the Changed-driven refetch, the restart recovery.
+    add_executable(test_panel_bell tests/test_panel_bell.cpp)
+    target_link_libraries(test_panel_bell PRIVATE lx.shell.panel lx.shell.shared)
+    lumen_apply_module_properties(test_panel_bell)
+    lumen_link_platform(test_panel_bell)
+    target_include_directories(test_panel_bell PRIVATE tests)
+    add_test(NAME test_panel_bell COMMAND test_panel_bell)
+    set_tests_properties(test_panel_bell PROPERTIES TIMEOUT 120)
+
     # ADR-014 §1.3: the built lumen-panel must not link lx.shell — the artifact-level pin
     # for the module edge the layer graph refuses at configure time. Runs the script on
     # the binary this tree built.

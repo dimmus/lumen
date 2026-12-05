@@ -270,6 +270,12 @@ LUMEN_TEST(panel_strip_build_and_steady_frame) {
     src.toplevels = &table;
     src.task_listed = [](unsigned, void*) { return true; };
     src.task_flags = [](unsigned, void*) { return 0u; };
+    // The bell on the strip, as the link's fetch fills it: shown (owned), unread — so
+    // the G5 frame runs the bell's build too (the indicator, the count pill).
+    static lx::panel::panel_bell bell_state{};
+    bell_state.shown = true;
+    bell_state.unread = 2;
+    src.fill_bell = [](lx::panel::panel_bell& out, void*) { out = bell_state; };
     src.focused_slot = [](void* u) {
         auto& t = *static_cast<lx::panel::toplevel_table*>(u);
         return t.slot_of(reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x8008)));
@@ -282,10 +288,11 @@ LUMEN_TEST(panel_strip_build_and_steady_frame) {
     root.set_describer(&describe_test_strip);
     root.set_bounds({0, 0, 1280, lx::panel::k_panel_height});
 
-    // Warm-up frames: first build remembers all 7 item reducers; second settles layout.
+    // Warm-up frames: first build remembers all 8 item reducers; second settles layout.
     CHECKF(root.tick(*list), "initial strip frame succeeds");
     CHECKF(root.tree() != nullptr, "strip root tree built");
-    CHECKF(reg.marked() == 7, "all 7 item reducers remembered in registry");
+    CHECKF(reg.marked() == 8, "all 8 item reducers remembered in registry");
+    CHECKF(strip.committed().bell_w > 0, "the bell's cell is laid out");
     lx::ui::invalidate_layout(*root.tree());
     CHECKF(root.tick(*list), "warm-up frame succeeds");
 
@@ -314,6 +321,138 @@ LUMEN_TEST(panel_strip_build_and_steady_frame) {
     lx::ui::set_ui_resources({});
 }
 
+LUMEN_TEST(panel_strip_bell_item_and_click) {
+    // The bell item (ADR-014 §5.2, N4): laid out while the shell serves notifications,
+    // gone when it does not; a press-and-release on its cell fires the strip's bell
+    // click with the button, the press's serial and the cell — the anchor §3.4's menu
+    // hangs from and the token's press; a release off the cell, or of another button,
+    // is no click. The unread count rides the layout (the build draws it).
+    lx::text::face_cache faces{};
+    lx::text::shape_cache shapes{};
+    lx::text::itemizer items_text{};
+    lx::gfx::atlas atlas{};
+    lx::text::glyph_cache glyphs{atlas};
+    lx::ui::icon_cache icons{atlas};
+    lx::ui::ui_resources res{};
+    res.text = {{&faces, &shapes, &items_text}, &glyphs, nullptr};
+    res.icons = &icons;
+    lx::ui::set_ui_resources(res);
+
+    lx::runtime::memory_arena arena{512 * 1024};
+    lx::ui::ui_root root{arena};
+    auto list = std::make_unique<lx::scene::draw_list>();
+
+    lx::panel::toplevel_table table;
+    void* a = reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x8008));
+    (void)table.wlr_add(a);
+    table.wlr_title(a, "Terminal");
+    table.wlr_done(a);
+    table.zlm_created(a, 1);
+    table.zlm_done();
+    (void)table.drain_changes();
+
+    lx::panel::item_registry reg;
+    static lx::panel::panel_bell bell_state{};
+    bell_state.shown = true;
+    bell_state.dnd = false;
+    bell_state.unread = 7;
+    // The click's record (the sources take plain function pointers — file-scope statics).
+    static lx::rect2i clicked_cell{};
+    static unsigned clicked_button = 0;
+    static unsigned clicked_serial = 0;
+    static unsigned clicks = 0;
+    clicked_cell = {};
+    clicked_button = clicked_serial = clicks = 0;
+
+    lx::panel::panel_strip::sources src{};
+    src.toplevels = &table;
+    src.task_listed = [](unsigned, void*) { return true; };
+    src.task_flags = [](unsigned, void*) { return 0u; };
+    src.fill_clock = [](lx::panel::panel_clock& out, void*) {
+        *std::format_to_n(out.text, sizeof(out.text) - 1, "Mon, 03 Dec  10:30").out = '\0';
+        out.width = 96;
+        out.rev = 7;
+    };
+    src.fill_bell = [](lx::panel::panel_bell& out, void*) { out = bell_state; };
+    src.bell_click = [](const lx::rect2i& cell, unsigned serial, unsigned button, void*) {
+        clicked_cell = cell;
+        clicked_button = button;
+        clicked_serial = serial;
+        ++clicks;
+    };
+    src.focused_slot = [](void* u) {
+        auto& t = *static_cast<lx::panel::toplevel_table*>(u);
+        return t.slot_of(reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x8008)));
+    };
+    src.user = &table;
+
+    lx::panel::panel_strip strip;
+    strip.attach_headless_for_test(root.context(), reg, lx::panel::strip_items{}, src, 1280);
+    g_test_strip = &strip;
+    root.set_describer(&describe_test_strip);
+    root.set_bounds({0, 0, 1280, lx::panel::k_panel_height});
+    CHECKF(root.tick(*list), "initial strip frame succeeds");
+    lx::ui::invalidate_layout(*root.tree());
+    CHECKF(root.tick(*list), "warm-up frame succeeds");
+
+    // The cell: at the layout's place, the count in the input the build draws.
+    const lx::panel::panel_layout& l = strip.committed();
+    CHECKF(l.bell_w > 0 && l.bell_unread == 7, "the bell shows with its unread count");
+    const double cx = static_cast<double>(l.bell_x) + static_cast<double>(l.bell_w) / 2.0;
+    const double cy = static_cast<double>(l.cell_y) + static_cast<double>(l.cell_h) / 2.0;
+
+    // Left press and release on the bell: one click, the button, the serial, the cell.
+    strip.pointer_motion(cx, cy);
+    strip.pointer_button(0x110, true, 42);
+    strip.pointer_button(0x110, false, 0);
+    CHECKF(clicks == 1, "a left click on the bell fires once");
+    CHECKF(clicked_button == 0x110 && clicked_serial == 42, "the button and serial ride");
+    CHECKF(clicked_cell.x == l.bell_x && clicked_cell.width == l.bell_w &&
+               clicked_cell.y == l.cell_y && clicked_cell.height == l.cell_h,
+           "the click names the bell's cell");
+
+    // A middle click too — the do-not-disturb gesture's button, the same shape.
+    strip.pointer_motion(cx, cy);
+    strip.pointer_button(0x112, true, 43);
+    strip.pointer_button(0x112, false, 0);
+    CHECKF(clicks == 2 && clicked_button == 0x112 && clicked_serial == 43,
+           "a middle click fires the same cell event");
+
+    // A release off the cell: no click (the press was not a press-and-release on the
+    // bell); the press is consumed either way.
+    strip.pointer_motion(cx, cy);
+    strip.pointer_button(0x110, true, 44);
+    strip.pointer_motion(10.0, 10.0);
+    strip.pointer_button(0x110, false, 0);
+    CHECKF(clicks == 2, "a release off the bell is no click");
+
+    // A release of another button than the press's: no click, and the fresh press fires
+    // on its own matching release.
+    strip.pointer_motion(cx, cy);
+    strip.pointer_button(0x110, true, 45);
+    strip.pointer_button(0x112, false, 0);
+    CHECKF(clicks == 2, "a release of another button is no click");
+    strip.pointer_button(0x110, true, 46);
+    strip.pointer_button(0x110, false, 0);
+    CHECKF(clicks == 3 && clicked_serial == 46, "the matching release fires");
+
+    // Not owned: no bell at all (the strip's notice row carries the report instead).
+    // The headless harness applies the state change by re-attaching — the same relayout
+    // the live strip's next after_dispatch would run on the bell_changed dirty.
+    bell_state.shown = false;
+    bell_state.unread = 0;
+    strip.attach_headless_for_test(root.context(), reg, lx::panel::strip_items{}, src, 1280);
+    g_test_strip = &strip;
+    root.set_describer(&describe_test_strip);
+    CHECKF(strip.committed().bell_w == 0 && strip.committed().bell_unread == 0,
+           "the bell is gone while the shell does not serve notifications");
+    CHECKF(root.tick(*list), "the re-describe without the bell succeeds");
+
+    g_test_strip = nullptr;
+    strip.destroy();
+    lx::ui::set_ui_resources({});
+}
+
 LUMEN_TEST(item_live_toggle) {
     // §4.2: a [panel] key applies live — `false` removes the item from every strip at
     // the next frame, and the keys the strip records are the ones the solver multiplies
@@ -329,7 +468,7 @@ LUMEN_TEST(item_live_toggle) {
            "the default set is on");
     CHECKF(fx.strip.committed().clock_w > 0, "the clock's cell is laid out");
     CHECKF(fx.strip.committed().count == 2, "both windows listed");
-    CHECKF(fx.reg.marked() == 7, "all item reducers remembered");
+    CHECKF(fx.reg.marked() == 8, "all item reducers remembered");
 
     // The Apps key flipped off: the want records at once; the next frame drops the
     // button and the tasks entries shift into its place (an arrangement change).
@@ -341,7 +480,7 @@ LUMEN_TEST(item_live_toggle) {
     CHECKF(fx.strip.committed().apps_w == 0, "the Apps button is gone");
     CHECKF(fx.strip.committed().clock_w > 0 && fx.strip.committed().count == 2,
            "the other items are untouched");
-    CHECKF(fx.reg.marked() == 7, "the reducers are remembered even with an item off");
+    CHECKF(fx.reg.marked() == 8, "the reducers are remembered even with an item off");
 
     // The clock key off too: its cell goes, the logout button and the tasks stay.
     off.clock = false;

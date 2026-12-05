@@ -56,9 +56,8 @@ struct menu_entry {
 };
 
 /// The generic popup's UI font at the requested theme size and weight.
-[[nodiscard]] lx::text::font_desc menu_font(
-    lx::text::weight weight = lx::text::weight::normal,
-    lx::ui::text_size size = lx::ui::text_size::ui);
+[[nodiscard]] lx::text::font_desc menu_font(lx::text::weight weight = lx::text::weight::normal,
+                                            lx::ui::text_size size = lx::ui::text_size::ui);
 
 /// A label without its mnemonic marks, and the mnemonic's byte offset in it (-1: none).
 [[nodiscard]] std::string menu_label(std::string_view label, int* mnemonic = nullptr);
@@ -113,6 +112,10 @@ public:
     /// Closes every level (`on_closed` runs).
     void close();
     [[nodiscard]] bool is_open() const { return levels_ > 0; }
+    /// Work for after_dispatch(): a deferred close's drain, a dirty level, a level whose
+    /// frame is due. An event-driven loop's prepare() gates on this — always-true while
+    /// open would busy-spin it (the calendar popup's needs_dispatch discipline).
+    [[nodiscard]] bool needs_dispatch() const;
     /// The items changed while open (dbusmenu LayoutUpdated): submenus close, the root is
     /// redrawn with the new items at its size (rows that do not fit are dropped).
     void replace_items(std::vector<menu_entry> items);

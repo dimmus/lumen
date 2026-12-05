@@ -20,12 +20,14 @@ module;
 #include <stdint.h>
 
 #include <string.h>
+#include <time.h>
 
 #include <wayland-client.h>
 
 import lx.foundation;
 import lx.gfx;
 import lx.layout;
+import lx.shell.shared;
 import lx.text;
 import lx.trace;
 import lx.ui;
@@ -75,6 +77,9 @@ struct capture_item_state {
 struct notice_item_state {
     unsigned rev = 0;
 };
+struct bell_item_state {
+    unsigned rev = 0;
+};
 
 /// What a click on the strip asked for (the strip itself raises, activates, switches
 /// workspaces and logs out; the launcher toggle goes to the shell link).
@@ -117,8 +122,17 @@ public:
         void (*scroll_workspaces)(int dir, void* user) = nullptr;
         /// The clock's text of now ([clock]).
         void (*fill_clock)(panel_clock& out, void* user) = nullptr;
+        /// The bell's state of now (the shell link's §5.2 GetState cache: shown while the
+        /// shell serves org.freedesktop.Notifications, the effective dnd, the unread).
+        void (*fill_bell)(panel_bell& out, void* user) = nullptr;
         /// The clock was clicked: the calendar opens anchored at `cell` (§3.4's popup).
         void (*clock_popup)(const lx::rect2i& cell, unsigned serial, void* user) = nullptr;
+        /// The bell was clicked: a middle button toggles do-not-disturb (SetDnd, KDE's
+        /// gesture, ADR-011 N4), any other button the history menu — the app decides from
+        /// `button` (a wl_pointer code), `cell` is the anchor (§3.4's popup, the token's
+        /// press is the menu row's).
+        void (*bell_click)(const lx::rect2i& cell, unsigned serial, unsigned button,
+                           void* user) = nullptr;
         /// The slot the session's focus is on (~0u: none) — the focused cell highlights.
         unsigned (*focused_slot)(void* user) = nullptr;
         /// The pointer came onto this strip (§5.3's PointerOutput: where the launcher
@@ -156,6 +170,9 @@ public:
     void set_notice(const char* text);
     /// Sets the capture indicator (zlm_panel_v1.capture).
     void set_capturing(bool on);
+    /// The bell's state changed (the link's GetState answered anew): redraw at the next
+    /// frame — the relayout re-reads the fill_bell source.
+    void bell_changed();
     /// The windows table changed (the process drains it once per dispatch and tells every
     /// strip): list changes rearrange, fact changes repaint the moved cells.
     void table_changed(unsigned changes);
@@ -171,6 +188,8 @@ public:
     [[nodiscard]] const char* clock_text_storage() const { return clock_text_; }
     [[nodiscard]] const char* notice_storage() const { return notice_; }
     [[nodiscard]] char* more_text() { return more_text_; }
+    /// The bell's unread count as the build renders it (member storage, §3.5).
+    [[nodiscard]] char* bell_count_text() { return bell_count_text_; }
     /// The label of the window `slot` (its title, else app id, else "untitled").
     [[nodiscard]] const char* task_label(unsigned slot) const;
     /// The first letter of `label`, uppercased, into the letter tile's member storage.
@@ -300,11 +319,15 @@ private:
     bool notice_pressed_ = false;
     char notice_[192]{};
     unsigned notice_rev_ = 0;
+    bool bell_pressed_ = false;
+    unsigned bell_pressed_button_ = 0;
+    unsigned bell_pressed_serial_ = 0;
     /// Stable storage for the short strings the builds render into tiles: a stack buffer
     /// of that frame would dangle, because the retained text blocks read their string at
     /// the NEXT tick's reconcile (ASan: stack-use-after-return).
     char task_letters_[k_max_panel_cells][2]{};
-    char more_text_[16]{}; ///< "+N" of the taskbar overflow
+    char more_text_[16]{};      ///< "+N" of the taskbar overflow
+    char bell_count_text_[8]{}; ///< the bell's unread count
     bool clock_hovered_ = false;
     bool clock_pressed_ = false;
     unsigned clock_pressed_serial_ = 0;
@@ -340,5 +363,53 @@ private:
 
 /// The describer the surface's options name.
 [[nodiscard]] lx::ui::child strip_describe(lx::ui::build_context& ctx);
+
+// ── the bell's history menu (N4 as amended — the panel's) ────────────────────
+
+/// Reserved ids of the menu's own entries (the history rows' ids index the action table).
+inline constexpr int k_menu_id_dnd = -1;
+inline constexpr int k_menu_id_clear = -2;
+inline constexpr int k_menu_id_submenu = -3;
+
+/// One history row's activation: whose entry, and what to do with it (an "Open" invokes
+/// the entry's "default" action over the link's Invoke, a remove Forgets it).
+struct history_menu_action {
+    unsigned note_id = 0;
+    bool open = false;
+};
+
+/// The history menu's rows → action table (§3.5: fixed capacity, overflow reject —
+/// unreachable at the menu's 24-row cap, which bounds the table before it fills).
+inline constexpr unsigned k_history_menu_rows = 24;
+inline constexpr unsigned k_history_menu_actions = k_history_menu_rows * 2 + 2;
+class history_menu_actions {
+public:
+    /// Records `note_id` + what to do and answers the menu id naming it (-1: full).
+    [[nodiscard]] int add(unsigned note_id, bool open);
+    /// The action of menu `id`, or null (a reserved id, or out of the table).
+    [[nodiscard]] const history_menu_action* get(int id) const;
+    /// Starts a new menu's table (a menu is built from scratch each open).
+    void reset() { count_ = 0; }
+    [[nodiscard]] unsigned count() const { return count_; }
+
+private:
+    history_menu_action rows_[k_history_menu_actions]{};
+    unsigned count_ = 0;
+};
+
+/// Builds the bell's history menu over the §5.2 state: "Do not disturb" (id −1, the
+/// check the bell's middle click sets), "Clear all" (−2, enabled while rows exist), a
+/// separator, then the history newest first — at most k_history_menu_rows rows (§3.5's
+/// fixed cap; the wire holds the newest 50, so the rows cut here are the oldest, the
+/// model's own overflow rule) — "No notifications" as a header when there are none. A
+/// row with an invokable action gets the "Open"/"Remove" submenu (the wire carries
+/// whether one could be invoked now, not the keys); one without removes itself on a
+/// click. The actions it reserved go into `actions` (reset here); the labels'
+/// "HH:MM" stamps come from the rows' unix seconds. Allocation: the menu's transient
+/// build on a click, never a steady frame.
+[[nodiscard]] std::vector<lx::shell::menu_entry>
+build_history_menu(const lx::shell::shell_notify_state& st,
+                   const lx::shell::shell_notify_entry* rows, unsigned n,
+                   history_menu_actions& actions);
 
 } // namespace lx::panel
