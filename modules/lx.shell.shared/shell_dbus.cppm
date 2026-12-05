@@ -12,8 +12,26 @@ module;
 //                             (its lifetime is the strip notice's, k_launch_notice_ns);
 //   PointerOutput (s),      — the output the panel last pointed at (the connector name),
 //   SetPointerOutput(s)       where the launcher opens when no window is focused.
-// §5.2's notification members (GetState, SetDnd, ClearHistory, Forget, Invoke, Changed)
-// and its ActivationToken(id, token) are not part of this partition yet.
+// §5.2's notification members (the bell — the server itself stays in the shell, its
+// org.freedesktop.Notifications behavior untouched):
+//   GetState                — (b owned, b dnd, u unread, a(uxssb) history): whether the
+//                             shell owns org.freedesktop.Notifications, do-not-disturb
+//                             (effective: manual, or the screen is captured), the unread
+//                             count, and the history newest first (id, arrival in unix
+//                             seconds, application, summary, whether an action could be
+//                             invoked now);
+//   SetDnd(b), ClearHistory(), Forget(u id) — the bell's switches, the model's own;
+//   Invoke(u id, s key, s token)            — a history entry's action; `token` is the
+//                             caller's (an activation token must be minted by the process
+//                             that received the click, so the panel mints it): refused
+//                             (no reply difference, nothing emitted) unless the model
+//                             takes it; on success the link relays ActivationToken(id,
+//                             token) here, before org.freedesktop.Notifications sends its
+//                             own ActivationToken + ActionInvoked pair (the existing
+//                             order, notification_server::action_invoked) and the model
+//                             finishes the invoke;
+//   Changed                 — the bell's state moved (popups, history, unread, dnd): the
+//                             panel refetches with GetState; emitted by changed().
 //
 // The interface has no well-known name: clients talk to the shell's unique name
 // (":1.42"), so there is nothing to queue and no owner to wait for. Any same-UID session
@@ -47,6 +65,39 @@ inline constexpr long long k_launch_notice_ns = 6'000'000'000LL;
 inline constexpr unsigned k_launch_notice_max = 320;
 inline constexpr unsigned k_pointer_output_max = 32;
 
+/// GetState's history table (§3.5): fixed capacity, newest first. The cap is the model's
+/// own history bound (notify_settings.history, 50 by default); entries beyond it are the
+/// oldest and stay off the wire — the model's own overflow rule (oldest out). The
+/// [notifications] schema allows up to 500, so a history configured above this cap shows
+/// its newest 50 here. The history MENU's 24 rows are the panel's own cut on top of this.
+inline constexpr unsigned k_notify_history_max = 50;
+/// One row's strings (bounded, UTF-8-safe, in lx.shell's host; app_name ≤ 256 and
+/// summary ≤ 1024 on the notification wire itself).
+inline constexpr unsigned k_notify_application_max = 64;
+inline constexpr unsigned k_notify_summary_max = 192;
+
+/// A GetState history row (a(uxssb)).
+struct shell_notify_entry {
+    unsigned id = 0;
+    /// The arrival as unix seconds: the wall clock less the entry's monotonic age (the
+    /// history menu's clock).
+    long long at = 0;
+    char application[k_notify_application_max]{};
+    char summary[k_notify_summary_max]{};
+    /// An action the shell could invoke now (can_invoke: open, its sender on the bus).
+    bool has_actions = false;
+};
+
+/// GetState's scalars: the bell at a glance.
+struct shell_notify_state {
+    /// The shell owns org.freedesktop.Notifications (the bell's push state).
+    bool owned = false;
+    /// Do-not-disturb, effective (manual, or capturing and configured to).
+    bool dnd = false;
+    /// History entries not looked at.
+    unsigned unread = 0;
+};
+
 /// What the members do, filled by the shell (lx.shell). Every function runs on the shell's
 /// thread, from inside the bus's process(). A null function answers the interface's
 /// neutral default (no toggle, not open, "" reported, the set dropped).
@@ -60,6 +111,21 @@ struct shell_dbus_host {
     void (*pointer_output)(char* out, unsigned cap, void* user) = nullptr;
     /// SetPointerOutput: the panel last pointed at `output` (a connector name, "" none).
     void (*set_pointer_output)(const char* output, void* user) = nullptr;
+    /// GetState's scalars.
+    void (*notify_state)(shell_notify_state* out, void* user) = nullptr;
+    /// GetState's history: writes the rows newest first (at most k_notify_history_max;
+    /// the table is the model's own bound) and returns how many.
+    unsigned (*notify_history)(shell_notify_entry* out, void* user) = nullptr;
+    /// SetDnd: the bell's switch (the shell persists it as its own).
+    void (*set_dnd)(bool on, void* user) = nullptr;
+    /// ClearHistory: the model clears it (open entries there close as dismissed).
+    void (*clear_history)(void* user) = nullptr;
+    /// Forget(id): one entry out of the history. Unknown id: nothing.
+    void (*forget)(unsigned id, void* user) = nullptr;
+    /// Invoke(id, key, token): a history entry's action. False when the model refuses it
+    /// (nothing is emitted, no state change); true after begin_invoke took it and the
+    /// notification server sent its pair (the model's finish included).
+    bool (*invoke)(unsigned id, const char* key, const char* token, void* user) = nullptr;
     void* user = nullptr;
 };
 
@@ -87,6 +153,13 @@ public:
     bool expire_notice(long long now_ns);
     /// The launcher's open state changed: PropertiesChanged(LauncherOpen).
     void launcher_open_changed(bool open);
+    /// The bell's state moved (the model's rev: popups, history, unread, dnd):
+    /// Changed — the panel refetches with GetState.
+    void changed();
+    /// The link's ActivationToken(id, token) relay: sent by the invoke path before the
+    /// notification server's own pair (the caller's token, minted on its click). An empty
+    /// token sends nothing.
+    void activation_token(unsigned id, const char* token);
 
     /// The live notice ("" none) — what a freshly bound client would read.
     [[nodiscard]] const char* notice() const { return notice_; }

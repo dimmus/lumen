@@ -64,6 +64,95 @@ struct lx::shell::shell_dbus_server::events {
         return sd_bus_reply_method_return(m, "");
     }
 
+    // ── §5.2: the bell's members ──
+
+    /// GetState: the live state answers (no staleness), the scalars then the history
+    /// newest first. A null host answers the neutral default (not owned, no dnd, no
+    /// unread, no history) without dying.
+    static int get_state(sd_bus_message* m, void* data, sd_bus_error*) {
+        auto& s = self(data);
+        shell_notify_state st{};
+        shell_notify_entry rows[k_notify_history_max];
+        unsigned n = 0;
+        if (s.host_.notify_state) {
+            s.host_.notify_state(&st, s.host_.user);
+            if (s.host_.notify_history) {
+                n = s.host_.notify_history(rows, s.host_.user);
+                if (n > k_notify_history_max)
+                    n = k_notify_history_max;
+            }
+        }
+        sd_bus_message* reply = nullptr;
+        int r = sd_bus_message_new_method_return(m, &reply);
+        if (r < 0)
+            return r;
+        r = sd_bus_message_append(reply, "bbu", st.owned, st.dnd, st.unread);
+        if (r >= 0)
+            r = sd_bus_message_open_container(reply, 'a', "(uxssb)");
+        for (unsigned i = 0; r >= 0 && i < n; ++i)
+            r = sd_bus_message_append(reply, "(uxssb)", rows[i].id, rows[i].at, rows[i].application,
+                                      rows[i].summary, rows[i].has_actions);
+        if (r >= 0)
+            r = sd_bus_message_close_container(reply);
+        if (r >= 0)
+            r = sd_bus_send(nullptr, reply, nullptr);
+        sd_bus_message_unref(reply);
+        return r;
+    }
+
+    static int set_dnd(sd_bus_message* m, void* data, sd_bus_error*) {
+        auto& s = self(data);
+        int on = 0;
+        int r = sd_bus_message_read(m, "b", &on);
+        if (r < 0)
+            return r;
+        if (s.host_.set_dnd)
+            s.host_.set_dnd(on != 0, s.host_.user);
+        if (log_link.enabled(lx::trace::level::debug))
+            log_link.debug("io.lumen.Shell: SetDnd {}", on ? "on" : "off");
+        return sd_bus_reply_method_return(m, "");
+    }
+
+    static int clear_history(sd_bus_message* m, void* data, sd_bus_error*) {
+        auto& s = self(data);
+        if (s.host_.clear_history)
+            s.host_.clear_history(s.host_.user);
+        if (log_link.enabled(lx::trace::level::debug))
+            log_link.debug("io.lumen.Shell: ClearHistory");
+        return sd_bus_reply_method_return(m, "");
+    }
+
+    static int forget(sd_bus_message* m, void* data, sd_bus_error*) {
+        auto& s = self(data);
+        std::uint32_t id = 0;
+        int r = sd_bus_message_read(m, "u", &id);
+        if (r < 0)
+            return r;
+        if (s.host_.forget)
+            s.host_.forget(id, s.host_.user);
+        if (log_link.enabled(lx::trace::level::debug))
+            log_link.debug("io.lumen.Shell: Forget {}", id);
+        return sd_bus_reply_method_return(m, "");
+    }
+
+    static int invoke(sd_bus_message* m, void* data, sd_bus_error*) {
+        auto& s = self(data);
+        std::uint32_t id = 0;
+        const char *key = nullptr, *token = nullptr;
+        int r = sd_bus_message_read(m, "uss", &id, &key, &token);
+        if (r < 0)
+            return r;
+        const char* key_s = key ? key : "";
+        const char* token_s = token ? token : "";
+        // The host's invoke sends the relay (activation_token) and the org.freedesktop
+        // .Notifications pair in its own order; a refusal emits nothing.
+        (void)s.host_.invoke(id, key_s, token_s, s.host_.user);
+        if (log_link.enabled(lx::trace::level::debug))
+            log_link.debug("io.lumen.Shell: Invoke {} key=\"{}\" token={}", id, key_s,
+                           *token_s ? "yes" : "no");
+        return sd_bus_reply_method_return(m, "");
+    }
+
     // ── property readbacks: the live state answers, no staleness ──
     static int get_launcher_open(sd_bus*, const char*, const char*, const char*,
                                  sd_bus_message* reply, void* data, sd_bus_error*) {
@@ -99,6 +188,22 @@ const sd_bus_vtable k_shell_vtable[] = {
     SD_BUS_METHOD_WITH_ARGS("SetPointerOutput", SD_BUS_ARGS("s", output), SD_BUS_NO_RESULT,
                             lx::shell::shell_dbus_server::events::set_pointer_output,
                             SD_BUS_VTABLE_UNPRIVILEGED),
+    SD_BUS_METHOD_WITH_ARGS("GetState", SD_BUS_NO_ARGS,
+                            SD_BUS_RESULT("b", owned, "b", dnd, "u", unread, "a(uxssb)", history),
+                            lx::shell::shell_dbus_server::events::get_state,
+                            SD_BUS_VTABLE_UNPRIVILEGED),
+    SD_BUS_METHOD_WITH_ARGS("SetDnd", SD_BUS_ARGS("b", on), SD_BUS_NO_RESULT,
+                            lx::shell::shell_dbus_server::events::set_dnd,
+                            SD_BUS_VTABLE_UNPRIVILEGED),
+    SD_BUS_METHOD_WITH_ARGS("ClearHistory", SD_BUS_NO_ARGS, SD_BUS_NO_RESULT,
+                            lx::shell::shell_dbus_server::events::clear_history,
+                            SD_BUS_VTABLE_UNPRIVILEGED),
+    SD_BUS_METHOD_WITH_ARGS("Forget", SD_BUS_ARGS("u", id), SD_BUS_NO_RESULT,
+                            lx::shell::shell_dbus_server::events::forget,
+                            SD_BUS_VTABLE_UNPRIVILEGED),
+    SD_BUS_METHOD_WITH_ARGS("Invoke", SD_BUS_ARGS("u", id, "s", key, "s", token), SD_BUS_NO_RESULT,
+                            lx::shell::shell_dbus_server::events::invoke,
+                            SD_BUS_VTABLE_UNPRIVILEGED),
     SD_BUS_PROPERTY("LauncherOpen", "b", lx::shell::shell_dbus_server::events::get_launcher_open, 0,
                     SD_BUS_VTABLE_PROPERTY_EMITS_CHANGE),
     SD_BUS_PROPERTY("PointerOutput", "s", lx::shell::shell_dbus_server::events::get_pointer_output,
@@ -106,6 +211,8 @@ const sd_bus_vtable k_shell_vtable[] = {
     SD_BUS_PROPERTY("LaunchNotice", "s", lx::shell::shell_dbus_server::events::get_launch_notice, 0,
                     SD_BUS_VTABLE_PROPERTY_EMITS_CHANGE),
     SD_BUS_SIGNAL_WITH_ARGS("LaunchFailed", SD_BUS_ARGS("s", id, "s", name, "s", message), 0),
+    SD_BUS_SIGNAL_WITH_ARGS("Changed", SD_BUS_NO_ARGS, 0),
+    SD_BUS_SIGNAL_WITH_ARGS("ActivationToken", SD_BUS_ARGS("u", id, "s", token), 0),
     SD_BUS_VTABLE_END,
 };
 
@@ -179,6 +286,24 @@ void lx::shell::shell_dbus_server::launcher_open_changed(bool open) {
         log_link.debug("io.lumen.Shell: launcher {}", open ? "open" : "closed");
 }
 
+void lx::shell::shell_dbus_server::changed() {
+    if (!bus_)
+        return;
+    (void)sd_bus_emit_signal(static_cast<sd_bus*>(bus_), k_shell_path, k_shell_interface, "Changed",
+                             "");
+    if (log_link.enabled(lx::trace::level::debug))
+        log_link.debug("io.lumen.Shell: changed");
+}
+
+void lx::shell::shell_dbus_server::activation_token(unsigned id, const char* token) {
+    if (!bus_ || !token || !*token)
+        return;
+    (void)sd_bus_emit_signal(static_cast<sd_bus*>(bus_), k_shell_path, k_shell_interface,
+                             "ActivationToken", "us", id, token);
+    if (log_link.enabled(lx::trace::level::debug))
+        log_link.debug("io.lumen.Shell: ActivationToken {} token={}", id, "yes");
+}
+
 #else // !LUMEN_HAS_LOGIND
 
 struct lx::shell::shell_dbus_server::events {};
@@ -193,5 +318,7 @@ bool lx::shell::shell_dbus_server::expire_notice(long long) {
     return false;
 }
 void lx::shell::shell_dbus_server::launcher_open_changed(bool) {}
+void lx::shell::shell_dbus_server::changed() {}
+void lx::shell::shell_dbus_server::activation_token(unsigned, const char*) {}
 
 #endif

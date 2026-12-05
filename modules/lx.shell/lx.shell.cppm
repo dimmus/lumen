@@ -439,6 +439,9 @@ private:
     void on_menu_activate(int id);
     void on_menu_closed();
     void show_tooltip();
+    /// Do-not-disturb `on` (persisted, as toggle_dnd does), from `why` — the model's rev
+    /// moves and the bell's io.lumen.Shell state follow (SetDnd on the link, §5.2).
+    void set_dnd(bool on, const char* why);
     void toggle_dnd(const char* why);
     /// A notification from the shell itself (configuration problems): replaces `slot`'s.
     void post_internal(const char* summary, const char* body, notify_urgency urgency,
@@ -594,8 +597,10 @@ private:
     void* pointer_surface_ = nullptr;
     unsigned last_press_serial_ = 0;
     user_bus bus_{};
-    /// The io.lumen.Shell object (ADR-014 §5.3): exported on `bus_` when it opens, so a
-    /// panel may toggle the launcher, read its state and report the pointer output.
+    /// The io.lumen.Shell object (ADR-014 §5.2/§5.3): exported on `bus_` when it opens,
+    /// so a panel may toggle the launcher, read its state and report the pointer output,
+    /// and drive the bell (GetState, SetDnd, ClearHistory, Forget, Invoke; Changed and
+    /// the ActivationToken relay are its signals).
     shell_dbus_server dbus_shell_{};
     /// The output the panel last pointed at (SetPointerOutput; a connector name), where
     /// the launcher opens when no window is focused and the shell's own strip tracks
