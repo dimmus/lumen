@@ -34,6 +34,8 @@ constexpr std::string_view k_bullet = "\xe2\x80\xa2";
 struct props {
     std::size_t first_scalar = 0;
     std::uint32_t caret_byte = 0;
+    // A dimmed field holds already-submitted input while it is checked: no caret.
+    bool caret_visible = true;
 };
 
 class node final : public lx::ui::ui_node {
@@ -49,6 +51,7 @@ public:
         const bool moved = p.caret_byte != caret_byte_;
         first_scalar_ = p.first_scalar;
         caret_byte_ = p.caret_byte;
+        caret_visible_ = p.caret_visible;
         return moved;
     }
 
@@ -100,9 +103,11 @@ public:
             return;
         out.push_clip_local(bounds_);
         label->emit(out);
-        lx::ui::quad_style caret{};
-        caret.background = lx::ui::active_theme().color(lx::ui::tok::player0_cursor);
-        out.quad({caret_x_, bounds_.y, k_caret_width, bounds_.height}, caret);
+        if (caret_visible_) {
+            lx::ui::quad_style caret{};
+            caret.background = lx::ui::active_theme().color(lx::ui::tok::player0_cursor);
+            out.quad({caret_x_, bounds_.y, k_caret_width, bounds_.height}, caret);
+        }
         out.pop();
     }
 
@@ -141,6 +146,7 @@ private:
 
     std::size_t first_scalar_ = 0;
     std::uint32_t caret_byte_ = 0;
+    bool caret_visible_ = true;
     int caret_x_ = 0;
     int scroll_ = 0;
 };
@@ -148,8 +154,10 @@ private:
 } // namespace field_detail
 
 // For secret prompts only mask_length and caret_index are used, never visible_value.
+// A non-interactive field holds submitted input dimmed, without a caret.
 [[nodiscard]] inline lx::ui::child greeter_field(std::string_view visible_value, bool secret,
-                                                 std::size_t mask_length, std::size_t caret_index) {
+                                                 std::size_t mask_length, std::size_t caret_index,
+                                                 bool interactive = true) {
     using namespace lx::ui;
     using lx::layout::px;
     auto* ctx = build_context::current();
@@ -157,6 +165,7 @@ private:
         return nullptr;
 
     field_detail::props p{};
+    p.caret_visible = interactive;
     const std::size_t count = std::min(mask_length, field_detail::k_max_bullets);
     const std::size_t bytes = secret ? count * field_detail::k_bullet.size() : visible_value.size();
     auto* display = ctx->alloc_chars(static_cast<unsigned>(bytes + 1));
@@ -178,17 +187,19 @@ private:
 
     const child text = label(display).size_px(17).single_line();
     const child field = with_children(describe<field_detail::node>(p), {&text, 1});
-    return div(style{}
-                   .w_full()
-                   .h(px(42))
-                   .px(px(12))
-                   .flex_col()
-                   .justify_center()
-                   .bg(tok::background)
-                   .border_1(tok::border_variant)
-                   .rounded(radius::md)
-                   .overflow_hidden(),
-               {&field, 1});
+    auto skin = style{}
+                    .w_full()
+                    .h(px(42))
+                    .px(px(12))
+                    .flex_col()
+                    .justify_center()
+                    .bg(tok::background)
+                    .border_1(tok::border_variant)
+                    .rounded(radius::md)
+                    .overflow_hidden();
+    if (!interactive)
+        skin.opacity(0.45f);
+    return div(std::move(skin), {&field, 1});
 }
 
 struct field_hit_map {
