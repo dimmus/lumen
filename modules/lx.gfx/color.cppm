@@ -215,6 +215,48 @@ inline void apply_color_transform(const color_transform& t, const float in[3], f
     }
 }
 
+// ── Whole-output filters ──────────────────────────────────────────────────────────
+//
+// A per-output colour filter (the [[output]] `filter` setting) applied once at each
+// backend's final stage: the Vulkan encode pass folds it into encode.frag; GL and CPU run
+// it as a post-pass over the composited region, before the fence. Both filters are linear
+// on straight working-space colour, so they commute with premultiply and with blending:
+// the filtered output is the colour the filtered scene would blend to, on every backend,
+// and the damage-limited paths (encode_rects_, a region post-pass) stay exact — a region
+// rewritten this frame is filtered here, everything else already was.
+
+enum class output_filter_kind { none, grayscale, night_light };
+
+struct output_filter {
+    output_filter_kind kind = output_filter_kind::none;
+    /// Row-major, linear light on straight (unpremultiplied) colour — the working space.
+    /// Identity unless `kind` says otherwise.
+    float matrix[9] = {1.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 1.f};
+
+    [[nodiscard]] friend constexpr bool operator==(const output_filter&,
+                                                   const output_filter&) = default;
+};
+
+/// Rec.709 luma projection in linear light: every row the luma weights, so white and the
+/// grey axis are untouched and colour information drops without changing brightness.
+[[nodiscard]] inline output_filter grayscale_output_filter() {
+    output_filter f;
+    f.kind = output_filter_kind::grayscale;
+    for (unsigned r = 0; r < 3; ++r) {
+        f.matrix[r * 3] = 0.2126f;
+        f.matrix[r * 3 + 1] = 0.7152f;
+        f.matrix[r * 3 + 2] = 0.0722f;
+    }
+    return f;
+}
+
+/// The night-light transform for colour temperature `kelvin` — Bradford re-referencing of
+/// linear sRGB from D65 to the white at `kelvin` on the Planckian locus (Kang et al.'s
+/// fits), luma-normalized so a white stays at luma 1: the filter shifts colour, never
+/// brightness. `kelvin` clamps to [1500, 6500]; 6500 and above is the identity (D65 is the
+/// output's own white). False when `kelvin` is not finite (`out` is left the identity).
+[[nodiscard]] bool night_light_output_filter(double kelvin, output_filter& out);
+
 } // namespace lx::gfx
 
 namespace {
@@ -352,5 +394,59 @@ bool lx::gfx::make_color_transform(const color_description& d, color_transform& 
         return true;
     }
     out.active = true;
+    return true;
+}
+
+bool lx::gfx::night_light_output_filter(double kelvin, output_filter& out) {
+    out = {};
+    if (!std::isfinite(kelvin))
+        return false;
+    if (kelvin >= 6500.0)
+        return true;
+    const double t = std::clamp(kelvin, 1500.0, 6500.0);
+    // The Planckian locus's chromaticity at `t` (Kang et al. 2002's cubic fits, valid over
+    // the whole clamp). x from the temperature, y from the locus relation in x.
+    double x, y;
+    if (t < 4000.0) {
+        x = -0.2661239e9 / (t * t * t) - 0.2343580e6 / (t * t) + 0.8776956e3 / t + 0.179910;
+        y = -1.1063814 * x * x * x - 1.34811020 * x * x + 2.18555832 * x - 0.20219683;
+    } else {
+        x = -3.0258469e9 / (t * t * t) + 2.1070379e6 / (t * t) + 0.2226347e3 / t + 0.240390;
+        y = 3.0817580 * x * x * x - 5.87338670 * x * x + 3.75112997 * x - 0.37001483;
+    }
+    if (!std::isfinite(x) || !std::isfinite(y))
+        return false;
+    // Re-refer linear sRGB from D65 to the warm white: from_xyz · bradford(D65 → warm) ·
+    // to_xyz (Bradford works in XYZ; the pixels are BT.709's RGB).
+    const chromaticities bt709{};
+    double to_xyz[9], from_xyz[9], adapt[9], tmp[9], m[9];
+    if (!rgb_to_xyz(bt709, to_xyz) || !invert3(to_xyz, from_xyz))
+        return false;
+    bradford(bt709.wx, bt709.wy, x, y, adapt);
+    mul3(adapt, to_xyz, tmp);
+    mul3(from_xyz, tmp, m);
+    // No negative light: a very warm reference pulls entries under 0, and the filter must
+    // not inject values the encode would clamp into fringes.
+    for (unsigned i = 0; i < 9; ++i)
+        m[i] = m[i] > 0.0 ? m[i] : 0.0;
+    // White keeps its luma, so the screen's brightness does not move with the filter.
+    // Normalizing after the clamp keeps the promise exact even at 1500 K.
+    // Each output channel's row sum gets that channel's luma weight: luma of the filtered
+    // white.
+    double luma = 0.0;
+    for (unsigned r = 0; r < 3; ++r)
+        luma += (r == 0   ? 0.2126
+                 : r == 1 ? 0.7152
+                          : 0.0722) *
+                (m[r * 3] + m[r * 3 + 1] + m[r * 3 + 2]);
+    if (!std::isfinite(luma) || luma <= 0.0)
+        return false;
+    out.kind = output_filter_kind::night_light;
+    for (unsigned i = 0; i < 9; ++i) {
+        const double v = m[i] / luma;
+        if (!std::isfinite(v))
+            return false;
+        out.matrix[i] = static_cast<float>(v);
+    }
     return true;
 }

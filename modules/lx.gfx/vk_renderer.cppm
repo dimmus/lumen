@@ -112,6 +112,15 @@ public:
     [[nodiscard]] void* vk_image_view() const { return view_; }
     [[nodiscard]] void* vk_memory() const { return memory_; }
 
+    /// The whole-output filter (lx::gfx::output_filter) the encode pass applies when this
+    /// target is presented. Set by whoever composites into the target — the render tick
+    /// for its scanout slots — so a composite carries its own filter instead of reading a
+    /// backend-wide one: a view composite (a window capture) made between two outputs'
+    /// frames sees exactly the filter meant for it, and a window capture keeps the
+    /// identity. Identity until set.
+    void set_output_filter(const output_filter& f) { filter_ = f; }
+    [[nodiscard]] const output_filter& filter() const { return filter_; }
+
 private:
     void destroy();
 
@@ -122,6 +131,7 @@ private:
     unsigned width_ = 0;
     unsigned height_ = 0;
     lx::pixel_format format_ = lx::pixel_format::xrgb8888;
+    output_filter filter_{};
 };
 
 struct composite_stats {
@@ -892,12 +902,14 @@ static_assert(sizeof(quad_push_cm) == 176, "quad_push_cm must match composite_cm
     return push;
 }
 
-/// Mirrors the `encode_push` block in encode.frag.
+/// Mirrors the `encode_push` block in encode.frag: the transfer function, the whole-output
+/// filter's slot, and its matrix rows (identity rows when none — the slot gates the math).
 struct encode_push {
     int transfer = 1;
+    int filter_kind = 0;
     float pad0 = 0.f;
     float pad1 = 0.f;
-    float pad2 = 0.f;
+    float f[3][4] = {};
 };
 
 /// Shader-side selector for a transfer function. Must match the `decode` branch order in
@@ -1405,8 +1417,14 @@ lx::result<void> lx::gfx::host_image_copier::copy(void* image, const void* pixel
 lx::gfx::render_target::~render_target() { destroy(); }
 
 lx::gfx::render_target::render_target(render_target&& other) noexcept
-    : ctx_{other.ctx_}, image_{other.image_}, memory_{other.memory_}, view_{other.view_},
-      width_{other.width_}, height_{other.height_}, format_{other.format_} {
+    : ctx_{other.ctx_},
+      image_{other.image_},
+      memory_{other.memory_},
+      view_{other.view_},
+      width_{other.width_},
+      height_{other.height_},
+      format_{other.format_},
+      filter_{other.filter_} {
     other.image_ = nullptr;
     other.memory_ = nullptr;
     other.view_ = nullptr;
@@ -1425,6 +1443,7 @@ lx::gfx::render_target& lx::gfx::render_target::operator=(render_target&& other)
     width_ = other.width_;
     height_ = other.height_;
     format_ = other.format_;
+    filter_ = other.filter_;
     other.image_ = nullptr;
     other.memory_ = nullptr;
     other.view_ = nullptr;
@@ -3397,6 +3416,17 @@ void lx::gfx::vulkan_compositor::record_encode_pass(void* command_buffer,
                             &encode_set, 0, nullptr);
     encode_push epush{};
     epush.transfer = transfer_slot(output_transfer_);
+    // The whole-output filter rides the target (see render_target::set_output_filter):
+    // identity rows and slot 0 when none, so the shader's branch folds to the plain
+    // encode.
+    const output_filter& f = target.filter();
+    epush.filter_kind = static_cast<int>(f.kind);
+    for (unsigned r = 0; r < 3; ++r) {
+        epush.f[r][0] = f.matrix[r * 3];
+        epush.f[r][1] = f.matrix[r * 3 + 1];
+        epush.f[r][2] = f.matrix[r * 3 + 2];
+        epush.f[r][3] = 0.f;
+    }
     vkCmdPushConstants(cb, static_cast<VkPipelineLayout>(encode_pipeline_layout_),
                        VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(epush), &epush);
     const unsigned passes = encode_full_ ? 1u : encode_count_;

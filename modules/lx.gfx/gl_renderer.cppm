@@ -249,6 +249,13 @@ public:
                                                            const blit_command* cmds,
                                                            unsigned count, lx::rect2i damage);
 
+    /// The whole-output filter (lx::gfx::output_filter) applied after each composite: the
+    /// composited damage rects are replaced with decode → matrix → encode of what was just
+    /// drawn there. None (the default) leaves every draw byte-identical to the unfiltered
+    /// pass.
+    void set_output_filter(const output_filter& f) { output_filter_ = f; }
+    [[nodiscard]] const output_filter& output_filter_state() const { return output_filter_; }
+
     /// Composites only the rects of `damage`: pipeline state is set once, then each rect
     /// is scissored, cleared and drawn, with draws that miss the rect skipped outright.
     /// One fence covers the whole frame. Full means the whole target; empty draws nothing
@@ -408,6 +415,11 @@ private:
         /// LUMEN_DOWNSAMPLE only: the texture's size and the footprint, in texels.
         int ds_size = -1;
         int ds_footprint = -1;
+        /// The filter post-pass only: the slot and the matrix rows.
+        int filter = -1;
+        int f0 = -1;
+        int f1 = -1;
+        int f2 = -1;
     };
     /// [0] decodes to linear light, tints and re-encodes; [1] is the identity variant for
     /// an sRGB source without a colour tint, the common case (LUMEN_IDENTITY in the shader).
@@ -480,6 +492,21 @@ private:
     composite_program shape_program_{};
     bool shape_failed_ = false;
     [[nodiscard]] bool ensure_shape_program();
+    /// The whole-output filter (lx::gfx::output_filter) and its post-pass, built on the
+    /// first filtered composite: the just-composited damage rects are copied into
+    /// `filter_texture_`, then one quad per rect through `filter_program_` — decode,
+    /// matrix, encode. What a filtered composite does not rewrite stays filtered from when
+    /// it was last written, so an unchanged desktop pays no pass at all.
+    output_filter output_filter_{};
+    composite_program filter_program_{};
+    bool filter_failed_ = false;
+    unsigned filter_texture_ = 0;
+    unsigned filter_w_ = 0;
+    unsigned filter_h_ = 0;
+    [[nodiscard]] bool ensure_filter_program();
+    [[nodiscard]] bool ensure_filter_texture(unsigned width, unsigned height);
+    void run_filter_pass(unsigned framebuffer, int width, int height, const lx::rect2i* rects,
+                         unsigned count);
     /// The atlas `sync_atlas` last uploaded from (compared, never dereferenced).
     const void* atlas_seen_ = nullptr;
     /// The downsampling variants (renderer.cppm "Downsampling", LUMEN_DOWNSAMPLE) of the
@@ -726,6 +753,56 @@ void main() {
     vec3 shaded = linear_to_srgb(lin * tint.rgb);
     gl_FragColor = vec4(shaded * alpha, alpha);
 #endif
+}
+)";
+
+/// The whole-output filter's post-pass (lx::gfx::output_filter): the just-composited
+/// region sits in `filter_texture_`, and one quad per damage rect runs decode → matrix →
+/// encode over it, replacing the region. A separate shader, not an insert into
+/// `k_fragment_shader`: the filter is whole-output semantics, so it must also cover what
+/// the identity and lowered-primitive programs drew, and GL blends in encoded space —
+/// folding the matrix into each draw would not match Vulkan's filter of the blended
+/// result where translucent draws overlap.
+constexpr const char* k_filter_fragment_shader = R"(
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+#define UV_PRECISION highp
+#else
+#define UV_PRECISION mediump
+#endif
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying UV_PRECISION vec2 uv;
+uniform sampler2D frame;
+uniform int filter_kind;
+uniform vec3 f0;
+uniform vec3 f1;
+uniform vec3 f2;
+
+vec3 srgb_to_linear(vec3 v) {
+    vec3 lo = v / 12.92;
+    vec3 hi = pow((max(v, vec3(0.0)) + 0.055) / 1.055, vec3(2.4));
+    vec3 pick = step(vec3(0.04045), v);
+    return lo * (1.0 - pick) + hi * pick;
+}
+
+vec3 linear_to_srgb(vec3 v) {
+    vec3 lo = v * 12.92;
+    vec3 hi = 1.055 * pow(max(v, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055;
+    vec3 pick = step(vec3(0.0031308), v);
+    return lo * (1.0 - pick) + hi * pick;
+}
+
+void main() {
+    vec4 texel = texture2D(frame, uv);
+    vec3 straight = texel.a > 0.0 ? texel.rgb / texel.a : texel.rgb;
+    vec3 lin = clamp(srgb_to_linear(straight), 0.0, 1.0);
+    if (filter_kind != 0)
+        lin = vec3(dot(f0, lin), dot(f1, lin), dot(f2, lin));
+    vec3 shaded = linear_to_srgb(clamp(lin, vec3(0.0), vec3(1.0)));
+    gl_FragColor = vec4(shaded * texel.a, texel.a);
 }
 )";
 
@@ -1358,6 +1435,10 @@ void lx::gfx::gl_compositor::shutdown() {
         glDeleteProgram(color_program_.id);
     if (shape_program_.id)
         glDeleteProgram(shape_program_.id);
+    if (filter_program_.id)
+        glDeleteProgram(filter_program_.id);
+    if (filter_texture_)
+        glDeleteTextures(1, &filter_texture_);
     for (composite_program& p : downsample_programs_)
         if (p.id)
             glDeleteProgram(p.id);
@@ -1368,6 +1449,11 @@ void lx::gfx::gl_compositor::shutdown() {
     color_program_ = {};
     shape_program_ = {};
     shape_failed_ = false;
+    filter_program_ = {};
+    filter_texture_ = 0;
+    filter_w_ = 0;
+    filter_h_ = 0;
+    filter_failed_ = false;
     atlas_seen_ = nullptr;
     color_highp_ = false;
     color_failed_ = false;
@@ -2188,6 +2274,16 @@ lx::result<lx::gfx::gl_composite_stats> lx::gfx::gl_compositor::composite_rects(
         }
     }
 
+    // The whole-output filter (lx::gfx::output_filter): replace the composited rects with
+    // decode → matrix → encode of what was just drawn there. Without damage rects the
+    // composite covered the whole target, so the filter does too.
+    if (output_filter_.kind != output_filter_kind::none) {
+        const lx::rect2i whole{0, 0, static_cast<int>(width_px), static_cast<int>(height_px)};
+        const lx::rect2i* fr = rect_count > 0 ? rects : &whole;
+        const unsigned fc = rect_count > 0 ? rect_count : 1u;
+        run_filter_pass(framebuffer, width, height, fr, fc);
+    }
+
     glDisableVertexAttribArray(0);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glBindTexture(GL_TEXTURE_2D, 0);
@@ -2388,6 +2484,154 @@ bool lx::gfx::gl_compositor::ensure_shape_program() {
     return true;
 #else
     return false;
+#endif
+}
+
+bool lx::gfx::gl_compositor::ensure_filter_program() {
+#ifdef LUMEN_HAS_EGL
+    if (filter_program_.id)
+        return true;
+    if (filter_failed_)
+        return false;
+    const GLuint vertex = detail::compile_shader(GL_VERTEX_SHADER, detail::k_vertex_shader);
+    const GLuint fragment =
+        vertex ? detail::compile_shader(GL_FRAGMENT_SHADER, detail::k_filter_fragment_shader) : 0u;
+    GLuint program = 0;
+    if (vertex && fragment) {
+        program = glCreateProgram();
+        glAttachShader(program, vertex);
+        glAttachShader(program, fragment);
+        glBindAttribLocation(program, 0, "corner");
+        glLinkProgram(program);
+        GLint linked = GL_FALSE;
+        glGetProgramiv(program, GL_LINK_STATUS, &linked);
+        if (!linked) {
+            glDeleteProgram(program);
+            program = 0;
+        }
+    }
+    if (vertex)
+        glDeleteShader(vertex);
+    if (fragment)
+        glDeleteShader(fragment);
+    if (!program) {
+        filter_failed_ = true;
+        log_gl.warn("the output filter's program failed to build: the filter is off on this "
+                    "path");
+        return false;
+    }
+    composite_program& p = filter_program_;
+    p.id = program;
+    p.rect = glGetUniformLocation(program, "rect");
+    p.target = glGetUniformLocation(program, "target");
+    p.uv_origin_dx = glGetUniformLocation(program, "uv_origin_dx");
+    p.uv_dy = glGetUniformLocation(program, "uv_dy");
+    p.sampler = glGetUniformLocation(program, "frame");
+    p.filter = glGetUniformLocation(program, "filter_kind");
+    p.f0 = glGetUniformLocation(program, "f0");
+    p.f1 = glGetUniformLocation(program, "f1");
+    p.f2 = glGetUniformLocation(program, "f2");
+    return true;
+#else
+    return false;
+#endif
+}
+
+bool lx::gfx::gl_compositor::ensure_filter_texture(unsigned width, unsigned height) {
+#ifdef LUMEN_HAS_EGL
+    if (filter_texture_ && filter_w_ == width && filter_h_ == height)
+        return true;
+    if (!filter_texture_)
+        glGenTextures(1, &filter_texture_);
+    // Clearing here swallows only flags raised before this frame's draws were checked —
+    // an allocation happens once, not per frame.
+    while (glGetError() != GL_NO_ERROR) {
+    }
+    filter_w_ = width;
+    filter_h_ = height;
+    glBindTexture(GL_TEXTURE_2D, filter_texture_);
+    // NEAREST: the copy is 1:1 and every sample must read exactly the texel that was
+    // copied there.
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, static_cast<GLsizei>(width),
+                 static_cast<GLsizei>(height), 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+    glBindTexture(GL_TEXTURE_2D, 0);
+    if (glGetError() != GL_NO_ERROR) {
+        log_gl.warn("the output filter's scratch texture failed to allocate: the filter is "
+                    "off");
+        filter_failed_ = true;
+        return false;
+    }
+    return true;
+#else
+    (void)width;
+    (void)height;
+    return false;
+#endif
+}
+
+void lx::gfx::gl_compositor::run_filter_pass(unsigned framebuffer, int width, int height,
+                                             const lx::rect2i* rects, unsigned count) {
+#ifdef LUMEN_HAS_EGL
+    if (!ensure_filter_program() ||
+        !ensure_filter_texture(static_cast<unsigned>(width), static_cast<unsigned>(height)))
+        return;
+    // Copy every rect first, then draw: both sides address the same offsets, so a rect's
+    // quad always reads what its copy wrote.
+    for (unsigned r = 0; r < count; ++r) {
+        const lx::rect2i& d = rects[r];
+        glCopyTexSubImage2D(GL_TEXTURE_2D, 0, d.x, d.y, d.x, d.y, d.width, d.height);
+    }
+    const float w = static_cast<float>(width);
+    const float h = static_cast<float>(height);
+    glUseProgram(filter_program_.id);
+    const composite_program& p = filter_program_;
+    if (p.sampler >= 0)
+        glUniform1i(p.sampler, 0);
+    if (p.target >= 0)
+        glUniform2f(p.target, w, h);
+    if (p.filter >= 0)
+        glUniform1i(p.filter, static_cast<int>(output_filter_.kind));
+    if (p.f0 >= 0)
+        glUniform3f(p.f0, output_filter_.matrix[0], output_filter_.matrix[1],
+                    output_filter_.matrix[2]);
+    if (p.f1 >= 0)
+        glUniform3f(p.f1, output_filter_.matrix[3], output_filter_.matrix[4],
+                    output_filter_.matrix[5]);
+    if (p.f2 >= 0)
+        glUniform3f(p.f2, output_filter_.matrix[6], output_filter_.matrix[7],
+                    output_filter_.matrix[8]);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, filter_texture_);
+    // The pass replaces each rect; it does not blend. The composite's cleanup after this
+    // disables scissor and blend again, so the toggles here stay absorbed.
+    glDisable(GL_BLEND);
+    for (unsigned r = 0; r < count; ++r) {
+        const lx::rect2i d = rects[r];
+        glScissor(d.x, d.y, d.width, d.height);
+        glEnable(GL_SCISSOR_TEST);
+        if (p.rect >= 0)
+            glUniform4f(p.rect, static_cast<float>(d.x), static_cast<float>(d.y),
+                        static_cast<float>(d.width), static_cast<float>(d.height));
+        if (p.uv_origin_dx >= 0)
+            glUniform4f(p.uv_origin_dx, static_cast<float>(d.x) / w, static_cast<float>(d.y) / h,
+                        static_cast<float>(d.width) / w, 0.f);
+        if (p.uv_dy >= 0)
+            glUniform2f(p.uv_dy, 0.f, static_cast<float>(d.height) / h);
+        glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    }
+    glBindTexture(GL_TEXTURE_2D, 0);
+    glDisable(GL_SCISSOR_TEST);
+    glDisable(GL_BLEND);
+#else
+    (void)framebuffer;
+    (void)width;
+    (void)height;
+    (void)rects;
+    (void)count;
 #endif
 }
 

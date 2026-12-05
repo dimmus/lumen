@@ -15,10 +15,13 @@
 // Curves must match lx::from_linear in lx.foundation/types.cppm.
 
 layout(push_constant) uniform encode_push {
-    int transfer;   // 0 linear, 1 sRGB, 2 gamma 2.2, 3 PQ, 4 HLG
+    int transfer;       // 0 linear, 1 sRGB, 2 gamma 2.2, 3 PQ, 4 HLG
+    int filter_kind;    // lx::gfx::output_filter_kind as a slot: 0 none, 1 grayscale, 2 night light
     float pad0;
     float pad1;
-    float pad2;
+    vec4 f0;            // the filter's matrix rows, linear light on straight colour
+    vec4 f1;
+    vec4 f2;
 } push;
 
 layout(set = 0, binding = 0) uniform sampler2D linear_source;
@@ -57,6 +60,13 @@ void main() {
     // on unpremultiplied signals, so undo the premultiply, encode, and restore it —
     // encoding premultiplied values directly darkens anything partially transparent.
     vec3 lin = texel.a > 0.0 ? texel.rgb / texel.a : texel.rgb;
+
+    // The whole-output filter (lx::gfx::output_filter) — a linear op on straight colour,
+    // so it lands here: after the unpremultiply, before the encode. Identity (filter 0) is
+    // the plain encode; GL and CPU apply the same matrix as a post-pass instead, because
+    // they have no linear intermediate to fold into.
+    if (push.filter_kind != 0)
+        lin = vec3(dot(push.f0.xyz, lin), dot(push.f1.xyz, lin), dot(push.f2.xyz, lin));
 
     vec3 encoded;
     if (push.transfer == 0) {
