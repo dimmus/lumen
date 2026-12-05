@@ -223,6 +223,18 @@ done
 [[ "$NOTIFY_HIT" == 1 ]] || { echo "--- notify:"; cat "$NOTIFY_OUT" 2>/dev/null
     tail -12 "$PANEL_LOG"; tail -6 "$SHELL_LOG"; fail "ActionInvoked never reached the sender"; }
 ok "the invoke round-trip: notify-send's action activated ($(cat "$NOTIFY_OUT"))"
+# The header's claim, checked on the shell's own log: the token left before the action's
+# Invoke named it (§3.4's order — test_shell_dbus pins the server side; this is the live
+# wire's word).
+TOK=$(await 100 "$SHELL_LOG" 'shell\.dbus: io\.lumen\.Shell: ActivationToken [0-9]+ token=yes') ||
+    { tail -6 "$SHELL_LOG"; fail "the shell never minted the invoke's ActivationToken"; }
+INV=$(await 100 "$SHELL_LOG" 'shell\.dbus: io\.lumen\.Shell: Invoke [0-9]+ key="default" token=yes') ||
+    { tail -6 "$SHELL_LOG"; fail "the shell never received the history Invoke"; }
+[[ "$(grep -n 'Shell: ActivationToken [0-9][0-9]* token=yes' "$SHELL_LOG" | head -1 | cut -d: -f1)" -lt \
+    "$(grep -n 'Shell: Invoke [0-9][0-9]* key="default" token=yes' "$SHELL_LOG" | tail -1 | cut -d: -f1)" ]] ||
+    { grep -n 'ActivationToken\|Shell: Invoke' "$SHELL_LOG" | tail -6
+      fail "the shell's Invoke preceded its ActivationToken"; }
+ok "the shell's order: ActivationToken before the Invoke ($TOK, then $INV)"
 grep -q 'history: closed\|menu history: closed' "$PANEL_LOG" 2>/dev/null || true
 
 echo "OPTIN-BELL VERDICT: PASS"
