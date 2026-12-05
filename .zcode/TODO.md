@@ -1021,6 +1021,34 @@ current when an item closes.
   (tests/test_shell_dbus.cpp:607-618). Close by re-wording the acceptance template ("present
   in the tested ancestry") or by echoing the tip SHAs into the packet's NOTES provenance line
   at assembly.
+- [ ] **panel-bell-link52 is BLOCKED: its seat probe optin-bell-check is not idempotent and
+  has no run on the final tree** (found 2026-12-05 by the task's gate; medium; memory
+  `lumen-adr014-panel-bell-link52`): the probe's captured PASS (ticket-20261205222445,
+  worktree evidence/2026-12-05-optin-bell-check/) ran on the pre-fix tree — 7 commits
+  followed, three behavior-bearing on the paths it exercises (above all bda79ef's tick-gate
+  wake change, which the menu-open and keyboard-invoke rows depend on). The gate's three
+  fresh brokered runs on 3fd17c9 (tickets ticket-20261205234201/-234304/-234538, artifacts in
+  /tmp/optin-bell-gate-20261205*) died before any product verdict: run 1 because the shell
+  had persisted dnd=true from the recorded run (the notification_center state file,
+  notifications.cpp:871 "dnd %u" — not config.toml) while the probe assumes a fresh dnd=false
+  start and never resets it (false negatives only, never false positives); runs 2–3 on the
+  click-focus variance (next row). Close by: (1) making the probe idempotent — reset the
+  notification state's dnd or run the shell with a clean state file before asserting the
+  start state; (2) hardening the click step (next row); (3) one brokered run on 3fd17c9
+  captured under evidence/.
+- [ ] **Injected clicks sometimes land nowhere: the base compositor intermittently fails to
+  move pointer focus onto a layer surface** (suspected base defect, first seen 2026-12-05 in
+  the panel-bell-link52 gate; medium; memory `lumen-adr014-panel-bell-link52`): two of three
+  gate probe runs (tickets ticket-20261205234304/-234538, the identical base-compositor
+  binary as the successful recorded run and gate run 1) show no "focus pointer layer" line
+  and no client cursor shape=4 enter in the compositor log, though the uinput motion was
+  delivered; the successful runs focused at frames 21/1495. scripts/optin-bell-check.sh
+  awaits the panel's own layout line and clicks ~90 µs later with no compositor-side proof
+  of pointer focus. Reproduce against a clean base (a move-then-click loop on the stock
+  shell/panel); if it reproduces, it is a base-compositor defect to file there, not the
+  probe's; either way harden the probe's click steps to wait for a focus proof ("focus
+  pointer layer" debug line or the client cursor-shape enter) and re-issue the move on
+  timeout.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 

@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (86 records, generated 2026-12-05)
+# Memory index by module (87 records, generated 2026-12-05)
 
 ## (general)
 
@@ -145,6 +145,7 @@
 
 ## lx.runtime
 
+- **adr014 panel bell link52** (2026-12-05) — ADR-014 panel bell 2026-12-05: §5.2 client + bell item (11 commits f54ae03..3fd17c9); bus-fd/epoll trap fixed; ctest 160/160 + smokes PASS; gate BLOCKED on final-tree probe run; noise 7/7/0  [topics: adr014, dbus, notifications, bell, epoll, event-loop, review-noise, uinput, seat-smoke, xdg-activation]
 - **panel p2 closeout rounds** (2026-12-04) — panel-p2 review+gate 2026-12-04: noise 6/6/0 +2 preexisting; tip 7a6e81b unmerged/unpushed → NOT_READY; GATES final-tree claim stale, tip probe missing, smokes uncited; on_config size cap row added  [topics: adr014, panel, review-noise, gate-provenance, seat-probe, todo-bookkeeping]
 - **psi warn attribution** (2026-11-30) — t1 2026-11-30: PSI warn scoping in both smoke judges, source-named warns, tickets on disk (7bc2927..34e4bab); bench COULD-NOT-RUN parked (warm-host), READY unmerged; noise 4/4/0, 3/3/0+1  [topics: psi, app-smoke, judge, optin-check, evidence-provenance, ui-bench, cgroup, review-noise]
 - **event loop slot leak** (2026-11-24) — Slot leak fixed (fe97caf): ~event_loop() reclaims own source-table slots via owners[]; pre-fix red 4/5 artifact-backed; ctest 142/142; closes the 3rd-start() bug; noise 3/3/0/3  [topics: event-loop, leak, destructor, source-table, compositor-restart]
@@ -184,6 +185,7 @@
 
 ## lx.shell.panel
 
+- **adr014 panel bell link52** (2026-12-05) — ADR-014 panel bell 2026-12-05: §5.2 client + bell item (11 commits f54ae03..3fd17c9); bus-fd/epoll trap fixed; ctest 160/160 + smokes PASS; gate BLOCKED on final-tree probe run; noise 7/7/0  [topics: adr014, dbus, notifications, bell, epoll, event-loop, review-noise, uinput, seat-smoke, xdg-activation]
 - **panel buildui hover split** (2026-12-05) — FOUND AND FIXED: build_ui's in-flow 100%-width group wrappers flex-split the root row and re-anchored the cells' absolute insets (+W/2); fixed by strip_group absolute at (0,0).  [topics: hover, panel, m2, flex, geometry, repro, absolute-positioning]
 - **panel m2 regate postfix** (2026-12-05) — M2 re-gate FAIL post-fix: 0/240 hover commits ×3; starvation refuted (post-fix cpu probe); press probe pins the live hover resolve — paint walk ≠ hit walk; next: build_ui in the hermetic repro.  [topics: hover, panel, m2, resolve, cursor-shape, press-probe]
 - **panel executable tests deploy** (2026-12-04) — ADR-014 p2 lumen-panel bin+unit+tests (1641c20..c4ccfa3) NOT_READY 2026-12-04: ctest 159→162 green, smokes PASS, seat probe blank (set_global_handler after connect); noise 3/3/0+2  [topics: adr014, panel, dbus, systemd, wayland-client, seat-probe, review-noise]
@@ -196,6 +198,7 @@
 
 ## lx.shell.shared
 
+- **adr014 panel bell link52** (2026-12-05) — ADR-014 panel bell 2026-12-05: §5.2 client + bell item (11 commits f54ae03..3fd17c9); bus-fd/epoll trap fixed; ctest 160/160 + smokes PASS; gate BLOCKED on final-tree probe run; noise 7/7/0  [topics: adr014, dbus, notifications, bell, epoll, event-loop, review-noise, uinput, seat-smoke, xdg-activation]
 - **adr014 shell dbus52 land** (2026-12-05) — ADR-014 shell dbus52 landed 2026-12-05: merge 7c1b812 (c0e0c00+23ea702) pushed ff 746a8cb..7c1b812; merged-tree re-gate ctest 159/159 + smokes PASS; noise 3/3/0+2; evidence-provenance rule proposed  [topics: adr014, landing, regate, review-noise, evidence-provenance, seat-smoke]
 - **adr014 shell dbus52 tray gate** (2026-12-05) — ADR-014 ph3 shell 2026-12-05: io.lumen.Shell §5.2 bell + --no-panel tray stop (f672a5c..23ea702); ctest 159/159 ×3; smokes FAIL on stale rig → BLOCKED; N8 3/17 = t3 signature; noise 2/2/0  [topics: adr014, dbus, notifications, no-panel, utf8, review-noise, uinput, n8]
 - **panel startup and shell link fix** (2026-12-04) — ADR-014 p2 panel fixes (4562cb8..adb1845) NOT_READY 2026-12-04: ctest 157/157, seat probe 11/11 PASS, blocked by pin bypass (ad930b1) + stale smokes; noise 10/10/0+3  [topics: adr014, panel, dbus, wayland-client, seat-probe, review-noise]
@@ -256,6 +259,7 @@
 
 ## scripts
 
+- **adr014 panel bell link52** (2026-12-05) — ADR-014 panel bell 2026-12-05: §5.2 client + bell item (11 commits f54ae03..3fd17c9); bus-fd/epoll trap fixed; ctest 160/160 + smokes PASS; gate BLOCKED on final-tree probe run; noise 7/7/0  [topics: adr014, dbus, notifications, bell, epoll, event-loop, review-noise, uinput, seat-smoke, xdg-activation]
 - **adr014 shell dbus52 land** (2026-12-05) — ADR-014 shell dbus52 landed 2026-12-05: merge 7c1b812 (c0e0c00+23ea702) pushed ff 746a8cb..7c1b812; merged-tree re-gate ctest 159/159 + smokes PASS; noise 3/3/0+2; evidence-provenance rule proposed  [topics: adr014, landing, regate, review-noise, evidence-provenance, seat-smoke]
 - **harness hygiene** (2026-12-03) — harness-hygiene merged 5409fae (unpushed): spool pinned to main, landing guard, .mimosa ignored, known_red unfiltered pass, ctest capture everywhere, diff-hygiene per-line fmt, classifier fixed; READY  [topics: landing, memory-spool, gate, diff-hygiene, classifier, ctest, seat-broker, todo-reconciliation]
 - **adr014 phase2a regate land** (2026-11-30) — Phase 2a re-gated on merged base and landed (5 merges + push); ctest 150/150 ×2 trees, 6 seat runs PASS, E6 green on split tree; fixes bff0f08+abe7e54 branch-only — landing owed; noise 3/3/0+1  [topics: adr014, regate, landing, pure-move, review-noise]
@@ -279,6 +283,7 @@
 
 ## tests
 
+- **adr014 panel bell link52** (2026-12-05) — ADR-014 panel bell 2026-12-05: §5.2 client + bell item (11 commits f54ae03..3fd17c9); bus-fd/epoll trap fixed; ctest 160/160 + smokes PASS; gate BLOCKED on final-tree probe run; noise 7/7/0  [topics: adr014, dbus, notifications, bell, epoll, event-loop, review-noise, uinput, seat-smoke, xdg-activation]
 - **adr014 shell dbus52 land** (2026-12-05) — ADR-014 shell dbus52 landed 2026-12-05: merge 7c1b812 (c0e0c00+23ea702) pushed ff 746a8cb..7c1b812; merged-tree re-gate ctest 159/159 + smokes PASS; noise 3/3/0+2; evidence-provenance rule proposed  [topics: adr014, landing, regate, review-noise, evidence-provenance, seat-smoke]
 - **adr014 shell dbus52 tray gate** (2026-12-05) — ADR-014 ph3 shell 2026-12-05: io.lumen.Shell §5.2 bell + --no-panel tray stop (f672a5c..23ea702); ctest 159/159 ×3; smokes FAIL on stale rig → BLOCKED; N8 3/17 = t3 signature; noise 2/2/0  [topics: adr014, dbus, notifications, no-panel, utf8, review-noise, uinput, n8]
 - **panel executable tests deploy** (2026-12-04) — ADR-014 p2 lumen-panel bin+unit+tests (1641c20..c4ccfa3) NOT_READY 2026-12-04: ctest 159→162 green, smokes PASS, seat probe blank (set_global_handler after connect); noise 3/3/0+2  [topics: adr014, panel, dbus, systemd, wayland-client, seat-probe, review-noise]
