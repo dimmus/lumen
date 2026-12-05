@@ -54,6 +54,39 @@ current when an item closes.
   :488/:571/:600/:619/:662/:738/:743/:969 never include the motion path) the stall is the
   missing tick wake, and the fix above is the complete correction. M2/M3 seat re-gate
   rides the fix's landing.
+  **Re-gate 2026-12-05 — the tick wake was necessary but NOT sufficient; M2 still
+  FAILS** (`evidence/2026-12-05-m2m3-regate/`, six brokered rounds at tree `b22a00a`,
+  tickets archived per round in `<cfg>-r<n>/seat-lock.log`; an earlier round set's
+  tickets were lost to a `tail -4` in the runner and that set is superseded):
+  default 240/240 ×3 at p50 0.50–0.51 ms / p95 0.53 (no default-side regression; M3
+  default 571–585 µs/frame reproduces the 577–589 baseline); opt-in 0/240, 1/240, 1/240
+  — the single "hits" are the clock minute-tick repaint landing epoch-aligned inside a
+  pass slot (epoch mod 60 ≈ 0), so the true hover-driven hit count is **0/240 in every
+  round**; M3 opt-in unmeasurable (0–1 frames); M1/M4/M5 re-confirmed (M5 opt-in p50
+  11.8–12.2 ms, default 14.4–14.6 ms; M4 all 0 except the known default-r2 shell=3
+  swing). The interpretation rule above is **falsified and superseded**: the post-fix
+  probe A (`evidence/2026-12-05-m2-probe-a-postfix/`, ticket
+  `ticket-20261205123102-213311-18423`, quiet machine) removes the pre-fix confound —
+  with the tick wake present and unit-pinned, the cpu tier (no explicit-sync release
+  path at all) still delivered 39 motions → 0 commits, so release starvation cannot
+  explain the stall on any tier. The press probe
+  (`evidence/2026-12-05-m2-press-probe/`, ticket `ticket-20261205131708-246793-21650`)
+  pins the layer: a full click at a cell's exact center yields **no cursor-shape
+  change** (stays 1/arrow — `resolve_cursor` defaults to arrow when nothing is
+  hovered, node.cppm:1707; the in-shell strip at the same coordinates yields 4/pointer),
+  no `click idx=` line, no commit — while every motion reaches client dispatch and the
+  strip paints those very cells (calibration matches the layout log to the pixel). The
+  clock minute-tick completes the full tick → after_dispatch → repaint → commit →
+  release cycle live, so the tick wake, dispatch, the release path and the frame
+  machinery are all exonerated. **Surviving suspect: the live hover resolve against
+  the reducer-built tree** — the paint walk and the hit walk disagree (nodes rebuilt
+  at describe-time not being what the hit test walks, a live `node_flag::disabled` on
+  the cells, or absolute-position bounds at hit time diverging from paint bounds,
+  items.cpp:148-149). Fix shape: extend `tests/test_panel_hover_repro.cpp` to run the
+  panel's real `build_ui`/reducer pipeline in-process (it currently attaches mirrored
+  cells and skips the panel module — repro comments :32-42), or dump
+  `pointer().hovered()`/resolve stats at press on the live seat; fix at the layer that
+  names. Phase 4 stays blocked; phase 2 stays opt-in-only.
 
 - [ ] **`panel_strip::pointer_button`'s press-path `dirty_` sites carry no tick poke — a
   pressed highlight effectively never paints** (found 2026-12-04 in review of

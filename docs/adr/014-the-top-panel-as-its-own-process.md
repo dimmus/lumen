@@ -507,3 +507,23 @@ untouched, and phase 4's switchover waits on M2/M3 per the fallback rules. The h
 is filed as an open row in `.zcode/TODO.md`. The `discover()` self-name skip was evaluated
 and left open: no hermetic pin exists in the socketpair harness (no unique names on a
 server-mode socketpair; bus-client Hello dies `EBADR` against `sd_bus_set_sender`).
+
+**Phase 2 M2/M3 re-gate after the tick-wake fix (2026-12-05, tree `b22a00a`, notebook
+iritur).** The hover tick-wake fix (`d721a3d`, merged `08125a8`) was re-gated on the
+seat (`evidence/2026-12-05-m2m3-regate/`, six brokered rounds, tickets archived per
+round): M1/M4/M5 re-confirmed (M5 opt-in p50 11.8–12.2 ms vs default 14.4–14.6; M4 all
+0 but the known default-r2 shell=3 swing; M1 unchanged), the default strip is unchanged
+(240/240 at p50 0.50–0.51 ms, M3 571–585 µs/frame vs the 577–589 baseline), and **M2
+still fails for the opt-in strip: 0 hover-driven commits in every round** (the analyzer's
+single "hits" are the clock minute-tick repaint landing epoch-aligned in a pass slot).
+The recorded release-starvation candidate is falsified: post-fix probe A on the cpu tier
+(`evidence/2026-12-05-m2-probe-a-postfix/`, quiet machine) still shows motions → 0
+commits, and the cpu tier has no explicit-sync release path at all. The press probe
+(`evidence/2026-12-05-m2-press-probe/`) pins the layer: a click at a cell's exact center
+changes no cursor shape (arrow — the engine resolves no interactive+enabled node where
+the strip paints the cell), produces no strip click line and no commit, while the clock
+minute-tick completes the whole tick → dispatch → repaint → commit → release cycle live.
+The break is the live hover resolve against the panel's reducer-built tree — the paint
+walk and the hit walk disagree — recorded with the next experiment (run the real
+`build_ui`/reducer pipeline in the hermetic repro) in `.zcode/TODO.md`. M3 stays
+unmeasurable; phase 2 stays opt-in-only; phase 4 stays blocked per the fallback rules.
