@@ -6,6 +6,52 @@ current when an item closes.
 
 ## Now
 
+- [ ] **Docs-vs-code drift on the frame pipeline: the AGENTS.md §5 invariants and
+  classify-change's PRESENT_PIPELINE comment name mechanisms that do not exist in the
+  code** (found 2026-12-05 with the mir/miracle-wm survey and the output-filters task;
+  medium; source: greps over modules/lx.compositor, scripts/classify-change.py:43-51):
+  AGENTS.md names `enable_direct_scanout` / `assign_overlay_stack` /
+  `compositor::config::present` — no such symbols exist anywhere; there is no direct
+  scanout at all (the compositor composites into its own scanout slots;
+  `modules/lx.compositor/wire_presentation.cpp:16` records "zero_copy is never set: there
+  is no direct scanout yet") and `output_state::present` / `present_mode_for`
+  (output_manager.cppm:45,208-211) have no external caller. Decide: implement the
+  documented scanout evaluation (the [[output]] filter must then exclude filtered outputs
+  from it) or fix the docs; §2's fix-code-to-match-docs default cannot apply as written
+  because the docs describe unbuilt work.
+- [ ] **The [[output]] filter has no cpu-backend path** (deferred 2026-12-05 with
+  output-filters `47a3c84`; low): scanout dumb buffers are write-combining (never read
+  back) so no post-pass; one cpu_compositor serves all outputs so per-output encode LUTs
+  cannot exist; the ui stream shares the encode. The backend warns once and ignores the
+  filter. Fix shape: an optional `const output_filter*` through composite /
+  composite_region / blend and the band jobs (branch outside the pixel loop), applied
+  between blend and encode; paint_cpu and the ui stream's blend calls pass the slot's
+  filter.
+- [ ] **`filter = "none"` cannot clear a filter set in a lower config layer** (found by
+  the output-filters review, 2026-12-05; low): 0 conflates "none" with "unset" in
+  output_override's merge (parse.cpp:404-412), so the user layer's explicit "none" loses
+  to the system layer's grayscale — the same limitation as render-scale, but "none" is an
+  explicit statement being discarded. Fix shape: a tri-state (unset | none | kind) in the
+  output_override parse/merge.
+- [ ] **Capture-time multi-consumer buffer release (Mir's MultiMonitorArbiter pattern)** —
+  bookmark from the 2026-12-05 mir/miracle-wm survey: when capture of client buffers
+  lands (ADR-009), a client buffer consumed by both the compositor and a capture must
+  release only after every consumer has seen it (canonical/mir 2.32.0
+  src/server/compositor/multi_monitor_arbiter.h:32-69: per-surface current+next pair
+  advanced per consumer). Lumen's buffer_lifecycle_tracker releases per composite
+  consumer; a screencopy-of-client-buffers consumer does not exist yet.
+- [ ] **Overview/close-animation patterns from miracle-wm** — bookmarks from the same
+  survey: a renderer-side scene override (per-window placement+scale+clip resolved in the
+  draw-list build, real geometry untouched) for workspace overview / Alt-Tab previews
+  (miracle-wm 0.12.0 src/scene_override.h:31-90), and a dying-surface manager keeping
+  destroyed windows alive so close animations can play (src/dying_surface_manager.h).
+  Both map onto the snapshot design naturally; no feature owns them yet. Not to copy: the
+  per-frame real-geometry animation engine their own comments call a hack.
+- [ ] **A per-driver quirks option system (Mir's)** — bookmark from the same survey:
+  driver/panel-keyed workarounds as config (canonical/mir 2.32.0
+  platforms/atomic-kms/server/kms/quirks.cpp:54-112) will matter when real-monitor
+  variety hits (ADR-008 territory); small, proven shape, no owner need yet.
+
 - [ ] **`lumen-panel`'s strip never repaints on hover — the opt-in strip's task cells give no
   hover feedback, failing ADR-014 phase 2's M2 (and blocking M3's measurement)** (found
   2026-12-04 by the M1–M5 A/B gates on the notebook, main `633ff6c`; high for the phase 2
