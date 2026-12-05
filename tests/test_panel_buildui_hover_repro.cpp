@@ -31,7 +31,7 @@
 //   L1  input_router::on_pointer            stats().motions
 //   L2  the frame loop ran the motion       stats().hit_tests (input.cpp:289-297)
 //   L4  the engine's hover resolve          root().pointer().hovered() — identity checked
-//                                           against the painted panel_cell nodes
+//                                           against the painted task-cell nodes, entry-indexed
 //   L4b the strip's state machine agreed    the committed layout's cell_hover flag
 //                                           (pointer_motion → panel_hit, items.cpp:560-572)
 //   L5  the transition reached the tick     the tick source's dispatch count (the strip's
@@ -586,23 +586,30 @@ struct link_snapshot {
     std::vector<node_row> rows;
     if (tree)
         collect_rows(*tree, 0, rows);
-    const std::vector<const node_row*> cells = painted_cells_of(rows);
     if (g_strip) {
         const lx::panel::panel_layout& l = g_strip->committed();
         for (unsigned i = 0; i < l.count; ++i)
             if (l.cells[i].flags & lx::panel::cell_hover)
                 o.strip_hover = static_cast<int>(i);
     }
+    // L4's identity is entry-indexed: the hovered node must be the painted TASK cell of
+    // the entry the row names (first entry → task cell 0, second → 1). Indexing over ALL
+    // painted panel_cells would be unsatisfiable — the apps/indicator/clock/logout cells
+    // precede the tasks in tree order (indices 3/4 here) — and it masked exactly this
+    // divergence while the geometry was broken.
+    const lx::panel::panel_layout layout =
+        g_strip ? g_strip->committed() : lx::panel::panel_layout{};
+    const std::vector<const node_row*> tasks = painted_task_cells(rows, layout);
     const lx::ui::ui_node* hovered = s.root().pointer().hovered();
     if (hovered) {
         o.hovered_type = hovered->type_name();
         o.hovered_addr = hovered;
         o.cursor_wire = cursor_wire_of(lx::ui::resolve_cursor(hovered));
-        for (std::size_t i = 0; i < cells.size(); ++i)
-            if (cells[i]->addr == hovered)
+        for (std::size_t i = 0; i < tasks.size(); ++i)
+            if (tasks[i]->addr == hovered)
                 o.engine_hover = static_cast<int>(i);
         if (o.engine_hover == -1)
-            o.engine_hover = -2; // something is hovered, but it is not a painted cell
+            o.engine_hover = -2; // hovered, but not one of the painted task cells
         for (const node_row& r : rows)
             if (r.addr == hovered)
                 o.hovered_in_tree = true;
