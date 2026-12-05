@@ -4,7 +4,9 @@ module;
 // the user bus started after the first panel frame, the popups' output, clicks on them, the
 // panel's tray cells and notification indicator, their menus and tooltips, and the state
 // kept across a shell restart. The parts themselves live in :user_bus, :notifications,
-// :notify_view, :menu_popup and :tray.
+// :notify_view, :menu_popup and :tray. The strip's tray attaches only when the shell draws
+// the strip (ADR-014 §5.1, phase 3); the io.lumen.Shell object carries the bell's link
+// members (§5.2) to the notification model regardless of it — the server stays the shell's.
 
 #include <stdint.h>
 #include <time.h>
@@ -239,17 +241,86 @@ void lx::shell::shell_app::start_desktop_services() {
                      if (log_link.enabled(lx::trace::level::debug))
                          log_link.debug("pointer output: {}", a.dbus_pointer_output_);
                  },
+             // The bell's members (ADR-014 §5.2): the model answers, live.
+             .notify_state =
+                 [](shell_notify_state* out, void* user) {
+                     auto& a = *static_cast<shell_app*>(user);
+                     out->owned = a.notifications_owned();
+                     out->dnd = a.notes_.dnd();
+                     out->unread = a.notes_.unread();
+                 },
+             .notify_history =
+                 [](shell_notify_entry* out, void* user) {
+                     auto& a = *static_cast<shell_app*>(user);
+                     const notification* hist[k_notify_history_max];
+                     const unsigned n = a.notes_.history(hist, k_notify_history_max);
+                     const long long now_mono = a.now_ns();
+                     const std::time_t wall = std::time(nullptr);
+                     for (unsigned i = 0; i < n; ++i) {
+                         const notification& note = *hist[i];
+                         shell_notify_entry& e = out[i];
+                         e.id = note.id;
+                         // When it came: the wall clock now, less how long ago (monotonic)
+                         // — the history menu's clock (open_history).
+                         e.at = wall - (now_mono - note.arrived_ns) / 1'000'000'000LL;
+                         copy_bounded(e.application, sizeof(e.application), note.req.app_name);
+                         copy_bounded(e.summary, sizeof(e.summary),
+                                      note.req.summary.empty()
+                                          ? markup_to_plain(note.req.body)
+                                          : std::string_view{note.req.summary});
+                         bool any = false;
+                         for (const notify_action& act : note.req.actions)
+                             any = any || a.notes_.can_invoke(note.id, act.key);
+                         e.has_actions = any;
+                     }
+                     return n;
+                 },
+             .set_dnd =
+                 [](bool on, void* user) {
+                     static_cast<shell_app*>(user)->set_dnd(on, "the panel link");
+                 },
+             .clear_history =
+                 [](void* user) {
+                     auto& a = *static_cast<shell_app*>(user);
+                     a.notes_.clear_history(a.now_ns());
+                 },
+             .forget =
+                 [](unsigned id, void* user) {
+                     auto& a = *static_cast<shell_app*>(user);
+                     (void)a.notes_.forget(id, a.now_ns());
+                 },
+             .invoke =
+                 [](unsigned id, const char* key, const char* token, void* user) {
+                     auto& a = *static_cast<shell_app*>(user);
+                     if (!a.notes_.begin_invoke(
+                             id, key ? std::string_view{key} : std::string_view{}, a.now_ns()))
+                         return false;
+                     // The link's ActivationToken(id, token) relay first — the caller's token,
+                     // minted on its click; then the org.freedesktop.Notifications pair — the
+                     // token, ActionInvoked, and the model's finish — the order of
+                     // notification_server::action_invoked, as every invocation runs it.
+                     a.dbus_shell_.activation_token(id, token);
+                     a.note_server_.action_invoked(id, key, token, a.now_ns());
+                     return true;
+                 },
              .user = this}))
         log_link.info("io.lumen.Shell at {} on {}", k_shell_path, bus_.unique_name());
     if (note_server_.attach(bus_.bus(), notes_))
         (void)bus_.request_name(k_notifications_name, nullptr, nullptr);
-    (void)tray_.attach(bus_);
+    // The tray is the strip's (ADR-014 §5.1, phase 3): under --no-panel it belongs to
+    // lumen-panel and the shell runs none. The notification server and its name stay
+    // unconditional — the server remains the shell's (§5.2).
+    if (strip_enabled(config_))
+        (void)tray_.attach(bus_);
     for (auto& o : outputs_)
         if (o->bar)
             attach_widgets(*o);
-    log_notify.info("notifications and tray on the user bus as {} (next id {}, "
+    // The tray's mention follows the strip gate (the startup-line rule: the default
+    // path's text is unchanged; under --no-panel the shell runs no tray).
+    log_notify.info("notifications{} on the user bus as {} (next id {}, "
                     "do not disturb {})",
-                    bus_.unique_name(), notes_.next_id(), notes_.dnd_manual() ? "on" : "off");
+                    strip_enabled(config_) ? " and tray" : "", bus_.unique_name(), notes_.next_id(),
+                    notes_.dnd_manual() ? "on" : "off");
 }
 
 void lx::shell::shell_app::stop_desktop_services() {
@@ -367,6 +438,11 @@ void lx::shell::shell_app::desktop_after_dispatch() {
                         dnd && !notes_.dnd_manual() ? " (screen captured)" : "");
     }
     if (tray_.rev() != tray_rev_seen_ || notes_.rev() != notes_rev_seen_) {
+        // The bell's state moved (popups, history, the unread count, do-not-disturb): the
+        // panel refetches on it (io.lumen.Shell Changed, ADR-014 §5.2) — once per move,
+        // the refetch answers with the live state.
+        if (notes_.rev() != notes_rev_seen_)
+            dbus_shell_.changed();
         for (auto& out : outputs_)
             if (out->bar)
                 out->bar->widgets_changed();
@@ -618,12 +694,15 @@ void lx::shell::shell_app::on_notify_click(const notify_click& c, unsigned seria
     }
 }
 
-void lx::shell::shell_app::toggle_dnd(const char* why) {
-    const bool on = !notes_.dnd_manual();
+void lx::shell::shell_app::set_dnd(bool on, const char* why) {
     notes_.set_dnd(on, now_ns());
     state_.dnd = on;
     save_state();
     log_notify.info("notifications: do not disturb {} ({})", on ? "set" : "cleared", why);
+}
+
+void lx::shell::shell_app::toggle_dnd(const char* why) {
+    set_dnd(!notes_.dnd_manual(), why);
 }
 
 void lx::shell::shell_app::open_history(output_record& o, const panel_widget_event& e) {
