@@ -2,15 +2,17 @@
 // REAL build path — the sibling of test_panel_hover_repro, which attaches mirrored cells at
 // fixed boxes and by construction never runs the panel module (its own comments at :32-42).
 // This one builds the strip the way lumen-panel builds it: panel_strip::create (items.cpp:
-// 718-771, the production surface/role setup) over the production describer strip_describe
-// (items.cpp:451-454) → panel_strip::build_ui (items.cpp:979-1087) → the item reducers →
+// 727-780, the production surface/role setup) over the production describer strip_describe
+// (items.cpp:460-463) → panel_strip::build_ui (items.cpp:988-1096) → the item reducers →
 // strip_button's real strip_cell_node/strip_group_node, fed by a toplevel_table + sources
 // fixture shaped like the unit tests' strip_fixture (test_panel_item.cpp:167-231), under
 // the panel's own loop shape (the tick source that alone runs after_dispatch, poked by the
-// strip's request_tick sink — app.cppm:479, items.cpp:961-967) — on the in-process test
-// compositor. No product code is touched; the whole instrument is this file. The strip's
-// surface is reached through the context's own table (context.cppm:157-164: surface_at,
-// pointer_focus) — the child hosts exactly one surface, the strip's.
+// strip's request_tick sink — app.cppm:479, items.cpp:970-976) — on the in-process test
+// compositor. The instrument is this file alone; the product defect it exposed (the
+// strip_group wrappers splitting the root's flex row) is fixed separately in the panel
+// module. The strip's surface is reached through the context's own table
+// (context.cppm:157-164: surface_at, pointer_focus) — the child hosts exactly one
+// surface, the strip's.
 //
 // The scenario is the live one, at the live-calibrated geometry (evidence/
 // 2026-12-05-m2m3-regate/optin-r3/panel-wire-10.log:219-264 `layout idx=…`): the strip is
@@ -33,7 +35,7 @@
 //   L4  the engine's hover resolve          root().pointer().hovered() — identity checked
 //                                           against the painted task-cell nodes, entry-indexed
 //   L4b the strip's state machine agreed    the committed layout's cell_hover flag
-//                                           (pointer_motion → panel_hit, items.cpp:560-572)
+//                                           (pointer_motion → panel_hit, items.cpp:569-580)
 //   L5  the transition reached the tick     the tick source's dispatch count (the strip's
 //                                           request_tick sink is the only poker here)
 //   L6  the engine repainted                stats().frames
@@ -52,7 +54,7 @@
 //       with its wire shape — arrow/default(1) when nothing interactive is hovered,
 //       pointer(4) on a live cell (control.cppm:588-593) — the live session's discriminator;
 //   D4  the click: the strip's action sink (the `click idx=` line's successor; the action
-//       only fires when the press resolved a cell and the release matched, items.cpp:694-711).
+//       only fires when the press resolved a cell and the release matched, items.cpp:702-719).
 //
 // A break is named: L1/L2/L4/L4b/L5/L6/L7, and at L4 the analyst's three sub-variants are
 // separated by D1+D2 — (a) TREE-IDENTITY: the hover landed on a node that is not one of the
@@ -293,7 +295,7 @@ bool g_tick_pending = false;
 std::uint64_t g_tick_runs = 0;
 
 /// The click counter: the action sink the live `click idx=` debug line stands for
-/// (items.cpp:706-711 — the action fires on a press+release resolved to the same cell).
+/// (items.cpp:714-719 — the action fires on a press+release resolved to the same cell).
 std::uint64_t g_actions = 0;
 int g_last_action = -1;
 int g_last_action_arg = -1;
@@ -348,7 +350,7 @@ void run_pure_for(int ms) {
 }
 
 /// The panel's tick source (app.cppm:279-295's shape): due only when poked; its dispatch is
-/// the only after_dispatch runner (items.cpp:1089's contract).
+/// the only after_dispatch runner (items.cpp:1098's contract).
 struct panel_tick_source final : lx::runtime::event_source {
     bool prepare(lx::runtime::clock_time& timeout) override {
         timeout = g_tick_pending ? 0 : -1;
@@ -417,7 +419,10 @@ void collect_rows(const lx::ui::ui_node& n, unsigned depth, std::vector<node_row
 /// for every button (apps, the indicator's, the tasks', clock, logout — 7 on the default
 /// set), so the candidates are the panel_cells carrying a committed entry's width, sorted
 /// by x and paired with the entries in order. In the broken state this surfaces the
-/// wrapper offset (painted x vs committed x); in a healthy tree the two coincide.
+/// wrapper offset (painted x vs committed x); in a healthy tree the two coincide. A
+/// heuristic, not an identity: a future layout that breaks the width-match or x-order
+/// assumptions mis-pairs here — the RESOLVE-DUMP tree walk printed alongside is the
+/// ground truth either way.
 [[nodiscard]] std::vector<const node_row*> painted_task_cells(const std::vector<node_row>& rows,
                                                               const lx::panel::panel_layout& l) {
     std::vector<const node_row*> cand;
@@ -663,9 +668,12 @@ struct link_snapshot {
     return std::format(
         "SUB-VARIANT (c) BOUNDS: no painted cell's bounds contain ({},{}); the painted task "
         "cells sit at x={}/{} while the solver's committed boxes (the strip's state machine "
-        "and the probe's calibration) put them at x={}/{} — offset {} = the tasks "
-        "strip_group wrapper's flex origin (build_ui's 100%-width group wrappers split the "
-        "root's flex row; cell_box coordinates resolve against the group, not the surface)",
+        "and the probe's calibration) put them at x={}/{} — a painted-vs-solver offset of "
+        "{}. That is the measured fact; name the mechanism from the RESOLVE-DUMP above, not "
+        "from habit (in the 2026-12-05 M2 instance it was the tasks strip_group wrapper's "
+        "flex origin — in-flow 100%-width group wrappers split the root's flex row and "
+        "re-anchored the cells' absolute insets — since fixed by anchoring the groups at "
+        "the surface origin)",
         at.x, at.y, tasks[0]->bounds.x, tasks.size() > 1 && tasks[1] ? tasks[1]->bounds.x : -1,
         l.count > 0 ? l.cells[0].x : -1, l.count > 1 ? l.cells[1].x : -1,
         tasks[0]->bounds.x - (l.count > 0 ? l.cells[0].x : 0));
@@ -792,7 +800,7 @@ int client_main(int fd, const lx::gfx::client_tier want) {
     }
 
     // The window table: the live session's two windows, the done barrier closed (the
-    // state build_ui draws from — items.cpp:980-982's barrier).
+    // state build_ui draws from — items.cpp:989-991's barrier).
     lx::panel::toplevel_table table{};
     void* a = reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x8008));
     void* b = reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x8010));
@@ -827,7 +835,7 @@ int client_main(int fd, const lx::gfx::client_tier want) {
     };
     src.fill_clock = [](lx::panel::panel_clock& out, void*) {
         *std::format_to_n(out.text, sizeof(out.text) - 1, "10:30").out = '\0';
-        out.rev = 1; // width 0: relayout sizes it (items.cpp:901-902, the production path)
+        out.rev = 1; // width 0: relayout sizes it (items.cpp:910-911, the production path)
     };
     src.focused_slot = [](void* u) {
         auto& t = *static_cast<lx::panel::toplevel_table*>(u);
