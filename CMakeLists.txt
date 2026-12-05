@@ -1493,9 +1493,12 @@ if(LUMEN_BUILD_TESTS)
     # test_panel_bell: the bell over the same link (ADR-014 §5.2) — the GetState fetch at
     # attach (live scalars, newest-first history, the parse's wire cap), the bell's
     # requests reaching the host (SetDnd, ClearHistory, Forget, Invoke with the caller's
-    # token), the Changed-driven refetch, the restart recovery.
+    # token), the panel's own invoke-token branches (no activation, overflow, expiry —
+    # the expiry's real tokens mint on the in-process compositor), the Changed-driven
+    # refetch, the restart recovery.
     add_executable(test_panel_bell tests/test_panel_bell.cpp)
-    target_link_libraries(test_panel_bell PRIVATE lx.shell.panel lx.shell.shared)
+    target_link_libraries(test_panel_bell PRIVATE lx.shell.panel lx.shell.shared
+                                                  lx.compositor)
     lumen_apply_module_properties(test_panel_bell)
     lumen_link_platform(test_panel_bell)
     target_include_directories(test_panel_bell PRIVATE tests)

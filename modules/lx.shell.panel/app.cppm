@@ -94,6 +94,7 @@ public:
 
 private:
     friend struct globals;
+    friend struct invoke_seam;
     friend struct tick_source;
     friend struct clock_source;
     friend struct bus_source;
@@ -329,6 +330,56 @@ struct globals final {
 struct config_reader final {
     /// read_config_fd's verdict: 0, or the failing errno.
     [[nodiscard]] static int read(int fd, std::string& out, std::size_t size);
+};
+
+/// The bell invoke's seam (tests/test_panel_bell.cpp): request_history_invoke's token
+/// branches — no activation available, the fixed table's overflow, the expiry drain —
+/// driven without a click. The produced Invoke is read on the app's own link (the test
+/// attaches it to the harness's shell); the token table's state is read and set here.
+struct invoke_seam final {
+    /// The production member the click calls (serial 0: no click serial to bind).
+    static void request(panel_app& app, unsigned note_id, const char* key) {
+        app.request_history_invoke(note_id, key, 0);
+    }
+    /// Marks the first `n` slots occupied without a token proxy — overflow's
+    /// precondition (a real proxy needs the wire). The marker is never destroyed on the
+    /// paths the pin drives, and teardown leaves the table alone. False when `n` exceeds
+    /// the table.
+    static bool stuff(panel_app& app, unsigned n) {
+        if (n > panel_app::k_max_pending_invokes)
+            return false;
+        for (unsigned i = 0; i < n; ++i) {
+            app.invokes_[i] = {};
+            app.invokes_[i].token = &app; // any non-null; this pin never destroys it
+            app.invokes_[i].deadline_ns = panel_app::now_realtime_ns() + 1'000'000'000LL;
+            app.invokes_[i].note_id = 100 + i;
+        }
+        return true;
+    }
+    /// Forces every occupied slot expired (the wall clock is not the subject).
+    static void expire_all(panel_app& app) {
+        const long long past = panel_app::now_realtime_ns() - 1;
+        for (panel_app::pending_invoke& t : app.invokes_)
+            if (t.token)
+                t.deadline_ns = past;
+    }
+    /// after_tick's expiry drain.
+    static void drain_expired(panel_app& app) { app.expire_invokes(); }
+    /// Occupied slots (a drained slot's token is null again).
+    [[nodiscard]] static unsigned waiting(panel_app& app) {
+        unsigned n = 0;
+        for (const panel_app::pending_invoke& t : app.invokes_)
+            if (t.token)
+                ++n;
+        return n;
+    }
+    /// invokes_pending(): the tick gate's term (a waiting-but-unexpired token must cost
+    /// no wake).
+    [[nodiscard]] static bool gate_pending(panel_app& app) {
+        return app.invokes_pending();
+    }
+    /// The app's own link (the Invoke a branch produced is read on the wire).
+    static lx::panel::shell_link& link(panel_app& app) { return app.link_; }
 };
 
 /// The strips' tick source: after the display's dispatch (registration order: the loop

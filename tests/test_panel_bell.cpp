@@ -13,13 +13,16 @@
 #include "lumen_test.hpp"
 
 #ifdef LUMEN_HAS_LOGIND
+#include <poll.h>
 #include <sys/socket.h>
 
 #include <systemd/sd-bus.h>
 #endif
 
 import std;
+import lx.compositor;
 import lx.foundation;
+import lx.runtime;
 import lx.shell.panel;
 import lx.shell.shared;
 
@@ -465,6 +468,123 @@ LUMEN_TEST(bell_state_recovers_after_a_restart) {
     link.detach();
     LUMEN_CHECK(!link.bell().owned && !link.bell().dnd && link.bell().unread == 0);
     LUMEN_CHECK(link.bell_history(rows, 8) == 0);
+}
+
+LUMEN_TEST(bell_invoke_without_activation_goes_on_without_a_token) {
+    // request_history_invoke's no-activation arm (app.cppm): a client with neither the
+    // activation global nor a seat — here the unconnected panel_app's display, the state
+    // production reaches when the compositor serves none — invokes at once with "" (the
+    // shell then sends no ActivationToken, only ActionInvoked), and no slot is consumed.
+    peer p;
+    host_log h;
+    shell_dbus_server server;
+    LUMEN_CHECK(server.attach(p.server, stub_host(h)));
+    sink_log s;
+    lx::panel::panel_app app;
+    LUMEN_CHECK(p.served([&] {
+        return lx::panel::invoke_seam::link(app).attach(p.client, make_sink(s));
+    }));
+    // The Invoke is a synchronous bus call: it runs served (the peer answers).
+    p.served([&] { lx::panel::invoke_seam::request(app, 5u, "ok"); });
+    LUMEN_CHECK(h.invokes == 1 && h.invoke_id == 5);
+    LUMEN_CHECK(h.invoke_key == std::string_view{"ok"});
+    LUMEN_CHECK(h.invoke_token[0] == '\0');
+    LUMEN_CHECK(lx::panel::invoke_seam::waiting(app) == 0);
+    LUMEN_CHECK(!lx::panel::invoke_seam::gate_pending(app));
+}
+
+LUMEN_TEST(bell_invoke_overflow_rejects_without_a_slot) {
+    // Four in flight is beyond any click path: with the fixed table full (occupied,
+    // none expired — the stuffed slots' state is all the overflow arm reads), the fifth
+    // request goes on without a token (§3.5's overflow discipline — reject, the action
+    // still runs) and consumes no slot. Stuffed, not minted: a real token needs the
+    // wire, and the markers are never destroyed on the paths this drives.
+    peer p;
+    host_log h;
+    shell_dbus_server server;
+    LUMEN_CHECK(server.attach(p.server, stub_host(h)));
+    sink_log s;
+    lx::panel::panel_app app;
+    LUMEN_CHECK(p.served([&] {
+        return lx::panel::invoke_seam::link(app).attach(p.client, make_sink(s));
+    }));
+    LUMEN_CHECK(lx::panel::invoke_seam::stuff(app, 4));
+    LUMEN_CHECK(lx::panel::invoke_seam::waiting(app) == 4);
+    LUMEN_CHECK(!lx::panel::invoke_seam::gate_pending(app)); // occupied, none expired
+    p.served([&] { lx::panel::invoke_seam::request(app, 7u, "default"); });
+    LUMEN_CHECK(h.invokes == 1 && h.invoke_id == 7);
+    LUMEN_CHECK(h.invoke_key == std::string_view{"default"});
+    LUMEN_CHECK(h.invoke_token[0] == '\0');
+    LUMEN_CHECK(lx::panel::invoke_seam::waiting(app) == 4);
+}
+
+LUMEN_TEST(bell_invoke_token_expiry_drains_without_a_token) {
+    // The expiry drain (after_tick's expire_invokes): a token that never completed
+    // within its bound goes on without one — Invoke with "" and the slot's own id/key —
+    // and every slot frees. Real tokens: the in-process compositor advertises
+    // xdg_activation_v1 (binds at announce) and wl_seat, so the connected app mints
+    // four (finish destroys the proxy — nothing stuffed here); their commits sit in the
+    // never-flushed outqueue, so no done event races the drain.
+    lx::compositor::config cfg{};
+    cfg.socket_name = "lumen-test-panel-bell-invoke";
+    cfg.target_fps = 30.0;
+    cfg.virtual_outputs = "1280x720";
+    lx::compositor::compositor comp{cfg};
+    LUMEN_CHECK(comp.start().ok());
+    std::atomic<bool> pump{true};
+    std::thread pump_thread([&] {
+        lx::runtime::set_current_affinity(lx::runtime::affinity::ui);
+        const int loop_fd = comp.wayland().event_fd();
+        while (pump.load(std::memory_order_acquire)) {
+            (void)comp.wayland().dispatch(0);
+            comp.wayland().flush();
+            pollfd pf{loop_fd, POLLIN, 0};
+            (void)poll(&pf, 1, 10);
+        }
+    });
+    // A failed CHECK unwinds past the app (its teardown runs on the still-pumped
+    // connection) and must still stop the joinable thread.
+    struct pump_stop {
+        std::atomic<bool>& pump;
+        std::thread& t;
+        ~pump_stop() {
+            pump.store(false, std::memory_order_release);
+            if (t.joinable())
+                t.join();
+        }
+    } stop{pump, pump_thread};
+    lx::runtime::set_current_affinity(lx::runtime::affinity::ui);
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    peer p;
+    host_log h;
+    shell_dbus_server server;
+    LUMEN_CHECK(server.attach(p.server, stub_host(h)));
+    sink_log s;
+    lx::panel::panel_app app;
+    // The connected client binds xdg_activation_v1 (announced) and wl_seat — the
+    // production state the mint needs (the startup pin's drive; run()'s own member).
+    LUMEN_CHECK(lx::panel::globals::connect(app, cfg.socket_name, true));
+    LUMEN_CHECK(p.served([&] {
+        return lx::panel::invoke_seam::link(app).attach(p.client, make_sink(s));
+    }));
+    for (unsigned i = 0; i < 4; ++i)
+        p.served([&] {
+            lx::panel::invoke_seam::request(app, 20u + i, i % 2 ? "secondary" : "default");
+        });
+    LUMEN_CHECK(lx::panel::invoke_seam::waiting(app) == 4);
+    // A waiting (unexpired) token sends nothing and costs no wake — the tick gate's
+    // invokes_pending discipline.
+    LUMEN_CHECK(h.invokes == 0);
+    LUMEN_CHECK(!lx::panel::invoke_seam::gate_pending(app));
+    // The deadlines pass: the drain invokes all four without a token and frees the
+    // table (the slots drain oldest first, the host's last record the newest slot).
+    lx::panel::invoke_seam::expire_all(app);
+    LUMEN_CHECK(lx::panel::invoke_seam::gate_pending(app));
+    p.served([&] { lx::panel::invoke_seam::drain_expired(app); });
+    LUMEN_CHECK(h.invokes == 4 && h.invoke_id == 23);
+    LUMEN_CHECK(h.invoke_token[0] == '\0');
+    LUMEN_CHECK(lx::panel::invoke_seam::waiting(app) == 0);
+    LUMEN_CHECK(!lx::panel::invoke_seam::gate_pending(app));
 }
 
 #endif // LUMEN_HAS_LOGIND
