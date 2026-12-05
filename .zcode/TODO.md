@@ -6,7 +6,7 @@ current when an item closes.
 
 ## Now
 
-- [ ] **`lumen-panel`'s strip never repaints on hover — the opt-in strip's task cells give no
+- [x] **`lumen-panel`'s strip never repaints on hover — the opt-in strip's task cells give no
   hover feedback, failing ADR-014 phase 2's M2 (and blocking M3's measurement)** (found
   2026-12-04 by the M1–M5 A/B gates on the notebook, main `633ff6c`; high for the phase 2
   acceptance; source: `evidence/2026-12-04-panel-p2-m-gates/M-GATES.md` and the ADR-014
@@ -1095,3 +1095,24 @@ current when an item closes.
 highp shaders, frozen test clock, malloc replacement, SDR-through-sRGB-view, GL build-ahead,
 shell-side tiling, area-filter cost at non-integer render scales — see
 `.zcode/skills/lumen-decisions/`.
+  **SOLVED 2026-12-05 — root cause: a flex-anchoring bug in the panel's own tree, not the
+  engine.** The build_ui repro extension (branch `zcode/task/t2-panel-buildui-hover-repro`,
+  gated run dwfrun-49e0dff1, merged ff at `746a8cb` and pushed) drove the real
+  `build_ui`/reducer pipeline hermetically and reproduced the divergence on the first run:
+  `strip_group` (`modules/lx.shell.panel/items.cpp:228`) wrapped each item's cells as an
+  in-flow 100%-width flex item; two wrappers split the root's 1280px row 50/50 and the task
+  cells' surface-absolute insets re-anchored to the wrapper's origin (+640px) — paint placed
+  the cells at +W/2 while the hover resolve hit-tested the committed boxes. Fix `0658762`:
+  the group is absolute at (0,0), 100%×100%. The repro (13 checks, cpu AND vulkan tiers)
+  pins the corrected tree: painted cells == committed boxes, cursor resolve 1→4, press fires
+  `action task(0)`. **Seat acceptance 2026-12-05** (`evidence/2026-12-05-m2-fix-seat-regate/`,
+  six brokered rounds at `746a8cb`, tickets per round, machine idle): **M2 PASS — 240/240 ×3,
+  p50 0.47–0.48 ms / p95 0.50 ms** (gate: within +0.5 ms/+2 ms of the default's 0.50–0.51 /
+  0.53–0.54 — the opt-in strip is now marginally faster); **M3 measured**: opt-in 510–516
+  µs/frame vs default 576–584 — the favorable side of the A/B, but ABOVE the ADR's absolute
+  314 µs gate on the whole-process-schedstat basis (which the default also exceeds: the 314
+  number derives from the ui-bench in-process basis — a basis mismatch to resolve, not a
+  regression); M5 opt-in 11.6–12.0 ms, default 14.0–14.4 (pass); M1 pass; M4 0 everywhere
+  except once 4 (optin-r2 panel — the known single-digit swing family, above the gate's
+  "at most 2" letter; flagged, not hidden). The press-path poke TODO row below remains open
+  (separate defect).

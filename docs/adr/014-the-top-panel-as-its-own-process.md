@@ -527,3 +527,24 @@ The break is the live hover resolve against the panel's reducer-built tree — t
 walk and the hit walk disagree — recorded with the next experiment (run the real
 `build_ui`/reducer pipeline in the hermetic repro) in `.zcode/TODO.md`. M3 stays
 unmeasurable; phase 2 stays opt-in-only; phase 4 stays blocked per the fallback rules.
+
+**Phase 2 M2 acceptance: PASS (2026-12-05, tree `746a8cb`, notebook iritur).** The
+build_ui repro extension found the M2 defect in the panel's own tree: `strip_group`
+wrapped each item's cells as an in-flow 100%-width flex item, splitting the root row
+between wrappers and re-anchoring the cells' surface-absolute insets to the wrapper
+origin (+640px between what paint placed and what the hover resolve hit-tested); the fix
+(`0658762`) anchors the group absolute at the surface origin. Seat acceptance
+(`evidence/2026-12-05-m2-fix-seat-regate/`, six brokered rounds, tickets per round,
+machine idle): **M2 pass — 240/240 ×3, p50 0.47–0.48 ms / p95 0.50 ms, marginally faster
+than the default** (0.50–0.51 / 0.53–0.54; gate +0.5/+2 ms). **M3 is now measurable**:
+510–516 µs/frame for the panel process against 576–584 for the whole shell process — the
+favorable side of the A/B, but above this gate's absolute 314 µs on the schedstat basis
+that basis being whole-process, while 314 derives from the ui-bench in-process
+measurement; both sides exceed it on this basis, so the absolute clause needs a
+basis decision rather than reading as a regression. M5 pass (opt-in 11.6–12.0 ms,
+default 14.0–14.4). M1 pass. M4 0 everywhere except one round at 4 (the known
+single-digit swing family; above the gate's "at most 2" letter — flagged openly). With
+M2 green, the opt-in strip meets phase 2's hover acceptance; phase 3 (tray, bell,
+history) is the next phase, and phase 4's switchover no longer waits on M2 — the M3
+basis question and the owner's acceptance of the measured memory total (+~2.2–2.6 MB,
+recorded 2026-12-04) remain the standing items.

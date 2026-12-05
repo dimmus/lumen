@@ -74,3 +74,23 @@ Round-set-2 halt: the chain died mid-default-r2 leaving orphaned compositor+shel
 holding the seat (broker preflight FAIL "compositor running"); remedy recorded in
 [[parallel-session-seat-coordination]] — kill the private-socket session processes, the
 preflight clears without a force-release.
+
+**2026-12-05 resolution (same day):** the suspect list above is resolved. The build_ui
+repro extension (dwfrun-49e0dff1, branch zcode/task/t2-panel-buildui-hover-repro, merged
+ff at 746a8cb and pushed) drove the real build_ui/reducer pipeline and reproduced the
+divergence immediately: sub-variant (c) — `strip_group` (items.cpp:228) wrapped each
+item's cells as an in-flow 100%-width flex item, two wrappers split the root's 1280px
+row, and the cells' surface-absolute insets re-anchored to the wrapper origin (+640px
+between the painted boxes and the hit-tested committed boxes). Fix 0658762 (absolute at
+0,0), repro OUTCOME B 13/13 on cpu + vulkan tiers (painted == committed, cursor 1→4,
+press fires action task(0)). Seat acceptance the same afternoon
+(evidence/2026-12-05-m2-fix-seat-regate/, six brokered rounds at 746a8cb, machine idle):
+M2 PASS 240/240 ×3 at p50 0.47–0.48 ms — the opt-in strip is marginally faster than the
+default (0.50–0.51). M3 measurable: 510–516 µs/frame (panel) vs 576–584 (whole shell) —
+favorable A/B, above the ADR's absolute 314 µs on the schedstat basis (the default
+exceeds it too; the 314 number is ui-bench-basis — basis mismatch, owner decision).
+M4 0 except once 4 (swing family, above the "at most 2" letter — flagged). The
+lesson that matters: the divergence was NEVER in lx.ui, the resolve, the tick path or
+the release path — it was the panel's own layout graph feeding the engine two different
+geometries; the hermetic repro could not see it until it built the tree the way the
+panel builds it.
