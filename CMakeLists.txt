@@ -1682,6 +1682,24 @@ if(LUMEN_BUILD_TESTS)
     add_test(NAME test_panel_hover_repro COMMAND test_panel_hover_repro)
     set_tests_properties(test_panel_hover_repro PROPERTIES TIMEOUT 120)
 
+    # ADR-014 phase 2 M2 (t2-panel-buildui-hover-repro): the same hover repro driving the
+    # panel's REAL build path — panel_strip::create → strip_describe → build_ui → the item
+    # reducers — on the in-process compositor at the live-calibrated geometry (entries
+    # x=130/354 w=220, centers 240/464 at y=16), under the panel's own tick loop shape.
+    # Counts the mirrored repro's chain links via the real pipeline's observables and adds
+    # the decisive ones: the painted cells' identity/flags/bounds walked at the resolve
+    # moment against hit_interactive/hit_node, the resolve_cursor wire shape, and the
+    # strip's action sink on a press. A `--vulkan` probe mode reports and never gates.
+    add_executable(test_panel_buildui_hover_repro tests/test_panel_buildui_hover_repro.cpp)
+    target_link_libraries(test_panel_buildui_hover_repro PRIVATE lx.compositor lx.wayland.client
+                                                                 lx.ui.host lx.shell.panel)
+    lumen_apply_module_properties(test_panel_buildui_hover_repro)
+    lumen_link_platform(test_panel_buildui_hover_repro)
+    target_include_directories(test_panel_buildui_hover_repro PRIVATE tests
+                                                                 "${LUMEN_GENERATED_DIR}")
+    add_test(NAME test_panel_buildui_hover_repro COMMAND test_panel_buildui_hover_repro)
+    set_tests_properties(test_panel_buildui_hover_repro PROPERTIES TIMEOUT 180)
+
     # Part C (design-app-compat-capture): pointer constraints, relative pointer, gestures —
     # in-process against a real compositor with injected relative motion and gestures.
     add_executable(test_pointer_protocols tests/test_pointer_protocols.cpp)
