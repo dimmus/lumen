@@ -89,6 +89,16 @@ struct link_events {
         return 0;
     }
 
+    /// Changed: the bell's state moved (popups, history, unread, dnd) — a refetch is due.
+    /// The GetState runs after the dispatch loop (process()'s drain), not re-entrant.
+    static int on_changed(sd_bus_message* m, void* user, sd_bus_error*) {
+        auto& link = *static_cast<shell_link*>(user);
+        if (!link.accept_sender(sd_bus_message_get_sender(m)))
+            return 0;
+        link.bell_dirty_ = true;
+        return 0;
+    }
+
     /// PropertiesChanged(interface, changed{sv}, invalidated{as}): LauncherOpen.
     static int on_props(sd_bus_message* m, void* user, sd_bus_error*) {
         auto& link = *static_cast<shell_link*>(user);
@@ -153,6 +163,9 @@ bool shell_link::accept_sender(const char* sender) {
             std::strstr(xml, "interface name=\"io.lumen.Shell\"")) {
             copy_bounded(shell_, sender);
             ok = true;
+            // A shell met on a signal (the link's first, or a restart's): its bell state
+            // is a fresh client's unknown — one refetch, drained outside this dispatch.
+            bell_dirty_ = true;
         }
         sd_bus_message_unref(intro);
     }
@@ -205,6 +218,12 @@ void shell_link::subscribe() {
         sd_bus_match_signal(bus, reinterpret_cast<sd_bus_slot**>(&failed_), nullptr,
                             lx::shell::k_shell_path, lx::shell::k_shell_interface, "LaunchFailed",
                             &link_events::on_failed, this);
+    if (!changed_)
+        // The bell's refetch hint (§5.2): the shell emits it when the notification
+        // model's revision moved; the link answers with one GetState per signal.
+        sd_bus_match_signal(bus, reinterpret_cast<sd_bus_slot**>(&changed_), nullptr,
+                            lx::shell::k_shell_path, lx::shell::k_shell_interface, "Changed",
+                            &link_events::on_changed, this);
     if (!props_)
         // PropertiesChanged is announced on the D-Bus Properties interface — the header's
         // interface is org.freedesktop.DBus.Properties; the interface whose property
@@ -256,6 +275,8 @@ bool shell_link::attach(void* bus, shell_link_sink sink) {
     }
     if (reply)
         sd_bus_message_unref(reply);
+    // The bell's state: one GetState, as a fresh client's view (§5.2).
+    refetch_state();
     log_link.info("launcher link open on {} launcher_open={}", shell_, launcher_open_ ? 1 : 0);
     return true;
 }
@@ -266,13 +287,18 @@ void shell_link::detach() {
         sd_bus_slot_unref(static_cast<sd_bus_slot*>(failed_));
     if (props_)
         sd_bus_slot_unref(static_cast<sd_bus_slot*>(props_));
-    failed_ = props_ = nullptr;
+    if (changed_)
+        sd_bus_slot_unref(static_cast<sd_bus_slot*>(changed_));
+    failed_ = props_ = changed_ = nullptr;
 #endif
     bus_ = nullptr;
     shell_[0] = '\0';
     notice_[0] = '\0';
     launcher_open_ = false;
     last_discover_ns_ = 0;
+    bell_ = {};
+    history_n_ = 0;
+    bell_dirty_ = false;
 }
 
 shell_link::~shell_link() {
@@ -326,6 +352,163 @@ void shell_link::set_pointer_output(const char* output) {
 #endif
 }
 
+// ── §5.2: the bell's members ─────────────────────────────────────────────────
+
+bool shell_link::set_dnd(bool on) {
+#ifdef LUMEN_HAS_LOGIND
+    if (!bus_)
+        return false;
+    if (!shell_[0]) {
+        if (now_mono_ns() - last_discover_ns_ < k_discover_cooldown_ns || !discover())
+            return false;
+    }
+    sd_bus* bus = static_cast<sd_bus*>(bus_);
+    error_guard e;
+    sd_bus_message* reply = nullptr;
+    const int r =
+        sd_bus_call_method(bus, shell_, lx::shell::k_shell_path, lx::shell::k_shell_interface,
+                           "SetDnd", &e.err, &reply, "b", on ? 1 : 0);
+    if (reply)
+        sd_bus_message_unref(reply);
+    if (r < 0) {
+        // The shell is gone (its restart re-discovers on the next signal): forget it.
+        log_link.warn("SetDnd failed: {}", e.err.message ? e.err.message : "bus error");
+        shell_[0] = '\0';
+        return false;
+    }
+    return true;
+#else
+    static_cast<void>(on);
+    return false;
+#endif
+}
+
+void shell_link::clear_history() {
+#ifdef LUMEN_HAS_LOGIND
+    if (!bus_ || !shell_[0])
+        return;
+    sd_bus* bus = static_cast<sd_bus*>(bus_);
+    error_guard e;
+    sd_bus_message* reply = nullptr;
+    if (sd_bus_call_method(bus, shell_, lx::shell::k_shell_path, lx::shell::k_shell_interface,
+                           "ClearHistory", &e.err, &reply, "") < 0) {
+        // Silent: the menu's entry is best-effort; a dead shell shows through the next
+        // Changed-less idle (the state stays what the last fetch brought).
+    }
+    if (reply)
+        sd_bus_message_unref(reply);
+#endif
+}
+
+void shell_link::forget(unsigned id) {
+#ifdef LUMEN_HAS_LOGIND
+    if (!bus_ || !shell_[0])
+        return;
+    sd_bus* bus = static_cast<sd_bus*>(bus_);
+    error_guard e;
+    sd_bus_message* reply = nullptr;
+    if (sd_bus_call_method(bus, shell_, lx::shell::k_shell_path, lx::shell::k_shell_interface,
+                           "Forget", &e.err, &reply, "u", id) < 0) {
+        // Silent, as the clear: the row leaves at the next refetch or stays with a dead
+        // shell's last state.
+    }
+    if (reply)
+        sd_bus_message_unref(reply);
+#else
+    static_cast<void>(id);
+#endif
+}
+
+void shell_link::invoke(unsigned id, const char* key, const char* token) {
+#ifdef LUMEN_HAS_LOGIND
+    if (!bus_ || !shell_[0])
+        return;
+    sd_bus* bus = static_cast<sd_bus*>(bus_);
+    error_guard e;
+    sd_bus_message* reply = nullptr;
+    // The refusal (closed entry, unknown key, gone sender) is the shell's silent
+    // nothing — no reply difference, nothing emitted; the panel reads none of it.
+    if (sd_bus_call_method(bus, shell_, lx::shell::k_shell_path, lx::shell::k_shell_interface,
+                           "Invoke", &e.err, &reply, "uss", id, key ? key : "",
+                           token ? token : "") < 0) {
+        // Silent, as the other fire-and-forget members: a dead shell's action dies with
+        // the click's context (the entry it pointed at stays for the next fetch).
+    }
+    if (reply)
+        sd_bus_message_unref(reply);
+#else
+    static_cast<void>(id);
+    static_cast<void>(key);
+    static_cast<void>(token);
+#endif
+}
+
+unsigned shell_link::bell_history(lx::shell::shell_notify_entry* out, unsigned cap) const {
+    const unsigned n = history_n_ < cap ? history_n_ : cap;
+    for (unsigned i = 0; i < n; ++i)
+        out[i] = history_[i];
+    return n;
+}
+
+bool shell_link::refetch_state() {
+#ifdef LUMEN_HAS_LOGIND
+    if (!bus_ || !shell_[0])
+        return false;
+    sd_bus* bus = static_cast<sd_bus*>(bus_);
+    error_guard e;
+    sd_bus_message* reply = nullptr;
+    if (sd_bus_call_method(bus, shell_, lx::shell::k_shell_path, lx::shell::k_shell_interface,
+                           "GetState", &e.err, &reply, "") < 0) {
+        // The shell is gone (its restart re-discovers on the next signal): forget it.
+        log_link.warn("GetState failed: {}", e.err.message ? e.err.message : "bus error");
+        shell_[0] = '\0';
+        if (reply)
+            sd_bus_message_unref(reply);
+        return false;
+    }
+    int owned = 0, dnd = 0;
+    unsigned unread = 0;
+    bool ok = sd_bus_message_read(reply, "bbu", &owned, &dnd, &unread) >= 0;
+    history_n_ = 0;
+    if (ok) {
+        bell_ = {owned != 0, dnd != 0, unread};
+        // The history, newest first. The table keeps the wire's cap (§3.5): the server
+        // clamps at k_notify_history_max and the parse drops anything beyond — rows the
+        // menu's 24 (the panel's own cut) never miss, the oldest are its overflow's.
+        if (sd_bus_message_enter_container(reply, SD_BUS_TYPE_ARRAY, "(uxssb)") >= 0) {
+            while (history_n_ < lx::shell::k_notify_history_max &&
+                   sd_bus_message_peek_type(reply, nullptr, nullptr) != 0) {
+                std::uint32_t id = 0;
+                std::int64_t at = 0;
+                const char *app = nullptr, *summary = nullptr;
+                int actions = 0;
+                if (sd_bus_message_read(reply, "(uxssb)", &id, &at, &app, &summary, &actions) < 0) {
+                    ok = false;
+                    break;
+                }
+                lx::shell::shell_notify_entry& row = history_[history_n_++];
+                row.id = id;
+                row.at = at;
+                copy_bounded(row.application, app);
+                copy_bounded(row.summary, summary);
+                row.has_actions = actions != 0;
+            }
+            sd_bus_message_exit_container(reply);
+        }
+    }
+    sd_bus_message_unref(reply);
+    if (!ok) {
+        log_link.warn("GetState: malformed reply; the bell keeps its previous state");
+        return false;
+    }
+    if (sink_.bell_changed)
+        sink_.bell_changed(sink_.user);
+    return true;
+#else
+    return false;
+#endif
+}
+
 void shell_link::process() {
 #ifdef LUMEN_HAS_LOGIND
     if (!bus_)
@@ -341,6 +524,12 @@ void shell_link::process() {
         log_link.warn("the user bus connection broke; the launcher link closes");
         detach();
         return;
+    }
+    // The refetch a Changed (or a freshly discovered shell) asked for, outside the
+    // signal callbacks — the synchronous GetState must not re-enter a dispatch.
+    if (bell_dirty_) {
+        bell_dirty_ = false;
+        refetch_state();
     }
 #endif
 }
@@ -380,6 +569,18 @@ bool shell_link::toggle_launcher() {
     return false;
 }
 void shell_link::set_pointer_output(const char*) {}
+bool shell_link::set_dnd(bool) {
+    return false;
+}
+void shell_link::clear_history() {}
+void shell_link::forget(unsigned) {}
+void shell_link::invoke(unsigned, const char*, const char*) {}
+unsigned shell_link::bell_history(lx::shell::shell_notify_entry*, unsigned) const {
+    return 0;
+}
+bool shell_link::refetch_state() {
+    return false;
+}
 void shell_link::process() {}
 bool shell_link::discover() {
     return false;
