@@ -84,7 +84,9 @@ unsigned diff_config(const cfg::config_snapshot& a, const cfg::config_snapshot& 
     bool outputs = a.outputs.size() != b.outputs.size();
     for (std::size_t i = 0; !outputs && i < a.outputs.size(); ++i)
         outputs = std::strcmp(a.outputs[i].name, b.outputs[i].name) != 0 ||
-                  a.outputs[i].render_scale != b.outputs[i].render_scale;
+                  a.outputs[i].render_scale != b.outputs[i].render_scale ||
+                  a.outputs[i].filter != b.outputs[i].filter ||
+                  a.outputs[i].night_temperature != b.outputs[i].night_temperature;
     if (outputs)
         c |= cfg_outputs;
     if (std::strcmp(a.ui.theme, b.ui.theme) || a.ui.appearance != b.ui.appearance ||

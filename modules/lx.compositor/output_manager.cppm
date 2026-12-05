@@ -121,6 +121,16 @@ struct render_scale_rule {
     double scale = 0.0;
 };
 
+/// A whole-output filter chosen in the configuration file (`[[output]]` `filter`): `match`
+/// as `render_scale_rule`'s; `kind` is a `lx::gfx::output_filter_kind` value (0 none),
+/// `kelvin` the colour temperature of a night light (the `night_light_output_filter`
+/// argument; unused by the other kinds).
+struct output_filter_rule {
+    char match[208]{};
+    int kind = 0;
+    unsigned kelvin = 0;
+};
+
 /// The render scale range (umbriel's): below 0.25 nothing is legible, above 4 a 4K panel's
 /// clients would render 16K buffers.
 inline constexpr double k_min_render_scale = 0.25;
@@ -244,6 +254,22 @@ public:
     /// live output is resolved again: `generation` moves when a render scale changed, so the
     /// next `outputs_changed` re-sends the client hints.
     void set_render_scale_rules(const render_scale_rule* rules, unsigned count);
+
+    // ── Whole-output filters ([[output]] `filter`) ──
+    //
+    // The configuration file's rules, resolved per output most specific first: its
+    // connector or monitor identifier, then "*". No command-line override and no default
+    // beyond none, and nothing a client sees changes — `generation` moves so the caller's
+    // `outputs_changed` repaints the outputs whose filter moved.
+
+    /// The configuration file's rules (replacing the previous ones; at most `k_max`). Every
+    /// live output is resolved again.
+    void set_filter_rules(const output_filter_rule* rules, unsigned count);
+    /// The packed filter of `slot` — kind in the low byte, the kelvin above it (0: none).
+    /// Written by the configuration apply on UI, read by the render tick.
+    [[nodiscard]] std::uint64_t filter_packed(unsigned slot) const {
+        return slot < k_max ? filter_packed_[slot].load(std::memory_order_acquire) : 0;
+    }
     /// Sets one output's render scale directly (tests); 0 follows its scale. Moves
     /// `generation` on a change. The next rule change resolves it again.
     void set_render_scale(lx::output_id output, double render_scale);
@@ -320,6 +346,8 @@ private:
     void recount();
     [[nodiscard]] double scale_for(const char* name, int w, int h, int phys_w, int phys_h) const;
     [[nodiscard]] double render_scale_for(const output_state& o) const;
+    /// Resolves `slot`'s filter from the rules into its packed value. True when it moved.
+    bool apply_filter(unsigned slot);
     void make_identity(output_state& o, bool edid);
 
     output_state outputs_[k_max]{};
@@ -342,6 +370,9 @@ private:
     unsigned render_override_count_ = 0;
     render_scale_rule render_rules_[k_max]{};
     unsigned render_rule_count_ = 0;
+    output_filter_rule filter_rules_[k_max]{};
+    unsigned filter_rule_count_ = 0;
+    std::atomic<std::uint64_t> filter_packed_[k_max]{};
     lx::gfx::gpu_tier gpu_tier_ = lx::gfx::gpu_tier::integrated;
 };
 
@@ -614,6 +645,51 @@ double lx::compositor::output_manager::render_scale_for(const output_state& o) c
     return default_render_scale_;
 }
 
+bool lx::compositor::output_manager::apply_filter(unsigned slot) {
+    const output_state& o = outputs_[slot];
+    int kind = 0;
+    unsigned kelvin = 0;
+    for (unsigned i = 0; i < filter_rule_count_; ++i)
+        if (std::strcmp(filter_rules_[i].match, o.name) == 0 ||
+            std::strcmp(filter_rules_[i].match, o.identifier) == 0) {
+            kind = filter_rules_[i].kind;
+            kelvin = filter_rules_[i].kelvin;
+            break;
+        }
+    if (kind == 0)
+        for (unsigned i = 0; i < filter_rule_count_; ++i)
+            if (std::strcmp(filter_rules_[i].match, "*") == 0) {
+                kind = filter_rules_[i].kind;
+                kelvin = filter_rules_[i].kelvin;
+                break;
+            }
+    const std::uint64_t packed = static_cast<std::uint64_t>(static_cast<unsigned char>(kind)) |
+                                 (static_cast<std::uint64_t>(kelvin & 0xffffu) << 8);
+    if (filter_packed_[slot].load(std::memory_order_relaxed) == packed)
+        return false;
+    filter_packed_[slot].store(packed, std::memory_order_release);
+    return true;
+}
+
+void lx::compositor::output_manager::set_filter_rules(const output_filter_rule* rules,
+                                                      unsigned count) {
+    filter_rule_count_ = 0;
+    for (unsigned i = 0; rules && i < count && filter_rule_count_ < k_max; ++i) {
+        if (!rules[i].match[0])
+            continue;
+        output_filter_rule& r = filter_rules_[filter_rule_count_++];
+        copy_str(r.match, sizeof(r.match), rules[i].match);
+        r.kind = rules[i].kind;
+        r.kelvin = rules[i].kelvin;
+    }
+    bool changed = false;
+    for (unsigned s = 0; s < k_max; ++s)
+        if (live_[s])
+            changed = apply_filter(s) || changed;
+    if (changed)
+        ++generation_;
+}
+
 double lx::compositor::output_manager::scale_for(const char* name, int w, int h, int phys_w,
                                                  int phys_h) const {
     for (unsigned i = 0; i < override_count_; ++i)
@@ -808,6 +884,7 @@ int lx::compositor::output_manager::add_output(const output_desc& d, int slot) {
         o.render_scale = render_scale_for(o);
         outputs_[s] = o;
         live_[s] = true;
+        (void)apply_filter(static_cast<unsigned>(s));
         ++generation_;
         ++layout_generation_;
         recount();

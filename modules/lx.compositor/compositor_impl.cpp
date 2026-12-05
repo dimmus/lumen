@@ -149,6 +149,20 @@ static_assert(!valid_dm_returned_fragment(6, "ed\n"));
 static_assert(!valid_dm_returned_fragment(8, "\r\n"));
 static_assert(!valid_dm_returned_fragment(9, "\n"));
 
+/// The packed filter `output_manager::filter_packed` carries ({kind, kelvin}) decoded into
+/// the backend type. Runs on the render tick only when the packed value moved — the
+/// night-light matrix math is not per-frame work.
+[[nodiscard]] lx::gfx::output_filter decode_output_filter(std::uint64_t packed) {
+    lx::gfx::output_filter f{};
+    const std::uint64_t kind = packed & 0xffu;
+    const unsigned kelvin = static_cast<unsigned>((packed >> 8) & 0xffffu);
+    if (kind == static_cast<std::uint64_t>(lx::gfx::output_filter_kind::grayscale))
+        f = lx::gfx::grayscale_output_filter();
+    else if (kind == static_cast<std::uint64_t>(lx::gfx::output_filter_kind::night_light))
+        (void)lx::gfx::night_light_output_filter(static_cast<double>(kelvin), f);
+    return f;
+}
+
 } // namespace
 
 namespace lx::compositor::detail {
@@ -177,6 +191,12 @@ struct output_pipeline {
     /// wl_output.transform (render's copy): the cursor plane's position and image turn with it.
     lx::buffer_transform transform = lx::buffer_transform::normal;
     lx::size2i mode{};
+    /// The whole-output filter (lx::gfx::output_filter): the UI thread's packed {kind,
+    /// kelvin} (`output_manager::filter_packed`) last seen and its decoded form — decoded
+    /// only when the packed value moves. Identity until a `[[output]]` filter names this
+    /// output.
+    std::uint64_t filter_packed = 0;
+    gfx::output_filter filter{};
     /// Three, not two: with two, the slot the display is scanning and the slot a queued
     /// flip is about to scan leave nothing writable, so every frame overlapping a flip had
     /// to be dropped. A third slot means the composite always has somewhere to go.
@@ -686,6 +706,8 @@ struct compositor_impl {
     /// Render affinity. One `gpu` debug line per timed composite whose fence has signalled.
     void log_vk_gpu_times();
     gfx::cpu_compositor cpu_compositor_{};
+    /// Warned once that the `[[output]]` filter has no cpu-backend path.
+    bool cpu_filter_warned_ = false;
     /// The CPU path's primitive renderer, made with the backend (`setup_cpu_present`).
     std::unique_ptr<gfx::ui_cpu_renderer> ui_cpu_{};
     gfx::egl_device egl_{};
@@ -4708,15 +4730,28 @@ void compositor_impl::apply_output_config() {
     const auto& list = config_.current().outputs;
     std::array<render_scale_rule, output_manager::k_max> rules{};
     unsigned n = 0;
+    std::array<output_filter_rule, output_manager::k_max> filter_rules{};
+    unsigned fn = 0;
     for (const auto& o : list) {
         if (n == rules.size())
             break;
         *std::format_to_n(rules[n].match, sizeof(rules[n].match) - 1, "{}", o.name).out = '\0';
         rules[n].scale = o.render_scale;
         ++n;
+        if (o.filter != 0 && fn == filter_rules.size())
+            continue;
+        if (o.filter != 0) {
+            *std::format_to_n(filter_rules[fn].match, sizeof(filter_rules[fn].match) - 1, "{}",
+                              o.name)
+                 .out = '\0';
+            filter_rules[fn].kind = o.filter;
+            filter_rules[fn].kelvin = o.night_temperature;
+            ++fn;
+        }
     }
     const unsigned before = outputs.generation();
     outputs.set_render_scale_rules(rules.data(), n);
+    outputs.set_filter_rules(filter_rules.data(), fn);
     if (outputs.generation() != before)
         outputs_changed_now();
 }
@@ -11649,6 +11684,18 @@ bool compositor_impl::composite_output(output_pipeline& p, unsigned slot,
     // snapshot with no UI primitive is the draw commands as blits, exactly as always; one
     // with primitives is drawn as a stream (CPU, GL 3.1) or lowered to blits (`painter_`).
 
+    // The whole-output filter (lx::gfx::output_filter): the UI thread publishes a packed
+    // {kind, kelvin} per output; decode on change only, then hand the result to what this
+    // frame composites into — the Vulkan targets (the encode pass reads it off the target)
+    // or the GL compositor (its post-pass reads it off its own copy). A change reaches
+    // here because `apply_output_config` bumps the output generation, whose
+    // `outputs_changed_now` marks the heads dirty: the next frame is a full repaint, so
+    // the filter covers every pixel.
+    if (const std::uint64_t packed = outputs.filter_packed(slot); packed != p.filter_packed) {
+        p.filter_packed = packed;
+        p.filter = decode_output_filter(packed);
+    }
+
     bool drawn = false;
     if (p.scanout())
         frame_damage.clip(p.scanout_rect);
@@ -11673,6 +11720,7 @@ bool compositor_impl::composite_output(output_pipeline& p, unsigned slot,
         }
         lx::trace::scoped_span composite_span{"render", "composite"};
         if (gl_present_) {
+            gl_compositor_.set_output_filter(p.filter);
             auto c = painter_.paint_gl(gl_compositor_, ui_gl_.get(), p.gl[back].framebuffer(),
                                        p.gl[back].width(), p.gl[back].height(), snapshot, region,
                                        &chrome_atlas_);
@@ -11709,6 +11757,10 @@ bool compositor_impl::composite_output(output_pipeline& p, unsigned slot,
             target.stride = fb.stride();
             target.format = fb.format();
             target.write_combining = true;
+            if (p.filter.kind != gfx::output_filter_kind::none && !cpu_filter_warned_) {
+                cpu_filter_warned_ = true;
+                log_render.warn("the [[output]] filter is not applied on the cpu backend");
+            }
             auto c = painter_.paint_cpu(cpu_compositor_, ui_cpu_.get(), target, snapshot, region,
                                         &chrome_atlas_);
             if (!c) {
@@ -11731,6 +11783,7 @@ bool compositor_impl::composite_output(output_pipeline& p, unsigned slot,
             const gfx::render_target* previous =
                 p.capture_front >= 0 ? &p.vk[p.capture_front] : nullptr;
             vk_compositor_.set_gpu_timing(log_render.enabled(lx::trace::level::debug));
+            p.vk[back].set_output_filter(p.filter);
             auto c = painter_.paint_vk(vk_compositor_, ui_vk_.get(), p.vk[back], snapshot,
                                        &chrome_atlas_, gfx::k_text_contrast_dark, &region,
                                        &frame_damage, previous);

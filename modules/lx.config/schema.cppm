@@ -226,6 +226,12 @@ struct output_override {
     char name[208]{};
     /// The scale clients render at (HiDPI supersampling); 0: not set, the output scale.
     double render_scale = 0.0;
+    /// A whole-output colour filter (lx::gfx::output_filter_kind as an int: 0 none,
+    /// 1 grayscale, 2 night-light) applied at the output's final render stage.
+    int filter = 0;
+    /// The colour temperature of `filter = "night-light"`, in kelvin; 6500 and above (D65,
+    /// the output's own white) leaves the colours as they are.
+    unsigned night_temperature = 3400;
     unsigned layer = 0;
     unsigned line = 0;
 };

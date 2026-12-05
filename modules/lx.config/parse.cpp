@@ -404,6 +404,10 @@ void finish_output(parse_state& st) {
         // The same output in another layer (or twice): its keys over the earlier ones.
         if (st.output.render_scale > 0.0)
             o.render_scale = st.output.render_scale;
+        if (st.output.filter != 0)
+            o.filter = st.output.filter;
+        if (st.output.night_temperature != 0)
+            o.night_temperature = st.output.night_temperature;
         o.layer = st.output.layer;
         o.line = st.output.line;
         return;
@@ -441,7 +445,52 @@ void on_output(parse_state& st, const char* key, const toml::value& v) {
                       "{}; the output scale is used", why);
         return;
     }
-    unknown_key(st, key, edit_distance(key, "render-scale", 2) <= 2 ? "render-scale" : nullptr);
+    if (std::strcmp(key, "filter") == 0) {
+        if (v.type != toml::value::kind::string) {
+            st.diag->add(severity::error, st.layer, st.line, "output.filter",
+                         "must be \"none\", \"grayscale\" or \"night-light\"");
+            return;
+        }
+        if (std::strcmp(v.str, "none") == 0) {
+            st.output.filter = 0;
+            return;
+        }
+        if (std::strcmp(v.str, "grayscale") == 0) {
+            st.output.filter = 1;
+            return;
+        }
+        if (std::strcmp(v.str, "night-light") == 0) {
+            st.output.filter = 2;
+            return;
+        }
+        st.diag->addf(severity::error, st.layer, st.line, "output.filter",
+                      "\"{}\" is not a filter; \"none\", \"grayscale\" or \"night-light\"; "
+                      "none is used",
+                      v.str);
+        st.output.filter = 0;
+        return;
+    }
+    if (std::strcmp(key, "night-temperature") == 0) {
+        const field_ref f{value_kind::number, 1500.0, 6500.0, nullptr, 0, 0};
+        double kelvin = 0.0;
+        char why[160];
+        if (store_value(f, v, &kelvin, why, sizeof(why))) {
+            st.output.night_temperature = static_cast<unsigned>(kelvin);
+            return;
+        }
+        st.diag->addf(severity::error, st.layer, st.line, "output.night-temperature",
+                      "{}; 3400 is used", why);
+        st.output.night_temperature = 3400;
+        return;
+    }
+    const char* hint = nullptr;
+    if (edit_distance(key, "render-scale", 2) <= 2)
+        hint = "render-scale";
+    else if (edit_distance(key, "night-temperature", 3) <= 3)
+        hint = "night-temperature";
+    else if (edit_distance(key, "filter", 2) <= 2)
+        hint = "filter";
+    unknown_key(st, key, hint);
 }
 
 // ── Bindings ──
