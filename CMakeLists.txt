@@ -1171,6 +1171,13 @@ if(LUMEN_BUILD_TESTS)
     target_include_directories(test_output_layout PRIVATE tests)
     add_test(NAME test_output_layout COMMAND test_output_layout)
 
+    add_executable(test_output_filter tests/test_output_filter.cpp)
+    target_link_libraries(test_output_filter PRIVATE lx.compositor)
+    lumen_apply_module_properties(test_output_filter)
+    lumen_link_platform(test_output_filter)
+    target_include_directories(test_output_filter PRIVATE tests)
+    add_test(NAME test_output_filter COMMAND test_output_filter)
+
     add_executable(test_liveness tests/test_liveness.cpp)
     target_link_libraries(test_liveness PRIVATE lx.compositor)
     lumen_apply_module_properties(test_liveness)

@@ -67,6 +67,15 @@ scroll-factor = 1.0
 # name = "*"
 # render-scale = 2
 
+# filter: a whole-output colour filter applied at the output's final render stage —
+# "grayscale" (Rec.709 luma), or "night-light" with night-temperature in kelvin
+# (1500..6500; 6500 is neutral, lower is warmer, brightness does not move). The Vulkan and
+# GL backends apply it; the cpu backend warns and ignores. Applied live on reload.
+# [[output]]
+# name = "*"
+# filter = "night-light"
+# night-temperature = 3400
+
 [cursor]
 theme = ""              # "" = $XCURSOR_THEME, else "default"
 size = 0                # logical pixels; 0 = $XCURSOR_SIZE, else 24

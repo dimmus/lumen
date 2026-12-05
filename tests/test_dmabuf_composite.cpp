@@ -223,6 +223,111 @@ LUMEN_TEST(shm_upload_reaches_composited_output) {
     LUMEN_CHECK(right[2] > 200 && right[1] < 60 && right[0] < 60);
 }
 
+// The whole-output filter rides the target (render_target::set_output_filter) and the
+// encode pass folds it in: grayscale collapses every channel to the pixel's Rec.709 luma
+// in linear light.
+LUMEN_TEST(output_filter_grayscale_encode_collapses_channels) {
+    gpu_fixture gpu{};
+    if (!setup_gpu(gpu))
+        return;
+
+    constexpr unsigned texture_id = 0x4000'0002u;
+    unsigned char source[k_width * k_height * 4]{};
+    for (unsigned y = 0; y < k_height; ++y)
+        for (unsigned x = 0; x < k_width; ++x) {
+            unsigned char* px = source + (y * k_width + x) * 4u;
+            const bool left = x < k_width / 2u;
+            px[0] = left ? 255u : 0u; // R (upload_rgba is RGBA)
+            px[1] = 0u;
+            px[2] = left ? 0u : 255u; // B
+            px[3] = 255u;
+        }
+    LUMEN_CHECK(
+        static_cast<bool>(gpu.compositor.upload_rgba(texture_id, k_width, k_height, source)));
+
+    lx::gfx::blit_command cmd{};
+    cmd.texture_id = texture_id;
+    cmd.dst = {0, 0, static_cast<int>(k_width), static_cast<int>(k_height)};
+    gpu.target.set_output_filter(lx::gfx::grayscale_output_filter());
+    auto stats =
+        composite_owned(gpu.compositor, gpu.target, lx::color::rgb(0.f, 0.f, 0.f), &cmd, 1);
+    LUMEN_CHECK(static_cast<bool>(stats));
+    LUMEN_CHECK(stats.value().draws_submitted == 1);
+
+    unsigned char readback[k_width * k_height * 4]{};
+    auto read = gpu.compositor.read_back(gpu.target, readback, sizeof(readback));
+    LUMEN_CHECK(static_cast<bool>(read));
+
+    // sRGB of the luma in linear light: red encodes ≈ sRGB(0.2126), blue ≈ sRGB(0.0722).
+    const auto encode = [](float linear) {
+        const float v = lx::linear_to_srgb(linear) * 255.f + 0.5f;
+        return static_cast<unsigned char>(v < 0.f ? 0.f : (v > 255.f ? 255.f : v));
+    };
+    const unsigned char red_gray = encode(0.2126f * lx::srgb_to_linear(1.f));
+    const unsigned char blue_gray = encode(0.0722f * lx::srgb_to_linear(1.f));
+    const auto gray_at = [&](unsigned x, unsigned y) {
+        const unsigned char* px = readback + (y * k_width + x) * 4u;
+        return std::abs(static_cast<int>(px[0]) - px[1]) <= 1 &&
+               std::abs(static_cast<int>(px[1]) - px[2]) <= 1;
+    };
+    for (unsigned y = 0; y < k_height; y += 7u) {
+        for (unsigned x = 0; x < k_width; x += 7u) {
+            LUMEN_CHECK(gray_at(x, y));
+            const unsigned char* px = readback + (y * k_width + x) * 4u;
+            const unsigned char expected = x < k_width / 2u ? red_gray : blue_gray;
+            LUMEN_CHECK(std::abs(static_cast<int>(px[0]) - expected) <= 1);
+        }
+    }
+}
+
+// A night-light encode: white re-referred to a warm white — its luma stays, its blue
+// channel drops, and the readback matches the matrix the test resolves independently.
+LUMEN_TEST(output_filter_night_light_warms_white) {
+    gpu_fixture gpu{};
+    if (!setup_gpu(gpu))
+        return;
+
+    lx::gfx::output_filter warm{};
+    LUMEN_CHECK(lx::gfx::night_light_output_filter(2700.0, warm));
+
+    constexpr unsigned texture_id = 0x4000'0003u;
+    unsigned char white[k_width * k_height * 4]{};
+    std::fill_n(white, sizeof(white), 255u);
+    LUMEN_CHECK(
+        static_cast<bool>(gpu.compositor.upload_rgba(texture_id, k_width, k_height, white)));
+
+    lx::gfx::blit_command cmd{};
+    cmd.texture_id = texture_id;
+    cmd.dst = {0, 0, static_cast<int>(k_width), static_cast<int>(k_height)};
+    gpu.target.set_output_filter(warm);
+    auto stats =
+        composite_owned(gpu.compositor, gpu.target, lx::color::rgb(0.f, 0.f, 0.f), &cmd, 1);
+    LUMEN_CHECK(static_cast<bool>(stats));
+
+    unsigned char readback[k_width * k_height * 4]{};
+    auto read = gpu.compositor.read_back(gpu.target, readback, sizeof(readback));
+    LUMEN_CHECK(static_cast<bool>(read));
+
+    // The expected centre pixel from the matrix, resolved here in double.
+    const auto* m = warm.matrix;
+    const double lin[3] = {m[0] + m[1] + m[2], m[3] + m[4] + m[5], m[6] + m[7] + m[8]};
+    const unsigned char* px = readback + ((k_height / 2u) * k_width + k_width / 2u) * 4u;
+    const unsigned char expected[3] = {
+        static_cast<unsigned char>(
+            lx::linear_to_srgb(static_cast<float>(std::clamp(lin[0], 0.0, 1.0))) * 255.f + 0.5f),
+        static_cast<unsigned char>(
+            lx::linear_to_srgb(static_cast<float>(std::clamp(lin[1], 0.0, 1.0))) * 255.f + 0.5f),
+        static_cast<unsigned char>(
+            lx::linear_to_srgb(static_cast<float>(std::clamp(lin[2], 0.0, 1.0))) * 255.f + 0.5f)};
+    for (unsigned c = 0; c < 3; ++c)
+        LUMEN_CHECK(std::abs(static_cast<int>(px[c]) - static_cast<int>(expected[c])) <= 1);
+    // Warm: the blue output sits well below the red one. The exact brightness promise —
+    // the filtered white keeps its LINEAR luma — is the matrix unit test's
+    // (test_output_filter); this row pins the pixels on the encode path.
+    LUMEN_CHECK(px[2] < px[0]);
+    LUMEN_CHECK(px[2] < 200u); // 2700 K visibly takes the blue out of white
+}
+
 // The two upload paths: the host writing the image (VK_EXT_host_image_copy, where the
 // device has it) and the staging ring with a queue copy (the capability masked) composite
 // to the same pixels — a second upload over the first included.

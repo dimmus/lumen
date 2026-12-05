@@ -538,6 +538,69 @@ accel-speed = 0.2
           "default-bindings = false keeps only the file's");
 }
 
+void test_output_overrides() {
+    const parsed p = parse_one(R"([[output]]
+name = "DP-2"
+filter = "night-light"
+night-temperature = 2700
+[[output]]
+name = "eDP-1"
+filter = "grayscale"
+)");
+    check(p.ok, "an [[output]] with a filter parses");
+    check(p.c.outputs.size() == 2, "both outputs are kept");
+    check(p.c.outputs[0].filter == 2 && p.c.outputs[0].night_temperature == 2700,
+          "night-light carries its temperature");
+    check(p.c.outputs[1].filter == 1 && p.c.outputs[1].night_temperature == 3400,
+          "grayscale keeps the default temperature");
+
+    const parsed bad = parse_one(R"([[output]]
+name = "DP-2"
+filter = "sepia"
+)");
+    check(bad.ok, "an unknown filter word warns but does not reject");
+    check(has_diag(bad.d, "output.filter", "not a filter"), "the unknown filter is named");
+    check(bad.c.outputs.size() == 1 && bad.c.outputs[0].filter == 0, "none is used");
+
+    const parsed range = parse_one(R"([[output]]
+name = "*"
+night-temperature = 8000
+)");
+    check(range.ok, "an out-of-range temperature warns but does not reject");
+    check(has_diag(range.d, "output.night-temperature", "3400 is used"),
+          "an out-of-range temperature is named");
+    check(range.c.outputs[0].night_temperature == 3400, "the default temperature is kept");
+
+    const parsed twice = parse_one(R"([[output]]
+name = "DP-2"
+filter = "grayscale"
+[[output]]
+name = "DP-2"
+filter = "night-light"
+night-temperature = 3000
+)");
+    check(twice.ok && twice.c.outputs.size() == 1 && twice.c.outputs[0].filter == 2 &&
+              twice.c.outputs[0].night_temperature == 3000,
+          "the same output twice: the later keys win");
+
+    cfg::config_text t{};
+    (void)t.add_layer("/etc/xdg/lumen/config.toml", R"([[output]]
+name = "*"
+filter = "grayscale"
+)");
+    (void)t.add_layer("/home/u/.config/lumen/config.toml", R"([[output]]
+name = "*"
+filter = "night-light"
+night-temperature = 2500
+)");
+    cfg::config_snapshot c = cfg::default_config();
+    cfg::diagnostics d{};
+    const bool ok = cfg::parse_config(t, c, d, nullptr);
+    check(ok && c.outputs.size() == 1 && c.outputs[0].filter == 2 &&
+              c.outputs[0].night_temperature == 2500,
+          "across layers: the user's filter and temperature win");
+}
+
 void test_bindings() {
     const parsed p = parse_one(R"([bindings]
 "Ctrl+Alt+Shift+Super+x" = "window.close"
@@ -791,6 +854,7 @@ int main() {
     test_unknown();
     test_syntax_error();
     test_layers();
+    test_output_overrides();
     test_bindings();
     test_edit_distance();
     test_diagnostics_bound();
