@@ -140,6 +140,10 @@ LINK=$(await 100 "$PANEL_LOG" 'launcher link open on :1\.[0-9]*') ||
     fail "the panel's shell link never opened"
 ok "the shell link opened ($LINK)"
 
+
+# ── row 1: the bell's switch (SetDnd on the link) and the badge ──
+state() { busctl --user call "$BUSNAME" /io/lumen/Shell io.lumen.Shell GetState 2>&1; }
+
 # Idempotency: the shell persists dnd and history across runs (its state file), so a run
 # after a failed one inherits the leftovers and fails on assumptions, never on the
 # product (the 22:24 recorded run left dnd=true and did exactly that). Normalize to a
@@ -163,9 +167,6 @@ fi
 await 100 "$PANEL_LOG" 'bell state: owned=1 dnd=0 unread=0' >/dev/null ||
     { tail -5 "$PANEL_LOG"; fail "the panel never refetched the normalized state"; }
 ok "normalized start: owned, dnd=false, unread=0 ($ST)"
-
-# ── row 1: the bell's switch (SetDnd on the link) and the badge ──
-state() { busctl --user call "$BUSNAME" /io/lumen/Shell io.lumen.Shell GetState 2>&1; }
 ST=$(state)
 [[ "$ST" == *" true "* ]] || { echo "$ST"; fail "GetState not owned at start: $ST"; }
 ok "GetState at start: the shell owns org.freedesktop.Notifications, history empty"
