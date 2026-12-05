@@ -134,6 +134,10 @@
 - **vulkan capture green** (2026-11-15) — Vulkan capture parity: SIGUSR1 read-back 3.33 ms, window capture + capture-dmabuf in lx.gfx behind void*; Z7 root-caused to fence-fd reuse; app-smoke 176/0/1 with all backend rows PASS  [topics: vulkan, capture]
 - **vulkan capture green rounds** (undated) — Close-out chronology split from [[lumen-vulkan-capture-green]] —  [LONG (232 lines — split candidate)]
 
+## lx.layout
+
+- **panel buildui hover split** (2026-12-05) — FOUND AND FIXED: build_ui's in-flow 100%-width group wrappers flex-split the root row and re-anchored the cells' absolute insets (+W/2); fixed by strip_group absolute at (0,0).  [topics: hover, panel, m2, flex, geometry, repro, absolute-positioning]
+
 ## lx.portal
 
 - **portal appearance settings** (2026-11-16) — xdg-desktop-portal-lumen serves impl.portal.Settings v1 → org.freedesktop.appearance; Zed followed light/dark/live; Nov-16 seat reds were the concurrent-session family, closed by redo  [topics: portal, settings, dark-mode; LONG (153 lines — split candidate)]
@@ -178,7 +182,7 @@
 
 ## lx.shell.panel
 
-- **panel buildui hover split** (2026-12-05) — M2 root cause candidate pinned: build_ui's group wrappers flex-split the root row 50/50, cells land at +W/2; solver boxes (and the probe centers) hover empty strip. Not disabled, not stale identity.  [topics: hover, panel, m2, flex, geometry, repro]
+- **panel buildui hover split** (2026-12-05) — FOUND AND FIXED: build_ui's in-flow 100%-width group wrappers flex-split the root row and re-anchored the cells' absolute insets (+W/2); fixed by strip_group absolute at (0,0).  [topics: hover, panel, m2, flex, geometry, repro, absolute-positioning]
 - **panel m2 regate postfix** (2026-12-05) — M2 re-gate FAIL post-fix: 0/240 hover commits ×3; starvation refuted (post-fix cpu probe); press probe pins the live hover resolve — paint walk ≠ hit walk; next: build_ui in the hermetic repro.  [topics: hover, panel, m2, resolve, cursor-shape, press-probe]
 - **panel executable tests deploy** (2026-12-04) — ADR-014 p2 lumen-panel bin+unit+tests (1641c20..c4ccfa3) NOT_READY 2026-12-04: ctest 159→162 green, smokes PASS, seat probe blank (set_global_handler after connect); noise 3/3/0+2  [topics: adr014, panel, dbus, systemd, wayland-client, seat-probe, review-noise]
 - **panel hover m2 stall** (2026-12-04) — M2 stall: two complementary wire-silent legs — the missing tick wake (fixed, panel-hover-tick-fix d721a3d) and explicit-sync release starvation; probe A (cpu lumen-panel) decides on the seat.  [topics: hover, panel, syncobj, frame-loop]
@@ -209,7 +213,7 @@
 
 ## lx.ui
 
-- **panel buildui hover split** (2026-12-05) — M2 root cause candidate pinned: build_ui's group wrappers flex-split the root row 50/50, cells land at +W/2; solver boxes (and the probe centers) hover empty strip. Not disabled, not stale identity.  [topics: hover, panel, m2, flex, geometry, repro]
+- **panel buildui hover split** (2026-12-05) — FOUND AND FIXED: build_ui's in-flow 100%-width group wrappers flex-split the root row and re-anchored the cells' absolute insets (+W/2); fixed by strip_group absolute at (0,0).  [topics: hover, panel, m2, flex, geometry, repro, absolute-positioning]
 - **panel m2 regate postfix** (2026-12-05) — M2 re-gate FAIL post-fix: 0/240 hover commits ×3; starvation refuted (post-fix cpu probe); press probe pins the live hover resolve — paint walk ≠ hit walk; next: build_ui in the hermetic repro.  [topics: hover, panel, m2, resolve, cursor-shape, press-probe]
 - **panel core module** (2026-12-03) — ADR-014 phase 2 panel core: lx.shell.panel facade+8 partitions, 7d1cad4..8e1de0b READY 2026-12-03; ctest 156→159 green, smokes brokered PASS; noise 11/10/1+0; not merged at record time  [topics: adr014, panel, foreign-toplevel, dbus, review-noise]
 - **invariant gap tests** (2026-11-24) — 4 invariants-GAP tests (f936cda..976b3a1): GPU-pool row closed on hasvk; 3 rows narrowed; 2 overflow departures found; ctest 142→146; start() takes the seat, 3rd start()/process fails  [topics: invariants, overflow, memory-pressure, present-mode]
