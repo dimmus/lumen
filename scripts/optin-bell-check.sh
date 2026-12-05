@@ -140,6 +140,30 @@ LINK=$(await 100 "$PANEL_LOG" 'launcher link open on :1\.[0-9]*') ||
     fail "the panel's shell link never opened"
 ok "the shell link opened ($LINK)"
 
+# Idempotency: the shell persists dnd and history across runs (its state file), so a run
+# after a failed one inherits the leftovers and fails on assumptions, never on the
+# product (the 22:24 recorded run left dnd=true and did exactly that). Normalize to a
+# known start through the interface under test itself.
+ST=$(state)
+if [[ "$ST" == *" true true "* ]]; then
+    busctl --user call "$BUSNAME" /io/lumen/Shell io.lumen.Shell SetDnd b false >/dev/null ||
+        fail "cannot reset the persisted dnd"
+    for ((i = 0; i < 50; ++i)); do
+        ST=$(state); [[ "$ST" == *" true false "* ]] && break; sleep 0.2
+    done
+    [[ "$ST" == *" true false "* ]] || { echo "$ST"; fail "dnd did not reset"; }
+fi
+if [[ "$ST" != *" true false 0 "* ]]; then
+    busctl --user call "$BUSNAME" /io/lumen/Shell io.lumen.Shell ClearHistory >/dev/null 2>&1 || true
+    for ((i = 0; i < 50; ++i)); do
+        ST=$(state); [[ "$ST" == *" true false 0 "* ]] && break; sleep 0.2
+    done
+    [[ "$ST" == *" true false 0 "* ]] || { echo "$ST"; fail "history did not clear"; }
+fi
+await 100 "$PANEL_LOG" 'bell state: owned=1 dnd=0 unread=0' >/dev/null ||
+    { tail -5 "$PANEL_LOG"; fail "the panel never refetched the normalized state"; }
+ok "normalized start: owned, dnd=false, unread=0 ($ST)"
+
 # ── row 1: the bell's switch (SetDnd on the link) and the badge ──
 state() { busctl --user call "$BUSNAME" /io/lumen/Shell io.lumen.Shell GetState 2>&1; }
 ST=$(state)
@@ -156,7 +180,20 @@ ok "the strip draws the indicator ($BELL)"
 BX=$(sed -E 's/.*layout bell x=([0-9]+) w=.*/\1/' <<< "$BELL")
 BW=$(sed -E 's/.*layout bell x=[0-9]+ w=([0-9]+).*/\1/' <<< "$BELL")
 (( BX > 0 && BW > 0 )) || fail "unreadable bell geometry: $BELL"
-inject move $((BX + BW / 2)) 16 || fail "cannot move the pointer to the bell"
+# The click needs compositor-side pointer focus on the panel's layer surface first —
+# twice this seat moved the cursor without focusing the layer (the click then landed on
+# nothing and the row read as a product failure). Proof or re-issue; fail loudly.
+focused=0
+for attempt in 1 2 3; do
+    inject move $((BX + BW / 2)) 16 || fail "cannot move the pointer to the bell"
+    for ((i = 0; i < 50; ++i)); do
+        grep -q 'focus pointer layer' "$COMP_LOG" 2>/dev/null && { focused=1; break; }
+        sleep 0.2
+    done
+    [[ "$focused" == 1 ]] && break
+done
+[[ "$focused" == 1 ]] || { tail -8 "$COMP_LOG"; fail "the compositor never focused the panel's layer (seat variance)"; }
+ok "pointer focus proof: the compositor focused the panel's layer"
 inject button middle click || fail "cannot middle-click"
 for ((i = 0; i < 50; ++i)); do
     ST=$(state)
