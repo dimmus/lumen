@@ -501,6 +501,10 @@ bool shell_link::refetch_state() {
         log_link.warn("GetState: malformed reply; the bell keeps its previous state");
         return false;
     }
+    // The fetch's line (debug, as the shell's own Changed emission): the smokes' and the
+    // opt-in probe's parseable bell state — one per fetch, never per frame.
+    log_link.debug("bell state: owned={} dnd={} unread={} rows={}", bell_.owned ? 1 : 0,
+                   bell_.dnd ? 1 : 0, bell_.unread, history_n_);
     if (sink_.bell_changed)
         sink_.bell_changed(sink_.user);
     return true;

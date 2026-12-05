@@ -1195,6 +1195,9 @@ lx::ui::child lx::panel::panel_strip::build_ui() {
                 log_strip.debug("layout more={} x={}", next_.hidden, next_.more_x);
             if (next_.apps_w > 0)
                 log_strip.debug("layout apps x={} w={}", next_.apps_x, next_.apps_w);
+            if (next_.bell_w > 0)
+                log_strip.debug("layout bell x={} w={} unread={}", next_.bell_x, next_.bell_w,
+                                next_.bell_unread);
             copy_layout(logged_, next_);
         }
     }

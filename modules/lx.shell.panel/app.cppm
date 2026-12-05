@@ -1062,6 +1062,7 @@ void lx::panel::panel_app::open_history(output_record& o, const lx::rect2i& cell
     // The keyboard flip (§3.4, ADR-011 N6): the menu takes keys while open — the strip
     // counts it and commits on_demand; menu_closed uncounts it.
     o.strip.key_popup(true);
+    log_app.info("history menu: {} rows", n);
     if (!menu_.open(
             o.strip.popup_parent(), cell, std::move(items), serial,
             [](int id, void* user) { static_cast<panel_app*>(user)->menu_activate(id, user); },

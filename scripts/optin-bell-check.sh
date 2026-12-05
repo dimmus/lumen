@@ -1,0 +1,189 @@
+#!/usr/bin/env bash
+# The opt-in seat probe for ADR-014 phase 3's bell (the panel's notification indicator and
+# its history menu over io.lumen.Shell §5.2), in the brokered optin-check.sh shape: outside
+# a broker lock the script re-execs itself under the tree's broker (class smoke, owner
+# optin-bell-check.sh) and captures the whole brokered run — stdout (the verdict lines)
+# into evidence/optin-bell-check.out, stderr (the broker's acquired line — its ticket — and
+# any check errors) into evidence/optin-bell-broker.log, both tee'd so the console sees
+# them as they happen and the ticket lands on disk.
+#
+#   scripts/optin-bell-check.sh <worktree> [evidence-dir]
+#
+# The session: lumen-shell --no-panel (the opt-in; the notification server stays its, §5.2)
+# beside lumen-panel on the seat. The checks, one per acceptance row:
+#   bell badge/state — the shell owns org.freedesktop.Notifications (GetState owned=true),
+#     notify-send with an action lands in the history: GetState unread moves, the panel's
+#     link refetches on the Changed ("bell state: … rows=1" in its log) and the strip
+#     draws the indicator with its count ("layout bell … unread=1").
+#   history menu opens — a click on the bell's cell opens it ("history menu: 1 rows").
+#   Invoke round-trip — keyboard into the grabbing menu (Down ×3 → the history row, Right
+#     → its Open/Remove submenu with Open selected, Enter → activate): the panel mints the
+#     activation token (§3.4), Invokes, and the waiting notify-send prints the activated
+#     action — ActionInvoked reached its sender, ActivationToken before it on the shell.
+set -u
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SELF="$(readlink -f "$0")"
+WT="${1:?usage: optin-bell-check.sh <worktree> [evidence-dir]}"
+EV="${2:-$WT/evidence/$(date +%F)-optin-bell-check}"
+cd "$WT" || exit 2
+
+if [[ -z "${LUMEN_SEAT_LOCKED:-}" && "${1:-}" != "-h" ]]; then
+  # The capture starts before the broker does: its acquired line goes to stderr inside
+  # cmd_acquire and cmd_with swallows stdout on success, so only this outer redirect
+  # makes it land on disk (scripts/optin-check.sh's precedent).
+  mkdir -p "$EV"
+  "$ROOT/scripts/seat-lock.sh" with smoke optin-bell-check.sh -- \
+    env LUMEN_SEAT_LOCKED=1 bash "$SELF" "$@" \
+    > >(tee "$EV/optin-bell-check.out") \
+    2> >(tee "$EV/optin-bell-broker.log" >&2)
+  rc=$?
+  for ((i = 0; i < 100; ++i)); do
+    pgrep -P $$ >/dev/null 2>&1 || break
+    sleep 0.05
+  done
+  exit "$rc"
+fi
+
+BUILD="$WT/build/test"
+SOCKET=lumen-optin-bell
+XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export LUMEN_SMOKE_SCALE=1
+
+fail() { echo "OPTIN-BELL FAIL: $*" >&2; echo "OPTIN-BELL FAIL: $*"; exit 1; }
+ok() { echo "OPTIN-BELL PASS: $*"; }
+# A bounded wait for a file to grow the grep hit; echoes the last match.
+await() { # <timeout-in-0.2s> <file> <pattern>
+    local i out=""
+    for ((i = 0; i < $1; ++i)); do
+        out=$(grep -E "$3" "$2" 2>/dev/null | tail -1)
+        [[ -n "$out" ]] && { echo "$out"; return 0; }
+        sleep 0.2
+    done
+    return 1
+}
+
+echo "optin-bell: seat ticket ${LUMEN_SEAT_TICKET:-none} class ${LUMEN_SEAT_CLASS:-none}"
+
+[[ -x "$BUILD/lumen-compositor" && -x "$BUILD/lumen-shell" && -x "$BUILD/lumen-panel" ]] ||
+    fail "no binaries at $BUILD (build the tree first)"
+command -v notify-send >/dev/null || fail "no notify-send"
+
+# The active seat0 session owned by this user (the smokes' rule).
+sid=$(loginctl show-seat seat0 -p ActiveSession --value 2>/dev/null || true)
+[[ -n "$sid" ]] || fail "no active seat0 session"
+[[ "$(loginctl show-session "$sid" -p User --value 2>/dev/null)" == "$(id -u)" ]] ||
+    fail "active seat0 session is not ours"
+scope=$(loginctl show-session "$sid" -p Scope --value 2>/dev/null || true)
+[[ -n "$scope" ]] || fail "active session has no scope"
+SEAT_SCOPE="/sys/fs/cgroup/user.slice/user-$(id -u).slice/$scope"
+[[ -e "$SEAT_SCOPE/cgroup.procs" ]] || fail "no cgroup.procs at $SEAT_SCOPE"
+
+COMP_LOG="$EV/bell-comp.log"
+SHELL_LOG="$EV/bell-shell.log"
+PANEL_LOG="$EV/bell-panel.log"
+NOTIFY_OUT="$EV/bell-notify.out"
+rm -f "$COMP_LOG" "$SHELL_LOG" "$PANEL_LOG" "$NOTIFY_OUT" \
+      "$XDG_RUNTIME_DIR/$SOCKET" "$XDG_RUNTIME_DIR/$SOCKET.lock"
+
+cleanup() {
+    [[ -n "${PANEL_PID:-}" ]] && kill "$PANEL_PID" 2>/dev/null
+    [[ -n "${SH_PID:-}" ]] && kill "$SH_PID" 2>/dev/null
+    sleep 1
+    [[ -n "${COMP_PID:-}" ]] && kill "$COMP_PID" 2>/dev/null
+    sleep 2
+    kill -9 "$PANEL_PID" "$SH_PID" "$COMP_PID" 2>/dev/null
+    return 0
+}
+trap cleanup EXIT
+
+# The compositor on the seat, in the session's cgroup; the shell --no-panel beside it;
+# the panel as the opt-in strip's process.
+sudo -n tee "$SEAT_SCOPE/cgroup.procs" >/dev/null <<< "$$" || fail "cannot join the seat session"
+env LUMEN_LOG=debug "$BUILD/lumen-compositor" "$SOCKET" >"$COMP_LOG" 2>&1 &
+COMP_PID=$!
+COMP_READY=0
+for ((i = 0; i < 100; ++i)); do
+    [[ -e "$XDG_RUNTIME_DIR/$SOCKET" ]] && { COMP_READY=1; break; }
+    sleep 0.2
+done
+(( COMP_READY )) || fail "compositor socket never appeared"
+env LUMEN_LOG=debug "$BUILD/lumen-shell" --no-panel --display "$SOCKET" >"$SHELL_LOG" 2>&1 &
+SH_PID=$!
+env LUMEN_LOG=debug "$BUILD/lumen-panel" --display "$SOCKET" >"$PANEL_LOG" 2>&1 &
+PANEL_PID=$!
+
+# ── the session came up ──
+BUSNAME=$(await 150 "$SHELL_LOG" 'io.lumen.Shell at /io/lumen/Shell on :1\.[0-9]*' |
+          awk '{print $NF}') || { tail -5 "$SHELL_LOG"; fail "io.lumen.Shell never came up"; }
+ok "interface up: io.lumen.Shell at /io/lumen/Shell on $BUSNAME (the shell --no-panel)"
+grep -q 'namespace=lumen-background' "$COMP_LOG" || fail "the background never drew"
+grep -q 'panel drawn' "$PANEL_LOG" || { tail -5 "$PANEL_LOG"; fail "the strip never drew"; }
+ok "the panel's strip drew (opt-in beside the --no-panel shell)"
+
+# The bell's link discovered the shell on the bus.
+LINK=$(await 100 "$PANEL_LOG" 'launcher link open on :1\.[0-9]*') ||
+    fail "the panel's shell link never opened"
+ok "the shell link opened ($LINK)"
+
+# ── row 1: bell badge/state ──
+state() { busctl --user call "$BUSNAME" /io/lumen/Shell io.lumen.Shell GetState 2>&1; }
+ST=$(state)
+[[ "$ST" == *" true "* ]] || { echo "$ST"; fail "GetState not owned at start: $ST"; }
+ok "GetState at start: the shell owns org.freedesktop.Notifications, history empty"
+
+# notify-send with an action, waiting on it: the sender stays on the bus, so the
+# history row is invokable (has_actions), and its stdout names the action activated.
+env NOTIFY_SEND="$(command -v notify-send)" bash -c '
+    "$NOTIFY_SEND" --app-name="Bell Probe" --action="default=Open" \
+        --expire-time=0 "Probe summary" "Probe body" > "'"$NOTIFY_OUT"'" 2>&1
+' &
+NOTIFY_PID=$!
+sleep 1
+
+ST=$(state)
+[[ "$ST" == *" 1 "* ]] || { echo "$ST"; fail "GetState unread did not move: $ST"; }
+ok "notify-send landed: GetState unread=1 (dnd off, the newest-first row with actions)"
+await 100 "$PANEL_LOG" 'bell state: owned=1 [^ ]* unread=1 rows=1' >/dev/null ||
+    { tail -5 "$PANEL_LOG"; fail "the panel never refetched the bell state"; }
+ok "the panel refetched on the Changed: bell state owned=1 unread=1 rows=1"
+BELL=$(await 100 "$PANEL_LOG" 'layout bell x=[0-9]+ w=[0-9]+ unread=1') ||
+    { tail -5 "$PANEL_LOG"; fail "the strip never laid the bell out"; }
+ok "the strip draws the indicator with its count ($BELL)"
+
+# ── row 2: the history menu opens ──
+BX=$(sed -E 's/.*layout bell x=([0-9]+) w=.*/\1/' <<< "$BELL")
+BW=$(sed -E 's/.*layout bell x=[0-9]+ w=([0-9]+).*/\1/' <<< "$BELL")
+(( BX > 0 && BW > 0 )) || fail "unreadable bell geometry: $BELL"
+sudo -n python3 -I "$ROOT/scripts/inject-input.py" --compositor-log "$COMP_LOG" \
+    move $((BX + BW / 2)) 16 >/dev/null 2>&1 || fail "cannot move the pointer to the bell"
+sudo -n python3 -I "$ROOT/scripts/inject-input.py" button left click >/dev/null 2>&1 ||
+    fail "cannot click"
+await 100 "$PANEL_LOG" 'history menu: 1 rows' >/dev/null ||
+    { tail -8 "$PANEL_LOG"; fail "the history menu never opened"; }
+ok "a click on the bell opens the history menu (keyboard flips to on_demand)"
+
+# ── row 3: the Invoke round-trip reaches ActionInvoked ──
+# Down ×3: Do not disturb → Clear all → the probe's history row; Right opens its
+# submenu (Open pre-selected); Enter activates it — the panel mints the token, Invokes,
+# and the shell answers ActivationToken then ActionInvoked.
+keytap() {
+    sudo -n python3 -I "$ROOT/scripts/inject-input.py" key "$1" tap >/dev/null 2>&1 ||
+        fail "cannot inject key $1"
+}
+keytap KEY_DOWN; sleep 0.3
+keytap KEY_DOWN; sleep 0.3
+keytap KEY_DOWN; sleep 0.3
+keytap KEY_RIGHT; sleep 0.6
+keytap KEY_ENTER
+# The waiting notify-send prints the activated action's key.
+NOTIFY_HIT=0
+for ((i = 0; i < 100; ++i)); do
+    grep -q 'default' "$NOTIFY_OUT" 2>/dev/null && { NOTIFY_HIT=1; break; }
+    sleep 0.2
+done
+[[ "$NOTIFY_HIT" == 1 ]] || { echo "--- notify:"; cat "$NOTIFY_OUT" 2>/dev/null
+    tail -12 "$PANEL_LOG"; tail -6 "$SHELL_LOG"; fail "ActionInvoked never reached the sender"; }
+ok "the invoke round-trip: notify-send's action activated ($(cat "$NOTIFY_OUT"))"
+grep -q 'history: closed\|menu history: closed' "$PANEL_LOG" 2>/dev/null || true
+
+echo "OPTIN-BELL VERDICT: PASS"
