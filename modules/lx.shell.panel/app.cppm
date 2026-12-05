@@ -781,7 +781,6 @@ void lx::panel::panel_app::after_tick() {
                 any_strip_drawn_ = true;
         }
     calendar_.after_dispatch();
-    calendar_.after_dispatch();
     // The history menu's levels (a hover's redraw, a deferred close's drain), and the
     // history invokes whose token never completed within its bound (§3.4: they go on
     // without one, as the shell's own expired tokens do).
