@@ -1889,6 +1889,9 @@ int lx::panel::panel_app::run(panel_config config) {
             return static_cast<panel_app*>(user)->icons_.lookup(name ? name : "", px);
         },
         this);
+    // The tray tooltip (§5.1) joins the same context — without the init its open is a
+    // silent no (g_.ui null), the shell's start_desktop_services shape.
+    tooltip_.init({.ui = &ui_host_});
     // The loop: the connection, the strips' tick (before the frame sources the strips
     // create), the signals, the clock's wall boundary, the user bus.
     lx::wayland::display_source wayland{client_, loop_, lx::runtime::task{[this] {
