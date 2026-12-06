@@ -1383,6 +1383,12 @@ void lx::shell::shell_app::on_timer() {
         // What the first Super press would otherwise do between the key and its frame:
         // shape the entries' names and rasterise their glyphs (the launcher's font at
         // another size, the search field's), at the scale of the output it would open on.
+        // Phase-4 note (ADR-014): the bar's fractional scale120() died with the strip, so
+        // the warm-up rasterises at the output's integer wl_output scale. On a
+        // fractional-scale output (e.g. 1.25) the first Super press pays the glyph
+        // rasterisation once more at the launcher surface's true scale — accepted for the
+        // interim (no measured regression on the gate hosts, both scale 1); the
+        // switchover should read the launcher surface's own preferred scale here.
         if (!launcher_.is_open()) {
             ensure_catalog();
             output_record* o = launcher_output();
