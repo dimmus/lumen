@@ -1175,6 +1175,12 @@ current when an item closes.
   evidence/2026-12-06-m6-pixels/PROTOCOL.md) or annotate the row as notebook-passed when
   the records stage writes the ADR-014 as-built — either way, never tick M6/:206 on this
   evidence alone.
+  Annotation half delivered 2026-12-06 by the records stage (task
+  `phase3-records-closeout`, merge 4edf728): the phase-3 as-built
+  (docs/adr/014-the-top-panel-as-its-own-process.md, "Phase 3 as built") records M6 as
+  **notebook-passed, not fully passed**, with the VM half explicitly owed — M6/:206 stay
+  unticked on this evidence alone; the VM capture remains owed (recipe =
+  evidence/2026-12-06-m6-pixels/PROTOCOL.md). Row stays open for that capture.
 - [x] **m6-pixel-parity citation spot-check: every product-code citation verified correct —
   verification record, nothing to fix** (found 2026-12-06 in the task's review; low;
   source: `.zcode/memories/lumen-adr014-m6-pixel-parity.md`): ADR-014 :206/:217,
