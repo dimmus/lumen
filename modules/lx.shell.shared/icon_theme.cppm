@@ -41,7 +41,8 @@ export namespace lx::shell {
 void resample_icon(const std::uint32_t* src, int src_size, std::uint32_t* dst, int dst_size);
 /// Fits premultiplied ARGB `src` (`w`×`h`) into a `size`² square, centred, transparent
 /// around (the notification image hint's and the tray pixmaps' fitter).
-void fit_square(const std::uint32_t* src, int w, int h, int size, std::vector<std::uint32_t>& out);
+void fit_square(const std::uint32_t* src, int w, int h, int size,
+                std::vector<std::uint32_t>& out);
 
 class icon_theme {
 public:

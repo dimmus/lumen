@@ -12,6 +12,9 @@
 //   :clock           the clock text and the calendar's civil-date model
 //   :calendar_popup  the clock item's calendar (a popup_role of the strip's layer role)
 //   :shell_link      io.lumen.Shell's client end (§5.3's launcher link, §5.2's bell)
+//   :tray            the tray service (§5.1): the StatusNotifierWatcher and host, the
+//                    items, their dbusmenu menus and tooltips — the strip's tray cells'
+//                    source once their item lands
 //   :app             panel_app: the process (one lx.ui.host context, the loop, the wires)
 
 export module lx.shell.panel;
@@ -23,4 +26,5 @@ export import :items;
 export import :clock;
 export import :calendar_popup;
 export import :shell_link;
+export import :tray;
 export import :app;
