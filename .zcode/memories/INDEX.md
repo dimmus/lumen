@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (96 records, generated 2026-12-06)
+# Memory index by module (98 records, generated 2026-12-07)
 
 ## (general)
 
@@ -70,6 +70,8 @@
 
 ## harness
 
+- **adr014 phase4 redesign regate closeout** (2026-12-07) — Detail for lumen-adr014-phase4-redesign-regate: per-commit chronology, 23-row cause table, evidence walk, findings 1–9 dispositions, provenance caveats  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, ctest]
+- **adr014 phase4 redesign regate** (2026-12-07) — ADR-014 phase-4 regate 2026-12-07: 7397f89=9553021+48da2b5; 23-row smoke FAIL was a stale shell binary (SHELL_PID bug); :notify_view restored; smoke PASS 175/0; ctest 165/160; READY; noise 9/9/0  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, gate, ctest]
 - **adr014 phase3 records closeout** (2026-12-06) — ADR-014 phase-3 closeout 2026-12-06: as-built+TODO+addendum merged 4edf728, re-gate 161/161, pushed ef3471d; noise 4/4/0; lock deadline 18:28 missed; parent-list fix f873a9b branch-only, landing owed  [topics: adr014, phase-3, as-built, records, landing, run-lock, review-noise, provenance]
 - **adr014 phase4 strip deletions closeout** (2026-12-06) — Detail for lumen-adr014-phase4-strip-deletions: per-commit chronology, ctest log walk, app-smoke 14-row diagnosis, findings 1–6 dispositions  [topics: adr014, phase-4, deletion, ctest, seat-smoke, review-noise]
 - **adr014 phase4 strip deletions** (2026-12-06) — ADR-014 phase-4 strip deletion 2026-12-06: lx.shell −8.5k lines, 6 commits → 48da2b5, NOT_READY — app-smoke strip rows FAIL, new-shape seat evidence owed, registry 166→165 owner sign-off; noise 6/6/0  [topics: adr014, phase-4, deletion, strip, review-noise, gate, seat-smoke, ctest]
@@ -168,6 +170,8 @@
 
 ## lx.shell
 
+- **adr014 phase4 redesign regate closeout** (2026-12-07) — Detail for lumen-adr014-phase4-redesign-regate: per-commit chronology, 23-row cause table, evidence walk, findings 1–9 dispositions, provenance caveats  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, ctest]
+- **adr014 phase4 redesign regate** (2026-12-07) — ADR-014 phase-4 regate 2026-12-07: 7397f89=9553021+48da2b5; 23-row smoke FAIL was a stale shell binary (SHELL_PID bug); :notify_view restored; smoke PASS 175/0; ctest 165/160; READY; noise 9/9/0  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, gate, ctest]
 - **adr014 m6 pixel parity** (2026-12-06) — M6 pixel parity PASS 2026-12-06 notebook: strip AE 0 (0) scales 1+2 on merged phase-3 tree dde8d6f (evidence-only, no commits); blur flip byte-restored; VM half owed; noise 6/5/1 + 2 preexisting  [topics: adr014, pixel-parity, m6, grim, screencopy, seat, scale, review-noise]
 - **adr014 panel tray move** (2026-12-06) — ADR-014 §5.1 2026-12-06: tray_service →lx.shell.panel:tray verbatim (~1320 ln), :body_markup prep; shell copy byte-identical; ctest 161/161+smokes PASS; gate READY, 83b6633 unmerged; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, StatusNotifier, review-noise, seat-smoke, byte-fidelity]
 - **adr014 phase4 strip deletions closeout** (2026-12-06) — Detail for lumen-adr014-phase4-strip-deletions: per-commit chronology, ctest log walk, app-smoke 14-row diagnosis, findings 1–6 dispositions  [topics: adr014, phase-4, deletion, ctest, seat-smoke, review-noise]
@@ -193,6 +197,8 @@
 
 ## lx.shell.panel
 
+- **adr014 phase4 redesign regate closeout** (2026-12-07) — Detail for lumen-adr014-phase4-redesign-regate: per-commit chronology, 23-row cause table, evidence walk, findings 1–9 dispositions, provenance caveats  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, ctest]
+- **adr014 phase4 redesign regate** (2026-12-07) — ADR-014 phase-4 regate 2026-12-07: 7397f89=9553021+48da2b5; 23-row smoke FAIL was a stale shell binary (SHELL_PID bug); :notify_view restored; smoke PASS 175/0; ctest 165/160; READY; noise 9/9/0  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, gate, ctest]
 - **adr014 m6 pixel parity** (2026-12-06) — M6 pixel parity PASS 2026-12-06 notebook: strip AE 0 (0) scales 1+2 on merged phase-3 tree dde8d6f (evidence-only, no commits); blur flip byte-restored; VM half owed; noise 6/5/1 + 2 preexisting  [topics: adr014, pixel-parity, m6, grim, screencopy, seat, scale, review-noise]
 - **adr014 optin tray bell smokes closeout** (2026-12-06) — ADR-014 regate 2026-12-06: optin re-takes PASS + M2 240/240×6 inside letter → READY at e0e94cd; pins bitten (:852/:877); freshness rule = pins before re-take; landing owed; noise 5/5/0  [topics: adr014, tray, regate, evidence-freshness, m2, counterfactual, review-noise, provenance, landing]
 - **adr014 optin tray bell smokes land** (2026-12-06) — ADR-014 land 2026-12-06: e0e94cd → main true-merge dde8d6f (product diff vs tip empty), merged-tree re-gate 161/161 ×4, seat validity by source identity; pushed main+branch; noise 3/3/0  [topics: adr014, tray, landing, merge, evidence-freshness, provenance, review-noise]
@@ -278,6 +284,8 @@
 
 ## scripts
 
+- **adr014 phase4 redesign regate closeout** (2026-12-07) — Detail for lumen-adr014-phase4-redesign-regate: per-commit chronology, 23-row cause table, evidence walk, findings 1–9 dispositions, provenance caveats  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, ctest]
+- **adr014 phase4 redesign regate** (2026-12-07) — ADR-014 phase-4 regate 2026-12-07: 7397f89=9553021+48da2b5; 23-row smoke FAIL was a stale shell binary (SHELL_PID bug); :notify_view restored; smoke PASS 175/0; ctest 165/160; READY; noise 9/9/0  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, gate, ctest]
 - **adr014 m6 pixel parity** (2026-12-06) — M6 pixel parity PASS 2026-12-06 notebook: strip AE 0 (0) scales 1+2 on merged phase-3 tree dde8d6f (evidence-only, no commits); blur flip byte-restored; VM half owed; noise 6/5/1 + 2 preexisting  [topics: adr014, pixel-parity, m6, grim, screencopy, seat, scale, review-noise]
 - **adr014 optin tray bell smokes closeout** (2026-12-06) — ADR-014 regate 2026-12-06: optin re-takes PASS + M2 240/240×6 inside letter → READY at e0e94cd; pins bitten (:852/:877); freshness rule = pins before re-take; landing owed; noise 5/5/0  [topics: adr014, tray, regate, evidence-freshness, m2, counterfactual, review-noise, provenance, landing]
 - **adr014 optin tray bell smokes land** (2026-12-06) — ADR-014 land 2026-12-06: e0e94cd → main true-merge dde8d6f (product diff vs tip empty), merged-tree re-gate 161/161 ×4, seat validity by source identity; pushed main+branch; noise 3/3/0  [topics: adr014, tray, landing, merge, evidence-freshness, provenance, review-noise]
