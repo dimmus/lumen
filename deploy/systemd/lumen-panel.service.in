@@ -5,9 +5,9 @@
 # ending) does not. No ordering against lumen-shell.service (§1.4): the task list,
 # workspaces and logout must work while the shell is down.
 #
-# Opt-in at phase 2 (ADR-014 §6): nothing pulls it in yet — the default session keeps the
-# strip in lumen-shell, and lumen-compositor.service's Wants= is the phase-4 switchover.
-# Start it by hand beside `lumen-shell --no-panel`:
+# Opt-in at phase 2 (ADR-014 §6): nothing pulls it in yet — since phase 4 lumen-shell
+# requests no panel of its own (--no-panel is gone), and lumen-compositor.service's
+# Wants= is the remaining switchover step. Start it by hand beside `lumen-shell`:
 #   systemctl --user start lumen-panel
 [Unit]
 Description=Lumen top panel
