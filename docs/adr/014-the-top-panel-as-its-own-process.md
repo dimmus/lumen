@@ -548,3 +548,96 @@ M2 green, the opt-in strip meets phase 2's hover acceptance; phase 3 (tray, bell
 history) is the next phase, and phase 4's switchover no longer waits on M2 — the M3
 basis question and the owner's acceptance of the measured memory total (+~2.2–2.6 MB,
 recorded 2026-12-04) remain the standing items.
+
+**Phase 3 as built (2026-12-06, notebook iritur; landed on main as `e70c3f0` (§5.2
+bell), `704bf6a` (§5.1 tray move) and `dde8d6f` (tray wiring + opt-in evidence)).**
+
+The table's phase-3 row — tray, bell and history; tray and notification rows pass
+opt-in; strips pixel-identical (M6) — delivered in three landings, all opt-in
+(`lumen-shell --no-panel` + `lumen-panel`); the default session is still served by the
+shell's byte-identical copies (verified empty diff at the move), and phase 4 does the
+switchover.
+
+**§5.2 bell/history — the panel is the bell** (`zcode/task/panel-bell-link52`, merged
+`c58ccdd`; review fixes + landing `e70c3f0`, parents `c58ccdd` + `ce16221`). The
+notification server stays `lumen-shell`'s (N1–N3 unchanged); the panel side consumes
+5.2's interface as drafted — `GetState`, `SetDnd`, `ClearHistory`, `Forget`, `Invoke`,
+the `Changed` signal the panel refetches after, and `ActivationToken(id, token)` emitted
+before `ActionInvoked` (the process that received the click mints the token) — through
+`lx.shell.panel`'s `:shell_link` D-Bus client. Review fixes: `e989cc7` (`refetch_state`
+parses into locals and commits `bell_`/`history_`/`history_n_` together, so a malformed
+payload can no longer leave a half-written cache) and `f34d1ea` (all five bus members
+route through `call_shell` bounded at 50 ms — sd-bus's ~25 s default reply timeout would
+freeze the panel's UI thread). Seat probe `scripts/optin-bell-check.sh` on the final
+tree: OPTIN-BELL VERDICT: PASS every row — normalized start (the probe resets the
+persisted dnd, making it idempotent), pointer-focus proof before clicking, middle-click
+dnd + persistence, Changed refetch, badge, history menu + keyboard flip, invoke
+round-trip, ActivationToken-before-Invoke — ticket-20261206093045-59884-4455, evidence
+`2026-12-06-optin-bell-check-regate/` in the regate worktree; merged-tree re-gate
+160/160; pushed `c58ccdd..e70c3f0`.
+
+**§5.1 tray move — the tray_service is the panel's** (`zcode/task/panel-tray-move`
+merged `704bf6a`; wiring delivery `zcode/task/panel-tray-wiring` 5a52699..a77f7e2 plus
+the smoke script, review fixes and pins merged `dde8d6f`). The whole `tray_service` —
+watcher, host, dbusmenu, tooltips — lives in `lx.shell.panel:tray` (`e3ca74f`);
+`org.kde.StatusNotifierWatcher` and `StatusNotifierHost-<pid>` are `lumen-panel`'s (N5 as
+amended); the strip draws the tray's cells (`5a52699`), `lumen-panel` runs the moved
+service with dbusmenu menus, tooltips and the token-bearing Activate (`6025e4c`), the
+`[panel].tray` key switches it off, and both event-loop wake directions are pinned
+hermetically (`c7525e5`). Two seat-found wiring bugs fixed en route: the tray sinks cast
+the strip's output record to the app — SIGSEGV on the first tick (`8535f62`) — and the
+tray tooltip joined no ui context, so its open was a silent no (`a77f7e2`). Review
+fixes: the tray menu no longer answers under an open history menu (`a6ac981` —
+`menu_pending_key_` spent once and the fall-through refuses while any menu is open), and
+leaving the tray unmaps its tooltip (`c6ce8ee`). Both behavior pins are
+counterfactual-bitten (reverting either fix fails its test: the guard →
+`test_panel_bell.cpp:852`, the close → `:877`); `e0e94cd` carries the pins behind a
+behavior-free `tray_seam`.
+
+**Opt-in acceptance evidence.** `scripts/optin-tray-check.sh` — 25 rows read from
+`lumen-panel`'s own log (watcher/host names moved, item registered/fetched/laid out, the
+500 ms-hover tooltip, click → Activate minting the panel's token, dbusmenu grab
+open/activate/close, wheel Scroll) plus the §5.2 notification rows in the same session
+(the server stays the shell's; the panel refetches on `Changed`) — PASS on the final
+binaries: re-takes 13:57:36/13:57:58, tickets -276576-29045/-277009-13862
+(`evidence/2026-12-06-optin-tray-bell-smokes/` in the optin worktree; GATE-VERDICT.md
+READY at `e0e94cd`). **M1–M5:** M2 re-confirmed on the phase-3 tree — 240 alternated
+hovers, six brokered rounds 13:58–14:04, opt-in 240/240 with miss=0 every round, p50
+0.48–0.49 ms / p95 0.63–0.68 vs default 0.51 / 0.68–0.75, inside the +0.5/+2 ms letter
+on the favorable side every round (`evidence/2026-12-06-m2-post-tray-wiring/`,
+`analyze-all-refresh.txt`); M3 favorable as a secondary (553.6–556.3 vs 598.7–617.8
+µs/frame; phase 2's whole-process basis caveat stands). M1/M4/M5 are **not** re-measured
+by phase 3's packets — they stand per phase 2's acceptance measurements (2026-12-04/05,
+`evidence/2026-12-04-panel-p2-m-gates/`, `evidence/2026-12-05-m2-fix-seat-regate/`); the
+full M1–M6 re-run on the final tree remains phase 4's row.
+
+**M6 pixels — notebook PASS, VM half owed.** Four brokered grim captures on the merged
+phase-3 binaries (product tree `dde8d6f`), default strip vs opt-in strip, pointer
+parked, blur off, `lumen-compositor --scale 1` and `--scale 2`: `compare -metric AE`
+over the 32·scale-px top band, full 3200 px width (`k_panel_height = 32`) → **0 (0)
+differing pixels at both scales**; full-frame AE also 0 (0). Evidence
+`/home/dimmus/lumen/evidence/2026-12-06-m6-pixels/` (VERDICT.md; class-smoke tickets
+-31532/-32063; PROTOCOL.md is the run recipe). This closes the notebook (i915+nouveau)
+half of the gate row's Host "both" only — the VM half was not run, so phase 3's M6
+clause is recorded here as **notebook-passed**, not fully passed, and the VM capture
+stays owed (recipe = PROTOCOL.md).
+
+**The freshness-trap 3rd strike (for the gate's history).** The packet's first decisive
+evidence — the opt-in checks and all six M2 rounds, 12:31–12:49 — ran binaries built
+12:25–12:26, while the review fixes `a6ac981`/`c6ce8ee` relinked `lumen-panel` at
+13:13:10; the gate BLOCKED on evidence freshness — the third strike of the
+decisive-evidence-staleness family (the bell regate took the first two). Closed the same
+day by the regate: the behavior pins committed **before** the evidence re-take (the
+settled rule — pins commits sequenced before the re-take, no standing exemption), the
+13:5x refresh re-ran everything the acceptance names (re-takes 13:57, six M2 rounds
+13:58–14:04), READY at `e0e94cd`, landing `dde8d6f` (merged-tree re-gate 161/161 ×4;
+seat validity carried by source identity — the merged product tree is byte-identical to
+the tip). Records: `lumen-adr014-optin-tray-bell-smokes{-closeout,-land}`.
+
+Phase 3 stays opt-in-only; phase 4's switchover is untouched. Open, none of them
+phase-3 blockers: the M6 VM half (above); `destroy_strip` not closing the going strip's
+popups nor clearing the strip-keyed menu/tooltip state (TODO row); the tray's
+fire-and-forget dbusmenu `Event` call still passing timeout 0 to `sd_bus_call_async`
+(`tray_bus.cpp:914` in the merged tree — the bell's five members are bounded at 50 ms
+since `f34d1ea`, the dbusmenu Event path is not; TODO row); `arm_tooltip` ignoring
+`timerfd_settime`'s return (TODO row).

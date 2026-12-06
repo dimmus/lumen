@@ -78,6 +78,16 @@ main's memory commits 3b4c9f3/1005eb9), re-gate the merged tree, then the phase-
 items (ADR-014 as-built, TODO ticks). GATE-VERDICT.md +
 `evidence/2026-12-06-optin-tray-bell-smokes/` in the optin worktree is the record.
 
+Update 2026-12-06 (finish, task `land-optin-tray-bell-smokes`) — the pending landing
+executed: non-ff merge **dde8d6f** (parents 2c74b7a + e0e94cd; `git merge-base
+--is-ancestor e0e94cd main` now passes), merged-tree re-gate ctest `-LE bench` 100% out
+of 161 in 104.23 s, pushed `704bf6a..dde8d6f main` + new branch
+`zcode/task/optin-tray-bell-smokes` over SSH; the landing record with the
+seat-evidence provenance statement and all captured logs is
+`evidence/2026-12-06-land-optin-tray-bell-smokes/` in the main checkout. TODO landing
+row ticked; the phase-3 close-out items named above (ADR-014 as-built) stay with the
+phase-3 tasks.
+
 **Review noise 5/5/0** (raised/confirmed/refuted — the cross-run false-positive ledger)
 **+ 2 preexisting.** Confirmed (the three the packet details): the freshness nuance above;
 the pins bite structurally (CHECKs at :852/:877 match menu_popup.cpp:390-393's
