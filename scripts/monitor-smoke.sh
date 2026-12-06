@@ -3,7 +3,8 @@
 # virtual monitors are added, resized and removed under a running Lumen with
 # lumen-vmw-layout (DRM_VMW_UPDATE_LAYOUT — what open-vm-tools does when the host window or
 # topology changes: one `change` uevent with HOTPLUG=1), and every step is judged from the
-# compositor's log, lumen-shell's, the probes' own output and per-output screenshots.
+# compositor's log, lumen-shell's, lumen-panel's, the probes' own output and per-output
+# screenshots.
 #
 #   ./scripts/monitor-smoke.sh --join-seat-session --countdown 0   # from SSH
 #   ./scripts/monitor-smoke.sh --only add,resize,remove
@@ -18,7 +19,7 @@
 # Groups (W0xH0 is Virtual-1's size when the run starts; it is put back at the end):
 #   add      Virtual-2 1024x768 to its right: `output N added name=Virtual-2`, its pipeline
 #            modesets on its own CRTC, a probe sees a second wl_output 1024x768 at x=W0,
-#            lumen-shell maps a panel on it, a screenshot of each output has its size
+#            lumen-panel maps its strip on it, a screenshot of each output has its size
 #   pointer  the pointer crosses into Virtual-2 and back: cursor-plane commits on both CRTCs
 #   place    the pointer on Virtual-2, a probe window maps there and enters Virtual-2 only; a
 #            maximized probe there is configured to Virtual-2's usable area (1024x736)
@@ -26,12 +27,12 @@
 #            modeset of output 0, wl_output.mode 1600x900 to the probe, Virtual-2 moves to
 #            x=1600, a screenshot of output 0 is 1600x900
 #   remove   Virtual-2 goes: the probe sees `wl_output removed`, its window enters Virtual-1,
-#            lumen-shell's panel there is closed, the pipeline is retired (CRTC off)
+#            lumen-panel's strip there is closed, the pipeline is retired (CRTC off)
 #   return   Virtual-2 comes back: the window returns to it (home)
 #   workspaces  two workspaces on Virtual-2 (lumen-ctl, lumen-probe window): unplugged, the
 #            active one's window stays visible on Virtual-1 and the other workspace is
 #            appended there (its window still hidden); plugged back, both return to their
-#            places, the one that was active is again, and lumen-shell's indicator on
+#            places, the one that was active is again, and the panel's indicator on
 #            Virtual-2 shows them
 #   snap     a window on Virtual-2 snapped by Super+Left (its left half), again (Virtual-1's
 #            right half: across to the output to the left), Super+Right (Virtual-2's left
@@ -93,6 +94,7 @@ fi
 BUILD="${LUMEN_BUILD_DIR:-${ROOT}/build/release}"
 COMP="${BUILD}/lumen-compositor"
 SHELL_BIN="${BUILD}/lumen-shell"
+PANEL_BIN="${BUILD}/lumen-panel"
 PROBE="${BUILD}/lumen-probe"
 VMW="${BUILD}/lumen-vmw-layout"
 INJ="${ROOT}/scripts/inject-input.py"
@@ -116,7 +118,7 @@ while (( $# > 0 )); do
 done
 want() { [[ ",$ONLY," == *",$1,"* ]]; }
 
-for bin in "$COMP" "$SHELL_BIN" "$PROBE"; do
+for bin in "$COMP" "$SHELL_BIN" "$PANEL_BIN" "$PROBE"; do
   [[ -x "$bin" ]] || { echo "FAIL: $bin is missing. Build first."; exit 2; }
 done
 [[ -x "$VMW" ]] || { echo "SKIP: $VMW is not built (no <libdrm/vmwgfx_drm.h>)"; exit 2; }
@@ -276,7 +278,10 @@ check "start: udev hotplug monitor" "$(grep -q 'hotplug: udev monitor on drm' "$
 # Its state (next notification id, do-not-disturb) in this run's directory, not the user's.
 start_client "$LOG_DIR/shell.log" env LUMEN_LOG=debug LUMEN_SHELL_STATE="$LOG_DIR/shell-state" "$SHELL_BIN"
 SH_PID=$LAST_PID
-wait_after "$LOG_DIR/shell.log" 0 "panel requested on output Virtual-1" 5
+# The strip is lumen-panel's own process now (ADR-014 phase 4): the session shape's
+# second client, and the source of every "panel requested"/strip line the rows read.
+start_client "$LOG_DIR/panel.log" env LUMEN_LOG=debug "$PANEL_BIN"
+wait_after "$LOG_DIR/panel.log" 0 "panel requested on output Virtual-1" 5
 inject move 200 $(( H0 - 100 ))
 start_client "$LOG_DIR/probe-outputs.log" "$PROBE" outputs --title watch --size 200x120 --exit-after 400
 WATCH_PID=$LAST_PID
@@ -286,11 +291,11 @@ TWO=("${W0}x${H0}+0+0" "1024x768+${W0}+0")
 
 # ── add ──────────────────────────────────────────────────────────────────────────────
 if want add; then
-  M=$(mark "$CLOG"); MS=$(mark "$LOG_DIR/shell.log"); MP=$(mark "$LOG_DIR/probe-outputs.log")
+  M=$(mark "$CLOG"); MPAN=$(mark "$LOG_DIR/panel.log"); MP=$(mark "$LOG_DIR/probe-outputs.log")
   layout "${TWO[@]}"
   wait_after "$CLOG" "$M" "output [0-9]+ added name=Virtual-2" 5
   wait_after "$CLOG" "$M" "modeset output=[0-9]+ frame" 3
-  wait_after "$LOG_DIR/shell.log" "$MS" "panel requested on output Virtual-2" 5
+  wait_after "$LOG_DIR/panel.log" "$MPAN" "panel requested on output Virtual-2" 5
   sleep 0.5
   A=$(after "$CLOG" "$M")
   SLOT=$(grep -oE "output [0-9]+ added name=Virtual-2" <<<"$A" | head -1 | awk '{print $2}')
@@ -301,9 +306,9 @@ if want add; then
   check "add: a client sees the new wl_output (1024x768 at x=${W0})" \
     "$(grep -q "wl_output name=Virtual-2 mode=1024x768" <<<"$P" && grep -q "xdg_output position=${W0},0 size=1024x768 name=Virtual-2" <<<"$P"; echo $?)" \
     "$(grep -E "Virtual-2" <<<"$P" | head -2 | tr '\n' ' ')"
-  check "add: lumen-shell puts a panel on it" \
-    "$(after "$LOG_DIR/shell.log" "$MS" | grep -q "panel requested on output Virtual-2"; echo $?)" \
-    "$(after "$LOG_DIR/shell.log" "$MS" | grep -m1 -oE "panel requested on output Virtual-2.*")"
+  check "add: lumen-panel puts a strip on it" \
+    "$(after "$LOG_DIR/panel.log" "$MPAN" | grep -q "panel requested on output Virtual-2"; echo $?)" \
+    "$(after "$LOG_DIR/panel.log" "$MPAN" | grep -m1 -oE "panel requested on output Virtual-2.*")"
   mapfile -t SHOTS < <(screenshot)
   sizes=""; for s in "${SHOTS[@]}"; do sizes+="$(basename "$s"):$(shot_size "$s") "; done
   check "add: a screenshot per output at its own size" \
@@ -383,7 +388,7 @@ fi
 # ── remove ───────────────────────────────────────────────────────────────────────────
 if want remove; then
   ensure_two
-  M=$(mark "$CLOG"); MS=$(mark "$LOG_DIR/shell.log")
+  M=$(mark "$CLOG"); MPAN=$(mark "$LOG_DIR/panel.log")
   MPL=$( [[ -f "$LOG_DIR/probe-place.log" ]] && mark "$LOG_DIR/probe-place.log" || echo 0)
   layout "${TWO[0]}"
   wait_after "$CLOG" "$M" "output [0-9]+ removed name=Virtual-2" 5
@@ -399,9 +404,9 @@ if want remove; then
       "$(grep -q "surface enter surface=toplevel output=Virtual-1" <<<"$P" && grep -q "wl_output removed name=Virtual-2" <<<"$P"; echo $?)" \
       "$(grep -E "surface (enter|leave)|wl_output removed" <<<"$P" | tr '\n' ' ')"
   fi
-  check "remove: lumen-shell's panel there is closed" \
-    "$(after "$LOG_DIR/shell.log" "$MS" | grep -q "output Virtual-2 removed: its panel goes"; echo $?)" \
-    "$(after "$LOG_DIR/shell.log" "$MS" | grep -m2 -E "closed|removed" | tr '\n' ' ')"
+  check "remove: lumen-panel's strip there is closed" \
+    "$(after "$LOG_DIR/panel.log" "$MPAN" | grep -q "output Virtual-2 gone: its strip closes"; echo $?)" \
+    "$(after "$LOG_DIR/panel.log" "$MPAN" | grep -m2 -E "closed|removed" | tr '\n' ' ')"
 fi
 
 # ── return ───────────────────────────────────────────────────────────────────────────
@@ -456,7 +461,7 @@ if want workspaces; then
   check "workspaces: unplugged, ws-b stays visible on Virtual-1, ws-a's workspace is appended there" \
     "$(! grep -q '^Virtual-2' "$LOG_DIR/ws-removed.txt" && grep -qE 'ws-b +normal +Virtual-1' "$LOG_DIR/ws-removed-windows.txt" && [[ "$B_LAST" != *suspended* && "$A_LAST" == *suspended* ]] && grep -qE '^Virtual-1 +[0-9]+ +[0-9]+ +[1-9][0-9]* windows? ' "$LOG_DIR/ws-removed.txt"; echo $?)" \
     "$(tr '\n' ';' <"$LOG_DIR/ws-removed.txt") b: $B_LAST a: $A_LAST"
-  M=$(mark "$CLOG")
+  M=$(mark "$CLOG"); MPAN=$(mark "$LOG_DIR/panel.log")
   layout "${TWO[@]}"
   wait_after "$CLOG" "$M" "output [0-9]+ added name=Virtual-2" 5; sleep 1
   "${CTL[@]}" workspaces >"$LOG_DIR/ws-back.txt" 2>&1
@@ -465,9 +470,9 @@ if want workspaces; then
   check "workspaces: plugged back, both workspaces return to Virtual-2, 2 active, ws-b shown there" \
     "$(grep -qE '^Virtual-2 +1 +1 +[1-9][0-9]* windows? ' "$LOG_DIR/ws-back.txt" && grep -qE '^Virtual-2 +2 +2 +active +1 window' "$LOG_DIR/ws-back.txt" && grep -qE 'ws-b +normal +Virtual-2' "$LOG_DIR/ws-back-windows.txt" && [[ "$B_LAST" != *suspended* ]]; echo $?)" \
     "$(tr '\n' ';' <"$LOG_DIR/ws-back.txt") b: $B_LAST"
-  check "workspaces: lumen-shell's indicator on Virtual-2 follows" \
-    "$(grep -qE 'workspaces \[1\+ 2\*\+ 3\] output=Virtual-2' "$LOG_DIR/shell.log"; echo $?)" \
-    "$(grep -oE 'workspaces \[.*\] output=Virtual-2' "$LOG_DIR/shell.log" | tail -2 | tr '\n' ';')"
+  check "workspaces: the panel's indicator on Virtual-2 follows" \
+    "$(after "$LOG_DIR/panel.log" "$MPAN" | grep -qE 'workspaces \[1\+ 2\*\+ 3\]'; echo $?)" \
+    "$(after "$LOG_DIR/panel.log" "$MPAN" | grep -oE 'workspaces \[.*\]' | tail -2 | tr '\n' ';')"
   stop_client "$WSA_PID"; stop_client "$WSB_PID"
 fi
 
