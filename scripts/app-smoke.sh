@@ -5124,7 +5124,6 @@ if s is not None and "E1" in scen:
     idx = s["idx"]
     titles = layout_titles(PA1[:s.get("pa_a", 0)])
     want_id = scen["E1"]["sq"] if titles.get(idx) == "lumen-square" else scen["E1"]["foot"]
-    reqs = [m.group(1, 2, 3) for m in comp_find(r, BREQ)]
     kb = [int(m.group(1)) for m in comp_find(r, KBID)]
     draws = [m for l in pa if (m := SDRAW.search(l))]
     clicked = any(f"panel.strip: click idx={idx} " in l for l in pa)
@@ -5138,13 +5137,16 @@ if s is not None and "E1" in scen:
         got = {mm.group(1) for l in read("square-e1.log")
                if (mm := re.match(r"configure serial=(\d+) .*states=\S*activated", l))}
         sq_ok = bool(act) and act[-1] in got
-    ok = clicked and raised and sq_ok and ("raise", str(want_id), "ok") in reqs and \
-        ("activate", str(want_id), "ok") in reqs and \
-        reqs.index(("raise", str(want_id), "ok")) < reqs.index(("activate", str(want_id), "ok")) and \
+    # The click activates over the panel's wlr handle — the compositor's request_activate
+    # path (unminimize, switch, raise; ADR-014 §2.1). No policy-bridge request goes out:
+    # the panel binds no privileged global (§1.1); the raise/focus/configure lines are
+    # that path's visible outcome.
+    ok = clicked and raised and sq_ok and \
         bool(kb) and kb[-1] == want_id and bool(draws) and int(draws[-1].group(3)) == idx
-    record("E2 panel click: raise + activate over the bridge, highlight follows", ok,
-           f"clicked idx={idx} ({titles.get(idx, '-')!r} = toplevel {want_id}), shell click={clicked}, "
-           f"bridge requests={reqs}, raised in the stack={raised}, keyboard focus={kb[-1] if kb else '-'}, "
+    record("E2 panel entry click: raised + focused over the wlr activate path (§2.1), "
+           "highlight follows", ok,
+           f"clicked idx={idx} ({titles.get(idx, '-')!r} = toplevel {want_id}), panel click={clicked}, "
+           f"raised in the stack={raised}, keyboard focus={kb[-1] if kb else '-'}, "
            f"panel focused idx now={draws[-1].group(3) if draws else '-'}, the window received its "
            f"activating configure={sq_ok}")
 
@@ -5224,10 +5226,17 @@ if s is not None:
            f"shell said why={said}, bridge rebound={bool(rebound)} (want no), real shell alive="
            f"{s['shell_alive'] == 1}")
 
-shell_problems = [l for l in SH1 + SH2 + PA1 if l.startswith(("[ERROR]", "[WARN]"))]
+shell_problems = [l for l in SH1 + SH2 if l.startswith(("[ERROR]", "[WARN]"))]
 if "E1" in scen:
-    record("E shell and panel logs: no error or warning", not shell_problems,
-           f"{len(shell_problems)}" + (f"; first: {shell_problems[0]}" if shell_problems else ""))
+    # The E group's own panel instance (the one live from E1's start_panel through E6):
+    # panel.log appends for the whole run, and later groups' expected warns (the R
+    # group's provoked config diagnostic) must not land in this row.
+    pa_first = min(s["pa_a"] for k, s in scen.items() if k.startswith("E") and "pa_a" in s)
+    pa_last = max(s.get("pa_b", 0) for k, s in scen.items() if k.startswith("E") and "pa_b" in s)
+    panel_problems = [l for l in PA1[pa_first:pa_last] if l.startswith(("[ERROR]", "[WARN]"))]
+    problems = shell_problems + panel_problems
+    record("E shell and panel logs: no error or warning", not problems,
+           f"{len(problems)}" + (f"; first: {problems[0]}" if problems else ""))
 
 # ── F: clipboard and primary selection ─────────────────────────────────────
 SELSET = re.compile(r"compositor\.selection: selection set kind=(\w+) client=(\d+) source=(\d+) mimes=(\d+) serial=(\d+)")
