@@ -1712,7 +1712,6 @@ struct compositor_impl {
     [[nodiscard]] control_action_result run_control_action(const char* action,
                                                           const char* argument,
                                                           const char*& message);
-    void on_shell_bound(void* client_native);
     void rearm_session_timer();
     static void session_timer_callback();
     /// The placement hold ended: held windows are fitted into their usable area.
@@ -3880,10 +3879,10 @@ void compositor_impl::begin_logout(const char* source) {
     logout_deadline_ns_ = now + k_logout_grace_ns;
     if (dm_session_)
         rearm_session_timer();
-    // systemd shows the unit deactivating from here on; the shell's exit is an ending, not a
-    // crash, so its zones are not held.
+    // systemd shows the unit deactivating from here on; a session's exit is an ending, not
+    // a crash, so no zones are held across it.
     session::service_notifier::stopping("Logging out");
-    layers_.set_zone_hold_pid(0);
+    layers_.clear_zone_hold_owners();
     // The shell learns first, so it reads the disconnect that follows as a normal end.
     if (wire_.notify_session_ending)
         wire_.notify_session_ending();
@@ -4154,9 +4153,6 @@ void compositor_impl::start_session() {
         self->control_.publish_focus(rec ? &w : nullptr);
     };
     shell_bridge_.set_control_observer(o);
-    shell_bridge_.set_bound_handler(
-        [](void* u, void* client) { static_cast<compositor_impl*>(u)->on_shell_bound(client); },
-        this);
     layers_.set_zone_hold_started(
         [](void* u) {
             auto* self = static_cast<compositor_impl*>(u);
@@ -5414,14 +5410,6 @@ wm_button_binding compositor_impl::on_button_binding(unsigned button, unsigned t
     const char* message = "";
     (void)run_action(copy.action, copy.argument, time_ms, true, "binding", message);
     return wm_button_binding::consumed;
-}
-
-void compositor_impl::on_shell_bound(void* /*client_native*/) {
-    // The new shell's zones are the ones held if it goes without a logout. The hold is by
-    // the shell process's PID: the panel surface comes from the shell's second Wayland
-    // connection (lx.wayland.client), whose wl_client differs from this one's — but the
-    // PID matches (P5-6). shell_bridge_ has resolved it for this bind already.
-    layers_.set_zone_hold_pid(logout_active_ ? 0 : shell_bridge_.bridge_pid());
 }
 
 void compositor_impl::rearm_session_timer() {

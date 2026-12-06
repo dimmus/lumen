@@ -123,12 +123,6 @@ public:
     /// (`emit_toplevel_flags` reaches no other observer), icons and workspace membership.
     void set_panel_observer(toplevel_observer observer) { panel_observer_ = observer; }
 
-    /// Called at the end of every `on_bridge_bound`, with the shell's `wl_client*`.
-    void set_bound_handler(void (*bound)(void* user, void* client_native), void* user) {
-        bound_ = bound;
-        bound_user_ = user;
-    }
-
     /// Bridges bound since start: 1 for the first shell, +1 for each restart (health).
     [[nodiscard]] unsigned binds() const { return binds_; }
     /// The process of the current bridge's client (0: none or unknown).
@@ -158,8 +152,6 @@ private:
     void* bridge_ = nullptr;
     unsigned binds_ = 0;
     int bridge_pid_ = 0;
-    void (*bound_)(void*, void*) = nullptr;
-    void* bound_user_ = nullptr;
     workspace_lookup_fn workspace_lookup_ = nullptr;
 };
 
@@ -385,8 +377,6 @@ void lx::compositor::shell_bridge::on_bridge_bound(void* resource, lx::toplevel_
                        cid, index, rec && rec->shell_handle ? rec->id.id() : 0ull, bridge_pid_,
                        binds_);
     }
-    if (bound_)
-        bound_(bound_user_, wl_resource_get_client(bridge));
 #else
     (void)resource;
     (void)focused;
