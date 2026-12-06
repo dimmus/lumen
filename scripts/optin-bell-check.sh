@@ -273,6 +273,5 @@ INV=$(await 100 "$SHELL_LOG" 'shell\.dbus: io\.lumen\.Shell: Invoke [0-9]+ key="
     { grep -n 'ActivationToken\|Shell: Invoke' "$SHELL_LOG" | tail -6
       fail "the shell's Invoke preceded its ActivationToken"; }
 ok "the shell's order: ActivationToken before the Invoke ($TOK, then $INV)"
-grep -q 'history: closed\|menu history: closed' "$PANEL_LOG" 2>/dev/null || true
 
 echo "OPTIN-BELL VERDICT: PASS"
