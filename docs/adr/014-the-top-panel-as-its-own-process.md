@@ -641,3 +641,54 @@ fire-and-forget dbusmenu `Event` call still passing timeout 0 to `sd_bus_call_as
 (`tray_bus.cpp:914` in the merged tree — the bell's five members are bounded at 50 ms
 since `f34d1ea`, the dbusmenu Event path is not; TODO row); `arm_tooltip` ignoring
 `timerfd_settime`'s return (TODO row).
+
+**Phase 4 as built (2026-12-07, notebook iritur; delivered on
+`zcode/task/phase4-redesign-regate`, tip `41ec027` — the merge commit records the
+landing).**
+
+The switchover shipped: `lumen-panel` is the strip for every session shape — the
+shell's strip and its byte-identical copies are deleted (strip-deletion tip `48da2b5`,
+six commits over the phase-3 work, joined by merge `7397f89` without rewriting it), and
+exactly one panel serves the session: the session's shape spawns it, and the shell no
+longer draws a strip of its own (its `panel requested` log lines are gone with the
+strip code). Two phase-4 corrections kept the drafted shapes: the notice overlay card
+view deleted alongside the strip came back verbatim (`:notify_view` restored from
+`0929d92^` and re-wired — §5.2 keeps the notification server AND its cards in the
+shell), and E5's zone-hold expectation was rewritten to §5.4's (the shell holds no zone
+of its own any more: no zone hold may fire, usable stays y=32).
+
+The smokes moved to the panel: `scripts/app-smoke.sh` drives it through a
+`start_panel` helper — exactly one panel per session shape, an append-only panel.log
+(the rows' judgment ranges index one log across panel replacements), and the shell's
+pid captured before `start_panel` at all nine call sites (the migrated run's `9553021`
+shape captured it after and killed the panel at every group stop, orphaning the shell).
+`scripts/optin-check.sh` states what it now is — the shell-only shape (`io.lumen.Shell`
+§5.3 on the user bus, no strip layer surface of the shell's own; the default shape's
+panel is the session's own spawn, driven by the app-smoke) — and
+`scripts/monitor-smoke.sh`'s panel rows read `lumen-panel`'s log (the script starts the
+panel itself).
+
+**test_panel_layout_parity is retired** (the owner's phase-4 directive accepted this at
+the deletion task's gate, NOT_READY delivery 2026-12-06): its premise — two solvers of
+one layout compared byte for byte — died with the shell-side solver; there is nothing
+left to compare. The surviving solver's true coverage moved to
+`tests/test_panel_clock.cpp` and `tests/test_panel_clock_popup.cpp` (18 restored pins +
+2 new keyboard_flip pins); the default/opt-in pixel identity stays M6's. Registry
+arithmetic: 166 − 4 registrations that died with the strip test files + 3 panel-side
+re-registrations = 165.
+
+**A phase-3 panel defect, newly exposed by the switchover:** an armed strip frame had
+no tick-source wakeup — a task entry's highlight drew at the next wall-minute boundary
+(diag ticket-20261207013107: click 01:34:17.15, draw 01:35:00.008). Fix `41ec027`: the
+tick source arms a one-refresh timeout (16 ms) only while a strip's frame is due
+(`strips_frame_due`), else −1; idle stays −1 (M4 untouched). This exceeds the regate
+card's panel carve-out (functional panel-side wiring was allowed only for the
+notice-path fix); recorded as a disclosed scope deviation in the regate packet,
+justified by the seat diagnostics.
+
+**Gate evidence** (regate packet `evidence/2026-12-06-phase4-redesign-regate/` in the
+worktree): brokered app-smoke 175 PASS / 0 FAIL / 5 WARN on the final tree
+(ticket-20261207014346-998986-8197, `LUMEN_SMOKE_SCALE=1`; the pre-deletion phase-3
+PASS run judged the identical row set); ctest 165 registered, 160/160 `-LE bench`.
+Still owed: the M2 click→activated round trip's p50/p95 on both hosts (phase 3's M-row
+carry), and the M6 VM half.
