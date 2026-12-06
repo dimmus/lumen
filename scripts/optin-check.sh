@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# ADR-014 phase 4: the in-shell strip is gone — this drives the default session shape now
-# (no flag; the shell itself no longer draws a strip). The checks: io.lumen.Shell
+# ADR-014 phase 4: the in-shell strip is gone — this checks the shell-only shape
+# (no flag; the shell itself no longer draws a strip, and this script starts no
+# lumen-panel — the default session shape's strip is the session's own spawn,
+# exercised by the app-smoke). The checks: io.lumen.Shell
 # §5.3 on the shell's user bus. Formerly the phase-2 opt-in (--no-panel), committed from
 # run 2's ad-hoc procedure — the t5 session's
 # evidence copy of this file (evidence/2026-11-30-t5-shell-no-panel/optin-check.sh there)
@@ -20,8 +22,8 @@
 # acquired line — its release is silent on success, scripts/seat-lock.sh:337 — and any
 # check errors) into evidence/optin-broker.log — tee'd, so the console still sees both as
 # they happen. The checks themselves: the shell runs
-# (the default shape — the in-shell strip is gone)
-# on the seat; the compositor log carries no strip namespace (lumen-panel) while the
+# on the seat; the compositor log carries no strip namespace (lumen-panel — nothing
+# here starts the panel, so none can map one) while the
 # background's (lumen-background) shows, the io.lumen.Shell interface comes up on the
 # shell's user bus with the N1 ordering (after the first own surface drew), ToggleLauncher
 # opens the launcher (the lumen-launcher namespace appears), the LauncherOpen readback
@@ -119,10 +121,12 @@ ok "interface up: io.lumen.Shell at /io/lumen/Shell on $BUSNAME (after the backg
 grep -q 'namespace=lumen-background' "$COMP_LOG" || {
     kill "$SH" "$COMP" 2>/dev/null; fail "the background never drew"; }
 
-# 1. No strip namespace anywhere in the compositor log.
+# 1. No strip namespace in the compositor log: the shell maps none of its own, and
+#    this script starts no panel — the default shape's lumen-panel is the session's
+#    spawn (the app-smoke drives it), so a run here cannot exercise that process.
 PANELS=$(grep -c 'namespace=lumen-panel' "$COMP_LOG" || true)
 [[ "$PANELS" == 0 ]] || { kill "$SH" "$COMP" 2>/dev/null; fail "strip namespace appeared ($PANELS)"; }
-ok "no namespace=lumen-panel in the compositor log"
+ok "no namespace=lumen-panel in the compositor log (no panel started here)"
 
 # 2. ToggleLauncher: the launcher's layer surface appears.
 busctl --user call "$BUSNAME" /io/lumen/Shell io.lumen.Shell ToggleLauncher >/dev/null ||
