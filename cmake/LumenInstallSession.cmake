@@ -97,4 +97,11 @@ if(LUMEN_DM_BUILT)
         "${LUMEN_SOURCE_DIR}/deploy/lumen-dm/lumen-dm.conf")
     file(INSTALL DESTINATION "${LUMEN_DM_CONFIG_DIR}" TYPE FILE FILES
         "${LUMEN_STAGE_DIR}/greetd.toml")
+    # Provisioning (ADR-015 install contract): everything `systemctl enable` used to
+    # demand by hand — greeter account, unit registration, graphical default — runs at
+    # install time, when this install IS the system's (/usr, no DESTDIR). The script
+    # exits early with the manual steps whenever that is not the case.
+    lumen_stage(cmake/LumenDmProvision.cmake lumen-dm-provision.cmake)
+    set(LUMEN_DM_SYSUSERS_CONF "${_sysusers_dir}/lumen-dm.conf")
+    include("${LUMEN_STAGE_DIR}/lumen-dm-provision.cmake")
 endif()
