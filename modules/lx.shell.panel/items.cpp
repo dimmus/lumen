@@ -1151,6 +1151,10 @@ void lx::panel::panel_strip::set_capturing(bool on) {
     dirty_ = true;
 }
 
+bool lx::panel::panel_strip::frame_due() const {
+    return ui_ && surface_.valid() && surface_.frame_due();
+}
+
 void lx::panel::panel_strip::table_changed(unsigned changes) {
     if (!changes)
         return;

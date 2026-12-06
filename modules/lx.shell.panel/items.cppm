@@ -282,6 +282,11 @@ public:
     /// Call after every dispatch: consumes the table's and the clock's changes, lays the
     /// strip out and draws at most once per frame.
     void after_dispatch();
+    /// A repaint is armed and its frame has not run yet (after_dispatch laid out and
+    /// asked for it; the surface's frame is due). The process's tick source wakes once
+    /// more for it — nothing else does, and the armed redraw then waits for whatever
+    /// event comes next.
+    [[nodiscard]] bool frame_due() const;
     /// A theme reload must repaint an otherwise idle strip.
     void theme_changed();
 
