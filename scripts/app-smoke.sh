@@ -734,8 +734,14 @@ start_panel() { # the session's strip provider (ADR-014 phase 4): exactly one pe
     kill "$PANEL_PID" 2>/dev/null
     sleep 0.3
   fi
-  start_client panel env LUMEN_LOG=debug "${BUILD}/lumen-panel"
-  PANEL_PID=$LAST_PID
+  # Appends, unlike start_client's per-client truncation: the rows' panel ranges index
+  # one log for the whole run (panel.log is re-read at judgment time, long after the
+  # group's panel was replaced — the first regate run judged the wrong instance's lines).
+  : >>"$PANEL_LOG"
+  WAYLAND_DISPLAY="$SOCKET" env LUMEN_LOG=debug "${BUILD}/lumen-panel" >>"$PANEL_LOG" 2>&1 &
+  PANEL_PID=$!
+  LAST_PID=$PANEL_PID
+  CLIENT_PIDS+=("$PANEL_PID")
 }
 forget_client() { # pid: stopped, drop it from the cleanup list
   local keep=() p
@@ -6936,7 +6942,8 @@ if s is not None:
     a = s.get("a", 0)
     moved = since(s, rf"workspace move window id={a} to=2 .* follow=1 source=binding")
     summ = ws_summary("q2")
-    ind = [l for l in read("shell-q.log") if re.search(r"shell\.panel: workspaces \[1\+ 2\*\+ 3\]", l)]
+    # The indicator is the panel's strip (ADR-014 §1.2); its line is unique to this move.
+    ind = [l for l in read("panel.log") if re.search(r"panel\.strip: workspaces \[1\+ 2\*\+ 3\]", l)]
     la, lb = s.get("la"), s.get("lb")
     ok = bool(moved) and not last_suspended("q1a", la) and last_suspended("q1b", lb) and \
         any(v.startswith("1,2*,3") for v in summ.values()) and bool(ind)
