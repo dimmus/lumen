@@ -1452,10 +1452,11 @@ if want E; then
   if [[ -n "${EX:-}" ]]; then
     inject move $((EX + EW / 2)) 16; sleep 0.3
     inject button left click
-    # The redraw that moves the highlight belongs to this scenario's window: the
-    # activate relay (panel click → wlr activate → configure → repaint) can outlast a
-    # fixed sleep, and the row judges the redraw inside the recorded range.
-    wait_for "$PANEL_LOG" "panel.strip: draw entries=[0-9]+ hidden=[0-9]+ focused=$CLICK_IDX " 3
+    # The redraw that moves the highlight belongs to this scenario's window: it follows
+    # the activated state coming back over the panel's wlr handle (click → activate →
+    # configure → state → repaint) — measured ~3.4 s behind the instant reflow in the
+    # smoke session (runs 5/6), so the row waits 8 s for it inside its recorded range.
+    wait_for "$PANEL_LOG" "panel.strip: draw entries=[0-9]+ hidden=[0-9]+ focused=$CLICK_IDX " 8
     sleep 0.3
   fi
   efinish "$SHELL_LOG" idx="$CLICK_IDX"
