@@ -1067,6 +1067,34 @@ current when an item closes.
   probe's; either way harden the probe's click steps to wait for a focus proof ("focus
   pointer layer" debug line or the client cursor-shape enter) and re-issue the move on
   timeout.
+- [ ] **The tray's fire-and-forget dbusmenu Event call inherits sd-bus's ~25 s default
+  reply timeout** (found 2026-12-06 in review of `panel-tray-move`, pre-existing at base
+  in the byte-identical shell copy and inherited by the verbatim §5.1 move; low; source:
+  `.zcode/memories/lumen-adr014-panel-tray-move.md`): both tray_bus copies pass timeout 0
+  to `sd_bus_call_async` for com.canonical.dbusmenu Event
+  (`modules/lx.shell.panel/tray_bus.cpp:914`, the shell copy identical at 6fc17e1) while
+  GetLayout is explicitly bounded at 2 s (`:857`); `grep k_call_timeout` in either copy
+  finds nothing — the 50 ms discipline lives in shell_link's synchronous calls, of which
+  tray_bus has none (everything is `sd_bus_call_method_async`). All calls are async, so
+  nothing blocks the UI thread; the cost is a ~25 s parked reply slot per unresponsive
+  menu app. 2nd recorded occurrence of the unbounded-sd-bus-timeout family in panel bus
+  code (strike 1: the bell's five members, fixed f34d1ea at 50 ms) — the memory record
+  carries the rule proposal. Fix shape: when a task is free to edit both tray copies
+  together (the byte-fidelity window closes), give Event an explicit bounded timeout (or
+  a drop-the-reply slot) in BOTH copies.
+- [ ] **The panel's tray copy has no wired process and no seat coverage of its own — the
+  `panel-tray-move` smokes ran the shell's byte-identical copy** (found 2026-12-06 in
+  review of `panel-tray-move`, pre-existing as a classifier-derivation tension; low;
+  source: `.zcode/memories/lumen-adr014-panel-tray-move.md`): SEAT_SURFACE carries
+  `modules/lx.shell.panel/` (b1305f1) so the diff derives required smokes=true, but grep
+  tray_service over executables/ hits no process — nothing wires the panel's tray_service,
+  so the passing drag/app smokes exercise the shell's copy (byte-identical, verified
+  empty diff 6fc17e1..83b6633) serving the default session. The deferral to the wiring
+  task is sound and the gate recorded it explicitly; this row keeps the wiring task
+  honest. Fix shape: the strip's tray-cells/opt-in wiring task must carry its own
+  brokered seat coverage of the panel copy — org.kde.StatusNotifier*/StatusNotifierHost
+  names moving to lumen-panel in an opt-in session — and must not cite this diff's smokes
+  as that coverage.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 
