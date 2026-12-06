@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (92 records, generated 2026-12-06)
+# Memory index by module (93 records, generated 2026-12-06)
 
 ## (general)
 
@@ -91,6 +91,7 @@
 
 ## lx.compositor
 
+- **adr014 m6 pixel parity** (2026-12-06) — M6 pixel parity PASS 2026-12-06 notebook: strip AE 0 (0) scales 1+2 on merged phase-3 tree dde8d6f (evidence-only, no commits); blur flip byte-restored; VM half owed; noise 6/5/1 + 2 preexisting  [topics: adr014, pixel-parity, m6, grim, screencopy, seat, scale, review-noise]
 - **panel hover m2 stall** (2026-12-04) — M2 stall: two complementary wire-silent legs — the missing tick wake (fixed, panel-hover-tick-fix d721a3d) and explicit-sync release starvation; probe A (cpu lumen-panel) decides on the seat.  [topics: hover, panel, syncobj, frame-loop]
 - **psi warn attribution** (2026-11-30) — t1 2026-11-30: PSI warn scoping in both smoke judges, source-named warns, tickets on disk (7bc2927..34e4bab); bench COULD-NOT-RUN parked (warm-host), READY unmerged; noise 4/4/0, 3/3/0+1  [topics: psi, app-smoke, judge, optin-check, evidence-provenance, ui-bench, cgroup, review-noise]
 - **zlm panel adr014 phase1** (2026-11-28) — ADR-014 phase 1: zlm_panel_v1 + zone-hold owner set, d074ef0..f8cc5cd READY 2026-11-28; ctest 153→154, smokes PASS, bench in spread; noise 4/4/0; not merged at record time  [topics: protocol, observer, zone-hold, panel, session-state, review-noise]
@@ -164,6 +165,7 @@
 
 ## lx.shell
 
+- **adr014 m6 pixel parity** (2026-12-06) — M6 pixel parity PASS 2026-12-06 notebook: strip AE 0 (0) scales 1+2 on merged phase-3 tree dde8d6f (evidence-only, no commits); blur flip byte-restored; VM half owed; noise 6/5/1 + 2 preexisting  [topics: adr014, pixel-parity, m6, grim, screencopy, seat, scale, review-noise]
 - **adr014 panel tray move** (2026-12-06) — ADR-014 §5.1 2026-12-06: tray_service →lx.shell.panel:tray verbatim (~1320 ln), :body_markup prep; shell copy byte-identical; ctest 161/161+smokes PASS; gate READY, 83b6633 unmerged; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, StatusNotifier, review-noise, seat-smoke, byte-fidelity]
 - **adr014 shell dbus52 land** (2026-12-05) — ADR-014 shell dbus52 landed 2026-12-05: merge 7c1b812 (c0e0c00+23ea702) pushed ff 746a8cb..7c1b812; merged-tree re-gate ctest 159/159 + smokes PASS; noise 3/3/0+2; evidence-provenance rule proposed  [topics: adr014, landing, regate, review-noise, evidence-provenance, seat-smoke]
 - **adr014 shell dbus52 tray gate** (2026-12-05) — ADR-014 ph3 shell 2026-12-05: io.lumen.Shell §5.2 bell + --no-panel tray stop (f672a5c..23ea702); ctest 159/159 ×3; smokes FAIL on stale rig → BLOCKED; N8 3/17 = t3 signature; noise 2/2/0  [topics: adr014, dbus, notifications, no-panel, utf8, review-noise, uinput, n8]
@@ -186,6 +188,7 @@
 
 ## lx.shell.panel
 
+- **adr014 m6 pixel parity** (2026-12-06) — M6 pixel parity PASS 2026-12-06 notebook: strip AE 0 (0) scales 1+2 on merged phase-3 tree dde8d6f (evidence-only, no commits); blur flip byte-restored; VM half owed; noise 6/5/1 + 2 preexisting  [topics: adr014, pixel-parity, m6, grim, screencopy, seat, scale, review-noise]
 - **adr014 optin tray bell smokes closeout** (2026-12-06) — ADR-014 regate 2026-12-06: optin re-takes PASS + M2 240/240×6 inside letter → READY at e0e94cd; pins bitten (:852/:877); freshness rule = pins before re-take; landing owed; noise 5/5/0  [topics: adr014, tray, regate, evidence-freshness, m2, counterfactual, review-noise, provenance, landing]
 - **adr014 optin tray bell smokes land** (2026-12-06) — ADR-014 land 2026-12-06: e0e94cd → main true-merge dde8d6f (product diff vs tip empty), merged-tree re-gate 161/161 ×4, seat validity by source identity; pushed main+branch; noise 3/3/0  [topics: adr014, tray, landing, merge, evidence-freshness, provenance, review-noise]
 - **adr014 optin tray bell smokes** (2026-12-06) — ADR-014 §5.1 2026-12-06: optin-tray-check.sh 25-row PASS + M2 A/B inside letter, but gate BLOCKED — evidence predates review-fix binaries (freshness 3rd strike); wiring delivered first; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, opt-in, seat-smoke, broker, evidence-freshness, review-noise, m2]
@@ -267,6 +270,7 @@
 
 ## scripts
 
+- **adr014 m6 pixel parity** (2026-12-06) — M6 pixel parity PASS 2026-12-06 notebook: strip AE 0 (0) scales 1+2 on merged phase-3 tree dde8d6f (evidence-only, no commits); blur flip byte-restored; VM half owed; noise 6/5/1 + 2 preexisting  [topics: adr014, pixel-parity, m6, grim, screencopy, seat, scale, review-noise]
 - **adr014 optin tray bell smokes closeout** (2026-12-06) — ADR-014 regate 2026-12-06: optin re-takes PASS + M2 240/240×6 inside letter → READY at e0e94cd; pins bitten (:852/:877); freshness rule = pins before re-take; landing owed; noise 5/5/0  [topics: adr014, tray, regate, evidence-freshness, m2, counterfactual, review-noise, provenance, landing]
 - **adr014 optin tray bell smokes land** (2026-12-06) — ADR-014 land 2026-12-06: e0e94cd → main true-merge dde8d6f (product diff vs tip empty), merged-tree re-gate 161/161 ×4, seat validity by source identity; pushed main+branch; noise 3/3/0  [topics: adr014, tray, landing, merge, evidence-freshness, provenance, review-noise]
 - **adr014 optin tray bell smokes** (2026-12-06) — ADR-014 §5.1 2026-12-06: optin-tray-check.sh 25-row PASS + M2 A/B inside letter, but gate BLOCKED — evidence predates review-fix binaries (freshness 3rd strike); wiring delivered first; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, opt-in, seat-smoke, broker, evidence-freshness, review-noise, m2]

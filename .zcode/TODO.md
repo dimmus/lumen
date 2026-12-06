@@ -1140,6 +1140,27 @@ current when an item closes.
   with a menu/tooltip open leaves half-wired popup state until the next interaction.
   Fix shape: mirror the shell's remove_output discipline — close menu_ and tooltip_ and
   clear the strip-keyed menu/tooltip state when the destroyed strip owns them.
+- [ ] **ADR-014's M6 gate row (:217, Host "both") has only its notebook half captured —
+  the VM half is owed before the row (or phase-3 :206) is ticked as fully passed** (found
+  2026-12-06 with m6-pixel-parity; medium; source:
+  `.zcode/memories/lumen-adr014-m6-pixel-parity.md`): the M6 PASS
+  (`evidence/2026-12-06-m6-pixels/` — strip AE `0 (0)` at scales 1 and 2, four brokered
+  grim captures on the merged phase-3 binaries, product tree `dde8d6f`) ran on the
+  notebook only (i915+nouveau); VERDICT.md:43-47 discloses the VM half was not run. The
+  ADR row's Host column reads "both" (`docs/adr/014-the-top-panel-as-its-own-process.md:217`).
+  Fix shape: run the same four-capture protocol on the VM (vmwgfx GL path; recipe =
+  evidence/2026-12-06-m6-pixels/PROTOCOL.md) or annotate the row as notebook-passed when
+  the records stage writes the ADR-014 as-built — either way, never tick M6/:206 on this
+  evidence alone.
+- [x] **m6-pixel-parity citation spot-check: every product-code citation verified correct —
+  verification record, nothing to fix** (found 2026-12-06 in the task's review; low;
+  source: `.zcode/memories/lumen-adr014-m6-pixel-parity.md`): ADR-014 :206/:217,
+  panel.cppm:42 (`k_panel_height = 32`) and :316-317, schema.cppm:183 (`bool blur =
+  false`), clock.cppm:158-159, executables/lumen-compositor/main.cpp:63 (`--scale`),
+  wire_capture.cpp:97/:1495-1508 and user config :152 all checked out. The review's one
+  apparent citation error (PROTOCOL.md:43 citing config.toml ":152, actual :153") was
+  itself refuted by the gate: `grep -n 'show-seconds' ~/.config/lumen/config.toml`
+  returns `152:show-seconds = false`. Closed with no action.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 
