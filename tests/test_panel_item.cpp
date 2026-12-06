@@ -288,10 +288,11 @@ LUMEN_TEST(panel_strip_build_and_steady_frame) {
     root.set_describer(&describe_test_strip);
     root.set_bounds({0, 0, 1280, lx::panel::k_panel_height});
 
-    // Warm-up frames: first build remembers all 8 item reducers; second settles layout.
+    // Warm-up frames: first build remembers all 9 item reducers (the tray's lands
+    // with the §5.1 wiring); second settles layout.
     CHECKF(root.tick(*list), "initial strip frame succeeds");
     CHECKF(root.tree() != nullptr, "strip root tree built");
-    CHECKF(reg.marked() == 8, "all 8 item reducers remembered in registry");
+    CHECKF(reg.marked() == 9, "all 9 item reducers remembered in registry");
     CHECKF(strip.committed().bell_w > 0, "the bell's cell is laid out");
     lx::ui::invalidate_layout(*root.tree());
     CHECKF(root.tick(*list), "warm-up frame succeeds");
@@ -468,7 +469,7 @@ LUMEN_TEST(item_live_toggle) {
            "the default set is on");
     CHECKF(fx.strip.committed().clock_w > 0, "the clock's cell is laid out");
     CHECKF(fx.strip.committed().count == 2, "both windows listed");
-    CHECKF(fx.reg.marked() == 8, "all item reducers remembered");
+    CHECKF(fx.reg.marked() == 9, "all item reducers remembered");
 
     // The Apps key flipped off: the want records at once; the next frame drops the
     // button and the tasks entries shift into its place (an arrangement change).
@@ -480,7 +481,7 @@ LUMEN_TEST(item_live_toggle) {
     CHECKF(fx.strip.committed().apps_w == 0, "the Apps button is gone");
     CHECKF(fx.strip.committed().clock_w > 0 && fx.strip.committed().count == 2,
            "the other items are untouched");
-    CHECKF(fx.reg.marked() == 8, "the reducers are remembered even with an item off");
+    CHECKF(fx.reg.marked() == 9, "the reducers are remembered even with an item off");
 
     // The clock key off too: its cell goes, the logout button and the tasks stay.
     off.clock = false;

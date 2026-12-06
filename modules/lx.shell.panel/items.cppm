@@ -80,6 +80,9 @@ struct notice_item_state {
 struct bell_item_state {
     unsigned rev = 0;
 };
+struct tray_item_state {
+    unsigned rev = 0;
+};
 
 /// What a click on the strip asked for (the strip itself raises, activates, switches
 /// workspaces and logs out; the launcher toggle goes to the shell link).
@@ -133,6 +136,23 @@ public:
         /// press is the menu row's).
         void (*bell_click)(const lx::rect2i& cell, unsigned serial, unsigned button,
                            void* user) = nullptr;
+        /// The tray's items of now (§5.1): key + rev per visible one — the strip's solver
+        /// places the cells right to left from the bell.
+        void (*fill_tray)(panel_tray_input& out, void* user) = nullptr;
+        /// The item's icon at `px`² pixels (premultiplied ARGB; null: a letter tile).
+        const std::uint32_t* (*tray_icon)(unsigned key, int px, void* user) = nullptr;
+        /// The item's letter-tile glyph (the title's, else the id's, first character).
+        char (*tray_letter)(unsigned key, void* user) = nullptr;
+        /// A tray cell was clicked (every button: right, or left on a menu-only item,
+        /// asks for the dbusmenu; `cell` is the anchor and the token's press, §3.4).
+        void (*tray_click)(const lx::rect2i& cell, unsigned serial, unsigned button, unsigned key,
+                           void* user) = nullptr;
+        /// The pointer moved onto another tray cell (`key` 0: off the tray; the process
+        /// times the tooltip from it, 500 ms).
+        void (*tray_hover)(unsigned key, const lx::rect2i& cell, void* user) = nullptr;
+        /// The wheel over a tray cell (`delta` discrete steps, positive down — the item's
+        /// Scroll, KDE's units at the process).
+        void (*tray_scroll)(unsigned key, int delta, void* user) = nullptr;
         /// The slot the session's focus is on (~0u: none) — the focused cell highlights.
         unsigned (*focused_slot)(void* user) = nullptr;
         /// The pointer came onto this strip (§5.3's PointerOutput: where the launcher
@@ -173,6 +193,9 @@ public:
     /// The bell's state changed (the link's GetState answered anew): redraw at the next
     /// frame — the relayout re-reads the fill_bell source.
     void bell_changed();
+    /// The tray's items changed (the service's rev moved): redraw at the next frame —
+    /// the relayout re-reads the fill_tray source.
+    void tray_changed();
     /// The windows table changed (the process drains it once per dispatch and tells every
     /// strip): list changes rearrange, fact changes repaint the moved cells.
     void table_changed(unsigned changes);
@@ -190,6 +213,18 @@ public:
     [[nodiscard]] char* more_text() { return more_text_; }
     /// The bell's unread count as the build renders it (member storage, §3.5).
     [[nodiscard]] char* bell_count_text() { return bell_count_text_; }
+    /// A tray cell's letter-tile glyph (member storage, §3.5).
+    [[nodiscard]] char* tray_letter_text(unsigned cell) {
+        return tray_letters_[cell % k_max_tray_cells];
+    }
+    /// The item's icon pixels at `px`² (the source's resolver; null: a letter tile).
+    [[nodiscard]] const std::uint32_t* tray_icon_pixels(unsigned key, int px);
+    /// The item's letter-tile glyph from the source ('?' without one).
+    [[nodiscard]] char tray_letter_of(unsigned key);
+    /// The atlas tile of a tray item's icon (its own table, so tray and task tiles
+    /// never share a slot).
+    [[nodiscard]] lx::gfx::atlas_tile_id tray_tile_of(unsigned key, unsigned rev,
+                                                      const std::uint32_t* pixels, int px);
     /// The label of the window `slot` (its title, else app id, else "untitled").
     [[nodiscard]] const char* task_label(unsigned slot) const;
     /// The first letter of `label`, uppercased, into the letter tile's member storage.
@@ -302,6 +337,9 @@ private:
     };
     static constexpr unsigned k_icon_slots = 64;
     icon_slot icon_tiles_[k_icon_slots]{};
+    /// The tray icons' tiles (the task table's slots are the windows'; the tray's keys
+    /// share neither space nor index).
+    icon_slot tray_tiles_[k_icon_slots]{};
     bool closed_ = false;
     bool dirty_ = false;
     bool capturing_ = false;
@@ -322,12 +360,19 @@ private:
     bool bell_pressed_ = false;
     unsigned bell_pressed_button_ = 0;
     unsigned bell_pressed_serial_ = 0;
+    unsigned tray_hovered_ = 0;
+    unsigned tray_pressed_ = 0;
+    unsigned tray_pressed_button_ = 0;
+    unsigned tray_pressed_serial_ = 0;
     /// Stable storage for the short strings the builds render into tiles: a stack buffer
     /// of that frame would dangle, because the retained text blocks read their string at
     /// the NEXT tick's reconcile (ASan: stack-use-after-return).
     char task_letters_[k_max_panel_cells][2]{};
-    char more_text_[16]{};      ///< "+N" of the taskbar overflow
-    char bell_count_text_[8]{}; ///< the bell's unread count
+    char more_text_[16]{};                     ///< "+N" of the taskbar overflow
+    char bell_count_text_[8]{};                ///< the bell's unread count
+    char tray_letters_[k_max_tray_cells][2]{}; ///< the tray letter tiles' storage
+    /// The tray cells' input of the layout being drawn (its items).
+    panel_tray_input tray_input_{};
     bool clock_hovered_ = false;
     bool clock_pressed_ = false;
     unsigned clock_pressed_serial_ = 0;
