@@ -1,7 +1,7 @@
 ---
 name: lumen-adr014-optin-tray-bell-smokes
-description: "2026-12-06 notebook task optin-tray-bell-smokes (HEAD c6ce8ee on zcode/task/optin-tray-bell-smokes = 83b6633 + 5 wiring commits [panel-tray-wiring] + 2561016 + fixes a6ac981/c6ce8ee, 7 files 1186+/17−): optin-tray-check.sh (standalone, re-exec+tee) 25 rows PASS ticket-20261206123128-201600-14717 with tray assertions on lumen-panel's log; bell PASS -202125-7816; default app-smoke PASS -202633-25386; post-fix drag/app PASS (tickets -246647-32043/-247418-1435, default session only); M2 6 brokered rounds on a77f7e2 binaries 240/240×3, optin p50 0.47–0.48 vs default 0.50–0.51 ms — inside the +0.5/+2 letter; ctest 161/161 (166 registered); gate BLOCKED on evidence freshness — opt-in evidence 12:31–12:49 predates the 13:13:10 review-fix binaries (3rd strike of the staleness family); two seat-found bugs fixed en route (output_record cast SIGSEGV 8535f62, tooltip ui-context a77f7e2); noise 3/3/0 + 1 preexisting"
-summary: "ADR-014 §5.1 2026-12-06: optin-tray-check.sh 25-row PASS + M2 A/B inside letter, but gate BLOCKED — evidence predates review-fix binaries (freshness 3rd strike); wiring delivered first; noise 3/3/0"
+description: "2026-12-06 notebook task optin-tray-bell-smokes (HEAD c6ce8ee on zcode/task/optin-tray-bell-smokes = 83b6633 + 5 wiring commits [panel-tray-wiring] + 2561016 + fixes a6ac981/c6ce8ee, 7 files 1186+/17−): optin-tray-check.sh (standalone, re-exec+tee) 25 rows PASS ticket-20261206123128-201600-14717 with tray assertions on lumen-panel's log; bell PASS -202125-7816; default app-smoke PASS -202633-25386; post-fix drag/app PASS (tickets -246647-32043/-247418-1435, default session only); M2 6 brokered rounds on a77f7e2 binaries 240/240×3, optin p50 0.47–0.48 vs default 0.50–0.51 ms — inside the +0.5/+2 letter; ctest 161/161 (166 registered); gate BLOCKED on evidence freshness — opt-in evidence 12:31–12:49 predates the 13:13:10 review-fix binaries (3rd strike of the staleness family); two seat-found bugs fixed en route (output_record cast SIGSEGV 8535f62, tooltip ui-context a77f7e2); noise 3/3/0 + 1 preexisting; addendum 2026-12-06 close-out: freshness closed by the regate (re-takes 13:57 PASS + M2 240/240×6 inside the letter), READY at e0e94cd — head moved c6ce8ee→e0e94cd (pins) — landed as non-ff merge dde8d6f + pushed; the landing NOTES is the record of record, M6 notebook PASS / VM half owed"
+summary: "ADR-014 §5.1 2026-12-06: optin-tray-check.sh 25-row PASS + M2 inside letter; gate BLOCKED on freshness (3rd strike) → regated READY at e0e94cd, landed merge dde8d6f, pushed; noise 3/3/0"
 modules: lx.shell.panel, scripts, tests
 topics: adr014, tray, sni, dbusmenu, opt-in, seat-smoke, broker, evidence-freshness, review-noise, m2
 metadata:
@@ -104,6 +104,25 @@ behavior the rows assert, not assumed.
 pins landed at e0e94cd and counterfactual-bitten — **READY**; freshness rule settled (pins
 commits sequenced before the evidence re-take, no standing exemption). Landing of e0e94cd
 authorized and pending. Detail: [[lumen-adr014-optin-tray-bell-smokes-closeout]].
+
+**Addendum 2026-12-06 (close-out, task `phase3-records-closeout`).** The record above
+freezes at head c6ce8ee / gate BLOCKED; the same-day chain ran to the end. Regate READY at
+**e0e94cd** — the branch head moved c6ce8ee → e0e94cd (the pins commit; c6ce8ee is its
+parent), freshness 3rd strike closed by the 13:5x refresh (optin tray/bell re-takes
+13:57:36/13:57:58 PASS, tickets -276576-29045/-277009-13862; M2 240/240 ×6, 13:58–14:04,
+opt-in p50 0.48–0.49 / p95 0.63–0.68 vs default 0.51 / 0.68–0.75 ms — inside the letter
+favorable-side every round), pins counterfactual-bitten (guard revert FAIL
+test_panel_bell.cpp:852, close_tooltip revert FAIL :877). Landing executed by
+`land-optin-tray-bell-smokes`: non-ff merge **dde8d6f** (parents 2c74b7a + e0e94cd;
+product diff vs tip empty), merged-tree re-gate 161/161 ×4, pushed `704bf6a..dde8d6f main`
++ the branch over SSH — the full unblock → READY → merged → pushed chain. The landing
+packet's NOTES (`evidence/2026-12-06-land-optin-tray-bell-smokes/` in the main checkout)
+is the record of record for the landing and supersedes the 08:34 c58ccdd-only READY record
+(`evidence/2026-12-06-regate-merge-bell-link52/NOTES.md`). M6 pixel parity: notebook PASS
+(`/home/dimmus/lumen/evidence/2026-12-06-m6-pixels/`, strip AE 0 (0) at scales 1 and 2 on
+the merged dde8d6f binaries), VM half owed. Detail:
+[[lumen-adr014-optin-tray-bell-smokes-closeout]],
+[[lumen-adr014-optin-tray-bell-smokes-land]], [[lumen-adr014-m6-pixel-parity]].
 
 Rule proposal: **3rd strike of the decisive-evidence-staleness family** (Dec-5
 [[lumen-adr014-panel-bell-link52]]; Dec-6 bell regate strike 2, its standing gatekeeper
