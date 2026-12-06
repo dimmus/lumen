@@ -31,6 +31,9 @@ module;
 #include "zlm_panel_v1-client-protocol.h"
 #define LUMEN_PANEL_ZLM 1
 #endif
+// The history action's activation token (§3.4/§5.2): minted on the panel's own
+// connection — an activation token must come from the process that received the click.
+#include "xdg-activation-v1-client-protocol.h"
 
 import lx.foundation;
 import lx.config;
@@ -66,6 +69,7 @@ struct panel_config {
 
 /// lumen-panel: the unprivileged top-strip process (ADR-014 §1.1). One thread. It binds no
 /// privileged global; zlm_shell_v1 refuses it like any other binary.
+struct bus_source;
 class panel_app final : public lx::wayland::global_handler {
 public:
     panel_app() = default;
@@ -90,6 +94,7 @@ public:
 
 private:
     friend struct globals;
+    friend struct invoke_seam;
     friend struct tick_source;
     friend struct clock_source;
     friend struct bus_source;
@@ -166,6 +171,47 @@ private:
 
     [[nodiscard]] static long long now_realtime_ns();
 
+    // ── the bell (§5.2): the indicator's facts, its click, its history menu ──
+    /// The strips' bell source: the link's last GetState (shown while the shell serves
+    /// org.freedesktop.Notifications, the effective dnd, the unread count).
+    static void fill_bell(panel_bell& out, void* user);
+    /// The strips' bell click: the button decides — a middle click toggles do-not-disturb
+    /// (SetDnd, KDE's gesture, ADR-011 N4), any other click the history menu.
+    static void bell_clicked(const lx::rect2i& cell, unsigned serial, unsigned button, void* user);
+    void on_bell_click(output_record& o, const lx::rect2i& cell, unsigned serial, unsigned button);
+    /// The bell's history menu (N4 as amended — the panel's): a popup_role of the
+    /// strip's layer role, taking the keyboard while open (§3.4, the strip flips it).
+    void open_history(output_record& o, const lx::rect2i& cell, unsigned serial);
+    void close_history_menu();
+    static void menu_activate(int id, void* user);
+    static void menu_closed(void* user);
+    /// One history action's invoke awaiting its activation token (§3.4: the token is
+    /// the panel's, minted on its own connection for the click's serial). Fixed table;
+    /// overflow (four in flight — no click path reaches that) goes on without a token.
+    struct pending_invoke {
+        void* token = nullptr; // xdg_activation_token_v1*
+        long long deadline_ns = 0;
+        unsigned note_id = 0;
+        char key[32]{};
+    };
+    static constexpr unsigned k_max_pending_invokes = 4;
+    /// The shell's own token bound (lx.shell.cppm's k_token_timeout_ns).
+    static constexpr long long k_invoke_token_timeout_ns = 100'000'000LL;
+    void request_history_invoke(unsigned note_id, const char* key, unsigned serial);
+    /// The token arrived (or its deadline passed): Invoke with it ("" none — the shell
+    /// then sends no ActivationToken, only ActionInvoked).
+    void finish_history_invoke(pending_invoke& t, const char* token);
+    [[nodiscard]] bool invokes_pending() const;
+    void expire_invokes();
+
+public:
+    /// The token listener's entry (the file-local k_invoke_token_listener's done; the
+    /// shell's `events` pattern): the minted token string, or null when none came.
+    struct events {
+        static void invoke_token_done(void* data, xdg_activation_token_v1* token, const char* s);
+    };
+
+private:
     lx::wayland::display client_{};
     lx::runtime::event_loop loop_{};
     /// One context for the process (§3.5); every strip and the calendar surface join it.
@@ -176,6 +222,12 @@ private:
     lx::shell::user_bus bus_{};
     shell_link link_{};
     calendar_popup calendar_{};
+    lx::shell::menu_popup menu_{};
+    /// The strip whose layer role hosts the open history menu (null: none open).
+    output_record* menu_strip_ = nullptr;
+    /// The open history menu's rows → actions (built by build_history_menu at open).
+    history_menu_actions history_actions_{};
+    pending_invoke invokes_[k_max_pending_invokes]{};
     item_registry items_{};
     strip_items want_{};
     lx::config::clock_settings clock_settings_{};
@@ -201,16 +253,23 @@ private:
     bool tick_pending_ = false;
     /// A workspace view change was consumed in needs_tick() and awaits after_tick().
     bool workspaces_pending_ = false;
-    /// True when any strip/table/workspace/calendar work awaits after_tick().
+    /// True when any strip/table/workspace/calendar/menu/invoke work awaits after_tick().
     [[nodiscard]] bool needs_tick() {
         if (workspaces_.bound() && workspaces_.view().take_changed())
             workspaces_pending_ = true;
         return tick_pending_ || workspaces_pending_ ||
-               toplevels_.table().pending_changes() != table_none || calendar_.needs_dispatch();
+               toplevels_.table().pending_changes() != table_none || calendar_.needs_dispatch() ||
+               menu_.needs_dispatch() || invokes_pending();
     }
     /// The user bus opens once a strip has drawn (N1 as amended); the link attaches then.
     bool bus_open_ = false;
     bool any_strip_drawn_ = false;
+    /// The bus source, added to the loop only when the bus opens: the loop arms
+    /// `poll_fd()` once at add_source, and the fd exists then — added earlier (run()'s
+    /// source sweep, the bus still closed), the fd never enters the epoll set and no
+    /// signal ever wakes the link (the shell's own ppoll loop re-reads the fd every
+    /// iteration; the panel's loop does not).
+    bus_source* bus_tick_ = nullptr;
     /// zlm_panel_v1.capture: the privacy indicator follows it.
     bool capture_active_ = false;
     /// The configuration report of the last generation with problems ("" none).
@@ -271,6 +330,54 @@ struct globals final {
 struct config_reader final {
     /// read_config_fd's verdict: 0, or the failing errno.
     [[nodiscard]] static int read(int fd, std::string& out, std::size_t size);
+};
+
+/// The bell invoke's seam (tests/test_panel_bell.cpp): request_history_invoke's token
+/// branches — no activation available, the fixed table's overflow, the expiry drain —
+/// driven without a click. The produced Invoke is read on the app's own link (the test
+/// attaches it to the harness's shell); the token table's state is read and set here.
+struct invoke_seam final {
+    /// The production member the click calls (serial 0: no click serial to bind).
+    static void request(panel_app& app, unsigned note_id, const char* key) {
+        app.request_history_invoke(note_id, key, 0);
+    }
+    /// Marks the first `n` slots occupied without a token proxy — overflow's
+    /// precondition (a real proxy needs the wire). The marker is never destroyed on the
+    /// paths the pin drives, and teardown leaves the table alone. False when `n` exceeds
+    /// the table.
+    static bool stuff(panel_app& app, unsigned n) {
+        if (n > panel_app::k_max_pending_invokes)
+            return false;
+        for (unsigned i = 0; i < n; ++i) {
+            app.invokes_[i] = {};
+            app.invokes_[i].token = &app; // any non-null; this pin never destroys it
+            app.invokes_[i].deadline_ns = panel_app::now_realtime_ns() + 1'000'000'000LL;
+            app.invokes_[i].note_id = 100 + i;
+        }
+        return true;
+    }
+    /// Forces every occupied slot expired (the wall clock is not the subject).
+    static void expire_all(panel_app& app) {
+        const long long past = panel_app::now_realtime_ns() - 1;
+        for (panel_app::pending_invoke& t : app.invokes_)
+            if (t.token)
+                t.deadline_ns = past;
+    }
+    /// after_tick's expiry drain.
+    static void drain_expired(panel_app& app) { app.expire_invokes(); }
+    /// Occupied slots (a drained slot's token is null again).
+    [[nodiscard]] static unsigned waiting(panel_app& app) {
+        unsigned n = 0;
+        for (const panel_app::pending_invoke& t : app.invokes_)
+            if (t.token)
+                ++n;
+        return n;
+    }
+    /// invokes_pending(): the tick gate's term (a waiting-but-unexpired token must cost
+    /// no wake).
+    [[nodiscard]] static bool gate_pending(panel_app& app) { return app.invokes_pending(); }
+    /// The app's own link (the Invoke a branch produced is read on the wire).
+    static lx::panel::shell_link& link(panel_app& app) { return app.link_; }
 };
 
 /// The strips' tick source: after the display's dispatch (registration order: the loop
@@ -391,6 +498,14 @@ namespace {
 
 constexpr lx::trace::category log_wire{"panel.wire"};
 
+/// wl_pointer's middle button — the bell's do-not-disturb gesture (the strip's codes).
+constexpr unsigned k_bell_dnd_button = 0x112;
+
+/// The history invoke's activation token (§3.4): one listener, the panel's tokens only.
+const xdg_activation_token_v1_listener k_invoke_token_listener = {
+    lx::panel::panel_app::events::invoke_token_done,
+};
+
 } // namespace
 
 int lx::panel::config_reader::read(int fd, std::string& out, std::size_t size) {
@@ -415,6 +530,7 @@ int lx::panel::panel_app::fail(const char* what) {
 
 void lx::panel::panel_app::teardown() {
     calendar_.close();
+    menu_.close();
     link_.detach();
     bus_.close();
     // The handler (set before the connect, 4562cb8) binds the toplevels' pair and the
@@ -474,7 +590,9 @@ void lx::panel::panel_app::create_strip(unsigned output_slot) {
     src.fill_workspaces = &panel_app::fill_workspaces;
     src.scroll_workspaces = &panel_app::scroll_workspaces;
     src.fill_clock = &panel_app::fill_clock;
+    src.fill_bell = &panel_app::fill_bell;
     src.clock_popup = &panel_app::clock_popup;
+    src.bell_click = &panel_app::bell_clicked;
     src.pointer_entered = &panel_app::pointer_entered;
     src.request_tick = &panel_app::request_tick;
     if (auto made =
@@ -626,8 +744,8 @@ void lx::panel::panel_app::on_config_done(unsigned generation, bool applied, uns
 
 void lx::panel::panel_app::apply_config(const lx::config::config_snapshot& c) {
     // [panel]: the item keys, live (§4.2). The capture indicator and the notice are not
-    // user items. Phase 3's keys (tray, bell) exist in the schema; no such item is drawn
-    // yet, so those bits stay off until their items land.
+    // user items. The bell landed with phase 3 (its [panel].bell key was always in the
+    // schema); the tray's item comes with its own move (§5.1) and stays off until then.
     strip_items want{};
     want.apps = c.panel.apps;
     want.workspaces = c.panel.workspaces;
@@ -635,7 +753,7 @@ void lx::panel::panel_app::apply_config(const lx::config::config_snapshot& c) {
     want.clock = c.panel.clock;
     want.logout = c.panel.logout;
     want.tray = false;
-    want.bell = false;
+    want.bell = c.panel.bell;
     want_ = want;
     for (auto& o : outputs_)
         if (o.strip_created)
@@ -712,6 +830,11 @@ void lx::panel::panel_app::after_tick() {
                 any_strip_drawn_ = true;
         }
     calendar_.after_dispatch();
+    // The history menu's levels (a hover's redraw, a deferred close's drain), and the
+    // history invokes whose token never completed within its bound (§3.4: they go on
+    // without one, as the shell's own expired tokens do).
+    menu_.after_dispatch();
+    expire_invokes();
     // N1 as amended: the bus opens once a strip's first frame is on screen (it never
     // delays the panel); the link discovers the shell on it.
     if (any_strip_drawn_ && !bus_open_) {
@@ -733,6 +856,10 @@ void lx::panel::panel_app::open_session_bus() {
         log_app.info("no user bus; the launcher link stays closed");
         return;
     }
+    // The fd exists now: arm it in the loop's epoll set (see bus_tick_'s note) — the
+    // link's signals (Changed, PropertiesChanged, LaunchFailed) wake the loop from here.
+    if (bus_tick_)
+        loop_.add_source(bus_tick_);
     shell_link_sink sink{};
     sink.launcher_open = [](bool open, void* user) {
         auto& a = *static_cast<panel_app*>(user);
@@ -744,6 +871,21 @@ void lx::panel::panel_app::open_session_bus() {
     sink.launch_failed = [](const char* text, void* user) {
         auto& a = *static_cast<panel_app*>(user);
         a.show_notice_all(text);
+        a.tick_pending_ = true;
+    };
+    // The bell's state (§5.2): the strips redraw the indicator; and while the shell did
+    // not serve org.freedesktop.Notifications the panel showed the configuration notice
+    // itself (as today) — it drops it when the server appears, the shell posting the
+    // report as a notification from then on.
+    sink.bell_changed = [](void* user) {
+        auto& a = *static_cast<panel_app*>(user);
+        if (a.link_.bell().owned && !a.notice_.empty()) {
+            a.notice_.clear();
+            a.show_notice_all(nullptr);
+        }
+        for (auto& o : a.outputs_)
+            if (o.strip_created)
+                o.strip.bell_changed();
         a.tick_pending_ = true;
     };
     sink.user = this;
@@ -913,6 +1055,11 @@ void lx::panel::panel_app::request_tick(void* user) {
 
 void lx::panel::panel_app::open_calendar(output_record& o, const lx::rect2i& cell,
                                          unsigned serial) {
+    // One popup at a time (open_history's own discipline, mirrored): a click on the
+    // clock drops the history menu first — its keyboard flip uncounts through
+    // menu_closed — so two on_demand surfaces of this client never stand open together
+    // with an undefined focus between them.
+    close_history_menu();
     if (calendar_.is_open()) {
         calendar_.close(); // a second press toggles it, as the shell's clock did
         return;
@@ -925,6 +1072,188 @@ void lx::panel::panel_app::open_calendar(output_record& o, const lx::rect2i& cel
     if (!calendar_.open(o.strip.popup_parent(), anchor, serial, clock_settings_, time(nullptr),
                         nullptr, this))
         log_app.warn("the calendar popup did not open");
+}
+
+// ── the bell (§5.2): the indicator's facts, its click, its history menu ──────
+
+void lx::panel::panel_app::fill_bell(panel_bell& out, void* user) {
+    auto& rec = *static_cast<output_record*>(user);
+    const lx::shell::shell_notify_state& b = rec.app->link_.bell();
+    // The indicator shows while the shell serves org.freedesktop.Notifications (§5.2):
+    // until then the strip's notice row carries the configuration report, as before.
+    out.shown = b.owned;
+    out.dnd = b.dnd;
+    out.unread = b.unread;
+}
+
+void lx::panel::panel_app::bell_clicked(const lx::rect2i& cell, unsigned serial, unsigned button,
+                                        void* user) {
+    auto& rec = *static_cast<output_record*>(user);
+    rec.app->on_bell_click(rec, cell, serial, button);
+}
+
+void lx::panel::panel_app::on_bell_click(output_record& o, const lx::rect2i& cell, unsigned serial,
+                                         unsigned button) {
+    // A middle click toggles do-not-disturb (KDE's gesture, ADR-011 N4): the link's
+    // SetDnd, the shell persists it as its own and answers with a Changed. The toggle's
+    // basis is the effective dnd — the wire's (the manual bit is the shell's alone).
+    if (button == k_bell_dnd_button) {
+        if (!link_.set_dnd(!link_.bell().dnd))
+            log_app.warn("the bell's do-not-disturb did not toggle (no shell link)");
+        return;
+    }
+    // Any other click: the history menu, a second one closing it (as the shell's did).
+    if (menu_.is_open()) {
+        menu_.close();
+        return;
+    }
+    open_history(o, cell, serial);
+}
+
+void lx::panel::panel_app::open_history(output_record& o, const lx::rect2i& cell, unsigned serial) {
+    calendar_.close();
+    if (!menu_strip_ || menu_strip_ != &o)
+        menu_strip_ = nullptr;
+    if (!o.strip.popup_parent().valid())
+        return;
+    // The rows from the link's last GetState: the fixed-capacity table the §3.5 cap
+    // bounds (24 rows), the actions it reserves, and the menu entries themselves — a
+    // click-time build, never a steady frame's.
+    lx::shell::shell_notify_entry rows[lx::shell::k_notify_history_max];
+    const unsigned n = link_.bell_history(rows, std::size(rows));
+    std::vector<lx::shell::menu_entry> items =
+        build_history_menu(link_.bell(), rows, n, history_actions_);
+    // The keyboard flip (§3.4, ADR-011 N6): the menu takes keys while open — the strip
+    // counts it and commits on_demand; menu_closed uncounts it.
+    o.strip.key_popup(true);
+    log_app.info("history menu: {} rows", n);
+    if (!menu_.open(
+            o.strip.popup_parent(), cell, std::move(items), serial,
+            [](int id, void* user) { static_cast<panel_app*>(user)->menu_activate(id, user); },
+            [](void* user) { static_cast<panel_app*>(user)->menu_closed(user); }, nullptr, this,
+            "history")) {
+        o.strip.key_popup(false);
+        log_app.warn("the history menu did not open");
+        return;
+    }
+    menu_strip_ = &o;
+}
+
+void lx::panel::panel_app::close_history_menu() {
+    if (menu_.is_open())
+        menu_.close();
+}
+
+void lx::panel::panel_app::menu_activate(int id, void* user) {
+    auto& a = *static_cast<panel_app*>(user);
+    const unsigned serial = a.menu_strip_ ? a.menu_strip_->strip.press_serial() : 0;
+    if (id == k_menu_id_dnd) {
+        // The menu's first entry: the same toggle the middle click runs (the basis is
+        // the effective dnd — the wire's).
+        if (!a.link_.set_dnd(!a.link_.bell().dnd))
+            log_app.warn("the bell's do-not-disturb did not toggle (no shell link)");
+        return;
+    }
+    if (id == k_menu_id_clear) {
+        a.link_.clear_history();
+        return;
+    }
+    const history_menu_action* act = a.history_actions_.get(id);
+    if (!act)
+        return;
+    if (!act->open) {
+        a.link_.forget(act->note_id);
+        return;
+    }
+    a.request_history_invoke(act->note_id, "default", serial);
+}
+
+void lx::panel::panel_app::menu_closed(void* user) {
+    auto& a = *static_cast<panel_app*>(user);
+    if (a.menu_strip_) {
+        // The keyboard is back: the strip's count drops and the role commits none.
+        a.menu_strip_->strip.key_popup(false);
+        a.menu_strip_ = nullptr;
+    }
+}
+
+bool lx::panel::panel_app::invokes_pending() const {
+    const long long now = now_realtime_ns();
+    for (const pending_invoke& t : invokes_)
+        if (t.token && t.deadline_ns <= now)
+            return true; // only expired ones: a waiting token costs no wake
+    return false;
+}
+
+void lx::panel::panel_app::request_history_invoke(unsigned note_id, const char* key,
+                                                  unsigned serial) {
+    // The panel mints the token (§3.4/§5.2: an activation token comes from the process
+    // that received the click) on its own connection, bound for the click's serial —
+    // the compositor then finds it grantable and the opened window may take focus.
+    void* activation = client_.native_global(lx::wayland::global_kind::activation);
+    lx::wayland::seat* seat = client_.default_seat();
+    if (!activation || !seat) {
+        // No activation: at once, without a token (the shell sends no ActivationToken).
+        link_.invoke(note_id, key, "");
+        return;
+    }
+    pending_invoke* slot = nullptr;
+    for (pending_invoke& t : invokes_)
+        if (!t.token) {
+            slot = &t;
+            break;
+        }
+    if (!slot) {
+        // Four in flight is beyond any click path: go on without a token (§3.5's
+        // overflow discipline — reject, and the action still runs).
+        log_app.warn("no pending-invoke slot; invoking without an activation token");
+        link_.invoke(note_id, key, "");
+        return;
+    }
+    auto* tok = xdg_activation_v1_get_activation_token(static_cast<xdg_activation_v1*>(activation));
+    xdg_activation_token_v1_add_listener(tok, &k_invoke_token_listener, this);
+    if (serial)
+        xdg_activation_token_v1_set_serial(tok, serial, static_cast<wl_seat*>(seat->native()));
+    xdg_activation_token_v1_commit(tok);
+    *slot = {};
+    slot->token = tok;
+    slot->deadline_ns = now_realtime_ns() + k_invoke_token_timeout_ns;
+    slot->note_id = note_id;
+    *std::format_to_n(slot->key, sizeof(slot->key) - 1, "{}", key ? key : "").out = '\0';
+}
+
+void lx::panel::panel_app::events::invoke_token_done(void* data, xdg_activation_token_v1* tok,
+                                                     const char* s) {
+    auto& a = *static_cast<panel_app*>(data);
+    // The slot whose proxy the done names (the shell's token_done matches the same way).
+    for (pending_invoke& t : a.invokes_)
+        if (t.token == tok) {
+            a.finish_history_invoke(t, s);
+            return;
+        }
+    xdg_activation_token_v1_destroy(tok);
+}
+
+void lx::panel::panel_app::finish_history_invoke(pending_invoke& t, const char* token) {
+    if (t.token) {
+        xdg_activation_token_v1_destroy(static_cast<xdg_activation_token_v1*>(t.token));
+        t.token = nullptr;
+    }
+    link_.invoke(t.note_id, t.key, token ? token : "");
+    t.deadline_ns = 0;
+    t.note_id = 0;
+    t.key[0] = '\0';
+}
+
+void lx::panel::panel_app::expire_invokes() {
+    const long long now = now_realtime_ns();
+    for (pending_invoke& t : invokes_)
+        if (t.token && t.deadline_ns <= now) {
+            if (log_app.enabled(lx::trace::level::debug))
+                log_app.debug("history invoke: no activation token within 100 ms: going on "
+                              "without one");
+            finish_history_invoke(t, nullptr);
+        }
 }
 
 void lx::panel::panel_app::on_action(strip_action action, int arg, void* user) {
@@ -1036,6 +1365,14 @@ int lx::panel::panel_app::run(panel_config config) {
         log_app.error(started.get_error());
         return fail("lx.ui.host context failed to start");
     }
+    // The history menu's levels are lx.ui trees on the same context, popup_role surfaces
+    // of the strips' layer roles (§3.4), as the calendar is. Icons: the panel's theme.
+    menu_.init(
+        {.ui = &ui_host_},
+        [](const char* name, int px, void* user) {
+            return static_cast<panel_app*>(user)->icons_.lookup(name ? name : "", px);
+        },
+        this);
     // The loop: the connection, the strips' tick (before the frame sources the strips
     // create), the signals, the clock's wall boundary, the user bus.
     lx::wayland::display_source wayland{client_, loop_, lx::runtime::task{[this] {
@@ -1061,7 +1398,10 @@ int lx::panel::panel_app::run(panel_config config) {
     clock_source clock_tick{*this, clock_fd_};
     loop_.add_source(&clock_tick);
     bus_source bus_tick{*this, bus_};
-    loop_.add_source(&bus_tick);
+    // Not added here: the bus opens after the first strip drew (N1 as amended), and the
+    // loop arms poll_fd() once at add_source — open_session_bus adds the source when the
+    // fd exists.
+    bus_tick_ = &bus_tick;
     // The strips for the outputs that were already up: their first wl_output.done landed
     // inside connect's roundtrips, when on_output_added still had no surface host to
     // create on (create_strip skipped them). Idempotent per output; a later output takes
