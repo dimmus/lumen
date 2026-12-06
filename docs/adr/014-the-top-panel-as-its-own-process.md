@@ -657,6 +657,22 @@ view deleted alongside the strip came back verbatim (`:notify_view` restored fro
 shell), and E5's zone-hold expectation was rewritten to §5.4's (the shell holds no zone
 of its own any more: no zone hold may fire, usable stays y=32).
 
+The owner half of §5.4's switchover landed after that note (`981ef1d`): the shell
+leaves the zone-hold owner set. Since the strip deletion none of its remaining layer
+surfaces carries an exclusive zone, so its bind-side entry —
+`compositor_impl::on_shell_bound` writing `set_zone_hold_pid(bridge_pid)` — was dead
+weight with one live failure shape: a (re)bind during a logout wrote pid 0, and
+`set_zone_hold_pid(0)` cleared every owner, the panel's included, so a later panel
+crash would have grown windows back into the strip. The whole chain is gone
+(`on_shell_bound`; `set_zone_hold_pid` and `hold_pid_`, replaced by the logout's
+`clear_zone_hold_owners()`; shell_bridge's bound handler), and the owners are exactly
+the processes that entered themselves via `zlm_panel_v1.hold_exclusive_zones`.
+§5.4's "the shell's PID at its bind, as today" was drafted while the bind still
+entered the set and reads as built without that clause; a logout clears the set
+(unchanged), and a shell restart can neither fire nor drop a hold.
+`tests/test_zlm_panel.cpp` case 9b pins the shape in-process; the literal exit under
+the panel's armed hold is E5's seat row above.
+
 The smokes moved to the panel: `scripts/app-smoke.sh` drives it through a
 `start_panel` helper — exactly one panel per session shape, an append-only panel.log
 (the rows' judgment ranges index one log across panel replacements), and the shell's
