@@ -1505,6 +1505,22 @@ if(LUMEN_BUILD_TESTS)
     add_test(NAME test_panel_bell COMMAND test_panel_bell)
     set_tests_properties(test_panel_bell PROPERTIES TIMEOUT 120)
 
+    # test_panel_tray: the tray service over the same arrangement (ADR-014 §5.1 — the
+    # whole tray_service moved into :tray, the watcher and host names becoming
+    # lumen-panel's in opt-in sessions): the pure parts in lx::panel, a GetLayout reply
+    # parsed over a socketpair, the exported watcher's methods, properties and signals
+    # with the names requested from a stub driver (primary → owned), the host reading an
+    # item's properties, and the owner-change cases — queued behind another watcher
+    # (host-only, items followed), a new owner re-registering, and the takeover, where
+    # the item re-registers and lands exactly once.
+    add_executable(test_panel_tray tests/test_panel_tray.cpp)
+    target_link_libraries(test_panel_tray PRIVATE lx.shell.panel lx.shell.shared)
+    lumen_apply_module_properties(test_panel_tray)
+    lumen_link_platform(test_panel_tray)
+    target_include_directories(test_panel_tray PRIVATE tests)
+    add_test(NAME test_panel_tray COMMAND test_panel_tray)
+    set_tests_properties(test_panel_tray PROPERTIES TIMEOUT 120)
+
     # ADR-014 §1.3: the built lumen-panel must not link lx.shell — the artifact-level pin
     # for the module edge the layer graph refuses at configure time. Runs the script on
     # the binary this tree built.

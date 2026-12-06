@@ -30,6 +30,7 @@ module;
 // frame; bounded by the history size plus the open ones (at most k_max_open).
 
 import lx.foundation;
+import lx.shell.shared;
 import lx.text;
 
 export module lx.shell:notifications;
@@ -38,26 +39,8 @@ import std;
 
 export namespace lx::shell {
 
-// ── Body markup (spec "Markup"): <b> <i> <u> <a href> <img src alt>, entities ──
-
-/// The body as text with styled spans. Span tags: 0 plain; 1 + n: link n (`links[n]`).
-struct rich_text {
-    std::string text;
-    std::vector<lx::text::text_span> spans;
-    /// Hyperlinks (http, https, mailto only; any other scheme is shown as plain text).
-    std::vector<std::string> links;
-};
-
-/// Parses the markup subset: `<b>`, `<i>`, `<u>`, `<a href="…">`, `<img src="…" alt="…"/>`
-/// (its alt text), `<br/>` (a line break), the entities &amp; &lt; &gt; &quot; &apos; and
-/// numeric ones. Anything else is shown as the text it is (an unknown tag included); a tag
-/// left open is closed at the end, a stray closing tag dropped. Bounded: 8 KiB of input, 64
-/// spans, 16 links (the rest plain).
-void parse_body_markup(std::string_view markup, rich_text& out);
-/// The markup's text without tags (a tooltip, a log line).
-[[nodiscard]] std::string markup_to_plain(std::string_view markup);
-/// Whether `url` may be opened from a notification: http, https or mailto.
-[[nodiscard]] bool link_allowed(std::string_view url);
+// ── Body markup: lx.shell.shared:body_markup's (the panel's tray parses the same subset,
+// ADR-014 §5.1 — re-exported through this module's facade, so no importer changes) ──
 
 // ── Images ──
 
@@ -85,8 +68,6 @@ enum class image_data_error : unsigned char {
                                                  bool has_alpha, int bits_per_sample,
                                                  int channels, std::span<const std::uint8_t> data,
                                                  int max_size, notify_image& out);
-/// Fits premultiplied ARGB `src` (`w`×`h`) into a `size`² square, centred, transparent around.
-void fit_square(const std::uint32_t* src, int w, int h, int size, std::vector<std::uint32_t>& out);
 
 // ── The model ──
 

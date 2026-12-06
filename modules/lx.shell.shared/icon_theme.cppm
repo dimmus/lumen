@@ -39,6 +39,9 @@ export namespace lx::shell {
 /// Resamples a square premultiplied ARGB image to `dst_size`²: area averaging when
 /// shrinking, bilinear when enlarging.
 void resample_icon(const std::uint32_t* src, int src_size, std::uint32_t* dst, int dst_size);
+/// Fits premultiplied ARGB `src` (`w`×`h`) into a `size`² square, centred, transparent
+/// around (the notification image hint's and the tray pixmaps' fitter).
+void fit_square(const std::uint32_t* src, int w, int h, int size, std::vector<std::uint32_t>& out);
 
 class icon_theme {
 public:
@@ -298,6 +301,45 @@ std::string gtk_theme_setting() {
 }
 
 } // namespace
+
+void lx::shell::fit_square(const std::uint32_t* src, int w, int h, int size,
+                           std::vector<std::uint32_t>& out) {
+    out.assign(static_cast<std::size_t>(size) * static_cast<std::size_t>(size), 0u);
+    if (!src || w <= 0 || h <= 0 || size <= 0)
+        return;
+    // Box filter (area average) into the fitted rect, centred.
+    const double s = static_cast<double>(size) / (w > h ? w : h);
+    const int tw = std::max(1, static_cast<int>(std::lround(w * s)));
+    const int th = std::max(1, static_cast<int>(std::lround(h * s)));
+    const int ox = (size - tw) / 2, oy = (size - th) / 2;
+    for (int y = 0; y < th; ++y) {
+        const int sy0 = y * h / th, sy1 = std::max(sy0 + 1, (y + 1) * h / th);
+        for (int x = 0; x < tw; ++x) {
+            const int sx0 = x * w / tw, sx1 = std::max(sx0 + 1, (x + 1) * w / tw);
+            unsigned long long acc[4] = {0, 0, 0, 0};
+            unsigned long long n = 0;
+            for (int yy = sy0; yy < sy1 && yy < h; ++yy)
+                for (int xx = sx0; xx < sx1 && xx < w; ++xx) {
+                    const std::uint32_t p =
+                        src[static_cast<std::size_t>(yy) * static_cast<std::size_t>(w) +
+                            static_cast<std::size_t>(xx)];
+                    acc[0] += p >> 24;
+                    acc[1] += (p >> 16) & 0xFF;
+                    acc[2] += (p >> 8) & 0xFF;
+                    acc[3] += p & 0xFF;
+                    ++n;
+                }
+            if (!n)
+                continue;
+            const auto avg = [&](int k) {
+                return static_cast<std::uint32_t>((acc[k] + n / 2) / n);
+            };
+            out[static_cast<std::size_t>(oy + y) * static_cast<std::size_t>(size) +
+                static_cast<std::size_t>(ox + x)] =
+                (avg(0) << 24) | (avg(1) << 16) | (avg(2) << 8) | avg(3);
+        }
+    }
+}
 
 void lx::shell::resample_icon(const std::uint32_t* src, int ss, std::uint32_t* dst, int ds) {
     if (!src || !dst || ss <= 0 || ds <= 0)
