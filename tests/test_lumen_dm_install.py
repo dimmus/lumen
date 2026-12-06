@@ -58,6 +58,12 @@ def check(source, build, cmake, prefix):
         assert not list(destdir.rglob("display-manager.service")), "install enabled the manager"
         assert sysusers.read_text().splitlines()[-1].startswith("u lumen-dm ")
 
+        # The ADR-014 opt-in drop-in: shipped with the empty ExecStart= reset and the
+        # prefix-correct absolute path — the two things a hand-rolled version forgets.
+        optin = (destdir / f"{prefix[1:]}/share/lumen/examples"
+                 / "lumen-shell-optin.conf").read_text().splitlines()
+        assert optin[-2:] == ["ExecStart=", f"ExecStart={prefix}/bin/lumen-shell --no-panel"]
+
         greetd = tomllib.loads((etc / "greetd.toml").read_text())
         assert greetd["terminal"] == {"vt": 1, "switch": True}
         assert greetd["general"]["source_profile"] is False

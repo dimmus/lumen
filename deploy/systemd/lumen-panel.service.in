@@ -7,7 +7,9 @@
 #
 # Opt-in at phase 2 (ADR-014 §6): nothing pulls it in yet — the default session keeps the
 # strip in lumen-shell, and lumen-compositor.service's Wants= is the phase-4 switchover.
-# Start it by hand beside `lumen-shell --no-panel`:
+# The strip-less shell is the shipped drop-in share/lumen/examples/lumen-shell-optin.conf
+# (copy it to ~/.config/systemd/user/lumen-shell.service.d/optin.conf; both ExecStart
+# lines in it are required — a bare flag without the path dies with 203/EXEC). Then:
 #   systemctl --user start lumen-panel
 [Unit]
 Description=Lumen top panel

@@ -43,6 +43,12 @@ file(INSTALL DESTINATION "${_unit_dir}" TYPE FILE FILES
     "${LUMEN_STAGE_DIR}/lumen-shell.service"
     "${LUMEN_STAGE_DIR}/lumen-panel.service"
     "${LUMEN_SOURCE_DIR}/deploy/systemd/lumen-shutdown.target")
+# The ADR-014 opt-in's correct drop-in, shipped rather than hand-rolled: an
+# ExecStart override that forgets the empty reset line or the absolute binary
+# path fails with 203/EXEC before the shell draws anything (seen in the wild).
+lumen_stage(deploy/systemd/lumen-shell-optin.conf.in lumen-shell-optin.conf)
+file(INSTALL DESTINATION "${_data}/lumen/examples" TYPE FILE FILES
+    "${LUMEN_STAGE_DIR}/lumen-shell-optin.conf")
 
 lumen_stage(deploy/wayland-sessions/lumen.desktop.in lumen.desktop)
 file(INSTALL DESTINATION "${_data}/wayland-sessions" TYPE FILE FILES
