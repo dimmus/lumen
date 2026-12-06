@@ -722,6 +722,14 @@ start_client() { # log-name command...
   LAST_PID=$!
   CLIENT_PIDS+=("$LAST_PID")
 }
+start_panel() { # the session's strip provider (ADR-014 phase 4): exactly one per session shape
+  if [[ -n "${PANEL_PID:-}" ]]; then
+    kill "$PANEL_PID" 2>/dev/null
+    sleep 0.3
+  fi
+  start_client panel env LUMEN_LOG=debug "${BUILD}/lumen-panel"
+  PANEL_PID=$LAST_PID
+}
 forget_client() { # pid: stopped, drop it from the cleanup list
   local keep=() p
   for p in "${CLIENT_PIDS[@]}"; do [[ "$p" == "$1" ]] || keep+=("$p"); done
@@ -1413,6 +1421,7 @@ if want E; then
   E_FOOT_PID=$LAST_PID
   E_FOOT_ID=$(wait_map foot 5) && settle "$E_FOOT_ID"
   start_client shell env LUMEN_LOG=debug "$SHELL_BIN"
+  start_panel
   SHELL_PID=$LAST_PID
   wait_since "compositor.layer: layer map surface=[0-9]+ layer=top namespace=lumen-panel " 5
   wait_for "$SHELL_LOG" "shell.panel: draw entries=2 " 5
@@ -1982,6 +1991,7 @@ if want I; then
   begin I1
   I_SHELL_LOG="$LOG_DIR/shell-i.log"
   start_client shell-i env LUMEN_LOG=debug "$SHELL_BIN"
+  start_panel
   I_SHELL_PID=$LAST_PID
   comp_since "compositor.shell: bridge bound " 5
   comp_since "compositor.layer: layer map surface=[0-9]+ layer=top namespace=lumen-panel " 5
@@ -2094,6 +2104,7 @@ if want J; then
   begin J2
   J_SHELL_LOG="$LOG_DIR/shell-j.log"
   start_client shell-j env LUMEN_LOG=debug "$SHELL_BIN"
+  start_panel
   J_SHELL_PID=$LAST_PID
   comp_since "compositor.layer: layer map surface=[0-9]+ layer=top namespace=lumen-panel " 5
   J_TGT_ID=0
@@ -2617,6 +2628,7 @@ if want U || want V; then
   begin UV0
   UV_SHELL_LOG="$LOG_DIR/shell-uv.log"
   start_client shell-uv env LUMEN_LOG=debug "$SHELL_BIN"
+  start_panel
   UV_SHELL_PID=$LAST_PID
   comp_since "compositor.shell: bridge bound " 5
   comp_since "compositor.layer: layer map surface=[0-9]+ layer=top namespace=lumen-panel " 5
@@ -3268,6 +3280,7 @@ CFG
     mv "$R_CFG.new" "$R_CFG"
   }
   start_client shell-r env LUMEN_LOG=debug "$SHELL_BIN"
+  start_panel
   R_SHELL_PID=$LAST_PID
   wait_for "$LOG_DIR/shell-r.log" "key bindings: the compositor's" 5
 
@@ -3353,6 +3366,7 @@ if want Q; then
   # Q — workspaces (design-session-and-wm Part W). Default bindings: Super+N switches,
   # Super+Shift+N moves the focused window there (following), Super+H minimizes.
   start_client shell-q env LUMEN_LOG=debug "$SHELL_BIN"
+  start_panel
   Q_SHELL_PID=$LAST_PID
   wait_for "$LOG_DIR/shell-q.log" "key bindings: the compositor's" 5
   sleep 0.5
@@ -3512,6 +3526,7 @@ if want O; then
   # Super+arrows, Alt+F7/Alt+F8; edge snapping by a Super+drag. Positions the compositor logs
   # are logical; the injector takes output pixels (× --scale).
   start_client shell-o env LUMEN_LOG=debug "$SHELL_BIN"
+  start_panel
   O_SHELL_PID=$LAST_PID
   wait_for "$LOG_DIR/shell-o.log" "key bindings: the compositor's" 5
   sleep 0.5
@@ -3689,6 +3704,7 @@ if want N; then
   N_STATE="$LOG_DIR/N-shell-state"
   rm -f "$N_STATE"
   start_client shell-n env LUMEN_LOG=debug LUMEN_SHELL_STATE="$N_STATE" "$SHELL_BIN"
+  start_panel
   N_SHELL_PID=$LAST_PID
   wait_for "$LOG_DIR/shell-n.log" "bus name org.freedesktop.Notifications: owned" 8
   wait_for "$LOG_DIR/shell-n.log" "tray: watcher and host" 3
@@ -3871,6 +3887,7 @@ if want N; then
   kill -KILL "$N_SHELL_PID" 2>/dev/null; wait "$N_SHELL_PID" 2>/dev/null; forget_client "$N_SHELL_PID"
   sleep 0.3
   start_client shell-n2 env LUMEN_LOG=debug LUMEN_SHELL_STATE="$N_STATE" "$SHELL_BIN"
+  start_panel
   N_SHELL_PID=$LAST_PID
   wait_for "$LOG_DIR/shell-n2.log" "bus name org.kde.StatusNotifierWatcher: owned" 8
   T0=$(date +%s%N)
