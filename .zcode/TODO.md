@@ -1105,7 +1105,7 @@ current when an item closes.
   before landing. (Re-run delivered 2026-12-06 by the regate — 13:57 re-takes PASS + M2
   refresh 240/240×6 inside the letter, READY at e0e94cd;
   `.zcode/memories/lumen-adr014-optin-tray-bell-smokes-closeout.md`.)
-- [ ] **`zcode/task/optin-tray-bell-smokes` e0e94cd is gate-READY and unmerged — the
+- [x] **`zcode/task/optin-tray-bell-smokes` e0e94cd is gate-READY and unmerged — the
   landing (non-ff merge into main + merged-tree re-gate) is owed; the regate task's own
   branch is empty by design** (found 2026-12-06 in review of `regate-optin-tray-bell-smokes`;
   low; source: `.zcode/memories/lumen-adr014-optin-tray-bell-smokes-closeout.md`): the
@@ -1118,6 +1118,12 @@ current when an item closes.
   into main (merge, not fast-forward — the branch predates main's memory commits
   3b4c9f3/1005eb9), re-gate the merged tree with a fresh captured ctest log, then push
   over SSH.
+  (Landed 2026-12-06 by `land-optin-tray-bell-smokes`: non-ff merge **dde8d6f** — parents
+  2c74b7a + e0e94cd, no conflicts, 8 files +1696/−17 — merged-tree re-gate green, ctest
+  `-LE bench` 100% out of 161 in 104.23 s (`evidence/2026-12-06-land-optin-tray-bell-smokes/ctest-merge-regate.log`),
+  pushed `704bf6a..dde8d6f main` + new branch `zcode/task/optin-tray-bell-smokes` over
+  SSH; `git merge-base --is-ancestor e0e94cd main` now passes. That evidence packet is
+  the record.)
 - [ ] **`arm_tooltip` ignores `timerfd_settime`'s return — a failed arm silently never
   fires the tooltip** (found 2026-12-06 in review of `regate-optin-tray-bell-smokes`;
   pre-existing pattern instance, not a regression of the tray diff; low; source:
