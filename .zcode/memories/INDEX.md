@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (93 records, generated 2026-12-06)
+# Memory index by module (94 records, generated 2026-12-06)
 
 ## (general)
 
@@ -70,6 +70,7 @@
 
 ## harness
 
+- **adr014 phase3 records closeout** (2026-12-06) — ADR-014 phase-3 closeout 2026-12-06: as-built+TODO+addendum merged 4edf728, re-gate 161/161, pushed ef3471d; noise 4/4/0; lock deadline 18:28 missed; parent-list fix f873a9b branch-only, landing owed  [topics: adr014, phase-3, as-built, records, landing, run-lock, review-noise, provenance]
 - **harness hygiene** (2026-12-03) — harness-hygiene merged 5409fae (unpushed): spool pinned to main, landing guard, .mimosa ignored, known_red unfiltered pass, ctest capture everywhere, diff-hygiene per-line fmt, classifier fixed; READY  [topics: landing, memory-spool, gate, diff-hygiene, classifier, ctest, seat-broker, todo-reconciliation]
 - **gate evidence self capture closeout** (2026-11-30) — Detail for lumen-gate-evidence-self-capture: salvaged green suite 150/150, 155=155 counts, smokes corroborative-only, strikes 10-12, findings disposition  [topics: gate, ctest, evidence, lasttest-log]
 - **gate evidence self capture** (2026-11-30) — Every dwf.ts ctest site self-captures `--output-log <evDir>/ctest-<step>.log`; SKILL.md: LastTest.log never-readable, bare citation INVALID; eval rerun 10/10; b7901a6..29764b3 READY; noise 4/4/0+1  [topics: gate, ctest, evidence, lasttest-log, review-noise]
@@ -194,6 +195,7 @@
 - **adr014 optin tray bell smokes** (2026-12-06) — ADR-014 §5.1 2026-12-06: optin-tray-check.sh 25-row PASS + M2 inside letter; gate BLOCKED on freshness (3rd strike) → regated READY at e0e94cd, landed merge dde8d6f, pushed; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, opt-in, seat-smoke, broker, evidence-freshness, review-noise, m2; LONG (129 lines — split candidate)]
 - **adr014 panel bell link52 closeout** (2026-12-06) — Bell close-out 2026-12-06: 397d37d regated, merged c58ccdd→main, pushed; review 4/4/0 fixed (50 ms bus bound, atomic refetch); fix-round green, gate BLOCKED again — probe predates fixes (2nd strike)  [topics: adr014, bell, regate, gate, review-noise, dbus, seat-smoke, evidence-freshness; LONG (127 lines — split candidate)]
 - **adr014 panel tray move** (2026-12-06) — ADR-014 §5.1 2026-12-06: tray_service →lx.shell.panel:tray verbatim (~1320 ln), :body_markup prep; shell copy byte-identical; ctest 161/161+smokes PASS; gate READY, 83b6633 unmerged; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, StatusNotifier, review-noise, seat-smoke, byte-fidelity]
+- **adr014 phase3 records closeout** (2026-12-06) — ADR-014 phase-3 closeout 2026-12-06: as-built+TODO+addendum merged 4edf728, re-gate 161/161, pushed ef3471d; noise 4/4/0; lock deadline 18:28 missed; parent-list fix f873a9b branch-only, landing owed  [topics: adr014, phase-3, as-built, records, landing, run-lock, review-noise, provenance]
 - **adr014 panel bell link52** (2026-12-05) — ADR-014 panel bell 2026-12-05: §5.2 client + bell item (11 commits f54ae03..3fd17c9); bus-fd/epoll trap fixed; ctest 160/160 + smokes PASS; gate BLOCKED on final-tree probe run; noise 7/7/0  [topics: adr014, dbus, notifications, bell, epoll, event-loop, review-noise, uinput, seat-smoke, xdg-activation; LONG (142 lines — split candidate)]
 - **panel buildui hover split** (2026-12-05) — FOUND AND FIXED: build_ui's in-flow 100%-width group wrappers flex-split the root row and re-anchored the cells' absolute insets (+W/2); fixed by strip_group absolute at (0,0).  [topics: hover, panel, m2, flex, geometry, repro, absolute-positioning]
 - **panel m2 regate postfix** (2026-12-05) — M2 re-gate FAIL post-fix: 0/240 hover commits ×3; starvation refuted (post-fix cpu probe); press probe pins the live hover resolve — paint walk ≠ hit walk; next: build_ui in the hermetic repro.  [topics: hover, panel, m2, resolve, cursor-shape, press-probe]
@@ -276,6 +278,7 @@
 - **adr014 optin tray bell smokes** (2026-12-06) — ADR-014 §5.1 2026-12-06: optin-tray-check.sh 25-row PASS + M2 inside letter; gate BLOCKED on freshness (3rd strike) → regated READY at e0e94cd, landed merge dde8d6f, pushed; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, opt-in, seat-smoke, broker, evidence-freshness, review-noise, m2; LONG (129 lines — split candidate)]
 - **adr014 panel bell link52 closeout** (2026-12-06) — Bell close-out 2026-12-06: 397d37d regated, merged c58ccdd→main, pushed; review 4/4/0 fixed (50 ms bus bound, atomic refetch); fix-round green, gate BLOCKED again — probe predates fixes (2nd strike)  [topics: adr014, bell, regate, gate, review-noise, dbus, seat-smoke, evidence-freshness; LONG (127 lines — split candidate)]
 - **adr014 panel tray move** (2026-12-06) — ADR-014 §5.1 2026-12-06: tray_service →lx.shell.panel:tray verbatim (~1320 ln), :body_markup prep; shell copy byte-identical; ctest 161/161+smokes PASS; gate READY, 83b6633 unmerged; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, StatusNotifier, review-noise, seat-smoke, byte-fidelity]
+- **adr014 phase3 records closeout** (2026-12-06) — ADR-014 phase-3 closeout 2026-12-06: as-built+TODO+addendum merged 4edf728, re-gate 161/161, pushed ef3471d; noise 4/4/0; lock deadline 18:28 missed; parent-list fix f873a9b branch-only, landing owed  [topics: adr014, phase-3, as-built, records, landing, run-lock, review-noise, provenance]
 - **adr014 panel bell link52** (2026-12-05) — ADR-014 panel bell 2026-12-05: §5.2 client + bell item (11 commits f54ae03..3fd17c9); bus-fd/epoll trap fixed; ctest 160/160 + smokes PASS; gate BLOCKED on final-tree probe run; noise 7/7/0  [topics: adr014, dbus, notifications, bell, epoll, event-loop, review-noise, uinput, seat-smoke, xdg-activation; LONG (142 lines — split candidate)]
 - **adr014 shell dbus52 land** (2026-12-05) — ADR-014 shell dbus52 landed 2026-12-05: merge 7c1b812 (c0e0c00+23ea702) pushed ff 746a8cb..7c1b812; merged-tree re-gate ctest 159/159 + smokes PASS; noise 3/3/0+2; evidence-provenance rule proposed  [topics: adr014, landing, regate, review-noise, evidence-provenance, seat-smoke]
 - **harness hygiene** (2026-12-03) — harness-hygiene merged 5409fae (unpushed): spool pinned to main, landing guard, .mimosa ignored, known_red unfiltered pass, ctest capture everywhere, diff-hygiene per-line fmt, classifier fixed; READY  [topics: landing, memory-spool, gate, diff-hygiene, classifier, ctest, seat-broker, todo-reconciliation]
