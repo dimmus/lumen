@@ -61,11 +61,8 @@ public:
     void request_maximize(task_handle h);
     void request_unmaximize(task_handle h);
     void request_minimize(task_handle h);
-    /// zlm_shell_v1 v3: whether the compositor can end the session on request.
-    [[nodiscard]] bool can_logout() const;
-    /// Asks the compositor to close every window and end the session.
-    void request_logout();
-    /// The shell asked for the session to end: losing the connection is then expected.
+    /// The session is ending (zlm_shell_v1.session_ending — the panel's logout path
+    /// today): losing the connection is then expected.
     [[nodiscard]] bool logout_requested() const { return logout_requested_; }
 
     // ── Key grabs (zlm_shell_v1 v4) ──
@@ -752,18 +749,6 @@ LX_BRIDGE_REQUEST(request_maximize, zlm_policy_bridge_v1_request_maximize)
 LX_BRIDGE_REQUEST(request_unmaximize, zlm_policy_bridge_v1_request_unmaximize)
 LX_BRIDGE_REQUEST(request_minimize, zlm_policy_bridge_v1_request_minimize)
 #undef LX_BRIDGE_REQUEST
-
-bool lx::shell::policy_bridge::can_logout() const {
-    return shell_ && wl_proxy_get_version(static_cast<wl_proxy*>(shell_)) >=
-                         ZLM_SHELL_V1_REQUEST_LOGOUT_SINCE_VERSION;
-}
-
-void lx::shell::policy_bridge::request_logout() {
-    if (!can_logout() || logout_requested_)
-        return;
-    logout_requested_ = true;
-    zlm_shell_v1_request_logout(static_cast<zlm_shell_v1*>(shell_));
-}
 
 bool lx::shell::policy_bridge::has_lock_state() const {
     return shell_ && wl_proxy_get_version(static_cast<wl_proxy*>(shell_)) >=
