@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# The opt-in seat check for ADR-014 phase 3's tray (§5.1: the watcher, host, dbusmenu and
-# tooltips are lumen-panel's in the opt-in session) and the notification rows in the same
+# ADR-014 phase 4: the in-shell strip is gone — this drives the default session
+# shape now (no flag). The seat check for ADR-014 phase 3's tray (§5.1: the watcher, host, dbusmenu and
+# tooltips are lumen-panel's — the default session now) and the notification rows in the same
 # session (§5.2: the org.freedesktop.Notifications server stays the shell's), in the
 # brokered optin-check.sh/optin-bell-check.sh shape: outside a broker lock the script
 # re-execs itself under the tree's broker (class smoke, owner optin-tray-check.sh) and
@@ -11,8 +12,7 @@
 #
 #   scripts/optin-tray-check.sh <worktree> [evidence-dir]
 #
-# The session: lumen-shell --no-panel (the opt-in; the notification server stays its, §5.2)
-# beside lumen-panel (whose tray_service owns org.kde.StatusNotifierWatcher, §5.1) on the
+# The session: lumen-shell (the notification server stays its, §5.2) beside lumen-panel (whose tray_service owns org.kde.StatusNotifierWatcher, §5.1) on the
 # seat. The checks, one per acceptance row (the assertions read from lumen-panel's log —
 # the tray is the panel's — except where the row's fact lives in the shell's or the
 # probe's):
@@ -127,8 +127,9 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# The compositor on the seat, in the session's cgroup; the shell --no-panel beside it;
-# the panel as the opt-in strip's process — and the tray's host process (§5.1).
+# The compositor on the seat, in the session's cgroup; the shell beside it;
+# the panel as the top strip's process (the default session now) — and the tray's host
+# process (§5.1).
 sudo -n tee "$SEAT_SCOPE/cgroup.procs" >/dev/null <<< "$$" || fail "cannot join the seat session"
 env LUMEN_LOG=debug "$BUILD/lumen-compositor" "$SOCKET" >"$COMP_LOG" 2>&1 &
 COMP_PID=$!
@@ -138,7 +139,7 @@ for ((i = 0; i < 100; ++i)); do
     sleep 0.2
 done
 (( COMP_READY )) || fail "compositor socket never appeared"
-env LUMEN_LOG=debug "$BUILD/lumen-shell" --no-panel --display "$SOCKET" >"$SHELL_LOG" 2>&1 &
+env LUMEN_LOG=debug "$BUILD/lumen-shell" --display "$SOCKET" >"$SHELL_LOG" 2>&1 &
 SH_PID=$!
 env LUMEN_LOG=debug "$BUILD/lumen-panel" --display "$SOCKET" >"$PANEL_LOG" 2>&1 &
 PANEL_PID=$!
@@ -146,10 +147,10 @@ PANEL_PID=$!
 # ── the session came up ──
 BUSNAME=$(await 150 "$SHELL_LOG" 'io.lumen.Shell at /io/lumen/Shell on :1\.[0-9]*' |
           awk '{print $NF}') || { tail -5 "$SHELL_LOG"; fail "io.lumen.Shell never came up"; }
-ok "interface up: io.lumen.Shell at /io/lumen/Shell on $BUSNAME (the shell --no-panel)"
+ok "interface up: io.lumen.Shell at /io/lumen/Shell on $BUSNAME (the default shape)"
 grep -q 'namespace=lumen-background' "$COMP_LOG" || fail "the background never drew"
 grep -q 'panel drawn' "$PANEL_LOG" || { tail -5 "$PANEL_LOG"; fail "the strip never drew"; }
-ok "the panel's strip drew (opt-in beside the --no-panel shell)"
+ok "the panel's strip drew (beside the shell)"
 LINK=$(await 100 "$PANEL_LOG" 'launcher link open on :1\.[0-9]*') ||
     fail "the panel's shell link never opened"
 ok "the shell link opened ($LINK)"
@@ -158,10 +159,10 @@ ok "the shell link opened ($LINK)"
 await 100 "$PANEL_LOG" 'tray: watcher and host \(org\.kde\.StatusNotifierWatcher\)' >/dev/null ||
     { tail -8 "$PANEL_LOG"; fail "the panel never claimed the watcher and host"; }
 ok "the panel owns the watcher and host (tray: watcher and host, in lumen-panel's log)"
-# The shell --no-panel runs none (its startup line drops the tray).
+# The shell runs none (the strip's tray is lumen-panel's; its startup line claims none).
 grep -q 'notifications and tray on the user bus' "$SHELL_LOG" &&
-    fail "the shell still claims the tray (--no-panel must run none)"
-ok "the shell runs no tray (--no-panel)"
+    fail "the shell still claims the tray"
+ok "the shell runs no tray"
 HOST=$(busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher \
        org.kde.StatusNotifierWatcher IsStatusNotifierHostRegistered 2>&1)
 [[ "$HOST" == *"b true"* ]] || fail "IsStatusNotifierHostRegistered=$HOST"

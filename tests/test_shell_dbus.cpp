@@ -1,12 +1,9 @@
 // io.lumen.Shell (ADR-014 §5.3/§5.2) — the shell's end of the panel link — over a
 // socketpair: ToggleLauncher reaches the shell, the LauncherOpen readback is live and its
 // changes are announced, the launch-failure notice is transient (the LaunchFailed signal,
-// the LaunchNotice readback, its lifetime), PointerOutput round-trips set → get. And the
-// --no-panel surface (ADR-014 §6 phase 2) is pinned at its one decision: strip_enabled
-// follows the flag while the background's stays independent, and the default is unchanged.
+// the LaunchNotice readback, its lifetime), PointerOutput round-trips set → get.
 // The review-fix pins ride the same wire: SetPointerOutput announces its change, detach()
-// drops the notice with the object, the launcher's opening leaves the notice armed, and
-// the flag-off shell's create_panel gate reads closed.
+// drops the notice with the object, the launcher's opening leaves the notice armed.
 // The §5.2 bell members are pinned against a real notification_center +
 // notification_server on the same socketpair: GetState's shape (scalars, the history
 // newest first) and its fixed-cap table (a history configured past 50 keeps its newest
@@ -786,61 +783,6 @@ LUMEN_TEST(changed_emission) {
 }
 
 #endif // LUMEN_HAS_LOGIND
-
-// The --no-panel surface at its one decision (ADR-014 §6 phase 2): the flag gates the
-// strip and nothing else, and the default path is unchanged.
-LUMEN_TEST(strip_flag_gates_only_the_strip) {
-    shell_config c{};
-    // The defaults are the session that exists today.
-    LUMEN_CHECK(c.panel_enabled && c.background_enabled);
-    LUMEN_CHECK(strip_enabled(c));
-    // --no-panel: no strip, everything else's decisions untouched.
-    c.panel_enabled = false;
-    LUMEN_CHECK(!strip_enabled(c));
-    LUMEN_CHECK(c.background_enabled && c.background.kind == lx::shell::background_kind::lumen);
-    LUMEN_CHECK(c.idle.enabled);
-    // The background has its own switch; the two are independent.
-    shell_config d{};
-    d.background_enabled = false;
-    LUMEN_CHECK(strip_enabled(d));
-    // The cli bit is its own: --no-panel never lands on another flag's storage.
-    LUMEN_CHECK(cli_panel == (1u << 6));
-    LUMEN_CHECK(cli_panel != cli_background && cli_panel != cli_idle_policy &&
-                cli_panel != cli_blank_after && cli_panel != cli_blank_locked_after &&
-                cli_panel != cli_lock_command && cli_panel != cli_lock_on_blank);
-    const unsigned all = cli_idle_policy | cli_blank_after | cli_blank_locked_after |
-                         cli_lock_command | cli_lock_on_blank | cli_background | cli_panel;
-    int bits = 0;
-    for (unsigned x = all; x; x >>= 1)
-        bits += x & 1u;
-    LUMEN_CHECK(bits == 7);
-}
-
-// The create_panel wiring gate (ADR-014 §6 phase 2): create_panel consults
-// strip_enabled(config_) before it makes anything (its first line). The full wiring —
-// output_ready → create_panel on a bound output — is not constructible in this harness
-// (output_record is the app's private nested struct, tied to a live wl_output), so the
-// pin sits at the smallest constructible seam: the shell a --no-panel session actually
-// runs. The ctor copies the flag-off config verbatim, and the app constructs and tears
-// down with no display; the gate its create_panel consults reads closed — the guard
-// behind "zero strip objects". Seat-proven remains the wiring itself: the running shell
-// makes no strip namespace while the background draws (the opt-in seat check greps
-// zero `namespace=lumen-panel` in the compositor log, evidence/2026-11-30-t5-shell-no-panel).
-LUMEN_TEST(no_panel_shell_gate_closed) {
-    shell_config c{};
-    c.panel_enabled = false;
-    {
-        shell_app app{c};
-        LUMEN_CHECK(!strip_enabled(c));    // the guard: closed — nothing made
-        LUMEN_CHECK(c.background_enabled); // the background's own decision is untouched
-    }
-    // The default path keeps the gate open: the strip is made as before.
-    shell_config d{};
-    {
-        shell_app app{d};
-        LUMEN_CHECK(strip_enabled(d));
-    }
-}
 
 int main(int argc, char** argv) {
     return lumen_test::run_all(argc, argv);

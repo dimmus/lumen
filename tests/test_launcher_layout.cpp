@@ -1,6 +1,7 @@
 // lumen-shell's launcher (pure parts): its size on an output, row layout, scrolling, hit
-// testing, the diff that limits repaint and damage, the query/selection model driven by
-// keysyms — and the panel's Apps button and notice cell.
+// testing, the diff that limits repaint and damage, and the query/selection model driven
+// by keysyms. (The strip's Apps button and notice cell moved to lumen-panel with the
+// strip, ADR-014 phase 4; the shell-side solver pins died with it.)
 #include "lumen_test.hpp"
 
 #include <stdio.h>
@@ -213,56 +214,6 @@ LUMEN_TEST(model_typing_selection_and_keys) {
     LUMEN_CHECK(m.first() == 22 - 4);
     m.scroll(-100);
     LUMEN_CHECK(m.first() == 0);
-}
-
-// ── The panel's Apps button and notice ──
-
-LUMEN_TEST(panel_apps_button_takes_the_left_end) {
-    static lx::shell::task_model model;
-    model.begin_snapshot();
-    (void)model.snapshot_add(reinterpret_cast<void*>(0x1000), "a", "one", 0, {0, 0, 1, 1}, 0);
-    (void)model.snapshot_add(reinterpret_cast<void*>(0x2000), "a", "two", 0, {0, 0, 1, 1}, 1);
-    model.end_snapshot();
-    static lx::shell::panel_layout l, plain;
-    lx::shell::layout_panel(model, 1000, 32, -1, -1, {}, plain);
-    lx::shell::layout_panel(model, 1000, 32, 10, 16, {}, l, {}, lx::shell::panel_apps{true, true, false});
-    LUMEN_CHECK(l.apps_x == 4 && l.apps_w == lx::shell::k_apps_width);
-    LUMEN_CHECK(l.apps_flags == (lx::shell::apps_hover | lx::shell::apps_open));
-    LUMEN_CHECK(l.cells[0].x == 4 + lx::shell::k_apps_width + 4); // tasks after it
-    LUMEN_CHECK(plain.cells[0].x == 4 && plain.apps_w == 0);      // unchanged without it
-    LUMEN_CHECK(lx::shell::panel_hit_apps(l, 10, 16) && !lx::shell::panel_hit_apps(l, 10, 1));
-    LUMEN_CHECK(lx::shell::panel_hit(l, 10, 16) == -1); // never counted as an entry
-    // Hover leaving the button damages it alone; its appearance re-lays out everything.
-    static lx::shell::panel_layout m;
-    lx::shell::layout_panel(model, 1000, 32, -1, -1, {}, m, {}, lx::shell::panel_apps{true, true, false});
-    lx::rect2i r[8];
-    LUMEN_CHECK(lx::shell::panel_diff(l, m, r, 8) == 1 && r[0].x == l.apps_x &&
-                r[0].width == l.apps_w);
-    LUMEN_CHECK(lx::shell::panel_diff(plain, m, r, 8) == 1 && r[0].width == 1000);
-}
-
-LUMEN_TEST(panel_notice_replaces_the_task_entries) {
-    static lx::shell::task_model model;
-    model.begin_snapshot();
-    (void)model.snapshot_add(reinterpret_cast<void*>(0x1000), "a", "one", 0, {0, 0, 1, 1}, 0);
-    model.end_snapshot();
-    static lx::shell::panel_layout a, b;
-    lx::shell::layout_panel(model, 1000, 32, -1, -1, {}, a, lx::shell::panel_logout{true},
-                            lx::shell::panel_apps{true}, lx::shell::panel_notice{true, 1});
-    LUMEN_CHECK(a.count == 0 && a.notice_x == 4 + 64 + 4);
-    LUMEN_CHECK(a.notice_x + a.notice_w + 4 == a.logout_x); // up to the logout button
-    LUMEN_CHECK(lx::shell::panel_hit_notice(a, a.notice_x + 5, 16));
-    // A new text: the notice cell alone.
-    lx::shell::layout_panel(model, 1000, 32, -1, -1, {}, b, lx::shell::panel_logout{true},
-                            lx::shell::panel_apps{true}, lx::shell::panel_notice{true, 2});
-    lx::rect2i r[8];
-    LUMEN_CHECK(lx::shell::panel_diff(a, b, r, 8) == 1 && r[0].x == a.notice_x &&
-                r[0].width == a.notice_w);
-    // Cleared: the entries come back (a re-layout).
-    lx::shell::layout_panel(model, 1000, 32, -1, -1, {}, b, lx::shell::panel_logout{true},
-                            lx::shell::panel_apps{true});
-    LUMEN_CHECK(b.count == 1 && b.notice_w == 0);
-    LUMEN_CHECK(lx::shell::panel_diff(a, b, r, 8) == 1 && r[0].width == 1000);
 }
 
 int main(int argc, char** argv) {

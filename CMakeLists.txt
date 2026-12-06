@@ -1452,19 +1452,12 @@ if(LUMEN_BUILD_TESTS)
     target_include_directories(test_task_model PRIVATE tests)
     add_test(NAME test_task_model COMMAND test_task_model)
 
-    add_executable(test_clock tests/test_clock.cpp)
-    target_link_libraries(test_clock PRIVATE lx.shell)
-    lumen_apply_module_properties(test_clock)
-    lumen_link_platform(test_clock)
-    target_include_directories(test_clock PRIVATE tests)
-    add_test(NAME test_clock COMMAND test_clock)
-
     # lx.shell.panel (ADR-014 phase 2): the window table's capacity, order and done
-    # barrier; the item contract's registry and key mapping; the layout parity — the
-    # generalised solver yields lx.shell:panel's geometry on the default item set (§3.3);
-    # and the diff's dirty-rect reporting.
-    foreach(panel_test test_panel_toplevels test_panel_item test_panel_layout_parity
-                       test_panel_diff)
+    # barrier; the item contract's registry and key mapping; the diff's dirty-rect
+    # reporting; and the clock/calendar contracts (moved here from the shell's
+    # test_clock.cpp when the in-shell strip died, ADR-014 phase 4 — the shell-side
+    # solver and the parity test died with the strip).
+    foreach(panel_test test_panel_toplevels test_panel_item test_panel_diff test_panel_clock)
         add_executable(${panel_test} tests/${panel_test}.cpp)
         target_link_libraries(${panel_test} PRIVATE lx.shell.panel)
         lumen_apply_module_properties(${panel_test})
@@ -1472,8 +1465,20 @@ if(LUMEN_BUILD_TESTS)
         target_include_directories(${panel_test} PRIVATE tests)
         add_test(NAME ${panel_test} COMMAND ${panel_test})
     endforeach()
-    # The parity test drives both solvers: the shell's (its task model) beside the panel's.
-    target_link_libraries(test_panel_layout_parity PRIVATE lx.shell)
+
+    # test_panel_clock_popup: the calendar popup's native view behavior — the pins moved
+    # here from the shell's test_clock_popup.cpp when the in-shell strip died (ADR-014
+    # phase 4); the popup partition survives as lx.shell.panel:calendar_popup (anchored
+    # open geometry, pointer/keyboard day select, month navigation, week-number mode,
+    # Escape and outside-client dismissal, reopen, the settings serial, the idle popup,
+    # the keyboard flip).
+    add_executable(test_panel_clock_popup tests/test_panel_clock_popup.cpp)
+    target_link_libraries(test_panel_clock_popup PRIVATE lx.compositor lx.shell.panel lx.ui.host)
+    lumen_apply_module_properties(test_panel_clock_popup)
+    lumen_link_platform(test_panel_clock_popup)
+    target_include_directories(test_panel_clock_popup PRIVATE tests "${LUMEN_GENERATED_DIR}")
+    add_test(NAME test_panel_clock_popup COMMAND test_panel_clock_popup)
+    set_tests_properties(test_panel_clock_popup PROPERTIES TIMEOUT 90)
 
     # test_panel_shell_link: the panel's io.lumen.Shell client (:shell_link, §5.3) against
     # the real server partition over a socketpair — the discovery, ToggleLauncher, the
@@ -1528,19 +1533,21 @@ if(LUMEN_BUILD_TESTS)
         COMMAND bash "${CMAKE_SOURCE_DIR}/tests/test_panel_link.sh"
             "$<TARGET_FILE:lumen-panel>")
 
-    add_executable(test_clock_popup tests/test_clock_popup.cpp)
-    target_link_libraries(test_clock_popup PRIVATE lx.compositor lx.shell lx.ui.host)
-    lumen_apply_module_properties(test_clock_popup)
-    lumen_link_platform(test_clock_popup)
-    target_include_directories(test_clock_popup PRIVATE tests "${LUMEN_GENERATED_DIR}")
-    add_test(NAME test_clock_popup COMMAND test_clock_popup)
-    set_tests_properties(test_clock_popup PROPERTIES TIMEOUT 90)
+    # test_tray: the tray contract (design-session-and-wm N.5, N.6) — the pins moved to
+    # lx.shell.panel with the tray_service itself (the phase-3 move): the in-shell :tray
+    # partition died with the strip (ADR-014 phase 4).
+    add_executable(test_tray tests/test_tray.cpp)
+    target_link_libraries(test_tray PRIVATE lx.shell.panel)
+    lumen_apply_module_properties(test_tray)
+    lumen_link_platform(test_tray)
+    target_include_directories(test_tray PRIVATE tests)
+    add_test(NAME test_tray COMMAND test_tray)
 
     # lumen-shell's launcher: desktop entries, the catalog, launching, the launcher layout.
-    # test_shell_dbus: io.lumen.Shell (ADR-014 §5.3) over a socketpair, and the --no-panel
-    # decision pins.
+    # test_shell_dbus: io.lumen.Shell (ADR-014 §5.3) over a socketpair — the shell's
+    # remaining members after the strip died (launcher link, bell state).
     foreach(shell_test test_desktop_entry test_app_catalog test_app_launch test_launcher_layout
-                       test_background test_switcher test_notifications test_tray test_icon_theme
+                       test_background test_switcher test_notifications test_icon_theme
                        test_shell_dbus)
         add_executable(${shell_test} tests/${shell_test}.cpp)
         target_link_libraries(${shell_test} PRIVATE lx.shell)

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# The opt-in seat check for ADR-014 phase 2's shell side (--no-panel + io.lumen.Shell
-# §5.3 on the shell's user bus), committed from run 2's ad-hoc procedure — the t5 session's
+# ADR-014 phase 4: the in-shell strip is gone — this drives the default session shape now
+# (no flag; the shell itself no longer draws a strip). The checks: io.lumen.Shell
+# §5.3 on the shell's user bus. Formerly the phase-2 opt-in (--no-panel), committed from
+# run 2's ad-hoc procedure — the t5 session's
 # evidence copy of this file (evidence/2026-11-30-t5-shell-no-panel/optin-check.sh there)
 # plus the provenance its ad-hoc run lacked: run under the seat broker with both capture
 # streams tee'd into the evidence dir, so a fresh run leaves the broker's
@@ -17,7 +19,8 @@
 # stdout (the check's verdict lines) into evidence/optin-check.out, stderr (the broker's
 # acquired line — its release is silent on success, scripts/seat-lock.sh:337 — and any
 # check errors) into evidence/optin-broker.log — tee'd, so the console still sees both as
-# they happen. The checks themselves: the shell runs --no-panel
+# they happen. The checks themselves: the shell runs
+# (the default shape — the in-shell strip is gone)
 # on the seat; the compositor log carries no strip namespace (lumen-panel) while the
 # background's (lumen-background) shows, the io.lumen.Shell interface comes up on the
 # shell's user bus with the N1 ordering (after the first own surface drew), ToggleLauncher
@@ -91,14 +94,14 @@ env LUMEN_LOG=debug "$BUILD/lumen-compositor" "$SOCKET" --shell "$BUILD/lumen-sh
     >"$COMP_LOG" 2>&1 &
 COMP=$!
 
-# The shell connected to it, --no-panel, also debugging logged.
+# The shell connected to it, also debugging logged.
 COMP_READY=0
 for ((i = 0; i < 100; ++i)); do
     [[ -e "$XDG_RUNTIME_DIR/$SOCKET" ]] && { COMP_READY=1; break; }
     sleep 0.2
 done
 (( COMP_READY )) || { kill "$COMP" 2>/dev/null; fail "compositor socket never appeared"; }
-env LUMEN_LOG=debug "$BUILD/lumen-shell" --no-panel --display "$SOCKET" \
+env LUMEN_LOG=debug "$BUILD/lumen-shell" --display "$SOCKET" \
     >"$SHELL_LOG" 2>&1 &
 SH=$!
 
