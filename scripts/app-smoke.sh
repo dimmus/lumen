@@ -1414,11 +1414,11 @@ fi
 if want E; then
   SHELL_LOG="$LOG_DIR/shell.log"; SHELL2_LOG="$LOG_DIR/shell-restart.log"
   : >"$SHELL_LOG"; : >"$SHELL2_LOG"
-  ebegin() { begin "$1"; SH_BEGIN=$(lines "$2"); PA_BEGIN=$(lines "$PANEL_LOG"); }
+  ebegin() { begin "$1"; SH_BEGIN=$(lines "$2"); PA_BEGIN=$(lines "$PANEL_LOG" 2>/dev/null || echo 0); }
   efinish() { # shell-log key=value...
     local log=$1; shift
-    finish sh_a="$SH_BEGIN" sh_b="$(lines "$log")" pa_a="$PA_BEGIN" pa_b="$(lines "$PANEL_LOG")" \
-      "$@"
+    finish sh_a="$SH_BEGIN" sh_b="$(lines "$log")" pa_a="$PA_BEGIN" \
+      pa_b="$(lines "$PANEL_LOG" 2>/dev/null || echo 0)" "$@"
   }
   # E1 — two windows first, then the shell.
   ebegin E1 "$SHELL_LOG"
@@ -1429,8 +1429,8 @@ if want E; then
   E_FOOT_PID=$LAST_PID
   E_FOOT_ID=$(wait_map foot 5) && settle "$E_FOOT_ID"
   start_client shell env LUMEN_LOG=debug "$SHELL_BIN"
-  start_panel
   SHELL_PID=$LAST_PID
+  start_panel
   wait_since "compositor.layer: layer map surface=[0-9]+ layer=top namespace=lumen-panel " 5
   wait_for "$PANEL_LOG" "panel.strip: draw entries=2 " 5
   sleep 0.3
@@ -1478,7 +1478,7 @@ if want E; then
   sleep 0.3
   start_client shell-restart env LUMEN_LOG=debug "$SHELL_BIN"
   SHELL_PID=$LAST_PID
-  comp_since "compositor.shell: bridge bound " 5
+  wait_since "compositor.shell: bridge bound " 5
   wait_for "$SHELL2_LOG" "key bindings: the compositor's" 5
   sleep 0.5
   efinish "$SHELL2_LOG"
@@ -2003,8 +2003,8 @@ if want I; then
   begin I1
   I_SHELL_LOG="$LOG_DIR/shell-i.log"
   start_client shell-i env LUMEN_LOG=debug "$SHELL_BIN"
-  start_panel
   I_SHELL_PID=$LAST_PID
+  start_panel
   comp_since "compositor.shell: bridge bound " 5
   comp_since "compositor.layer: layer map surface=[0-9]+ layer=top namespace=lumen-panel " 5
   start_client probe-i1 "$PROBE" popup --size 300x200 --ssd --title lumen-probe-i1 \
@@ -2116,8 +2116,8 @@ if want J; then
   begin J2
   J_SHELL_LOG="$LOG_DIR/shell-j.log"
   start_client shell-j env LUMEN_LOG=debug "$SHELL_BIN"
-  start_panel
   J_SHELL_PID=$LAST_PID
+  start_panel
   comp_since "compositor.layer: layer map surface=[0-9]+ layer=top namespace=lumen-panel " 5
   J_TGT_ID=0
   start_client probe-j2t "$PROBE" activation-target --token-file "$LOG_DIR/J2.go" \
@@ -2640,8 +2640,8 @@ if want U || want V; then
   begin UV0
   UV_SHELL_LOG="$LOG_DIR/shell-uv.log"
   start_client shell-uv env LUMEN_LOG=debug "$SHELL_BIN"
-  start_panel
   UV_SHELL_PID=$LAST_PID
+  start_panel
   comp_since "compositor.shell: bridge bound " 5
   comp_since "compositor.layer: layer map surface=[0-9]+ layer=top namespace=lumen-panel " 5
   finish
@@ -3292,8 +3292,8 @@ CFG
     mv "$R_CFG.new" "$R_CFG"
   }
   start_client shell-r env LUMEN_LOG=debug "$SHELL_BIN"
-  start_panel
   R_SHELL_PID=$LAST_PID
+  start_panel
   wait_for "$LOG_DIR/shell-r.log" "key bindings: the compositor's" 5
 
   # R1 — the file appears: repeat 10/600 and a two-layout keymap reach a new client, the
@@ -3378,8 +3378,8 @@ if want Q; then
   # Q — workspaces (design-session-and-wm Part W). Default bindings: Super+N switches,
   # Super+Shift+N moves the focused window there (following), Super+H minimizes.
   start_client shell-q env LUMEN_LOG=debug "$SHELL_BIN"
-  start_panel
   Q_SHELL_PID=$LAST_PID
+  start_panel
   wait_for "$LOG_DIR/shell-q.log" "key bindings: the compositor's" 5
   sleep 0.5
   q_ws() { # name [args...] — lumen-probe workspaces into probe-NAME.log
@@ -3540,8 +3540,8 @@ if want O; then
   # Super+arrows, Alt+F7/Alt+F8; edge snapping by a Super+drag. Positions the compositor logs
   # are logical; the injector takes output pixels (× --scale).
   start_client shell-o env LUMEN_LOG=debug "$SHELL_BIN"
-  start_panel
   O_SHELL_PID=$LAST_PID
+  start_panel
   wait_for "$LOG_DIR/shell-o.log" "key bindings: the compositor's" 5
   sleep 0.5
   lpx() { awk -v v="$1" -v s="$SCALE" 'BEGIN { printf "%d", v * s + 0.5 }'; }
@@ -3719,8 +3719,8 @@ if want N; then
   N_STATE="$LOG_DIR/N-shell-state"
   rm -f "$N_STATE"
   start_client shell-n env LUMEN_LOG=debug LUMEN_SHELL_STATE="$N_STATE" "$SHELL_BIN"
-  start_panel
   N_SHELL_PID=$LAST_PID
+  start_panel
   wait_for "$LOG_DIR/shell-n.log" "bus name org.freedesktop.Notifications: owned" 8
   wait_for "$PANEL_LOG" "tray: watcher and host" 5
   start_client n-monitor dbus-monitor --session \
@@ -3906,8 +3906,8 @@ if want N; then
   kill -KILL "$N_SHELL_PID" 2>/dev/null; wait "$N_SHELL_PID" 2>/dev/null; forget_client "$N_SHELL_PID"
   sleep 0.3
   start_client shell-n2 env LUMEN_LOG=debug LUMEN_SHELL_STATE="$N_STATE" "$SHELL_BIN"
-  start_panel
   N_SHELL_PID=$LAST_PID
+  start_panel
   wait_for "$PANEL_LOG" "tray: watcher and host" 8
   T0=$(date +%s%N)
   for _ in $(seq 1 40); do
