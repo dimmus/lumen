@@ -1466,6 +1466,20 @@ if(LUMEN_BUILD_TESTS)
         add_test(NAME ${panel_test} COMMAND ${panel_test})
     endforeach()
 
+    # test_panel_clock_popup: the calendar popup's native view behavior — the pins moved
+    # here from the shell's test_clock_popup.cpp when the in-shell strip died (ADR-014
+    # phase 4); the popup partition survives as lx.shell.panel:calendar_popup (anchored
+    # open geometry, pointer/keyboard day select, month navigation, week-number mode,
+    # Escape and outside-client dismissal, reopen, the settings serial, the idle popup,
+    # the keyboard flip).
+    add_executable(test_panel_clock_popup tests/test_panel_clock_popup.cpp)
+    target_link_libraries(test_panel_clock_popup PRIVATE lx.compositor lx.shell.panel lx.ui.host)
+    lumen_apply_module_properties(test_panel_clock_popup)
+    lumen_link_platform(test_panel_clock_popup)
+    target_include_directories(test_panel_clock_popup PRIVATE tests "${LUMEN_GENERATED_DIR}")
+    add_test(NAME test_panel_clock_popup COMMAND test_panel_clock_popup)
+    set_tests_properties(test_panel_clock_popup PROPERTIES TIMEOUT 90)
+
     # test_panel_shell_link: the panel's io.lumen.Shell client (:shell_link, §5.3) against
     # the real server partition over a socketpair — the discovery, ToggleLauncher, the
     # LauncherOpen readback and its announced changes, the launch-failure notice (signal
