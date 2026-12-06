@@ -1,9 +1,11 @@
-// lumen-shell's tray (design-session-and-wm N.5, N.6): registration strings in both forms,
-// the watcher's registry (dedup, an owner leaving), IconPixmap conversion (network byte
+// The tray (design-session-and-wm N.5, N.6): registration strings in both forms, the
+// watcher's registry (dedup, an owner leaving), IconPixmap conversion (network byte
 // order → premultiplied, the size chosen), dbusmenu entries and a GetLayout reply parsed
 // (types, toggles, submenus, shortcuts, invisible items), menu labels and their mnemonics,
 // the menu's layout; and over a socketpair the watcher's methods, properties and signals and
-// the host reading an item's properties (GetAll answered by the other end).
+// the host reading an item's properties (GetAll answered by the other end). Retargeted to
+// lx.shell.panel with the tray_service itself (the phase-3 move; the in-shell :tray
+// partition died with the strip, ADR-014 phase 4).
 #include "lumen_test.hpp"
 
 #ifdef LUMEN_HAS_LOGIND
@@ -13,11 +15,19 @@
 
 import std;
 import lx.foundation;
-import lx.shell;
+import lx.shell.shared;
+import lx.shell.panel;
 
 namespace {
 
-using namespace lx::shell;
+using namespace lx::panel;
+// The menu parts are lx.shell.shared's (lx::panel re-exports only menu_entry/user_bus).
+using lx::shell::k_menu_min_w;
+using lx::shell::k_menu_pad;
+using lx::shell::k_menu_row_h;
+using lx::shell::k_menu_separator_h;
+using lx::shell::menu_label;
+using lx::shell::menu_rows;
 
 } // namespace
 

@@ -3,7 +3,7 @@
 // The compositor is configured with this test binary as its shell (`/proc/self/exe`), so
 // the privilege check — the peer's /proc/<pid>/exe must be the configured shell — accepts
 // the bridge connection. One connection plays the applications (xdg toplevels), another
-// the shell (lx::shell::policy_bridge and the panel), and every check reads the shell's
+// the shell (lx::shell::policy_bridge), and every check reads the shell's
 // task model: the snapshot, the focus sent right after it, title/create/destroy deltas,
 // and a request_activate that comes back as focus_changed. Version 2: toplevel_flags reach
 // a shell bound at v2 (with the snapshot and as deltas) and never one bound at v1. Version 4:
@@ -41,10 +41,6 @@
 #include "xdg-dialog-v1-client-protocol.h"
 #include "xdg-system-bell-v1-client-protocol.h"
 #define LUMEN_TEST_V6 1
-#endif
-#ifdef LUMEN_PROTOCOL_EXT_BACKGROUND_EFFECT_V1
-#include "ext-background-effect-v1-client-protocol.h"
-#define LUMEN_TEST_BACKGROUND_EFFECT 1
 #endif
 #endif
 #include <stdint.h>
@@ -380,149 +376,6 @@ int main() {
     check(model.get(h_one)->geometry.width == 200 && model.get(h_one)->geometry.height == 150,
           "snapshot carries the window geometry");
 
-    // The panel draws the snapshot on its layer surface, through the views' own
-    // lx.wayland.client connection (its globals: one connection per proxy set); the shell's
-    // UI host context on it (ADR-010 Phase 5 P5-6). Its loop is never run: the test drives
-    // the panel's frames through `after_dispatch`.
-    static lx::wayland::display panel_display;
-    check(static_cast<bool>(panel_display.connect({.name = k_socket, .track_outputs = false})),
-          "the panel's lx.wayland.client connection connects");
-    static lx::runtime::event_loop panel_loop;
-    static lx::ui::host::context panel_host;
-    check(static_cast<bool>(panel_host.start(panel_display, panel_loop,
-                                             {.watch_theme = 0, .async_icons = false})),
-          "the panel's lx.ui.host context starts");
-    static lx::shell::panel panel;
-    check(static_cast<bool>(panel.create({.ui = &panel_host}, bridge, ~0u)),
-          "panel layer surface created");
-    (void)panel_display.roundtrip(); // configure
-    panel.after_dispatch();          // ack + first frame
-    (void)panel_display.roundtrip();
-    const auto& drawn = panel.committed();
-    check(drawn.width > 0 && drawn.height == lx::shell::k_panel_height && drawn.count == 2,
-          "panel committed a full-width 32 px row of two entries");
-    check(drawn.count == 2 && (drawn.cells[1].flags & lx::shell::cell_focused) &&
-              !(drawn.cells[0].flags & lx::shell::cell_focused),
-          "the focused entry is highlighted");
-
-#ifdef LUMEN_TEST_BACKGROUND_EFFECT
-    // ── [panel] blur: the effect manager rides the connection the panel surfaces do ──
-    // The shell binds ext_background_effect_manager_v1 on its views' connection (its
-    // global handler there), because get_background_effect names that connection's
-    // surface: a manager bound on another connection marshals a foreign object id, and
-    // the server kills that connection for it — the shell's crash loop at session start
-    // with blur on. A live blur toggle is a destroy + create of the panel: the buffers
-    // and the blur effect are picked at create.
-    {
-        static unsigned effect_caps = 0;
-        static bool effect_caps_seen = false;
-        struct effect_globals final : lx::wayland::global_handler {
-            void* manager = nullptr; // ext_background_effect_manager_v1*
-            void on_global(lx::wayland::display& d, std::uint32_t name, const char* iface,
-                           std::uint32_t version) override {
-                if (std::strcmp(iface, ext_background_effect_manager_v1_interface.name) != 0 ||
-                    manager)
-                    return;
-                manager = wl_registry_bind(static_cast<wl_registry*>(d.native_registry()), name,
-                                           &ext_background_effect_manager_v1_interface,
-                                           version ? 1u : version);
-                static const ext_background_effect_manager_v1_listener caps = {
-                    .capabilities = [](void*, ext_background_effect_manager_v1*, uint32_t f) {
-                        effect_caps = f;
-                        effect_caps_seen = true;
-                    }};
-                ext_background_effect_manager_v1_add_listener(
-                    static_cast<ext_background_effect_manager_v1*>(manager), &caps, nullptr);
-            }
-        };
-        static lx::wayland::display blur_display;
-        static effect_globals effects;
-        blur_display.set_global_handler(&effects);
-        check(static_cast<bool>(blur_display.connect({.name = k_socket, .track_outputs = false})),
-              "blur: the views' connection connects, its globals heard as announced");
-        check(effects.manager && effect_caps_seen,
-              "blur: the effect manager binds on the views' connection; capabilities "
-              "arrive with the bind");
-        std::printf("      (effect capabilities: 0x%x)\n", effect_caps);
-        static lx::runtime::event_loop blur_loop;
-        static lx::ui::host::context blur_host;
-        check(static_cast<bool>(blur_host.start(blur_display, blur_loop,
-                                                {.watch_theme = 0, .async_icons = false})),
-              "blur: a ui host context starts on that connection");
-
-        static lx::shell::panel blur_panel;
-        check(static_cast<bool>(blur_panel.create({.ui = &blur_host}, bridge, ~0u)),
-              "blur: a panel creates opaque (no manager)");
-        (void)blur_display.roundtrip();
-        blur_panel.after_dispatch();
-        (void)blur_display.roundtrip();
-        check(!blur_panel.blurred() && blur_panel.committed().width > 0,
-              "blur: the opaque panel commits its row");
-
-        // The crash mechanism, kept as the negative: the same request through a manager
-        // bound on ANOTHER connection carries this surface's id where it does not
-        // resolve — the server ends that connection (unknown object / invalid
-        // arguments), which is what killed the shell six times per session start.
-        {
-            wl_display* foreign = wl_display_connect(k_socket);
-            check(foreign != nullptr, "blur: another connection connects");
-            struct found_effect {
-                uint32_t name = 0;
-            } fe{};
-            static const wl_registry_listener find_effect = {
-                [](void* d, wl_registry*, uint32_t name, const char* i, uint32_t) {
-                    if (std::strcmp(i, ext_background_effect_manager_v1_interface.name) == 0)
-                        static_cast<found_effect*>(d)->name = name;
-                },
-                [](void*, wl_registry*, uint32_t) {}};
-            wl_registry* fr = wl_display_get_registry(foreign);
-            wl_registry_add_listener(fr, &find_effect, &fe);
-            (void)wl_display_roundtrip(foreign);
-            check(fe.name != 0, "blur: the other connection finds the manager global");
-            auto* mgr = static_cast<ext_background_effect_manager_v1*>(
-                wl_registry_bind(fr, fe.name, &ext_background_effect_manager_v1_interface, 1));
-            auto* effect = ext_background_effect_manager_v1_get_background_effect(
-                mgr, static_cast<wl_surface*>(blur_panel.surface()));
-            (void)wl_display_roundtrip(foreign);
-            check(wl_display_get_error(foreign) != 0,
-                  "blur: a manager on another connection cannot name this surface — its "
-                  "connection is killed (the crash loop's marshal)");
-            // The effect and the manager are this connection's proxies; freeing them is
-            // safe whatever the connection died of (wl_proxy_destroy is client-side).
-            wl_proxy_destroy(reinterpret_cast<wl_proxy*>(effect));
-            wl_proxy_destroy(reinterpret_cast<wl_proxy*>(mgr));
-            wl_registry_destroy(fr);
-            wl_display_disconnect(foreign);
-        }
-
-        // The live toggle at the panel level, both ways: destroy + create picks the
-        // buffers (and the effect) again; the connection stays healthy.
-        blur_panel.destroy();
-        check(static_cast<bool>(blur_panel.create({.ui = &blur_host,
-                                                   .background_effect = effects.manager},
-                                                  bridge, ~0u)),
-              "blur: the panel re-creates translucent over a blur (the manager of its own "
-              "connection)");
-        (void)blur_display.roundtrip();
-        blur_panel.after_dispatch();
-        (void)blur_display.roundtrip();
-        check(blur_panel.blurred() && !blur_display.failed() &&
-                  blur_panel.committed().width > 0 &&
-                  blur_panel.committed().height == lx::shell::k_panel_height,
-              "blur: the blurred panel commits its row, the connection healthy");
-        blur_panel.destroy();
-        check(static_cast<bool>(blur_panel.create({.ui = &blur_host}, bridge, ~0u)),
-              "blur: the panel re-creates opaque again (the toggle's other way)");
-        (void)blur_display.roundtrip();
-        blur_panel.after_dispatch();
-        (void)blur_display.roundtrip();
-        check(!blur_panel.blurred() && !blur_display.failed() &&
-                  blur_panel.committed().width > 0,
-              "blur: the opaque panel commits its row again");
-        blur_panel.destroy();
-    }
-#endif
-
     // Deltas.
     xdg_toplevel_set_title(one.toplevel, "one renamed");
     (void)wl_display_roundtrip(app.display);
@@ -562,7 +415,6 @@ int main() {
     (void)wl_display_roundtrip(sh.display);
 
     // A shell restart: the old connection goes, a new one gets a fresh snapshot.
-    panel.destroy();
     bridge.detach();
     zlm_shell_v1_destroy(sh.shell);
     sh.shell = nullptr;

@@ -35,10 +35,6 @@ module;
 #define LUMEN_SHELL_SINGLE_PIXEL 1
 #endif
 #endif
-#ifdef LUMEN_PROTOCOL_EXT_BACKGROUND_EFFECT_V1
-#include "ext-background-effect-v1-client-protocol.h"
-#define LUMEN_SHELL_BACKGROUND_EFFECT 1
-#endif
 #if defined(LUMEN_PROTOCOL_EXT_IDLE_NOTIFY_V1) && \
     defined(LUMEN_PROTOCOL_WLR_OUTPUT_POWER_MANAGEMENT_UNSTABLE_V1)
 #include "ext-idle-notify-v1-client-protocol.h"
@@ -70,7 +66,6 @@ export import :task_model;
 export import :bridge;
 export import lx.shell.shared;
 export import :visual_bell;
-export import :panel;
 export import :app_catalog;
 export import :app_launch;
 export import :launcher;
@@ -78,10 +73,6 @@ export import :idle_policy;
 export import :background;
 export import :switcher;
 export import :notifications;
-export import :notify_view;
-export import :clock;
-export import :calendar_popup;
-export import :tray;
 
 namespace {
 
@@ -103,7 +94,6 @@ enum shell_cli_setting : unsigned {
     cli_lock_command = 1u << 3,
     cli_lock_on_blank = 1u << 4,
     cli_background = 1u << 5,
-    cli_panel = 1u << 6,
 };
 
 struct shell_config {
@@ -118,35 +108,29 @@ struct shell_config {
     /// see `:background`.
     background_spec background{};
     bool background_enabled = true;
-    /// The top strip (ADR-014 §1.2): `--no-panel` hands it to lumen-panel — the shell keeps
-    /// the launcher, the background, the notifications, the switcher, the idle/lock policy
-    /// and the configuration diagnostics (§6 phase 2: the flag is the opt-in; the default
-    /// session is unchanged until phase 4).
-    bool panel_enabled = true;
+    /// The top strip is lumen-panel's (ADR-014 §1.2, phase 4): the shell draws none of it.
+    /// It keeps the launcher, the background, the notification server, the switcher, the
+    /// idle/lock policy and the configuration diagnostics, and serves them to the panel
+    /// over io.lumen.Shell (§5.2).
 };
-
-/// Whether the shell draws the top strip: the flag was not given. The background is a
-/// separate decision (`background_enabled`); an output gets one, both or neither.
-[[nodiscard]] constexpr bool strip_enabled(const shell_config& c) {
-    return c.panel_enabled;
-}
 
 /// lumen-shell: a privileged Wayland client of lumen-compositor (architecture §2.2, §5).
 ///
 /// One thread. It binds zlm_shell_v1 (the compositor accepts that only from its configured
-/// shell binary), keeps the window list from zlm_policy_bridge_v1, and shows it as a top
-/// panel on wlr-layer-shell — one per output, each listing the windows on its output (ADR
-/// 008 M13; waybar's default, Plasma's "only tasks from the current screen"). It also launches applications: the panel's Apps button and the
-/// Super tap (a zlm_shell_v1 v4 key grab) toggle the launcher, Super+Return starts a
-/// terminal, and every launch is its own systemd user service (app_launch). It is also the
-/// default idle policy: after `--blank-after` seconds without input (idle inhibitors obeyed;
+/// shell binary) and keeps the window list from zlm_policy_bridge_v1 — the launcher's and
+/// switcher's model. The top strip is lumen-panel's (ADR-014 §1.2, phase 4): this process
+/// draws no panel; it serves the panel's launcher toggle, pointer output and bell state
+/// over io.lumen.Shell (§5.2, §5.3). It also launches applications: the Super tap (a
+/// zlm_shell_v1 v4 key grab) toggles the launcher, Super+Return starts a terminal, and
+/// every launch is its own systemd user service (app_launch). It is also the default idle
+/// policy: after `--blank-after` seconds without input (idle inhibitors obeyed;
 /// ext_idle_notifier_v1) it powers the outputs off (zwlr_output_power_v1) — input wakes them
 /// inside the compositor — and, with a `--lock-command`, the lock policy: Super+L, logind's
 /// Lock and before-sleep (zlm_shell_v1 v5 lock_requested) and the blank timeout start the
 /// locker, a locker that dies is started again, and the launcher closes when the session
 /// locks (the compositor hides the shell and keeps input from it meanwhile). The loop sleeps
-/// in ppoll on the display, a signalfd, the catalog's inotify fd, one timerfd (key repeat,
-/// notice expiry, catalog debounce, activation-token timeout — only armed while one of them
+/// in ppoll on the display, a signalfd, the catalog's inotify fd, one timerfd (notice
+/// expiry, catalog debounce, activation-token timeout — only armed while one of them
 /// is due) and, once a launch opened it, the user bus. Exit status: 0 on SIGINT/SIGTERM, 1
 /// when the compositor refuses or goes away (the systemd unit restarts it).
 /// The shell's wl_keyboard state: the compositor's keymap and modifier state. Without
@@ -189,11 +173,11 @@ public:
 
     /// Registry, seat and activation bookkeeping (defined with the listeners).
     struct events;
-    /// Seat input for the views the ui host does not host (the launcher, the notification
-    /// stack, the switcher and the menus are canvas views on the views' connection): the
-    /// context hands the shell every frame whose target is not one of its surfaces, the
-    /// keyboard focus entering or leaving one, and the keys pressed while one has the
-    /// focus (P5-6 — the raw connection's wl_seat no longer hears any of it).
+    /// Seat input for the views the ui host does not host (the launcher, the switcher and
+    /// the menus are canvas views on the views' connection): the context hands the shell
+    /// every frame whose target is not one of its surfaces, the keyboard focus entering or
+    /// leaving one, and the keys pressed while one has the focus (P5-6 — the raw
+    /// connection's wl_seat no longer hears any of it).
     struct view_input final : lx::ui::host::unrouted_input_handler {
         shell_app* app = nullptr;
         void on_unrouted_pointer(lx::wayland::seat& s,
@@ -201,16 +185,6 @@ public:
         void on_unrouted_keyboard_focus(lx::wayland::seat& s, lx::wayland::surface* target,
                                         std::uint32_t serial, bool entered) override;
         void on_unrouted_key(lx::wayland::seat& s, const lx::wayland::key_event& e) override;
-    };
-    /// The views' connection's globals the shell binds itself: the panels' background-effect
-    /// manager, on the very connection the panel surfaces live on — `get_background_effect`
-    /// names one of those surfaces, and an object id resolves only on the connection that
-    /// owns it (a manager bound on the raw connection would marshal a foreign id and kill
-    /// that connection with `unknown object`).
-    struct client_globals final : lx::wayland::global_handler {
-        shell_app* app = nullptr;
-        void on_global(lx::wayland::display& d, std::uint32_t name, const char* interface,
-                       std::uint32_t version) override;
     };
 
 private:
@@ -230,15 +204,12 @@ private:
         t_switcher,
         /// The next notification expires (design-session-and-wm N.2).
         t_notify,
-        /// A tray item's tooltip appears (500 ms of hovering).
-        t_tooltip,
         /// The launcher's first frame is painted ahead, once start-up has settled.
         t_prepare,
         t_count
     };
-    enum class pointer_target : unsigned char { none, panel, launcher, switcher, notify, menu, calendar };
-    /// One bound wl_output: its xdg-output rect, its panel and its power control. Created on
-    /// `global`, destroyed on `global_remove` (panel first) — never per frame.
+    /// One bound wl_output: its xdg-output rect, its background and its power control.
+    /// Created on `global`, destroyed on `global_remove` — never per frame.
     struct output_record {
         shell_app* app = nullptr;
         void* output = nullptr; // wl_output*
@@ -253,7 +224,6 @@ private:
         int scale = 1;
         /// The first wl_output.done arrived: the state above is complete.
         bool done = false;
-        std::unique_ptr<panel> bar{};
         std::unique_ptr<background> bg{};
         void* power = nullptr; // zwlr_output_power_v1*
         /// zwlr_output_power_v1.mode: off.
@@ -261,20 +231,9 @@ private:
     };
     struct pending_token {
         void* token = nullptr; // xdg_activation_token_v1*
-        /// What the token is for: a launch, a notification's action (ActivationToken before
-        /// ActionInvoked), a tray item's activation (ProvideXdgActivationToken before
-        /// Activate).
-        enum class purpose : unsigned char { launch, notify_action, tray_activate };
-        purpose what = purpose::launch;
+        /// What the token is for: a launch.
         std::unique_ptr<prepared_launch> launch;
         long long deadline_ns = 0;
-        /// notify_action: the notification and the action key; tray_activate: the item's
-        /// key, the point, secondary.
-        unsigned id = 0;
-        std::string key{};
-        int x = 0;
-        int y = 0;
-        bool secondary = false;
     };
     static constexpr unsigned k_max_tokens = 8;
 
@@ -297,7 +256,7 @@ private:
     void launcher_menu_closed();
     void launch_terminal(unsigned serial);
     void begin_launch(std::unique_ptr<prepared_launch> p, unsigned serial, void* surface);
-    /// An xdg-activation token for the input `serial` on `surface`, handed to `t`'s purpose
+    /// An xdg-activation token for the input `serial` on `surface`, handed to `t`'s launch
     /// when done (or without one after 100 ms). False when there is no activation (the
     /// caller goes on without a token).
     bool request_token(pending_token&& t, unsigned serial, void* surface, const char* app_id);
@@ -319,34 +278,22 @@ private:
     void on_key(unsigned serial, unsigned code, bool pressed);
 
     // ── Outputs ──
-    /// The output's first done (or the setup, for outputs bound before it): its panel and
-    /// its power control.
+    /// The output's first done (or the setup, for outputs bound before it): its background
+    /// and its power control.
     void output_ready(output_record& o);
-    /// The output's panel, made at `output_ready` and again when the panel blur changes.
-    void create_panel(output_record& o);
-    /// The output's global went: its panel and objects go.
+    /// The output's global went: its objects go.
     void remove_output(unsigned name);
     void destroy_output(output_record& o);
-    [[nodiscard]] output_record* output_of_panel_surface(void* surface);
-    /// Where the launcher opens (M13): the active window's output, else the one whose panel
-    /// was last pointed at, else the first.
+    /// Where the launcher opens (M13): the active window's output, else the one the panel
+    /// last reported the pointer over (io.lumen.Shell SetPointerOutput, §5.3), else the
+    /// first.
     [[nodiscard]] output_record* launcher_output();
     /// `client_`'s output slot for `o` (connector-name match); ~0u when not there yet (the
     /// layer surface then lets the compositor pick the output).
     [[nodiscard]] unsigned client_slot(const output_record& o) const;
-    /// Every panel's task filter after the outputs' rects changed.
-    void outputs_moved();
-    /// The indicator cells of `o`'s panel: its workspaces in order, active, occupied (a
-    /// window of the task model is on it), urgent.
-    void fill_workspace_cells(const output_record& o, panel_ws_input& in) const;
-    /// The wheel over `o`'s indicator: its next (`dir` 1) or previous workspace.
-    void scroll_workspaces(const output_record& o, int dir);
-    [[nodiscard]] bool any_panel_drawn() const;
-    /// Any other own surface has committed (background shown, launcher, switcher,
-    /// notification stack open, a bell flash live): N1's trigger without strips.
+    /// Any other own surface has committed (background shown, launcher, switcher open, a
+    /// bell flash live): N1's trigger.
     [[nodiscard]] bool any_own_surface_drawn() const;
-    void set_apps_all(bool open);
-    void set_notice_all(const char* text);
 
     // ── Idle policy ──
     /// After the binds: the idle notification and the outputs' power controls, as the
@@ -360,10 +307,11 @@ private:
     [[nodiscard]] bool blank_outputs();
 
     // ── zlm v6: icons and the bell ──
-    /// The panel's icon source: the icon-theme name, the window's own pixel buffers, the
-    /// app id as an icon name, its desktop entry's Icon=; null for a letter tile.
+    /// The switcher's icon source: the icon-theme name, the window's own pixel buffers,
+    /// the app id as an icon name, its desktop entry's Icon=; null for a letter tile.
     [[nodiscard]] const std::uint32_t* resolve_icon(task_handle h, const task_entry& e, int px);
-    /// zlm_policy_bridge_v1.bell: flash the window, or the active output's panel strip.
+    /// zlm_policy_bridge_v1.bell: flash the window, or the panel zone of the output the
+    /// user works on when there is no window to flash.
     void on_bell(task_handle h);
 
     // ── Lock policy ──
@@ -415,30 +363,18 @@ private:
     /// Every output's background is made again (its spec changed).
     void rebuild_backgrounds();
 
-    // ── Notifications and the tray (design-session-and-wm Part N; shell_desktop.cpp) ──
-    /// Once the first panel frame is on screen: the user bus, org.freedesktop.Notifications,
-    /// the StatusNotifierWatcher and host.
+    // ── Desktop services (design-session-and-wm Part N; shell_desktop.cpp) ──
+    /// Once the shell's first own surface has drawn: the user bus, the io.lumen.Shell
+    /// object (§5.2) and org.freedesktop.Notifications — the notification server stays the
+    /// shell's; the strip's widgets are lumen-panel's.
     void start_desktop_services();
     void stop_desktop_services();
-    /// Every loop iteration after dispatch: expiry, the popups, menus, the panels' widgets.
+    /// Every loop iteration after dispatch: expiry and the model's live state.
     void desktop_after_dispatch();
-    void refresh_clock(bool damage_panels = true);
-    void arm_clock_timer();
-    void close_calendar();
-    void on_calendar_settings(unsigned serial);
-    void open_calendar(const panel_widget_event& e, output_record& o);
-    [[nodiscard]] bool clock_visible() const;
     /// [notifications] from the configuration.
     void apply_notify_config(const lx::config::config_snapshot& c);
-    /// A click on the popups (`serial`: its press).
-    void on_notify_click(const notify_click& c, unsigned serial);
-    /// A tray cell or the notification indicator of `o`'s panel.
-    void on_widget(const panel_widget_event& e, output_record& o);
-    void open_history(output_record& o, const panel_widget_event& e);
-    void open_tray_menu(unsigned key, std::vector<menu_entry> items);
     void on_menu_activate(int id);
     void on_menu_closed();
-    void show_tooltip();
     /// Do-not-disturb `on` (persisted, as toggle_dnd does), from `why` — the model's rev
     /// moves and the bell's io.lumen.Shell state follow (SetDnd on the link, §5.2).
     void set_dnd(bool on, const char* why);
@@ -446,16 +382,7 @@ private:
     /// A notification from the shell itself (configuration problems): replaces `slot`'s.
     void post_internal(const char* summary, const char* body, notify_urgency urgency,
                        unsigned& slot);
-    /// Where the popups go: kept while any shows; else the active window's output.
-    output_record* notify_output();
-    [[nodiscard]] output_record* output_by_name(unsigned name);
-    const std::uint32_t* notification_icon(const notification& n, int px);
-    const std::uint32_t* tray_icon(unsigned key, int px);
-    /// An icon name, an absolute path or a file:// URI at `px`² (any image format).
-    const std::uint32_t* image_icon(std::string_view what, int px);
     void save_state();
-    /// The panel of `o` gets the tray and the indicator.
-    void attach_widgets(output_record& o);
     [[nodiscard]] bool notifications_owned() const;
 
     shell_config config_{};
@@ -477,16 +404,9 @@ private:
     unsigned shown_config_generation_ = 0;
     std::string shown_config_report_{};
     policy_bridge bridge_{};
-    /// The workspace indicator's model (ext-workspace-v1, design-session-and-wm W.7).
+    /// The workspace model's client (ext-workspace-v1, design-session-and-wm W.7): names
+    /// each window's workspace for the task model and answers the switcher's active check.
     workspace_client workspaces_{};
-    /// One cached formatted clock per current config; revisions trigger panel damage only
-    /// on a wall-clock boundary, timezone/config change, or explicit popup refresh.
-    lx::config::clock_settings clock_settings_{};
-    std::time_t clock_sample_ = 0;
-    char clock_text_[96] = "";
-    int clock_width_ = 0;
-    unsigned clock_rev_ = 0;
-    [[nodiscard]] panel_clock clock_state();
     icon_theme icons_{};
     visual_bell bell_{};
     /// A window's own icon pixels resampled to the size the panel draws (per task slot).
@@ -509,21 +429,16 @@ private:
     bool switcher_hover_seen_ = false;
     int switcher_pressed_ = -1;
     std::vector<std::unique_ptr<output_record>> outputs_{};
-    /// The panels exist (after the setup): an output bound later gets its panel at its done.
-    bool panels_enabled_ = false;
-    /// The panel the pointer is on, and the output whose panel was pointed at last.
-    panel* pointer_panel_ = nullptr;
-    unsigned last_panel_output_ = 0;
     app_catalog catalog_{};
     launcher launcher_{};
     app_launcher apps_{};
     xkb_keyboard xkb_{};
     /// The views' connection (lx.wayland.client): its own socket, dispatched alongside the
-    /// raw one — the launcher, panels, background, switcher and bell draw through it.
+    /// raw one — the launcher, background, switcher and bell draw through it.
     lx::wayland::display client_{};
-    /// The UI host context on it (ADR-010 Phase 5 P5-6): one per UI thread, the panel's
-    /// surface joins it. Its loop is never run: the shell's own loop drives the panels'
-    /// frames through `panel::after_dispatch`.
+    /// The UI host context on it (ADR-010 Phase 5 P5-6): one per UI thread, the views'
+    /// surfaces join it. Its loop is never run: the shell's own loop drives the views'
+    /// frames through their `after_dispatch`.
     lx::runtime::event_loop ui_loop_{};
     lx::ui::host::context ui_host_{};
     void* display_ = nullptr;      // wl_display*
@@ -539,22 +454,6 @@ private:
     void* viewporter_ = nullptr;   // wp_viewporter*
     void* fractional_ = nullptr;   // wp_fractional_scale_manager_v1*
     void* single_pixel_ = nullptr; // wp_single_pixel_buffer_manager_v1*
-    /// ext_background_effect_manager_v1* — bound on the views' connection (`client_`):
-    /// `get_background_effect` names a panel surface, and an object id resolves only on the
-    /// connection that owns it — and whether it offers blur (its capabilities).
-    void* background_effect_ = nullptr;
-    bool blur_offered_ = false;
-    /// config.toml `[panel] blur`: the panels translucent over a blur, where offered.
-    bool panel_blur_ = false;
-    /// The manager handed to the panels: null unless both of the above.
-    [[nodiscard]] void* panel_blur_manager() const {
-        return panel_blur_ && blur_offered_ ? background_effect_ : nullptr;
-    }
-    /// Every panel as `panel_blur_manager` says (the key or the capability changed). The
-    /// opaque/translucent buffer choice and the blur effect are made at `panel::create`,
-    /// so a change makes the panels again; one that says the same leaves them alone (a
-    /// repeat capabilities event, a config reload that keeps blur).
-    void rebuild_panels();
     /// Written by a finished background render (`background::after_dispatch` then).
     int bg_notify_fd_ = -1;
     void* idle_notifier_ = nullptr;      // ext_idle_notifier_v1*
@@ -571,18 +470,9 @@ private:
     unsigned seat_name_ = 0;
     unsigned seat_version_ = 0;
     int timer_fd_ = -1;
-    int clock_timer_fd_ = -1;
-    bool clock_timer_failed_ = false;
     long long deadline_[t_count]{};
-    calendar_popup calendar_{};
-    unsigned calendar_output_ = 0;
-    bool calendar_keyboard_ = false;
-    pointer_target pointer_target_ = pointer_target::none;
-    bool axis_discrete_seen_ = false;
-    double axis_accum_ = 0.0;
     unsigned last_key_serial_ = 0;
     view_input view_input_{};
-    client_globals client_globals_{};
     /// When the switcher's hold began (its open delay is measured from here).
     long long switcher_hold_ns_ = 0;
     pending_token tokens_[k_max_tokens]{};
@@ -591,75 +481,36 @@ private:
     unsigned warned_gen_ = 0;
     bool catalog_scanned_after_frame_ = false;
 
-    // ── Notifications and the tray ──
-    void* wm_base_ = nullptr; // xdg_wm_base* (menus, tooltips)
-    /// The surface the pointer is on (menus have several) and the last press's serial.
-    void* pointer_surface_ = nullptr;
+    // ── Desktop services ──
+    void* wm_base_ = nullptr; // xdg_wm_base* (the launcher's menu)
+    /// The last press's serial (a launcher menu launch's activation token).
     unsigned last_press_serial_ = 0;
     user_bus bus_{};
     /// The io.lumen.Shell object (ADR-014 §5.2/§5.3): exported on `bus_` when it opens,
-    /// so a panel may toggle the launcher, read its state and report the pointer output,
+    /// so the panel may toggle the launcher, read its state and report the pointer output,
     /// and drive the bell (GetState, SetDnd, ClearHistory, Forget, Invoke; Changed and
     /// the ActivationToken relay are its signals).
     shell_dbus_server dbus_shell_{};
     /// The output the panel last pointed at (SetPointerOutput; a connector name), where
-    /// the launcher opens when no window is focused and the shell's own strip tracks
-    /// nothing (`--no-panel`).
+    /// the launcher opens when no window is focused.
     char dbus_pointer_output_[k_pointer_output_max]{};
     notification_center notes_{};
     notification_server note_server_{};
-    notification_view note_view_{};
-    tray_service tray_{};
     menu_popup menu_{};
-    tooltip_popup tooltip_{};
     bool desktop_started_ = false;
-    /// The output (registry name) the popups are on while any shows.
-    unsigned notify_output_ = 0;
     unsigned notes_rev_seen_ = 0;
-    unsigned tray_rev_seen_ = 0;
     bool dnd_seen_ = false;
     /// The internal notification about the configuration (replaced, not stacked).
     unsigned config_note_id_ = 0;
-    /// The tooltip waiting for its delay: the item, its output and cell.
-    unsigned tooltip_key_ = 0;
-    unsigned tooltip_output_ = 0;
-    lx::rect2i tooltip_cell_{};
-    /// What the open menu is for: a tray item's (its key), the history, a notification's
-    /// further actions (its id); and on which output's panel.
-    enum class menu_kind : unsigned char { none, tray, history, actions, launcher, session };
+    /// What the open menu is for.
+    enum class menu_kind : unsigned char { none, launcher };
     menu_kind menu_kind_ = menu_kind::none;
     /// The launcher menu's entry and the catalog generation it belongs to.
     unsigned launcher_menu_entry_ = 0;
     unsigned launcher_menu_gen_ = 0;
     void* launcher_refocus_ = nullptr;
-    unsigned menu_key_ = 0;
-    unsigned menu_output_ = 0;
-    /// A tray menu asked for (its layout on the way): the item, the panel, the cell, the
-    /// press's serial.
-    unsigned pending_menu_key_ = 0;
-    unsigned pending_menu_output_ = 0;
-    lx::rect2i pending_menu_cell_{};
-    unsigned pending_menu_serial_ = 0;
-    /// History and actions menus: entry id → (notification, action index; -1 default,
-    /// -2 dismiss).
-    std::vector<std::pair<unsigned, int>> menu_actions_{};
     std::string state_path_{};
     shell_state state_{};
-    struct tray_icon_entry {
-        unsigned key = 0;
-        unsigned rev = 0;
-        int px = 0;
-        std::vector<std::uint32_t> pixels;
-    };
-    std::vector<tray_icon_entry> tray_icons_{};
-    struct image_entry {
-        std::string what;
-        int px = 0;
-        std::vector<std::uint32_t> pixels; // empty: could not be read
-        unsigned long long used = 0;
-    };
-    std::vector<image_entry> images_{};
-    unsigned long long image_clock_ = 0;
 };
 
 } // namespace lx::shell
@@ -796,16 +647,20 @@ constexpr unsigned k_super_l = 0xffeb;
 constexpr unsigned k_super_r = 0xffec;
 constexpr unsigned k_return = 0xff0d;
 constexpr unsigned k_key_l = 0x006c;
+/// The height of the top zone lumen-panel holds (its exclusive zone; lx.shell.panel's
+/// k_panel_height — the strip is that process's since ADR-014 phase 4). The launcher opens
+/// below it, and the bell's no-window flash covers it.
+constexpr int k_panel_height = 32;
 /// How long a blank waits for the lock the blank timeout started.
 constexpr long long k_lock_blank_wait_ns = 5'000'000'000LL;
 /// How long a launch waits for its activation token before going without one.
 constexpr long long k_token_timeout_ns = 100'000'000LL;
-/// A failure notice on the panel stays this long (or until clicked).
+/// A launch-failure notice stays this long (or until clicked).
 constexpr long long k_notice_ns = 6'000'000'000LL;
 /// inotify bursts (a package install) settle into one rescan.
 constexpr long long k_debounce_ns = 250'000'000LL;
-/// After the panel first shows: when the launcher's first frame is painted ahead
-/// (`t_prepare`), clear of the background render, the tray and the notifications starting.
+/// After the first own surface has drawn: when the launcher's first frame is painted
+/// ahead (`t_prepare`), clear of the background render and the desktop services starting.
 constexpr long long k_prepare_ns = 1'000'000'000LL;
 
 } // namespace
@@ -848,8 +703,6 @@ struct lx::shell::shell_app::events {
         o.done = true;
         if (first)
             o.app->output_ready(o);
-        else
-            o.app->outputs_moved();
     }
     static void output_scale(void* data, wl_output*, int32_t factor) { out(data).scale = factor; }
     static void output_name(void* data, wl_output*, const char* name) {
@@ -879,65 +732,29 @@ struct lx::shell::shell_app::events {
     static void seat_caps(void* data, wl_seat* seat, uint32_t caps);
     static void seat_name(void*, wl_seat*, const char*) {}
 
-    // ── wl_pointer: routed by surface to the panel or the launcher ──
-    static void ptr_enter(void* data, wl_pointer*, uint32_t serial, wl_surface* s, wl_fixed_t x,
-                          wl_fixed_t y) {
+    // ── wl_pointer: the raw seat's own surfaces only (the views live on the views'
+    //    connection and route through the ui host, P5-6); the serial is kept for the
+    //    launcher menu's activation token ──
+    static void ptr_enter(void* data, wl_pointer*, uint32_t serial, wl_surface*, wl_fixed_t,
+                          wl_fixed_t) {
         auto& a = self(data);
         if (a.cursor_device_)
             wp_cursor_shape_device_v1_set_shape(
                 static_cast<wp_cursor_shape_device_v1*>(a.cursor_device_), serial,
                 WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_DEFAULT);
-        const double px = wl_fixed_to_double(x), py = wl_fixed_to_double(y);
-        a.pointer_surface_ = s;
-        if (output_record* o = s ? a.output_of_panel_surface(s) : nullptr) {
-            a.pointer_target_ = pointer_target::panel;
-            a.pointer_panel_ = o->bar.get();
-            a.last_panel_output_ = o->name;
-            a.pointer_panel_->pointer_enter(px, py);
-        } else {
-            a.pointer_target_ = pointer_target::none;
-        }
     }
-    static void ptr_leave(void* data, wl_pointer*, uint32_t, wl_surface*) {
-        auto& a = self(data);
-        if (a.pointer_target_ == pointer_target::panel && a.pointer_panel_)
-            a.pointer_panel_->pointer_leave();
-        a.pointer_surface_ = nullptr;
-        a.pointer_panel_ = nullptr;
-        a.pointer_target_ = pointer_target::none;
-    }
-    static void ptr_motion(void* data, wl_pointer*, uint32_t, wl_fixed_t x, wl_fixed_t y) {
-        auto& a = self(data);
-        const double px = wl_fixed_to_double(x), py = wl_fixed_to_double(y);
-        if (a.pointer_target_ == pointer_target::panel && a.pointer_panel_)
-            a.pointer_panel_->pointer_motion(px, py);
-    }
-    static void ptr_button(void* data, wl_pointer*, uint32_t serial, uint32_t, uint32_t button,
+    static void ptr_leave(void*, wl_pointer*, uint32_t, wl_surface*) {}
+    static void ptr_motion(void*, wl_pointer*, uint32_t, wl_fixed_t, wl_fixed_t) {}
+    static void ptr_button(void* data, wl_pointer*, uint32_t serial, uint32_t, uint32_t,
                            uint32_t state) {
-        auto& a = self(data);
-        const bool down = state == WL_POINTER_BUTTON_STATE_PRESSED;
-        if (down)
-            a.last_press_serial_ = serial;
-        if (a.pointer_target_ == pointer_target::panel && a.pointer_panel_)
-            a.pointer_panel_->pointer_button(button, down, serial);
+        if (state == WL_POINTER_BUTTON_STATE_PRESSED)
+            self(data).last_press_serial_ = serial;
     }
-    static void ptr_axis(void*, wl_pointer*, uint32_t, uint32_t, wl_fixed_t) {
-        // Continuous scroll reached the launcher only (the wheel's discrete notches are the
-        // panel's); the launcher scrolls through its ui tree now (P5-7).
-    }
-    static void ptr_frame(void* data, wl_pointer*) { self(data).axis_discrete_seen_ = false; }
+    static void ptr_axis(void*, wl_pointer*, uint32_t, uint32_t, wl_fixed_t) {}
+    static void ptr_frame(void*, wl_pointer*) {}
     static void ptr_axis_source(void*, wl_pointer*, uint32_t) {}
-    static void ptr_axis_stop(void* data, wl_pointer*, uint32_t, uint32_t) {
-        self(data).axis_accum_ = 0.0;
-    }
-    static void ptr_axis_discrete(void* data, wl_pointer*, uint32_t axis, int32_t discrete) {
-        auto& a = self(data);
-        if (axis != WL_POINTER_AXIS_VERTICAL_SCROLL)
-            return;
-        a.axis_discrete_seen_ = true;
-        if (a.pointer_target_ == pointer_target::panel && a.pointer_panel_)
-            a.pointer_panel_->pointer_scroll(discrete);
-    }
+    static void ptr_axis_stop(void*, wl_pointer*, uint32_t, uint32_t) {}
+    static void ptr_axis_discrete(void*, wl_pointer*, uint32_t, int32_t) {}
 
     // ── wl_keyboard: the raw seat's keymap only (the menus' canvas views translate on the
     //    views' connection; the launcher's keyboard is its ui host surface's, P5-7) ──
@@ -1118,7 +935,8 @@ void lx::shell::shell_app::events::global(void* data, wl_registry* reg, uint32_t
         a.seat_ = wl_registry_bind(reg, name, &wl_seat_interface, min_version(version, 5));
         wl_seat_add_listener(static_cast<wl_seat*>(a.seat_), &k_seat_listener, &a);
     } else if (std::strcmp(iface, wl_output_interface.name) == 0) {
-        // Every output (v4: its name); a record each, its panel at its first done.
+        // Every output (v4: its name); a record each, its background and power control at
+        // its first done.
         auto rec = std::make_unique<output_record>();
         rec->app = &a;
         rec->name = name;
@@ -1194,38 +1012,6 @@ void lx::shell::shell_app::events::global(void* data, wl_registry* reg, uint32_t
     }
 }
 
-void lx::shell::shell_app::client_globals::on_global(lx::wayland::display& d,
-                                                     std::uint32_t name, const char* iface,
-                                                     std::uint32_t version) {
-#ifdef LUMEN_SHELL_BACKGROUND_EFFECT
-    if (std::strcmp(iface, ext_background_effect_manager_v1_interface.name) != 0 ||
-        app->background_effect_)
-        return;
-    // The panels' blur (`[panel] blur`); what it offers comes with the bind. The manager
-    // rides the views' connection — the one the panel surfaces belong to.
-    auto* manager = static_cast<ext_background_effect_manager_v1*>(
-        wl_registry_bind(static_cast<wl_registry*>(d.native_registry()), name,
-                         &ext_background_effect_manager_v1_interface, min_version(version, 1)));
-    static const ext_background_effect_manager_v1_listener k_effect_listener = {
-        .capabilities = [](void* data, ext_background_effect_manager_v1*, uint32_t flags) {
-            // May come after the configuration: the panels follow it either way.
-            auto& app = *static_cast<shell_app*>(data);
-            app.blur_offered_ = (flags & EXT_BACKGROUND_EFFECT_MANAGER_V1_CAPABILITY_BLUR) != 0;
-            if (app.panel_blur_ && !app.blur_offered_)
-                log_config.info("panel.blur: the compositor offers no blur here; the "
-                                "panel stays opaque");
-            app.rebuild_panels();
-        }};
-    app->background_effect_ = manager;
-    ext_background_effect_manager_v1_add_listener(manager, &k_effect_listener, app);
-#else
-    (void)d;
-    (void)name;
-    (void)iface;
-    (void)version;
-#endif
-}
-
 void lx::shell::shell_app::events::seat_caps(void* data, wl_seat* seat, uint32_t caps) {
     auto& a = self(data);
     const bool has_ptr = (caps & WL_SEAT_CAPABILITY_POINTER) != 0;
@@ -1243,7 +1029,6 @@ void lx::shell::shell_app::events::seat_caps(void* data, wl_seat* seat, uint32_t
         a.cursor_device_ = nullptr;
         release_pointer(a.pointer_);
         a.pointer_ = nullptr;
-        a.pointer_target_ = pointer_target::none;
     }
     const bool has_kb = (caps & WL_SEAT_CAPABILITY_KEYBOARD) != 0;
     if (has_kb && !a.keyboard_) {
@@ -1309,11 +1094,7 @@ void lx::shell::shell_app::events::resumed(void* data, ext_idle_notification_v1*
 
 void lx::shell::shell_app::events::power_mode(void* data, zwlr_output_power_v1*, uint32_t mode) {
     auto& o = out(data);
-    const bool was_off = o.off;
     o.off = mode == ZWLR_OUTPUT_POWER_V1_MODE_OFF;
-    if (was_off && !o.off)
-        o.app->refresh_clock();
-    o.app->arm_clock_timer();
     if (log_idle.enabled(lx::trace::level::debug)) {
         log_idle.debug("output power {} ({})", o.off ? "off" : "on", o.connector);
     }
@@ -1439,46 +1220,19 @@ void lx::shell::shell_app::add_power(output_record& o) {
 
 // ── Outputs ──
 
-lx::shell::shell_app::output_record* lx::shell::shell_app::output_of_panel_surface(void* surface) {
-    for (auto& o : outputs_)
-        if (o->bar && o->bar->surface() == surface)
-            return o.get();
-    return nullptr;
-}
-
-bool lx::shell::shell_app::any_panel_drawn() const {
-    for (const auto& o : outputs_)
-        if (o->bar && o->bar->first_frame_committed())
-            return true;
-    return false;
-}
-
-/// The shell's own surfaces other than the strips (ADR-011 N1 as amended by ADR-014: the
-/// user bus opens once the shell's first own surface has drawn — strip or not, so a
-/// `--no-panel` shell still reaches its notifications, tray and launcher launches).
+/// The shell's own surfaces (ADR-011 N1 as amended by ADR-014: the user bus opens once the
+/// shell's first own surface has drawn, so the desktop services never wait on one that
+/// never comes).
 bool lx::shell::shell_app::any_own_surface_drawn() const {
     for (const auto& o : outputs_)
         if (o->bg && o->bg->shown())
             return true;
-    return launcher_.is_open() || switcher_view_.is_open() || note_view_.is_open() ||
-           bell_.showing() != 0;
-}
-
-void lx::shell::shell_app::set_apps_all(bool open) {
-    for (auto& o : outputs_)
-        if (o->bar)
-            o->bar->set_apps(true, open);
-}
-
-void lx::shell::shell_app::set_notice_all(const char* text) {
-    for (auto& o : outputs_)
-        if (o->bar)
-            o->bar->set_notice(text);
+    return launcher_.is_open() || switcher_view_.is_open() || bell_.showing() != 0;
 }
 
 void lx::shell::shell_app::output_ready(output_record& o) {
     add_power(o);
-    if (panels_enabled_ && config_.background_enabled && !o.bg) {
+    if (config_.background_enabled && !o.bg) {
         o.bg = std::make_unique<background>();
         if (auto made = o.bg->create({.display = client_.connected() ? &client_ : nullptr,
                                       .compositor =
@@ -1496,286 +1250,9 @@ void lx::shell::shell_app::output_ready(output_record& o) {
             o.bg.reset();
         }
     }
-    if (!panels_enabled_ || o.bar)
-        return;
-    create_panel(o);
-}
-
-/// The output's panel: made at its output's first done, and made again when the panel
-/// blur changes (the buffers and the blur effect are picked at create). `--no-panel`
-/// makes none (ADR-014 §6 phase 2): the flag gates the strip and nothing else.
-void lx::shell::shell_app::create_panel(output_record& o) {
-    if (!strip_enabled(config_))
-        return;
-    o.bar = std::make_unique<panel>();
-    o.bar->set_apps(true, launcher_.is_open());
-    o.bar->set_action_handler(
-        [](panel_action action, int arg, void* user) {
-            auto& r = *static_cast<output_record*>(user);
-            auto& a = *r.app;
-            if (action == panel_action::apps)
-                a.toggle_launcher();
-            else if (action == panel_action::task && a.launcher_.is_open())
-                a.close_launcher();
-            else if (action == panel_action::workspace)
-                a.workspaces_.activate(arg);
-            else if (action == panel_action::workspace_scroll)
-                a.scroll_workspaces(r, arg);
-        },
-        &o);
-    o.bar->set_output_name(o.connector);
-    // The indicator: this output's workspaces (ext-workspace), a dot on those with windows.
-    o.bar->set_workspaces({[](panel_ws_input& in, void* user) {
-                               const auto& rec = *static_cast<const output_record*>(user);
-                               rec.app->fill_workspace_cells(rec, in);
-                           },
-                           &o});
-    // This output's windows only — the one each overlaps most among the outputs — and of
-    // those, the ones on its active workspace (and sticky ones).
-    o.bar->set_filter({[](const task_entry& e, void* user) {
-                           const auto& rec = *static_cast<const output_record*>(user);
-                           const auto& view = rec.app->workspaces_.view();
-                           if (!task_on_shown_workspace(
-                                   e,
-                                   [](const void* ws, void* v) {
-                                       return static_cast<const workspace_view*>(v)->is_active(ws);
-                                   },
-                                   const_cast<workspace_view*>(&view)))
-                               return false;
-                           const auto& all = rec.app->outputs_;
-                           lx::rect2i rects[16];
-                           unsigned n = 0;
-                           unsigned self = 0;
-                           for (const auto& other : all) {
-                               if (n == 16 || !other->done)
-                                   continue;
-                               if (other.get() == &rec)
-                                   self = n;
-                               rects[n++] = other->logical;
-                           }
-                           const int at = task_output(e.geometry, rects, n);
-                           // A window on no output is listed by the first panel, never lost.
-                           return at < 0 ? self == 0 : static_cast<unsigned>(at) == self;
-                       },
-                       &o});
-    o.bar->set_icons({[](task_handle h, const task_entry& e, int px, void* user) {
-                          return static_cast<shell_app*>(user)->resolve_icon(h, e, px);
-                      },
-                      this});
-    if (auto created = o.bar->create({.ui = ui_host_.started() ? &ui_host_ : nullptr,
-                                      .background_effect = panel_blur_manager()},
-                                     bridge_, client_slot(o));
-        !created) {
-        log_shell.error(created.get_error());
-        o.bar.reset();
-        return;
-    }
-    log_shell.info("panel requested on output {} ({}x{}+{}+{})", o.connector, o.logical.width,
-                   o.logical.height, o.logical.x, o.logical.y);
-    if (desktop_started_)
-        attach_widgets(o);
-    outputs_moved();
-}
-
-void lx::shell::shell_app::rebuild_panels() {
-    const bool blur = panel_blur_manager() != nullptr;
-    // The popups parented to a panel go with it (the calendar, a tray menu, a tooltip);
-    // a press on the going panel is no press.
-    close_calendar();
-    menu_.close();
-    tooltip_.close();
-    for (auto& o : outputs_) {
-        if (!o->bar || o->bar->blurred() == blur)
-            continue;
-        if (o->bar.get() == pointer_panel_) {
-            pointer_panel_ = nullptr;
-            pointer_target_ = pointer_target::none;
-        }
-        if (pending_menu_output_ == o->name)
-            pending_menu_key_ = 0;
-        o->bar->destroy();
-        o->bar.reset();
-        create_panel(*o);
-    }
-}
-
-lx::shell::panel_clock lx::shell::shell_app::clock_state() {
-    panel_clock c{};
-    *std::format_to_n(c.text, sizeof(c.text) - 1, "{}", clock_text_).out = '\0';
-    c.width = clock_width_;
-    c.rev = clock_rev_;
-    return c;
-}
-
-void lx::shell::shell_app::refresh_clock(bool damage_panels) {
-    timespec ts{};
-    if (clock_gettime(CLOCK_REALTIME, &ts) != 0) {
-        const int saved = errno;
-        log_shell.error("cannot read realtime clock: errno={}", saved);
-        return;
-    }
-    tzset();
-    clock_sample_ = ts.tv_sec;
-    const auto formatted = format_clock(clock_sample_, clock_settings_);
-    const bool changed = std::strcmp(clock_text_, formatted.panel) != 0;
-    *std::format_to_n(clock_text_, sizeof(clock_text_) - 1, "{}", formatted.panel).out = '\0';
-    clock_width_ = panel_text_width(clock_text_, 1.f);
-    ++clock_rev_;
-    if (calendar_.is_open())
-        calendar_.update_time(clock_sample_);
-    if (damage_panels && (changed || clock_rev_ == 1))
-        for (auto& o : outputs_)
-            if (o->bar)
-                o->bar->clock_changed();
-}
-
-bool lx::shell::shell_app::clock_visible() const {
-    if (!panels_enabled_ || idle_.lock_state() != shell_lock::unlocked)
-        return false;
-    for (const auto& o : outputs_)
-        if (o->bar && !o->off)
-            return true;
-    return false;
-}
-
-void lx::shell::shell_app::arm_clock_timer() {
-    if (clock_timer_fd_ < 0 || clock_timer_failed_)
-        return;
-    itimerspec its{};
-    if (clock_visible()) {
-        timespec now{};
-        if (clock_gettime(CLOCK_REALTIME, &now) != 0) {
-            const int saved = errno;
-            log_shell.error("cannot sample realtime clock for timer: errno={}", saved);
-            clock_timer_failed_ = true;
-            return;
-        }
-        const long long ns = static_cast<long long>(now.tv_sec) * 1'000'000'000LL + now.tv_nsec;
-        const long long next = clock_next_boundary(ns, clock_settings_.show_seconds);
-        its.it_value.tv_sec = next / 1'000'000'000LL;
-        its.it_value.tv_nsec = next % 1'000'000'000LL;
-    }
-    if (timerfd_settime(clock_timer_fd_, TFD_TIMER_ABSTIME | TFD_TIMER_CANCEL_ON_SET, &its, nullptr) != 0) {
-        const int saved = errno;
-        log_shell.error("cannot arm realtime clock timer: errno={}", saved);
-        clock_timer_failed_ = true;
-    }
-}
-
-void lx::shell::shell_app::close_calendar() {
-    calendar_.close();
-    calendar_keyboard_ = false;
-    if (output_record* o = output_by_name(calendar_output_); o && o->bar)
-        o->bar->set_menu_keyboard(false);
-    calendar_output_ = 0;
-}
-
-void lx::shell::shell_app::open_calendar(const panel_widget_event& e, output_record& o) {
-    if (!o.bar || !o.bar->popup_parent().valid() || !e.serial || e.button != 0x110)
-        return;
-    pending_menu_key_ = 0;
-    if (menu_.is_open())
-        menu_.close();
-    if (launcher_.is_open())
-        close_launcher();
-    tooltip_.close();
-    set_timer(t_tooltip, 0);
-    if (calendar_.is_open() && calendar_output_ == o.name) {
-        close_calendar();
-        return;
-    }
-    close_calendar();
-    refresh_clock(false);
-    calendar_output_ = o.name;
-    o.bar->set_menu_keyboard(true);
-    calendar_keyboard_ = true;
-    const bool opened = calendar_.open(o.bar->popup_parent(), e.cell, e.serial, clock_settings_,
-                                       clock_sample_,
-                                       [](unsigned serial, void* user) {
-                                           static_cast<shell_app*>(user)->on_calendar_settings(serial);
-                                       },
-                                       this);
-    if (!opened)
-        close_calendar();
-}
-
-void lx::shell::shell_app::on_calendar_settings(unsigned serial) {
-    ensure_catalog();
-    const desktop_entry* entry = catalog_.find("org.lumen.Settings.desktop");
-    if (!entry || !entry->listed()) {
-        show_notice("Lumen Settings is not installed");
-        return;
-    }
-    const char* home = std::getenv("HOME");
-    auto prepared = std::make_unique<prepared_launch>();
-    const launch_failure failure = prepare_entry_launch(*entry, catalog_, home ? home : "/", *prepared);
-    if (failure != launch_failure::none) {
-        report_failure(entry->id.data(), entry->name.data(), failure, nullptr, 0, nullptr);
-        return;
-    }
-    begin_launch(std::move(prepared), serial, calendar_.host_surface()->wl().native());
-    close_calendar();
-}
-
-void lx::shell::shell_app::fill_workspace_cells(const output_record& o, panel_ws_input& in) const {
-    in.count = 0;
-    if (!o.output || !workspaces_.synced())
-        return;
-    const workspace_view& view = workspaces_.view();
-    int ids[k_max_ws_cells];
-    const unsigned n = view.of_output(o.output, ids, k_max_ws_cells);
-    task_handle tasks[k_max_tasks];
-    const unsigned nt = bridge_.model().ordered(tasks, k_max_tasks);
-    for (unsigned i = 0; i < n; ++i) {
-        const shell_workspace* w = view.get(ids[i]);
-        if (!w)
-            continue;
-        panel_ws_item& item = in.items[in.count++];
-        *std::format_to_n(item.name, sizeof(item.name) - 1, "{}", w->name).out = '\0';
-        item.id = ids[i];
-        item.rev = w->rev;
-        item.flags = ((w->state & shell_ws_active) ? ws_cell_active : 0u) |
-                     ((w->state & shell_ws_urgent) ? ws_cell_urgent : 0u);
-        for (unsigned t = 0; t < nt; ++t)
-            if (const task_entry* e = bridge_.model().get(tasks[t]); e && e->workspace == w->proxy) {
-                item.flags |= ws_cell_occupied;
-                break;
-            }
-    }
-}
-
-void lx::shell::shell_app::scroll_workspaces(const output_record& o, int dir) {
-    const workspace_view& view = workspaces_.view();
-    int ids[k_max_ws_cells];
-    const unsigned n = view.of_output(o.output, ids, k_max_ws_cells);
-    for (unsigned i = 0; i < n; ++i) {
-        const shell_workspace* w = view.get(ids[i]);
-        if (!w || !(w->state & shell_ws_active))
-            continue;
-        const long long next = static_cast<long long>(i) + (dir > 0 ? 1 : -1);
-        if (next >= 0 && next < static_cast<long long>(n))
-            workspaces_.activate(ids[next]);
-        return;
-    }
-}
-
-void lx::shell::shell_app::outputs_moved() {
-    for (auto& o : outputs_)
-        if (o->bar)
-            o->bar->filter_changed();
 }
 
 void lx::shell::shell_app::destroy_output(output_record& o) {
-    if (calendar_output_ == o.name)
-        close_calendar();
-    if (o.bar.get() == pointer_panel_) {
-        pointer_panel_ = nullptr;
-        if (pointer_target_ == pointer_target::panel)
-            pointer_target_ = pointer_target::none;
-    }
-    if (o.bar)
-        o.bar->destroy();
-    o.bar.reset();
     o.bg.reset();
 #ifdef LUMEN_SHELL_IDLE
     if (o.power)
@@ -1795,29 +1272,13 @@ void lx::shell::shell_app::destroy_output(output_record& o) {
 }
 
 void lx::shell::shell_app::remove_output(unsigned name) {
-    if (calendar_output_ == name)
-        close_calendar();
     for (auto it = outputs_.begin(); it != outputs_.end(); ++it) {
         if ((*it)->name != name)
             continue;
-        log_shell.info("output {} removed: its panel goes", (*it)->connector);
-        if (menu_output_ == name)
-            menu_.close();
-        if (tooltip_output_ == name) {
-            tooltip_.close();
-            set_timer(t_tooltip, 0);
-            tooltip_key_ = 0;
-        }
-        if (pending_menu_output_ == name)
-            pending_menu_key_ = 0;
-        if (notify_output_ == name) {
-            note_view_.close(); // shown again on another output after this dispatch
-            notify_output_ = 0;
-        }
+        log_shell.info("output {} removed", (*it)->connector);
         workspaces_.view().forget_output((*it)->output);
         destroy_output(**it);
         outputs_.erase(it);
-        outputs_moved();
         return;
     }
 }
@@ -1833,10 +1294,9 @@ lx::shell::shell_app::output_record* lx::shell::shell_app::launcher_output() {
             continue;
         if (!first)
             first = o.get();
-        // The strip's own pointer tracking and the panel's report (io.lumen.Shell
-        // SetPointerOutput, §5.3) mean the same thing: the output the pointer is over.
-        if (o->name == last_panel_output_ ||
-            (dbus_pointer_output_[0] && std::strcmp(o->connector, dbus_pointer_output_) == 0))
+        // The panel's report (io.lumen.Shell SetPointerOutput, §5.3): the output the
+        // pointer is over.
+        if (dbus_pointer_output_[0] && std::strcmp(o->connector, dbus_pointer_output_) == 0)
             pointed = o.get();
         if (n < 16) {
             recs[n] = o.get();
@@ -1887,8 +1347,7 @@ void lx::shell::shell_app::on_timer() {
     const long long now = now_ns();
     if (deadline_[t_notice] && deadline_[t_notice] <= now) {
         deadline_[t_notice] = 0;
-        set_notice_all(nullptr);
-        // The panel link's notice shares the strip notice's lifetime (§5.3).
+        // The panel link's transient notice expires (§5.3).
         dbus_shell_.expire_notice(now);
     }
     if (deadline_[t_debounce] && deadline_[t_debounce] <= now) {
@@ -1922,19 +1381,16 @@ void lx::shell::shell_app::on_timer() {
     if (deadline_[t_prepare] && deadline_[t_prepare] <= now) {
         deadline_[t_prepare] = 0;
         // What the first Super press would otherwise do between the key and its frame:
-        // shape the entries' names and rasterise their glyphs (the panel's font at another
-        // size, the search field's), at the scale of the output it would open on.
+        // shape the entries' names and rasterise their glyphs (the launcher's font at
+        // another size, the search field's), at the scale of the output it would open on.
         if (!launcher_.is_open()) {
             ensure_catalog();
             output_record* o = launcher_output();
             const int w = o && o->logical.width > 0 ? o->logical.width : 1024;
             const int h = o && o->logical.height > 0 ? o->logical.height : 768;
-            launcher_.prepare(w, h, k_panel_height, o && o->bar ? o->bar->scale120() : 120u);
+            launcher_.prepare(w, h, k_panel_height,
+                              o && o->scale > 0 ? static_cast<unsigned>(o->scale) * 120u : 120u);
         }
-    }
-    if (deadline_[t_tooltip] && deadline_[t_tooltip] <= now) {
-        deadline_[t_tooltip] = 0;
-        show_tooltip();
     }
     if (deadline_[t_lock_blank] && deadline_[t_lock_blank] <= now) {
         deadline_[t_lock_blank] = 0;
@@ -2024,7 +1480,8 @@ void lx::shell::shell_app::on_bell(task_handle h) {
         }
     }
     if (!flashed) {
-        // No window (or not on screen): the panel strip of the output the user works on.
+        // No window (or not on screen): the top zone lumen-panel holds, on the output the
+        // user works on.
         if (output_record* o = launcher_output(); o && o->logical.width > 0)
             flashed = bell_.flash(client_slot(*o), {0, 0, o->logical.width, k_panel_height}, now);
     }
@@ -2060,8 +1517,6 @@ void lx::shell::shell_app::on_lock_state(unsigned state) {
     const shell_lock s = state <= 3 ? static_cast<shell_lock>(state) : shell_lock::locked;
     const bool blank = idle_.on_lock_state(s);
     if (s != shell_lock::unlocked) {
-        close_calendar();
-        arm_clock_timer();
         // Nothing of the shell is shown or reachable while locked (the compositor's doing);
         // what it had open is dropped, so the unlocked desktop comes back as it should.
         if (launcher_.is_open())
@@ -2069,9 +1524,6 @@ void lx::shell::shell_app::on_lock_state(unsigned state) {
         if (switcher_.active())
             finish_switch(false, "locked");
         menu_.close();
-        tooltip_.close();
-        set_timer(t_tooltip, 0);
-        pointer_target_ = pointer_target::none;
     }
     if (s == shell_lock::abandoned) {
         const long long delay = idle_.relaunch_delay(now_ns());
@@ -2088,11 +1540,8 @@ void lx::shell::shell_app::on_lock_state(unsigned state) {
     } else {
         set_timer(t_relaunch, 0);
     }
-    if (s == shell_lock::unlocked) {
+    if (s == shell_lock::unlocked)
         set_timer(t_lock_blank, 0);
-        refresh_clock();
-    }
-    arm_clock_timer();
     // Notifications arriving while locked wait (their timers too) and show after the unlock
     // (design-session-and-wm N.4); nothing of the shell is shown over the lock anyway.
     notes_.set_locked(s != shell_lock::unlocked, now_ns());
@@ -2157,11 +1606,9 @@ void lx::shell::shell_app::ensure_catalog() {
 }
 
 void lx::shell::shell_app::open_launcher() {
-    close_calendar();
-    pending_menu_key_ = 0;
     ensure_catalog();
-    // On the active window's output, else the one whose panel was pointed at last (M13),
-    // sized to its logical rect (xdg-output).
+    // On the active window's output, else the one the panel last reported the pointer
+    // over (M13), sized to its logical rect (xdg-output).
     output_record* o = launcher_output();
     const int w = o && o->logical.width > 0 ? o->logical.width : 1024;
     const int h = o && o->logical.height > 0 ? o->logical.height : 768;
@@ -2172,11 +1619,8 @@ void lx::shell::shell_app::open_launcher() {
     if (o && log_shell.enabled(lx::trace::level::debug)) {
         log_shell.debug("launcher on output {}", o->connector);
     }
-    set_apps_all(true);
     // The panel link follows (§5.3's LauncherOpen), like every later toggle.
     dbus_shell_.launcher_open_changed(true);
-    // A panel notice belongs to the closed launcher; the launcher has its own status row.
-    set_notice_all(nullptr);
     // The timer stays armed: report_failure set its deadline to the panel link notice's
     // too (§5.3), and on_timer's branch is the only thing that ever expires that one —
     // cancelling here would serve a dead failure text on io.lumen.Shell forever.
@@ -2188,7 +1632,6 @@ void lx::shell::shell_app::close_launcher() {
         menu_.close();
     launcher_.close();
     dbus_shell_.launcher_open_changed(false);
-    set_apps_all(false);
     set_timer(t_debounce, 0);
 }
 
@@ -2229,7 +1672,7 @@ void lx::shell::shell_app::show_notice(const char* text) {
         launcher_.set_notice(text);
         return;
     }
-    set_notice_all(text);
+    // The panel link's transient notice's lifetime (§5.3).
     set_timer(t_notice, now_ns() + k_notice_ns);
 }
 
@@ -2247,8 +1690,8 @@ void lx::shell::shell_app::report_failure(const char* id, const char* name, laun
     *std::format_to_n(text, sizeof(text) - 1, "Could not start {}: {}",
                       name && *name ? name : id, reason).out = '\0';
     show_notice(text);
-    // The panel link's transient notice (§5.3), exactly while the strip's own one shows:
-    // the launcher's status row covers the failure while the launcher is open.
+    // The panel link's transient notice (§5.3); the launcher's status row covers the
+    // failure while the launcher is open.
     if (!launcher_.is_open() && dbus_shell_.attached())
         dbus_shell_.launch_failed(id, name && *name ? name : id, text, now_ns());
     // Once per (desktop ID, reason) per catalog generation: a broken entry clicked ten
@@ -2311,13 +1754,9 @@ void lx::shell::shell_app::launch_terminal(unsigned serial) {
         report_failure("terminal", "a terminal", f, nullptr, 0, nullptr);
         return;
     }
-    void* surface = launcher_.is_open() ? launcher_.surface()
-                    : pointer_panel_       ? pointer_panel_->surface()
-                                           : nullptr;
-    for (auto& o : outputs_)
-        if (!surface && o->bar)
-            surface = o->bar->surface();
-    begin_launch(std::move(p), serial, surface);
+    // The token names the launcher's surface when it is open; advisory only (the serial
+    // names the input — see request_token).
+    begin_launch(std::move(p), serial, launcher_.is_open() ? launcher_.surface() : nullptr);
     if (launcher_.is_open())
         close_launcher();
 }
@@ -2368,7 +1807,6 @@ bool lx::shell::shell_app::request_token(pending_token&& req, unsigned serial, v
 void lx::shell::shell_app::begin_launch(std::unique_ptr<prepared_launch> p, unsigned serial,
                                         void* surface) {
     pending_token t{};
-    t.what = pending_token::purpose::launch;
     const std::string id = p->id;
     t.launch = std::move(p);
     if (request_token(std::move(t), serial, surface, id.c_str()))
@@ -2384,22 +1822,9 @@ void lx::shell::shell_app::token_done(pending_token& t, const char* token) {
 #endif
     t.token = nullptr;
     t.deadline_ns = 0;
-    switch (t.what) {
-    case pending_token::purpose::launch: {
-        std::unique_ptr<prepared_launch> p = std::move(t.launch);
-        if (p)
-            start_launch(*p, token);
-        break;
-    }
-    case pending_token::purpose::notify_action:
-        note_server_.action_invoked(t.id, t.key.c_str(), token, now_ns());
-        break;
-    case pending_token::purpose::tray_activate:
-        tray_.activate(t.id, t.x, t.y, token, t.secondary);
-        break;
-    }
-    t.launch.reset();
-    t.key.clear();
+    std::unique_ptr<prepared_launch> p = std::move(t.launch);
+    if (p)
+        start_launch(*p, token);
 }
 
 void lx::shell::shell_app::expire_tokens(long long now) {
@@ -2433,12 +1858,12 @@ void lx::shell::shell_app::start_launch(const prepared_launch& p, const char* to
 // ── Main loop ──
 
 int lx::shell::shell_app::run() {
-    // This loop (and the lx.wayland.client connection and the panels it drives) runs on the
+    // This loop (and the lx.wayland.client connection and the views it drives) runs on the
     // shell's one UI thread: the main thread, marked as such as in lx.app and the compositor
     // (lx.wayland.client asserts the dispatching affinity at its entry points).
     lx::runtime::set_current_affinity(lx::runtime::affinity::ui);
-    // The panel's faces from the last run's fontconfig answers: its first paint does not wait
-    // for fontconfig to start.
+    // The views' faces from the last run's fontconfig answers: their first paint does not
+    // wait for fontconfig to start.
     lx::text::face_cache::shared().persist_matches();
     // Signals arrive as readable data on an fd the loop already polls: the handler cannot
     // interrupt a libwayland call halfway, and shutdown is an ordinary loop exit.
@@ -2452,15 +1877,6 @@ int lx::shell::shell_app::run() {
     if (sfd < 0)
         return fail("signalfd failed");
     timer_fd_ = timerfd_create(CLOCK_MONOTONIC, TFD_CLOEXEC | TFD_NONBLOCK);
-    clock_timer_fd_ = timerfd_create(CLOCK_REALTIME, TFD_CLOEXEC | TFD_NONBLOCK);
-    if (clock_timer_fd_ < 0) {
-        const int saved = errno;
-        log_shell.error("cannot create realtime clock timerfd: errno={}", saved);
-        close(sfd);
-        teardown();
-        return 1;
-    }
-    calendar_.init(ui_host_);
     bg_notify_fd_ = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
     // zlm_shell_v1 v5: lock_state is sent right after the bind, before attach returns.
     bridge_.set_lock_handlers(
@@ -2469,7 +1885,7 @@ int lx::shell::shell_app::run() {
             static_cast<shell_app*>(user)->on_lock_requested(reason);
         },
         this);
-    // zlm_shell_v1 v7: the configuration arrives right after the bind (before the panels and
+    // zlm_shell_v1 v7: the configuration arrives right after the bind (before the views and
     // the idle policy are set up, which then start from it), the actions whenever bound keys
     // are pressed.
     bridge_.set_config_handlers(
@@ -2515,20 +1931,16 @@ int lx::shell::shell_app::run() {
         return 1;
     }
     display_ = d;
-    // The views (launcher, panels, background, switcher, bell) draw through their own
-    // lx.wayland.client connection; the raw one keeps zlm_shell_v1 and the seat. The
-    // handler set before the connect hears its globals as they are announced (the
-    // panels' background-effect manager is bound there, on the panels' own connection).
-    client_globals_.app = this;
-    client_.set_global_handler(&client_globals_);
+    // The views (launcher, background, switcher, bell) draw through their own
+    // lx.wayland.client connection; the raw one keeps zlm_shell_v1 and the seat.
     if (auto connected = client_.connect({.name = config_.display}); !connected) {
         log_shell.error(connected.get_error());
         close(sfd);
         return fail("lx.wayland.client connection failed");
     }
-    // The UI host context on it: the panel is an lx.ui tree on a layer surface there
+    // The UI host context on it: the views are lx.ui trees on layer surfaces there
     // (ADR-010 Phase 5 P5-6). Its loop is never run — the shell's own loop drives the
-    // panels' frames; the theme loads at start (a panel paints with whatever is active).
+    // views' frames; the theme loads at start (a view paints with whatever is active).
     if (auto started = ui_host_.start(client_, ui_loop_, {.watch_theme = 0, .async_icons = false});
         !started) {
         log_shell.error(started.get_error());
@@ -2536,7 +1948,7 @@ int lx::shell::shell_app::run() {
         return fail("lx.ui.host context failed to start");
     }
     // The canvas views' input: every frame the context does not route to a ui tree of its
-    // own comes here (the launcher, the notification stack, the switcher, the menus).
+    // own comes here (the launcher, the switcher, the menus).
     view_input_.app = this;
     ui_host_.set_unrouted_input_handler(&view_input_);
     auto* reg = wl_display_get_registry(d);
@@ -2561,7 +1973,8 @@ int lx::shell::shell_app::run() {
         return 1;
     }
     if (!seat_)
-        log_shell.warn("no wl_seat: the panel takes no input");
+        log_shell.warn("no wl_seat: the raw seat hears no surfaces (the views route through "
+                       "the ui host)");
     if (!activation_)
         log_apps.info("apps: no xdg_activation_v1: launched windows get no activation token");
 
@@ -2570,9 +1983,8 @@ int lx::shell::shell_app::run() {
         close(sfd);
         return 1;
     }
-    // One panel per output (M13): those known now get theirs here, later ones at their
-    // first wl_output.done.
-    panels_enabled_ = true;
+    // The outputs known now get their background and power control here; later ones at
+    // their first wl_output.done.
     for (auto& o : outputs_)
         if (o->done)
             output_ready(*o);
@@ -2594,7 +2006,6 @@ int lx::shell::shell_app::run() {
                        auto& a = *static_cast<shell_app*>(user);
                        if (a.menu_kind_ == menu_kind::launcher)
                            a.menu_.close();
-                       a.set_apps_all(false);
                    },
                    this);
     launcher_.set_menu_handler([](unsigned entry, lx::rect2i anchor, unsigned serial, void* user) {
@@ -2687,20 +2098,13 @@ int lx::shell::shell_app::run() {
     }
     update_locked_notification(); // started behind a lock (a restart while locked)
     started_ = true;
-    {
-        // The strip's request is create_panel's gate (ADR-014 §6 phase 2): under
-        // --no-panel the shell requests none — the strip is lumen-panel's process.
-        if (strip_enabled(config_))
-            log_shell.info("connected to {}; panel requested",
-                           config_.display ? config_.display : "$WAYLAND_DISPLAY");
-        else
-            log_shell.info("connected to {}; no panel requested (--no-panel)",
-                           config_.display ? config_.display : "$WAYLAND_DISPLAY");
-    }
+    // The strip is lumen-panel's (ADR-014 §1.2, phase 4): this process requests no panel.
+    log_shell.info("connected to {}; the top strip is lumen-panel's",
+                   config_.display ? config_.display : "$WAYLAND_DISPLAY");
 
     int code = 0;
-    // Display, signals, catalog, shared timer, background, bus, views, realtime clock.
-    constexpr unsigned k_fixed = 8;
+    // Display, signals, catalog, shared timer, background, bus, views.
+    constexpr unsigned k_fixed = 7;
     pollfd fds[k_fixed + app_launcher::k_max_poll];
     for (;;) {
         // The canonical libwayland client loop: dispatch what is queued, flush, then
@@ -2713,29 +2117,16 @@ int lx::shell::shell_app::run() {
         }
         if (code)
             break;
-        // Notifications and the tray first: what they changed (the panels' widgets) is drawn
-        // by the panels below in this same iteration.
+        // The notification server first: what it expires the panel refetches over the
+        // link (io.lumen.Shell Changed, §5.2) in this same iteration.
         desktop_after_dispatch();
         {
-            // The model's changes are taken once and handed to every panel. A snapshot in
-            // progress keeps them until it is done.
+            // A window that went during a switch leaves its list (an empty list ends it).
             task_model& model = bridge_.model();
             const unsigned changes = model.in_snapshot() ? 0u : model.take_changes();
-            // An ext-workspace `done` with changes: the indicators and which windows each
-            // panel lists (the active workspace's) follow.
-            const bool ws_changed = workspaces_.view().take_changed();
-            // A window that went during a switch leaves its list (an empty list ends it).
             if (switcher_.active() && (changes & task_change_list) && switcher_.prune(model) &&
                 switcher_.count() == 0)
                 finish_switch(false, "no windows left");
-            for (auto& o : outputs_)
-                if (o->bar) {
-                    if (ws_changed) {
-                        o->bar->workspaces_changed();
-                        o->bar->filter_changed();
-                    }
-                    o->bar->after_dispatch(changes);
-                }
         }
         launcher_.after_dispatch();
         switcher_view_.after_dispatch(switcher_, bridge_.model());
@@ -2746,37 +2137,19 @@ int lx::shell::shell_app::run() {
             if (o->bg->closed())
                 o->bg.reset(); // its output went
         }
-        for (auto& o : outputs_) {
-            if (!o->bar || !o->bar->closed())
-                continue;
-            if (calendar_output_ == o->name)
-                close_calendar();
-            if (pending_menu_output_ == o->name)
-                pending_menu_key_ = 0;
-            // The compositor closed it (its output went), or a buffer could not be made:
-            // that output goes without a panel; the others stay.
-            log_shell.warn("panel on output {} closed", o->connector);
-            if (o->bar.get() == pointer_panel_) {
-                pointer_panel_ = nullptr;
-                pointer_target_ = pointer_target::none;
-            }
-            o->bar->destroy();
-            o->bar.reset();
-        }
-        // The catalog is read once a panel is on screen: it never delays the panel. With
-        // --no-panel the shell's first other own surface is the same trigger (N1 as
-        // amended: the bus opens once the shell's first own surface has drawn). With
-        // neither strip nor background (--no-panel --no-background) no own surface exists
-        // until the first interaction — the launcher, the switcher, the notification
-        // stack are all interaction- or bus-driven — so the bus opens at once instead, or
-        // notifications and the tray would wait in silence for a surface never drawn.
+        // The catalog is read once a first own surface is on screen: it never delays the
+        // session's first paint (N1 as amended: the bus opens once the shell's first own
+        // surface has drawn). With no background (--no-background) no own surface exists
+        // until the first interaction — the launcher and the switcher are
+        // interaction-driven — so the bus opens at once instead, or the notification
+        // server would wait in silence for a surface never drawn.
         if (!catalog_scanned_after_frame_ &&
-            (any_panel_drawn() || any_own_surface_drawn() ||
-             (!strip_enabled(config_) && !config_.background_enabled))) {
+            (any_own_surface_drawn() || !config_.background_enabled)) {
             catalog_scanned_after_frame_ = true;
             if (!catalog_.scanned())
                 catalog_.scan();
-            // The user bus too (notifications, the tray): never before the panel shows.
+            // The user bus too (the notification server, io.lumen.Shell): never before a
+            // surface shows.
             start_desktop_services();
             desktop_after_dispatch();
             set_timer(t_prepare, now_ns() + k_prepare_ns);
@@ -2797,10 +2170,9 @@ int lx::shell::shell_app::run() {
         fds[4] = {bg_notify_fd_, POLLIN, 0};
         // The user bus (once open): asleep unless a message comes or a call's reply is due.
         fds[5] = {bus_.fd(), bus_.events(), 0};
-        // The views' connection: a pointer frame over a panel must wake the loop, not wait
+        // The views' connection: a pointer frame over a view must wake the loop, not wait
         // for the next event on the raw one.
         fds[6] = {client_.connected() ? client_.fd() : -1, POLLIN, 0};
-        fds[7] = {clock_timer_fd_, POLLIN, 0};
         if (client_.connected()) {
             // Flush what the views drew this iteration before sleeping: a surface's first
             // commit would otherwise sit in the queue until unrelated input wakes the loop
@@ -2847,17 +2219,6 @@ int lx::shell::shell_app::run() {
                 break;
             }
         }
-        const short clock_revents = fds[7].revents;
-        if (clock_revents & (POLLIN | POLLERR | POLLHUP)) {
-            std::uint64_t ticks = 0;
-            if (read(clock_timer_fd_, &ticks, sizeof(ticks)) < 0 && errno != EAGAIN && errno != ECANCELED) {
-                const int saved = errno;
-                log_shell.error("realtime clock timer read failed: errno={}", saved);
-                clock_timer_failed_ = true;
-            }
-            refresh_clock();
-            arm_clock_timer();
-        }
         if (n > 0 && (fds[1].revents & POLLIN)) {
             signalfd_siginfo si{};
             if (read(sfd, &si, sizeof(si)) == static_cast<ssize_t>(sizeof(si))) {
@@ -2894,7 +2255,6 @@ int lx::shell::shell_app::run() {
 }
 
 void lx::shell::shell_app::teardown() {
-    close_calendar();
     auto* d = static_cast<wl_display*>(display_);
     if (!d)
         return;
@@ -2913,12 +2273,8 @@ void lx::shell::shell_app::teardown() {
     launcher_.close();
     switcher_view_.close();
     bell_.destroy_all();
-    pointer_panel_ = nullptr;
-    for (auto& o : outputs_) {
-        if (o->bar)
-            o->bar->destroy();
+    for (auto& o : outputs_)
         o->bg.reset();
-    }
     bridge_.detach();
     workspaces_.destroy();
     teardown_idle();
@@ -2939,16 +2295,6 @@ void lx::shell::shell_app::teardown() {
 #endif
     if (cursor_shape_)
         wp_cursor_shape_manager_v1_destroy(static_cast<wp_cursor_shape_manager_v1*>(cursor_shape_));
-#ifdef LUMEN_SHELL_BACKGROUND_EFFECT
-    // The panels' effect objects stay valid without it (they go with the panels). The
-    // manager rides `client_`'s connection: when client_.connect() failed after the
-    // manager was bound (a roundtrip error mid-connect), its failure path already
-    // disconnected — the proxy went with the display and must not be destroyed again.
-    if (background_effect_ && client_.connected())
-        ext_background_effect_manager_v1_destroy(
-            static_cast<ext_background_effect_manager_v1*>(background_effect_));
-    background_effect_ = nullptr;
-#endif
     if (wm_base_)
         xdg_wm_base_destroy(static_cast<xdg_wm_base*>(wm_base_));
     wm_base_ = nullptr;
@@ -2983,9 +2329,6 @@ void lx::shell::shell_app::teardown() {
     if (timer_fd_ >= 0)
         close(timer_fd_);
     timer_fd_ = -1;
-    if (clock_timer_fd_ >= 0)
-        close(clock_timer_fd_);
-    clock_timer_fd_ = -1;
 }
 
 // ── Configuration (zlm_shell_v1 v7) ──
@@ -3042,19 +2385,6 @@ void lx::shell::shell_app::on_config(std::string_view bytes, unsigned generation
 }
 
 void lx::shell::shell_app::apply_config(const lx::config::config_snapshot& c) {
-    const bool clock_changed = clock_settings_.format != c.clock.format ||
-                               clock_settings_.show_seconds != c.clock.show_seconds ||
-                               clock_settings_.show_date != c.clock.show_date ||
-                               clock_settings_.show_weekday != c.clock.show_weekday ||
-                               clock_settings_.first_day != c.clock.first_day ||
-                               clock_settings_.week_numbers != c.clock.week_numbers;
-    if (clock_changed) {
-        clock_settings_ = c.clock;
-        refresh_clock();
-        if (calendar_.is_open())
-            calendar_.configure(clock_settings_, clock_sample_);
-        arm_clock_timer();
-    }
     const unsigned cli = config_.cli_set;
     // ── idle and lock ──
     idle_policy_config want = config_.idle;
@@ -3116,11 +2446,6 @@ void lx::shell::shell_app::apply_config(const lx::config::config_snapshot& c) {
                 rebuild_backgrounds();
         }
     }
-    // ── panel ──
-    if (c.panel.blur != panel_blur_) {
-        panel_blur_ = c.panel.blur;
-        rebuild_panels();
-    }
     // ── [ui]: the interface look, live for the shell ──
     // Reload even an unchanged custom path: its compiled bytes may have changed.
     {
@@ -3156,9 +2481,6 @@ void lx::shell::shell_app::apply_ui() {
     case lx::config::ui_density_kind::regular:
     default: set_ui_density(lx::ui::density::standard); break;
     }
-    for (auto& output : outputs_)
-        if (output->bar)
-            output->bar->theme_changed();
     // ui_font_size needs the engine's live font settings (a theme reload carries them);
     // until then it applies to applications at their start (LUMEN_THEME's rule).
     log_config.info("ui: theme \"{}\" density {} font-size {:.0f} px", name,
@@ -3386,8 +2708,6 @@ void lx::shell::shell_app::on_hold_key(unsigned keysym, unsigned mods, const cha
 void lx::shell::shell_app::open_switcher() {
     if (!switcher_.active() || switcher_.opened())
         return;
-    close_calendar();
-    pending_menu_key_ = 0;
     switcher_.mark_opened();
     // On the active window's output (else the one pointed at last, else the first).
     output_record* o = launcher_output();
