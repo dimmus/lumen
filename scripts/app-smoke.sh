@@ -1452,7 +1452,11 @@ if want E; then
   if [[ -n "${EX:-}" ]]; then
     inject move $((EX + EW / 2)) 16; sleep 0.3
     inject button left click
-    sleep 0.8
+    # The redraw that moves the highlight belongs to this scenario's window: the
+    # activate relay (panel click → wlr activate → configure → repaint) can outlast a
+    # fixed sleep, and the row judges the redraw inside the recorded range.
+    wait_for "$PANEL_LOG" "panel.strip: draw entries=[0-9]+ hidden=[0-9]+ focused=$CLICK_IDX " 3
+    sleep 0.3
   fi
   efinish "$SHELL_LOG" idx="$CLICK_IDX"
   SCEN=park; inject move 20 $((OUT_H - 20))
