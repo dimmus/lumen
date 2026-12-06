@@ -2,6 +2,7 @@
      edit the records' frontmatter (summary:, ≤200 chars) and regenerate. -->
 
 - [adr skill](lumen-adr-skill.md) — When an ADR is required (cross-module/protocol, weighed alternatives, supersede) and the corpus conventions; ADR=decision, decisions=measured, TODO=open
+- [adr014 panel bell link52 closeout](lumen-adr014-panel-bell-link52-closeout.md) — Bell close-out 2026-12-06: 397d37d regated, merged c58ccdd→main, pushed; review 4/4/0 fixed (50 ms bus bound, atomic refetch); fix-round green, gate BLOCKED again — probe predates fixes (2nd strike)
 - [adr014 panel bell link52](lumen-adr014-panel-bell-link52.md) — ADR-014 panel bell 2026-12-05: §5.2 client + bell item (11 commits f54ae03..3fd17c9); bus-fd/epoll trap fixed; ctest 160/160 + smokes PASS; gate BLOCKED on final-tree probe run; noise 7/7/0
 - [adr014 phase2a regate land](lumen-adr014-phase2a-regate-land.md) — Phase 2a re-gated on merged base and landed (5 merges + push); ctest 150/150 ×2 trees, 6 seat runs PASS, E6 green on split tree; fixes bff0f08+abe7e54 branch-only — landing owed; noise 3/3/0+1
 - [adr014 phase2a shell shared](lumen-adr014-phase2a-shell-shared.md) — ADR-014 phase 2a: seven lx.shell partitions → modules/lx.shell.shared pure move (04cb107..d63c350); ctest 149/149 both trees; E6 RUNPATH exit=127 → owner; NOT_READY, seat A/B owed; noise 10/9/1+4

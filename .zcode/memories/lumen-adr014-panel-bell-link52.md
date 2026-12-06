@@ -144,3 +144,7 @@ no genuine final-tree probe verdict exists); tasks panel-tray-move / optin-tray-
 probably after a reboot (16h+ uptime under two parallel sessions' carnage: the /tmp
 quota flood, the yes wedge, repeated cgroup joins) — then the continuation run
 (re-gate task 2 with the probe, merge, tasks 3-5, M6 + as-built).
+
+Continued 2026-12-06 in [[lumen-adr014-panel-bell-link52-closeout]]: post-reboot probe PASS,
+397d37d re-gated, merged c58ccdd into main + pushed, review 4/4/0 fixes (50 ms bus bound,
+atomic refetch), second BLOCK on probe freshness (2nd strike → rule proposal).
