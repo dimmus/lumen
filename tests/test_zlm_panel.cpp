@@ -1379,30 +1379,30 @@ int main() {
                 settle(shell2);
             }
             check("shell hold: the restarted shell bound", up2 && shell2.shell != nullptr, "");
-            if (!shell2.layers) {
-                disconnect(shell2);
-                disconnect(owner);
-                disconnect(app);
-                return 1;
+            // The restart-dependent rows need the restart: on a failed bind they are
+            // skipped (their premise — a restarted shell — would be false) and the case
+            // falls through to the disconnects, the later cases and the summary, like
+            // every other check-first shape in this file.
+            if (shell2.layers) {
+                // The owner's next strip ends the armed hold with its own (16) zone; ITS
+                // destroy holds again — proof the restart left the owner entry in place.
+                // A bind that cleared the set would let the window grow back here.
+                strip s2{};
+                map_strip(owner, s2, 16);
+                answer(app, mw);
+                const int with_new = mw.height;
+                check("shell hold: the restarted shell's bind left the hold to the new zone",
+                      with_new > with_owner && with_new <= base_h - 16, std::to_string(with_new));
+                unmap_strip(owner, s2);
+                settle(app);
+                answer(app, mw);
+                check("shell hold: the restart did not disturb the owner's hold (the "
+                      "owner's next destroy holds again)",
+                      mw.height == with_new,
+                      std::to_string(mw.height) + " vs " + std::to_string(with_new));
+                check("shell hold: the surviving connections are protocol-clean",
+                      protocol_ok(app) && protocol_ok(owner) && protocol_ok(shell2), "");
             }
-            // The owner's next strip ends the armed hold with its own (16) zone; ITS
-            // destroy holds again — proof the restart left the owner entry in place. A
-            // bind that cleared the set would let the window grow back here.
-            strip s2{};
-            map_strip(owner, s2, 16);
-            answer(app, mw);
-            const int with_new = mw.height;
-            check("shell hold: the restarted shell's bind left the hold to the new zone",
-                  with_new > with_owner && with_new <= base_h - 16, std::to_string(with_new));
-            unmap_strip(owner, s2);
-            settle(app);
-            answer(app, mw);
-            check("shell hold: the restart did not disturb the owner's hold (the "
-                  "owner's next destroy holds again)",
-                  mw.height == with_new,
-                  std::to_string(mw.height) + " vs " + std::to_string(with_new));
-            check("shell hold: the surviving connections are protocol-clean",
-                  protocol_ok(app) && protocol_ok(owner) && protocol_ok(shell2), "");
             disconnect(shell2);
             disconnect(owner);
             disconnect(app);
