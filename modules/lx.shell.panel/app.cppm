@@ -1315,6 +1315,9 @@ void lx::panel::panel_app::on_bell_click(output_record& o, const lx::rect2i& cel
 
 void lx::panel::panel_app::open_history(output_record& o, const lx::rect2i& cell, unsigned serial) {
     calendar_.close();
+    // A tray menu fetch left in flight would answer under this menu (the shell's
+    // open_history spent the pending key first, shell_desktop's did the same).
+    menu_pending_key_ = 0;
     if (!menu_strip_ || menu_strip_ != &o)
         menu_strip_ = nullptr;
     if (!o.strip.popup_parent().valid())
@@ -1648,7 +1651,11 @@ void lx::panel::panel_app::open_tray_menu(unsigned key, std::vector<lx::shell::m
     const unsigned serial = menu_pending_serial_;
     const lx::rect2i cell = menu_pending_cell_;
     menu_pending_key_ = 0;
-    if (calendar_.is_open() || items.empty() || !tray_.find(key))
+    // Never open over another menu: the shell refused a history (or launcher) menu here,
+    // and menu_.open's close-over-open would run the replaced menu's on_closed after
+    // menu_key_ was already swapped — half-wiring the new menu (menu_activate would take
+    // the history path, the "closed" event never sent for this key).
+    if (calendar_.is_open() || menu_.is_open() || items.empty() || !tray_.find(key))
         return;
     if (!o.strip_created) // the strip went while the GetLayout was in flight
         return;
