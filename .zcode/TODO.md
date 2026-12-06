@@ -228,6 +228,24 @@ current when an item closes.
   toggle clears the cache (`:278-280`). Fix shape: fix either the comments or the restart
   recovery path (e.g., watch `NameOwnerChanged` for the cached unique name or re-probe on
   mismatch with cooldown) when `io.lumen.Shell` §5.2 stabilizes.
+- [ ] **The panel's bus source has no hermetic pin of its never-wakes direction — the seat
+  probe is the only instrument that can see a dead source** (found 2026-12-05 in review of
+  `regate-merge-bell-link52`; low; source: `.zcode/memories/lumen-adr014-panel-bell-link52.md`
+  — the 2nd strike of the panel loop's wake-discipline family, strike 1 in
+  `lumen-panel-p2-closeout`): the trap this change fixed (`e90806a`) was `bus_source` added in
+  run()'s sweep before the bus opened — `event_loop::add_source` epoll_ctls `poll_fd()` once,
+  got −1, armed nothing, and no signal ever woke the link while outbound calls still worked
+  (sd-bus's synchronous calls self-pump). Only the failing seat probe run
+  (`ticket-20261205221153`) surfaced it. `tests/test_panel_bell.cpp` pins the stimulus
+  direction over the socketpair (Changed → one GetState refetch, :389-424) but nothing pins
+  the loop's epoll-set arming (`app.cppm:861-862`, `open_session_bus` adding the source after
+  `bus_.open()`). The memory record's rule proposal (:109-115): every panel loop source lands
+  with a hermetic pin of BOTH directions — idle prepare() reports timeout −1, the stimulus
+  flips it to 0 with dispatch running; unproposed as a rule so far, so recorded here. Fix
+  shape: a hermetic pin of the late-arming direction at the `event_loop` layer (a source whose
+  fd only becomes valid after construction — assert a re-arm succeeds and a write then wakes)
+  or at the panel layer against the socketpair harness, noting that harness's own constraint
+  (its client has no bus unique name — see the `discover()` own-name row above).
 - [ ] **Push/merge policy flipped — the pre-2026-11-19 "never pushed without asking"
   notes elsewhere in this file are historical** (owner standing rule, 2026-11-19): all
   positive work (gate-READY) now ends committed, merged into main by the run
