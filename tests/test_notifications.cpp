@@ -1,11 +1,9 @@
 // lumen-shell's notifications (design-session-and-wm N.2–N.4): the model (ids, replaces_id,
 // timeouts by urgency, expiry and its pauses, close reasons, do-not-disturb and critical,
 // the lock queue, the history bound, transient, the rate limit, invoking actions), the body
-// markup subset, image-data validation, the wrapped body layout, and the D-Bus server over
-// a socketpair (signatures, capabilities, the hints read, CloseNotification's error,
-// ActivationToken before ActionInvoked before NotificationClosed). The popup cards'
-// layout died with the shell's notification stack (ADR-014 phase 4); lumen-panel draws
-// the popups now.
+// markup subset, image-data validation, the wrapped body layout, the popup stack's layout,
+// and the D-Bus server over a socketpair (signatures, capabilities, the hints read,
+// CloseNotification's error, ActivationToken before ActionInvoked before NotificationClosed).
 #include "lumen_test.hpp"
 
 #ifdef LUMEN_HAS_LOGIND
@@ -369,6 +367,37 @@ LUMEN_TEST(wrapped_body) {
     const int mid = w.pieces[1].x_px + w.pieces[1].width_px / 2;
     LUMEN_CHECK(lx::text::wrapped_piece_at(w, mid, 2) == 1);
     LUMEN_CHECK(lx::text::wrapped_piece_at(w, mid, w.line_height_px * 2) == -1);
+}
+
+// The popup cards' layout — the view the shell runs again (ADR-014 §5.2 keeps the server
+// and its overlay in lumen-shell; only the bell item is lumen-panel's).
+LUMEN_TEST(popup_stack_layout) {
+    closed_log log;
+    notification_center c = make_center(log);
+    notify_request a = req("with actions");
+    a.actions = {{"default", ""}, {"a1", "One"}, {"a2", "Two"}, {"a3", "Three"}, {"a4", "Four"}};
+    a.body = "body";
+    (void)c.notify(std::move(a), 0);
+    (void)c.notify(req("plain"), 0);
+    const notification* s[4];
+    const unsigned n = c.shown(s, 4);
+    notify_layout l{};
+    layout_notifications(
+        s, n, 0, notify_position::top_right, [](const notification&, int, void*) { return 34; },
+        nullptr, [](const notification&, void*) { return false; }, l);
+    LUMEN_CHECK(l.count == 2 && l.width == k_card_width);
+    // Newest at the top; the card with four actions shows two buttons and "More…".
+    LUMEN_CHECK(l.cards[0].box.y == 0 && l.cards[1].box.y == l.cards[0].box.height + k_card_gap);
+    const card_layout& acts = l.cards[1];
+    LUMEN_CHECK(acts.buttons == 3 && acts.button_action[0] == 1 && acts.button_action[1] == 2 &&
+                acts.button_action[2] == -1);
+    LUMEN_CHECK(acts.body.height == 34 && acts.button[0].y > acts.body.y + 34 - 1);
+    LUMEN_CHECK(l.height == l.cards[1].box.y + l.cards[1].box.height);
+    // Bottom positions: the newest at the bottom, "+n more" above.
+    layout_notifications(
+        s, n, 2, notify_position::bottom_left, [](const notification&, int, void*) { return 0; },
+        nullptr, nullptr, l);
+    LUMEN_CHECK(l.more == 2 && l.more_box.y == 0 && l.cards[0].box.y > l.cards[1].box.y);
 }
 
 #ifdef LUMEN_HAS_LOGIND

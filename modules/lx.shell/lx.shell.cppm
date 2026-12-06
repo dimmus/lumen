@@ -73,6 +73,9 @@ export import :idle_policy;
 export import :background;
 export import :switcher;
 export import :notifications;
+/// The notification overlay's cards (design-session-and-wm N.3): the server stays the
+/// shell's (ADR-014 §5.2) and so does their view — the bell item is lumen-panel's.
+export import :notify_view;
 
 namespace {
 
@@ -231,9 +234,16 @@ private:
     };
     struct pending_token {
         void* token = nullptr; // xdg_activation_token_v1*
-        /// What the token is for: a launch.
+        /// What the token is for: a launch, or a notification's action (ActivationToken
+        /// before ActionInvoked — the tray is lumen-panel's, its tokens are the panel's,
+        /// minted on its own click and relayed over io.lumen.Shell Invoke, §5.2).
+        enum class purpose : unsigned char { launch, notify_action };
+        purpose what = purpose::launch;
         std::unique_ptr<prepared_launch> launch;
         long long deadline_ns = 0;
+        /// notify_action: the notification and the action key.
+        unsigned id = 0;
+        std::string key{};
     };
     static constexpr unsigned k_max_tokens = 8;
 
@@ -288,6 +298,11 @@ private:
     /// last reported the pointer over (io.lumen.Shell SetPointerOutput, §5.3), else the
     /// first.
     [[nodiscard]] output_record* launcher_output();
+    /// The output the notification stack shows on (N.3): the one it was moved to, else
+    /// `launcher_output`'s. The stack follows it while cards show.
+    [[nodiscard]] output_record* notify_output();
+    /// The bound output whose wl_output registry name is `name` (null when gone).
+    [[nodiscard]] output_record* output_by_name(unsigned name);
     /// `client_`'s output slot for `o` (connector-name match); ~0u when not there yet (the
     /// layer surface then lets the compositor pick the output).
     [[nodiscard]] unsigned client_slot(const output_record& o) const;
@@ -373,6 +388,9 @@ private:
     void desktop_after_dispatch();
     /// [notifications] from the configuration.
     void apply_notify_config(const lx::config::config_snapshot& c);
+    /// A completed click on the notification stack (N.3): dismiss, an action (its
+    /// ActivationToken before ActionInvoked), a body link, or the overflow menu.
+    void on_notify_click(const notify_click& c, unsigned serial);
     void on_menu_activate(int id);
     void on_menu_closed();
     /// Do-not-disturb `on` (persisted, as toggle_dnd does), from `why` — the model's rev
@@ -384,6 +402,21 @@ private:
                        unsigned& slot);
     void save_state();
     [[nodiscard]] bool notifications_owned() const;
+    /// A notification's icon at `px`² (premultiplied ARGB; null: none): image-path >
+    /// app_icon > the sender's desktop entry's Icon= (image-data the view draws itself).
+    [[nodiscard]] const std::uint32_t* notification_icon(const notification& n, int px);
+    /// An icon name, a file:// URI, or an image file path, at `px`²: the theme first, then
+    /// the file decoded (a small per-size cache — an avatar).
+    [[nodiscard]] const std::uint32_t* image_icon(std::string_view what, int px);
+    /// The arbitrary-image cache behind image_icon (notification avatars; LRU, 16).
+    struct image_entry {
+        std::string what;
+        int px = 0;
+        std::vector<std::uint32_t> pixels; // empty: could not be read
+        unsigned long long used = 0;
+    };
+    std::vector<image_entry> images_{};
+    unsigned long long image_clock_ = 0;
 
     shell_config config_{};
     /// The configuration file as last applied (null before the first `config` event).
@@ -428,6 +461,10 @@ private:
     /// release on one cell pick it.
     bool switcher_hover_seen_ = false;
     int switcher_pressed_ = -1;
+    /// The notification overlay's cards (N.3): the view of the server this process runs.
+    notification_view note_view_{};
+    /// The output name the notification stack is shown on (0: `notify_output` picks).
+    unsigned notify_output_ = 0;
     std::vector<std::unique_ptr<output_record>> outputs_{};
     app_catalog catalog_{};
     launcher launcher_{};
@@ -503,8 +540,12 @@ private:
     /// The internal notification about the configuration (replaced, not stacked).
     unsigned config_note_id_ = 0;
     /// What the open menu is for.
-    enum class menu_kind : unsigned char { none, launcher };
+    enum class menu_kind : unsigned char { none, actions, launcher };
     menu_kind menu_kind_ = menu_kind::none;
+    /// The notification actions menu (a card's "More…"): the notification and the index
+    /// into its actions each entry runs (`-2`: forget it), and the menu's notification.
+    std::vector<std::pair<unsigned, int>> menu_actions_{};
+    unsigned menu_key_ = 0;
     /// The launcher menu's entry and the catalog generation it belongs to.
     unsigned launcher_menu_entry_ = 0;
     unsigned launcher_menu_gen_ = 0;
@@ -1227,7 +1268,8 @@ bool lx::shell::shell_app::any_own_surface_drawn() const {
     for (const auto& o : outputs_)
         if (o->bg && o->bg->shown())
             return true;
-    return launcher_.is_open() || switcher_view_.is_open() || bell_.showing() != 0;
+    return launcher_.is_open() || switcher_view_.is_open() || note_view_.is_open() ||
+           bell_.showing() != 0;
 }
 
 void lx::shell::shell_app::output_ready(output_record& o) {
@@ -1276,11 +1318,33 @@ void lx::shell::shell_app::remove_output(unsigned name) {
         if ((*it)->name != name)
             continue;
         log_shell.info("output {} removed", (*it)->connector);
+        if (notify_output_ == name) {
+            note_view_.close(); // shown again on another output after this dispatch
+            notify_output_ = 0;
+            // The "More…" menu hangs off the stack's layer role, which just went.
+            if (menu_kind_ == menu_kind::actions)
+                menu_.close();
+        }
         workspaces_.view().forget_output((*it)->output);
         destroy_output(**it);
         outputs_.erase(it);
         return;
     }
+}
+
+lx::shell::shell_app::output_record* lx::shell::shell_app::output_by_name(unsigned name) {
+    for (auto& o : outputs_)
+        if (o->name == name)
+            return o.get();
+    return nullptr;
+}
+
+lx::shell::shell_app::output_record* lx::shell::shell_app::notify_output() {
+    if (output_record* o = output_by_name(notify_output_))
+        return o;
+    output_record* o = launcher_output();
+    notify_output_ = o ? o->name : 0;
+    return o;
 }
 
 lx::shell::shell_app::output_record* lx::shell::shell_app::launcher_output() {
@@ -1828,9 +1892,19 @@ void lx::shell::shell_app::token_done(pending_token& t, const char* token) {
 #endif
     t.token = nullptr;
     t.deadline_ns = 0;
-    std::unique_ptr<prepared_launch> p = std::move(t.launch);
-    if (p)
-        start_launch(*p, token);
+    switch (t.what) {
+    case pending_token::purpose::launch: {
+        std::unique_ptr<prepared_launch> p = std::move(t.launch);
+        if (p)
+            start_launch(*p, token);
+        break;
+    }
+    case pending_token::purpose::notify_action:
+        note_server_.action_invoked(t.id, t.key.c_str(), token, now_ns());
+        break;
+    }
+    t.launch.reset();
+    t.key.clear();
 }
 
 void lx::shell::shell_app::expire_tokens(long long now) {

@@ -26,6 +26,67 @@ constexpr lx::trace::category log_notify{"shell.notify"};
 constexpr lx::trace::category log_link{"shell.dbus"};
 constexpr const char* k_notifications_name = "org.freedesktop.Notifications";
 
+/// `s` quoted for a desktop entry's Exec (the launcher expands field codes there).
+std::string exec_quote(std::string_view s) {
+    std::string out = "\"";
+    for (const char c : s) {
+        if (c == '"' || c == '`' || c == '$' || c == '\\')
+            out += '\\';
+        if (c == '%')
+            out += '%';
+        out += c;
+    }
+    out += '"';
+    return out;
+}
+
+/// A menu label shown as is (no mnemonic: '_' doubled).
+std::string literal_label(std::string_view s) {
+    std::string out;
+    for (const char c : s) {
+        if (c == '\n' || c == '\r') {
+            out += ' ';
+            continue;
+        }
+        out += c;
+        if (c == '_')
+            out += '_';
+    }
+    if (out.size() > 120) {
+        out.resize(117);
+        while (!out.empty() && (static_cast<unsigned char>(out.back()) & 0xC0u) == 0x80u)
+            out.pop_back();
+        out += "…";
+    }
+    return out;
+}
+
+/// A `file://` URI's path (percent-decoded; the icon theme and the image cache take paths).
+std::string uri_path(std::string_view uri) {
+    std::string out;
+    for (std::size_t i = 0; i < uri.size(); ++i) {
+        if (uri[i] == '%' && i + 2 < uri.size()) {
+            const auto hex = [](const char c) -> int {
+                if (c >= '0' && c <= '9')
+                    return c - '0';
+                if (c >= 'a' && c <= 'f')
+                    return c - 'a' + 10;
+                if (c >= 'A' && c <= 'F')
+                    return c - 'A' + 10;
+                return -1;
+            };
+            const int hi = hex(uri[i + 1]), lo = hex(uri[i + 2]);
+            if (hi >= 0 && lo >= 0) {
+                out += static_cast<char>(hi * 16 + lo);
+                i += 2;
+                continue;
+            }
+        }
+        out += uri[i];
+    }
+    return out;
+}
+
 } // namespace
 
 
@@ -63,6 +124,25 @@ void lx::shell::shell_app::start_desktop_services() {
         apply_notify_config(*file_config_);
     else
         apply_notify_config(lx::config::default_config());
+    // The notification stack's surface (N.3): the view of the server this process runs —
+    // ADR-014 §5.2 keeps the server and its cards in the shell; the bell item is the
+    // panel's. Its icons resolve through the theme (the model's image-data the view draws).
+    note_view_.init({.ui = ui_host_.started() ? &ui_host_ : nullptr},
+                    [](const notification& n, int px, void* user) {
+                        return static_cast<shell_app*>(user)->notification_icon(n, px);
+                    },
+                    this);
+    // The stack's parts, as the tree forwards them: a completed click (the same decisions
+    // the canvas made — default action, invoke, link, more, dismiss), and the pointer
+    // arriving on or leaving a card (the stack's timers pause while it is over one).
+    note_view_.set_input({.click = [](const notify_click& c, unsigned serial, void* user) {
+                              static_cast<shell_app*>(user)->on_notify_click(c, serial);
+                          },
+                          .hover = [](bool over, void* user) {
+                              auto& a = *static_cast<shell_app*>(user);
+                              a.notes_.set_hover(over, now_ns());
+                          },
+                          .user = this});
     // The launcher menu is an xdg_popup of the launcher's layer surface on the shell's
     // lx.ui.host context (P5-8). It shows no icons (the tray menus that did died with the
     // strip), so no resolver.
@@ -182,6 +262,7 @@ void lx::shell::shell_app::stop_desktop_services() {
     if (!desktop_started_)
         return;
     menu_.close();
+    note_view_.close();
     // Notifications still open are lost with the shell (no NotificationClosed: the spec
     // allows it; a restarted shell does not know them).
     note_server_.detach();
@@ -200,8 +281,20 @@ void lx::shell::shell_app::apply_notify_config(const lx::config::config_snapshot
     s.history = static_cast<unsigned>(n.history);
     s.dnd_while_sharing = n.dnd_while_sharing;
     notes_.configure(s, now_ns());
-    // The popups' anchor ([notifications] position): the panel draws them — it reads the
-    // section itself; the model here only needs the timers and the history's size.
+    // The popups' anchor ([notifications] position): the stack's, live with a reload.
+    notify_position p = notify_position::top_right;
+    switch (n.position) {
+    case lx::config::notification_position::top_right: p = notify_position::top_right; break;
+    case lx::config::notification_position::top_center: p = notify_position::top_center; break;
+    case lx::config::notification_position::top_left: p = notify_position::top_left; break;
+    case lx::config::notification_position::bottom_right:
+        p = notify_position::bottom_right;
+        break;
+    case lx::config::notification_position::bottom_left:
+        p = notify_position::bottom_left;
+        break;
+    }
+    note_view_.set_position(p);
 }
 
 void lx::shell::shell_app::desktop_after_dispatch() {
@@ -212,6 +305,18 @@ void lx::shell::shell_app::desktop_after_dispatch() {
     notes_.set_capturing(bridge_.capture_active(), now);
     if (notes_.expire(now) || deadline_[t_notify] != notes_.next_deadline())
         set_timer(t_notify, notes_.next_deadline());
+    // The popups on the active output, kept there while any shows.
+    const notification* shown[1];
+    if (notes_.shown(shown, 1) == 0)
+        notify_output_ = 0;
+    output_record* o = notes_.shown(shown, 1) ? notify_output() : nullptr;
+    note_view_.update(notes_, o ? client_slot(*o) : ~0u);
+    if (!note_view_.is_open()) {
+        // Gone under the pointer (its last card dismissed): no leave comes for a destroyed
+        // surface, and a hover left set would stop every timer.
+        notes_.set_hover(false, now);
+    }
+    note_view_.after_dispatch();
     menu_.after_dispatch();
     const bool dnd = notes_.dnd();
     if (dnd != dnd_seen_) {
@@ -257,11 +362,152 @@ void lx::shell::shell_app::post_internal(const char* summary, const char* body,
                     replaced == slot ? " (replaced)" : "", summary ? summary : "");
 }
 
+// ── Notifications: the stack's clicks and icons ──────────────────────────────
+
+void lx::shell::shell_app::on_notify_click(const notify_click& c, unsigned serial) {
+    const long long now = now_ns();
+    switch (c.what) {
+    case notify_click::kind::none: return;
+    case notify_click::kind::dismiss:
+        (void)notes_.dismiss(c.id, now);
+        return;
+    case notify_click::kind::invoke: {
+        const notification* n = notes_.find(c.id);
+        if (!n || !notes_.begin_invoke(c.id, c.arg, now))
+            return;
+        // ActivationToken before ActionInvoked: the application may raise its window.
+        pending_token t{};
+        t.what = pending_token::purpose::notify_action;
+        t.id = c.id;
+        t.key = c.arg;
+        const std::string app = n->req.desktop_entry;
+        if (!request_token(std::move(t), serial, note_view_.surface(), app.c_str()))
+            note_server_.action_invoked(c.id, c.arg.c_str(), nullptr, now);
+        return;
+    }
+    case notify_click::kind::link: {
+        if (!link_allowed(c.arg))
+            return;
+        // xdg-open in its own unit, as every launch; the link only on a click.
+        const std::string exec = std::string{"xdg-open "} + exec_quote(c.arg);
+        desktop_entry e{};
+        e.id = "xdg-open";
+        e.name = "a link";
+        e.exec = exec;
+        const char* home = std::getenv("HOME");
+        auto p = std::make_unique<prepared_launch>();
+        ensure_catalog();
+        const launch_failure f = prepare_entry_launch(e, catalog_, home ? home : "/", *p);
+        if (f != launch_failure::none) {
+            report_failure("xdg-open", "a link", f, nullptr, 0, nullptr);
+            return;
+        }
+        log_notify.info("notify id={} link opened", c.id);
+        begin_launch(std::move(p), serial, note_view_.surface());
+        return;
+    }
+    case notify_click::kind::more: {
+        const notification* n = notes_.find(c.id);
+        if (!n || !note_view_.popup_parent().valid())
+            return;
+        // The actions that did not fit, in a menu under the button.
+        std::vector<menu_entry> items;
+        menu_actions_.clear();
+        int buttons[k_card_buttons];
+        const unsigned nb = notify_button_actions(*n, buttons, k_card_buttons);
+        for (unsigned i = 0; i < n->req.actions.size(); ++i) {
+            const notify_action& a = n->req.actions[i];
+            bool shown = a.key == "default";
+            for (unsigned b = 0; b < nb; ++b)
+                shown = shown || buttons[b] == static_cast<int>(i);
+            if (shown)
+                continue;
+            menu_entry e{};
+            e.label = literal_label(a.label);
+            e.id = static_cast<int>(menu_actions_.size());
+            menu_actions_.push_back({c.id, static_cast<int>(i)});
+            items.push_back(std::move(e));
+        }
+        if (items.empty())
+            return;
+        menu_kind_ = menu_kind::actions;
+        menu_key_ = c.id;
+        (void)menu_.open(
+            note_view_.popup_parent(), c.anchor, std::move(items), serial,
+            [](int id, void* user) { static_cast<shell_app*>(user)->on_menu_activate(id); },
+            [](void* user) { static_cast<shell_app*>(user)->on_menu_closed(); }, nullptr, this,
+            "notification-actions");
+        return;
+    }
+    }
+}
+
 void lx::shell::shell_app::set_dnd(bool on, const char* why) {
     notes_.set_dnd(on, now_ns());
     state_.dnd = on;
     save_state();
     log_notify.info("notifications: do not disturb {} ({})", on ? "set" : "cleared", why);
+}
+
+// ── Icons ────────────────────────────────────────────────────────────────────
+
+const std::uint32_t* lx::shell::shell_app::image_icon(std::string_view what, int px) {
+    if (what.empty() || px <= 0)
+        return nullptr;
+    std::string name{what};
+    if (what.starts_with("file://"))
+        name = uri_path(what.substr(7));
+    char buf[512];
+    *std::format_to_n(buf, sizeof(buf) - 1, "{}", name.c_str()).out = '\0';
+    // Icon names and PNG/SVG files: the icon theme (cached by name and size).
+    if (const std::uint32_t* p = icons_.lookup(buf, px))
+        return p;
+    if (name.empty() || name[0] != '/')
+        return nullptr;
+    // Any other image file (JPEG, WebP — an avatar): decoded once per size, kept in a
+    // small cache.
+    for (auto& e : images_)
+        if (e.px == px && e.what == name) {
+            e.used = ++image_clock_;
+            return e.pixels.empty() ? nullptr : e.pixels.data();
+        }
+    image_entry entry{};
+    entry.what = name;
+    entry.px = px;
+    entry.used = ++image_clock_;
+    std::vector<std::uint32_t> img;
+    int w = 0, h = 0;
+    if (decode_background(name, px, px, background_fit::fit, img, w, h) && w > 0 && h > 0)
+        fit_square(img.data(), w, h, px, entry.pixels);
+    if (images_.size() >= 16) {
+        auto oldest = std::min_element(
+            images_.begin(), images_.end(),
+            [](const image_entry& a, const image_entry& b) { return a.used < b.used; });
+        *oldest = std::move(entry);
+        return oldest->pixels.empty() ? nullptr : oldest->pixels.data();
+    }
+    images_.push_back(std::move(entry));
+    return images_.back().pixels.empty() ? nullptr : images_.back().pixels.data();
+}
+
+const std::uint32_t* lx::shell::shell_app::notification_icon(const notification& n, int px) {
+    // Spec 1.2: image-data (drawn by the view) > image-path > app_icon; then the sender's
+    // desktop entry's Icon=.
+    if (!n.req.image_path.empty())
+        if (const std::uint32_t* p = image_icon(n.req.image_path, px))
+            return p;
+    if (!n.req.app_icon.empty())
+        if (const std::uint32_t* p = image_icon(n.req.app_icon, px))
+            return p;
+    if (!n.req.desktop_entry.empty()) {
+        ensure_catalog();
+        const desktop_entry* d = catalog_.find(n.req.desktop_entry);
+        if (!d)
+            d = catalog_.find(n.req.desktop_entry + ".desktop");
+        if (d && !d->icon.empty())
+            return image_icon(d->icon, px);
+    }
+    return nullptr;
 }
 
 void lx::shell::shell_app::toggle_dnd(const char* why) {
@@ -270,6 +516,29 @@ void lx::shell::shell_app::toggle_dnd(const char* why) {
 
 void lx::shell::shell_app::on_menu_activate(int id) {
     switch (menu_kind_) {
+    case menu_kind::actions: {
+        if (id < 0 || static_cast<std::size_t>(id) >= menu_actions_.size())
+            return;
+        const auto [note, action] = menu_actions_[static_cast<std::size_t>(id)];
+        if (action == -2) {
+            (void)notes_.forget(note, now_ns());
+            return;
+        }
+        const notification* n = notes_.find(note);
+        if (!n || action < 0 || static_cast<std::size_t>(action) >= n->req.actions.size())
+            return;
+        const std::string key = n->req.actions[static_cast<std::size_t>(action)].key;
+        if (!notes_.begin_invoke(note, key, now_ns()))
+            return;
+        pending_token t{};
+        t.what = pending_token::purpose::notify_action;
+        t.id = note;
+        t.key = key;
+        const std::string app = n->req.desktop_entry;
+        if (!request_token(std::move(t), last_press_serial_, nullptr, app.c_str()))
+            note_server_.action_invoked(note, key.c_str(), nullptr, now_ns());
+        return;
+    }
     case menu_kind::launcher: {
         const unsigned entry = launcher_menu_entry_;
         const bool current = launcher_menu_gen_ == catalog_.generation();
