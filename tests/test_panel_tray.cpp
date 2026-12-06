@@ -34,6 +34,7 @@
 
 import std;
 import lx.foundation;
+import lx.runtime;
 import lx.shell.panel;
 import lx.shell.shared;
 
@@ -599,6 +600,63 @@ LUMEN_TEST(watcher_and_host) {
     g_signals.clear();
     r.tray.detach();
     LUMEN_CHECK(!r.tray.watcher_owned() && r.tray.count() == 0);
+}
+
+LUMEN_TEST(loop_wake_directions) {
+    // The loop wiring the partition's header reserved (ADR-014 §5.1's lumen-panel side):
+    // the tray rides the panel's bus fd in a real event_loop, exactly as panel_app's
+    // bus_source holds it — and the wake-discipline family's rule pins BOTH directions
+    // hermetically. Idle: a quiet pair wakes nothing — the window ends at its deadline
+    // with zero pumps (prepare's −1, nothing in the epoll set). Stimulus: the world's
+    // RegisterItem wakes the loop, and the registration, the watcher's announcement and
+    // the host's GetAll reply all land through loop wakes alone — no manual pump, the
+    // service's after_dispatch run by the source's dispatch.
+    rig r;
+    r.w.primary = true;
+    r.add_item();
+    g_signals.clear();
+    LUMEN_CHECK(r.tray.attach(r.bus, true));
+    LUMEN_CHECK(r.settle([&] { return r.tray.watcher_owned(); }));
+    // Drain the attach's last exchanges to quiescence, so the idle half reads a quiet fd.
+    for (int i = 0; i < 8; ++i)
+        r.step();
+
+    lx::runtime::event_loop loop;
+    unsigned pumps = 0;
+    lx::runtime::fd_source bus_fd{r.bus.fd(), [&] {
+                                      r.bus.process();
+                                      r.tray.after_dispatch();
+                                      ++pumps;
+                                      if (r.tray.count() == 1 && r.tray.item(0) &&
+                                          r.tray.item(0)->fetched)
+                                          loop.quit(0);
+                                  }};
+    loop.add_source(&bus_fd);
+    // The world's end too — its stub answers the host's GetAll, so the full round trip
+    // runs on loop wakes alone (in settle() the same interleaving is the manual pump).
+    lx::runtime::fd_source world_fd{sd_bus_get_fd(r.server), [&] {
+                                        for (int i = 0; i < 64; ++i)
+                                            if (sd_bus_process(r.server, nullptr) <= 0)
+                                                break;
+                                    }};
+    loop.add_source(&world_fd);
+    lx::runtime::timer_source deadline{200'000'000, [&] { loop.quit(2); }, false};
+    deadline.schedule_at(loop.now() + 200'000'000);
+    loop.add_source(&deadline);
+    LUMEN_CHECK(loop.run() == 2);
+    LUMEN_CHECK(pumps == 0);
+
+    msg_box box;
+    LUMEN_CHECK(call_register_item(r, "org.kde.StatusNotifierItem-9-2", box));
+    LUMEN_CHECK(sd_bus_flush(r.server) >= 0); // the queued call goes on the wire
+    deadline.schedule_at(loop.now() + 2'000'000'000);
+    LUMEN_CHECK(loop.run() == 0);
+    LUMEN_CHECK(r.tray.count() == 1 && r.tray.item(0) && r.tray.item(0)->fetched);
+    LUMEN_CHECK(pumps >= 2); // the registration's readable, then the GetAll reply's
+    LUMEN_CHECK(
+        recorded("StatusNotifierItemRegistered org.kde.StatusNotifierItem-9-2/StatusNotifierItem"));
+    g_signals.clear();
+    r.tray.detach();
 }
 
 LUMEN_TEST(watcher_owner_change_reregistration) {
