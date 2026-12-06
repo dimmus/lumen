@@ -256,6 +256,7 @@ using capture_reducer =
     lx::ui::reducer_node<lx::panel::capture_item_state, lx::panel::item_refresh>;
 using notice_reducer = lx::ui::reducer_node<lx::panel::notice_item_state, lx::panel::item_refresh>;
 using bell_reducer = lx::ui::reducer_node<lx::panel::bell_item_state, lx::panel::item_refresh>;
+using tray_reducer = lx::ui::reducer_node<lx::panel::tray_item_state, lx::panel::item_refresh>;
 
 template <typename State>
 void item_refresh_state(State& s, const lx::panel::item_refresh& a) {
@@ -491,6 +492,51 @@ lx::ui::child build_bell(const lx::panel::bell_item_state&, bell_reducer& host) 
                         lx::ui::tok::none, {parts, k}, &strip, 0x7601u);
 }
 
+lx::ui::child build_tray(const lx::panel::tray_item_state&, tray_reducer& host) {
+    auto& strip = *lx::panel::describing_strip();
+    strip.registry().remember(lx::panel::item_id::tray, host);
+    const lx::panel::panel_layout& l = strip.committed();
+    if (l.tray_count == 0)
+        return nullptr;
+    // The tray: one cell per StatusNotifierItem, its icon or a letter tile — as the
+    // in-shell strip drew (the tiles' key space is the tray's own, 0x7500…).
+    const float scale = strip.surface_scale();
+    const int icon_px = static_cast<int>(std::lround(lx::panel::k_tray_icon * scale));
+    lx::ui::child kids[lx::panel::k_max_tray_cells];
+    unsigned n = 0;
+    for (unsigned i = 0; i < l.tray_count; ++i) {
+        const lx::panel::panel_tray_cell& c = l.tray[i];
+        lx::ui::child parts[1];
+        unsigned k = 0;
+        const std::uint32_t* pixels = strip.tray_icon_pixels(c.key, icon_px);
+        lx::gfx::atlas_tile_id tile = strip.tray_tile_of(c.key, c.rev, pixels, icon_px);
+        if (tile.valid()) {
+            parts[k++] =
+                lx::ui::image(strip.surface_atlas(), tile, {icon_px, icon_px}, 0x7500'0000u + i);
+        } else {
+            char* const letter = strip.tray_letter_text(i);
+            letter[0] = strip.tray_letter_of(c.key);
+            letter[1] = '\0';
+            if (letter[0] >= 'a' && letter[0] <= 'z')
+                letter[0] = static_cast<char>(letter[0] - 32);
+            const lx::ui::child glyph =
+                strip_text(letter[0] ? letter : "?", k_text_focused, true, 0x7501'0000u + i);
+            parts[k++] = strip_box(lx::ui::style{}
+                                       .flex_none()
+                                       .w(lx::layout::px(16.f))
+                                       .h(lx::layout::px(16.f))
+                                       .flex_row()
+                                       .items_center()
+                                       .justify_center(),
+                                   lx::ui::tok::element_disabled, lx::ui::radius::sm, {&glyph, 1u});
+        }
+        kids[n++] = strip_button(
+            cell_box(l.cell_y, c.x, c.w, l.cell_h).flex_row().items_center().justify_center(),
+            lx::ui::tok::none, {parts, k}, &strip, 0x7500'0000u + i);
+    }
+    return strip_group({kids, n}, 0x7503u);
+}
+
 } // namespace
 
 lx::panel::panel_strip* lx::panel::describing_strip() {
@@ -614,6 +660,57 @@ const std::uint32_t* lx::panel::panel_strip::task_icon_pixels(unsigned slot, int
     return src_.task_icon(slot, px, src_.user);
 }
 
+const std::uint32_t* lx::panel::panel_strip::tray_icon_pixels(unsigned key, int px) {
+    if (!src_.tray_icon)
+        return nullptr;
+    return src_.tray_icon(key, px, src_.user);
+}
+
+char lx::panel::panel_strip::tray_letter_of(unsigned key) {
+    if (!src_.tray_letter)
+        return '?';
+    return src_.tray_letter(key, src_.user);
+}
+
+lx::gfx::atlas_tile_id lx::panel::panel_strip::tray_tile_of(unsigned key, unsigned rev,
+                                                            const std::uint32_t* pixels, int px) {
+    if (!pixels || px <= 0 || !surface_.valid())
+        return {};
+    icon_slot& s = tray_tiles_[key % std::size(tray_tiles_)];
+    lx::gfx::atlas_tile place{};
+    if (s.index == key && s.rev == rev && s.px == px && s.tile.valid() &&
+        surface_.atlas().lookup(s.tile, place))
+        return s.tile;
+    // The pixels are premultiplied ARGB (0xAARRGGBB); the atlas wants premultiplied RGBA.
+    std::uint8_t rgba[64 * 64 * 4];
+    if (static_cast<unsigned>(px) > 64)
+        return {};
+    for (int i = 0; i < px * px; ++i) {
+        const std::uint32_t v = pixels[i];
+        rgba[i * 4 + 0] = static_cast<std::uint8_t>((v >> 16) & 0xFF);
+        rgba[i * 4 + 1] = static_cast<std::uint8_t>((v >> 8) & 0xFF);
+        rgba[i * 4 + 2] = static_cast<std::uint8_t>(v & 0xFF);
+        rgba[i * 4 + 3] = static_cast<std::uint8_t>((v >> 24) & 0xFF);
+    }
+    auto made = surface_.atlas().insert(
+        lx::gfx::atlas_format::rgba8, static_cast<unsigned>(px), static_cast<unsigned>(px),
+        std::span<const std::uint8_t>{rgba, sizeof(rgba)}, static_cast<unsigned>(px * 4));
+    if (!made) {
+        log_strip.warn("icon tile insert failed: {}", made.error().message);
+        return {};
+    }
+    s.index = key;
+    s.rev = rev;
+    s.px = px;
+    s.tile = made.value();
+    return s.tile;
+}
+
+void lx::panel::panel_strip::tray_changed() {
+    dirty_ = true;
+    poke_tick();
+}
+
 // ── input forwarding (the context's seat router → the state machine) ─────────
 
 void lx::panel::panel_strip::cell_notify(void* user) {
@@ -680,7 +777,7 @@ void lx::panel::panel_strip::pointer_leave() {
     logout_pressed_serial_ = 0;
     apps_pressed_ = false;
     notice_pressed_ = false;
-    if (ws_pressed_ >= 0 || clock_hovered_ || clock_pressed_ || bell_pressed_) {
+    if (ws_pressed_ >= 0 || clock_hovered_ || clock_pressed_ || bell_pressed_ || tray_pressed_) {
         dirty_ = true;
         poke_tick();
     }
@@ -691,6 +788,9 @@ void lx::panel::panel_strip::pointer_leave() {
     bell_pressed_ = false;
     bell_pressed_button_ = 0;
     bell_pressed_serial_ = 0;
+    tray_pressed_ = 0;
+    tray_pressed_button_ = 0;
+    tray_pressed_serial_ = 0;
     pointer_motion(-1.0, -1.0);
 }
 
@@ -727,6 +827,23 @@ void lx::panel::panel_strip::pointer_motion(double x, double y) {
         dirty_ = true;
         poke_tick();
     }
+    // The tray: hover redraws, and the process hears which item (its tooltip timer).
+    {
+        const int on_tray = panel_hit_tray(committed_, x, y);
+        const unsigned key = on_tray >= 0 ? committed_.tray[on_tray].key : 0u;
+        if (key != tray_hovered_) {
+            tray_hovered_ = key;
+            dirty_ = true;
+            poke_tick();
+            if (src_.tray_hover) {
+                const lx::rect2i cell =
+                    on_tray >= 0 ? lx::rect2i{committed_.tray[on_tray].x, committed_.cell_y,
+                                              committed_.tray[on_tray].w, committed_.cell_h}
+                                 : lx::rect2i{};
+                src_.tray_hover(key, cell, src_.user);
+            }
+        }
+    }
     // Workspace cells hover (a redraw only when the cell under the pointer changes).
     if (committed_.ws_count > 0) {
         const int on_ws = panel_hit_workspace(committed_, x, y);
@@ -741,6 +858,12 @@ void lx::panel::panel_strip::pointer_motion(double x, double y) {
 void lx::panel::panel_strip::pointer_scroll(int steps) {
     if (steps == 0)
         return;
+    // Over the tray the wheel is the item's Scroll (the process translates to KDE's units).
+    if (const int t = panel_hit_tray(committed_, pointer_x_, pointer_y_);
+        t >= 0 && src_.tray_scroll) {
+        src_.tray_scroll(committed_.tray[t].key, steps, src_.user);
+        return;
+    }
     if (panel_hit_workspace(committed_, pointer_x_, pointer_y_) < 0 || !src_.scroll_workspaces)
         return;
     src_.scroll_workspaces(steps > 0 ? 1 : -1, src_.user);
@@ -748,6 +871,32 @@ void lx::panel::panel_strip::pointer_scroll(int steps) {
 
 void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned serial) {
     const double px = pointer_x_, py = pointer_y_;
+    // The tray takes every button: press and release on the same cell is a click, handed
+    // to the process with the press's serial (the activation token's press, §3.4).
+    {
+        const int on_tray = panel_hit_tray(committed_, px, py);
+        if (down && on_tray >= 0) {
+            tray_pressed_ = committed_.tray[on_tray].key;
+            tray_pressed_button_ = button;
+            tray_pressed_serial_ = serial;
+            dirty_ = true;
+            return;
+        }
+        if (!down && tray_pressed_) {
+            const unsigned key = tray_pressed_;
+            tray_pressed_ = 0;
+            dirty_ = true;
+            if (button == tray_pressed_button_ && on_tray >= 0 &&
+                committed_.tray[on_tray].key == key && src_.tray_click) {
+                const lx::rect2i cell{committed_.tray[on_tray].x, committed_.cell_y,
+                                      committed_.tray[on_tray].w, committed_.cell_h};
+                src_.tray_click(cell, tray_pressed_serial_, button, key, src_.user);
+            }
+            tray_pressed_button_ = 0;
+            tray_pressed_serial_ = 0;
+            return;
+        }
+    }
     // The clock: press and release on it opens the calendar (its cell is the anchor).
     {
         const bool on_clock = committed_.clock_w > 0 && px >= committed_.clock_x &&
@@ -1072,6 +1221,9 @@ void lx::panel::panel_strip::relayout() {
     panel_bell bell{};
     if (src_.fill_bell)
         src_.fill_bell(bell, src_.user);
+    tray_input_.count = 0;
+    if (want_.tray && src_.fill_tray)
+        src_.fill_tray(tray_input_, src_.user);
     unsigned order[k_max_toplevels];
     if (want_.tasks) {
         const unsigned n = fill_task_order();
@@ -1088,8 +1240,8 @@ void lx::panel::panel_strip::relayout() {
     layout_panel(view, width(), k_panel_height, pointer_x_, pointer_y_, want_, next_,
                  panel_logout{true, logout_pressed_},
                  panel_apps{apps_shown_, apps_open_, apps_pressed_},
-                 panel_notice{notice_[0] != '\0', notice_rev_}, capturing_, &ws_input_, nullptr, 0,
-                 bell, bell_pressed_, clock);
+                 panel_notice{notice_[0] != '\0', notice_rev_}, capturing_, &ws_input_,
+                 want_.tray ? &tray_input_ : nullptr, tray_pressed_, bell, bell_pressed_, clock);
     copy_layout(committed_, next_);
     ++snapshot_rev_;
 }
@@ -1195,6 +1347,9 @@ lx::ui::child lx::panel::panel_strip::build_ui() {
                 log_strip.debug("layout more={} x={}", next_.hidden, next_.more_x);
             if (next_.apps_w > 0)
                 log_strip.debug("layout apps x={} w={}", next_.apps_x, next_.apps_w);
+            for (unsigned i = 0; i < next_.tray_count; ++i)
+                log_strip.debug("layout tray key={} x={} w={}", next_.tray[i].key, next_.tray[i].x,
+                                next_.tray[i].w);
             if (next_.bell_w > 0)
                 log_strip.debug("layout bell x={} w={} unread={}", next_.bell_x, next_.bell_w,
                                 next_.bell_unread);
@@ -1229,6 +1384,9 @@ lx::ui::child lx::panel::panel_strip::build_ui() {
     if (auto* n = static_cast<bell_reducer*>(items_->node(item_id::bell));
         n && n->state().rev != rev)
         n->dispatch({rev});
+    if (auto* n = static_cast<tray_reducer*>(items_->node(item_id::tray));
+        n && n->state().rev != rev)
+        n->dispatch({rev});
 
     // The root: the strip's background over everything, the items' subtrees placed on it.
     // Each item is a reducer subtree (§3.2); the builds emit its cells from the snapshot.
@@ -1260,6 +1418,8 @@ lx::ui::child lx::panel::panel_strip::build_ui() {
         0x7000'0007u);
     items[n++] = lx::ui::reducer<bell_item_state, item_refresh>(
         bell_item_state{rev}, &item_refresh_state<bell_item_state>, &build_bell, 0x7000'0008u);
+    items[n++] = lx::ui::reducer<tray_item_state, item_refresh>(
+        tray_item_state{rev}, &item_refresh_state<tray_item_state>, &build_tray, 0x7000'0009u);
     return lx::ui::with_children(lx::ui::describe<strip_root_node, strip_root_props>(root, 0x7000u),
                                  {items, n});
 }

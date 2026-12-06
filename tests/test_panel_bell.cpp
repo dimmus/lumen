@@ -11,6 +11,7 @@
 // ListNames is stubbed and outgoing signals are stamped with the peer name; the server
 // end is pumped on a helper thread while the link's synchronous calls run.
 #include "lumen_test.hpp"
+#include "render_node.hpp"
 
 #ifdef LUMEN_HAS_LOGIND
 #include <poll.h>
@@ -23,6 +24,7 @@ import std;
 import lx.compositor;
 import lx.foundation;
 import lx.runtime;
+import lx.scheduler;
 import lx.shell.panel;
 import lx.shell.shared;
 
@@ -514,6 +516,371 @@ LUMEN_TEST(bell_invoke_overflow_rejects_without_a_slot) {
     LUMEN_CHECK(h.invoke_key == std::string_view{"default"});
     LUMEN_CHECK(h.invoke_token[0] == '\0');
     LUMEN_CHECK(lx::panel::invoke_seam::waiting(app) == 4);
+}
+
+// ── the tray's menu and tooltip pins (the tray_seam harness) ─────────────────
+
+namespace {
+
+// The world's end of a second socketpair (the test_panel_tray rig, minimized to the one
+// item the pins need): the bus driver (Hello, ListNames, the name requests, the matches),
+// a StatusNotifierItem whose properties read like a real indicator's (Menu at /MenuBar,
+// ItemIsMenu, ToolTip "Tip"), and a com.canonical.dbusmenu vtable whose Event calls are
+// recorded — the menu guard's wire assert: a refused reply sends no Event at all, while
+// the broken tree's close-over-open sends the replaced menu's "closed" (and the new
+// menu's "opened").
+
+std::vector<std::string> g_menu_events;
+
+int menu_event_record(sd_bus_message* m, void*, sd_bus_error*) {
+    int id = 0;
+    const char* type = nullptr;
+    if (sd_bus_message_read(m, "is", &id, &type) >= 0)
+        g_menu_events.emplace_back(type ? type : "");
+    return 0; // Event has no reply; the tray's call carries the ignore-reply callback
+}
+
+const sd_bus_vtable k_pin_menu_vtable[] = {
+    SD_BUS_VTABLE_START(0),
+    SD_BUS_METHOD("Event", "isvu", "", menu_event_record, 0),
+    SD_BUS_VTABLE_END,
+};
+
+int pin_hello(sd_bus_message* m, void*, sd_bus_error*) {
+    return sd_bus_reply_method_return(m, "s", ":1.0");
+}
+
+int pin_list_names(sd_bus_message* m, void*, sd_bus_error*) {
+    return sd_bus_reply_method_return(m, "as", 1, ":1.0");
+}
+
+int pin_request_name(sd_bus_message* m, void* userdata, sd_bus_error*) {
+    const char* name = nullptr;
+    std::uint32_t flags = 0;
+    if (sd_bus_message_read(m, "su", &name, &flags) < 0)
+        return -1;
+    // The panel is alone on this pair: every name request answers primary.
+    (void)userdata;
+    return sd_bus_reply_method_return(m, "u", 1u);
+}
+
+int pin_noop(sd_bus_message* m, void*, sd_bus_error*) {
+    return sd_bus_reply_method_return(m, "");
+}
+
+const sd_bus_vtable k_pin_driver_vtable[] = {
+    SD_BUS_VTABLE_START(0),
+    SD_BUS_METHOD("Hello", "", "s", pin_hello, 0),
+    SD_BUS_METHOD("ListNames", "", "as", pin_list_names, 0),
+    SD_BUS_METHOD("RequestName", "su", "u", pin_request_name, 0),
+    SD_BUS_METHOD("ReleaseName", "s", "", pin_noop, 0),
+    SD_BUS_METHOD("AddMatch", "s", "", pin_noop, 0),
+    SD_BUS_METHOD("RemoveMatch", "s", "", pin_noop, 0),
+    SD_BUS_VTABLE_END,
+};
+
+int pin_item_prop(sd_bus*, const char*, const char*, const char* property, sd_bus_message* reply,
+                  void*, sd_bus_error*) {
+    const std::string p{property};
+    if (p == "Id")
+        return sd_bus_message_append(reply, "s", "probe-id");
+    if (p == "Title")
+        return sd_bus_message_append(reply, "s", "Probe title");
+    if (p == "Status")
+        return sd_bus_message_append(reply, "s", "Active");
+    if (p == "IconName")
+        return sd_bus_message_append(reply, "s", "probe-icon");
+    if (p == "ItemIsMenu")
+        return sd_bus_message_append(reply, "b", 0);
+    if (p == "Menu")
+        return sd_bus_message_append(reply, "o", "/MenuBar");
+    if (p == "ToolTip") {
+        int r = sd_bus_message_open_container(reply, 'r', "sa(iiay)ss");
+        if (r >= 0)
+            r = sd_bus_message_append(reply, "s", "");
+        if (r >= 0)
+            r = sd_bus_message_open_container(reply, 'a', "(iiay)");
+        if (r >= 0)
+            r = sd_bus_message_close_container(reply);
+        if (r >= 0)
+            r = sd_bus_message_append(reply, "ss", "Tip", "<b>tip</b> text");
+        if (r >= 0)
+            r = sd_bus_message_close_container(reply);
+        return r;
+    }
+    if (p == "IconPixmap") {
+        int r = sd_bus_message_open_container(reply, 'a', "(iiay)");
+        const std::uint8_t px[] = {0xFF, 0x00, 0xFF, 0x00};
+        if (r >= 0)
+            r = sd_bus_message_append(reply, "(iiay)", 1, 1, 4, px[0], px[1], px[2], px[3]);
+        if (r >= 0)
+            r = sd_bus_message_close_container(reply);
+        return r;
+    }
+    return sd_bus_message_append(reply, "s", "");
+}
+
+const sd_bus_vtable k_pin_item_vtable[] = {
+    SD_BUS_VTABLE_START(0),
+    SD_BUS_PROPERTY("Id", "s", pin_item_prop, 0, 0),
+    SD_BUS_PROPERTY("Title", "s", pin_item_prop, 0, 0),
+    SD_BUS_PROPERTY("Status", "s", pin_item_prop, 0, 0),
+    SD_BUS_PROPERTY("IconName", "s", pin_item_prop, 0, 0),
+    SD_BUS_PROPERTY("IconPixmap", "a(iiay)", pin_item_prop, 0, 0),
+    SD_BUS_PROPERTY("ToolTip", "(sa(iiay)ss)", pin_item_prop, 0, 0),
+    SD_BUS_PROPERTY("ItemIsMenu", "b", pin_item_prop, 0, 0),
+    SD_BUS_PROPERTY("Menu", "o", pin_item_prop, 0, 0),
+    SD_BUS_PROPERTY("IconThemePath", "s", pin_item_prop, 0, 0),
+    SD_BUS_VTABLE_END,
+};
+
+/// The app side: the in-process compositor and the panel app, started through the seam
+/// (the bell invoke expiry's harness shape, plus the frame ticks test_panel_hover_repro's
+/// parent drives — a virtual output's wl_output global materializes at the first tick_ui,
+/// so the ticks must run before the panel connects or its registry sees no output). The
+/// pump thread dispatches and ticks the compositor while the test drives the app; the
+/// pump stops first in the destructor, the app's teardown rides its own connection out.
+struct pin_rig {
+    static constexpr const char* k_socket = "lumen-test-panel-bell-tray-pin";
+
+    static lx::compositor::config pin_config() {
+        lx::compositor::config cfg{};
+        cfg.socket_name = k_socket;
+        cfg.target_fps = 30.0;
+        cfg.virtual_outputs = "1280x720";
+        return cfg;
+    }
+
+    lx::compositor::config cfg{pin_config()};
+    lx::compositor::compositor comp{cfg};
+    std::atomic<bool> pump{true};
+    std::thread pump_thread;
+    lx::panel::panel_app app;
+
+    pin_rig() {
+        LUMEN_CHECK(comp.start().ok());
+        pump_thread = std::thread([&] {
+            lx::runtime::set_current_affinity(lx::runtime::affinity::ui);
+            const int loop_fd = comp.wayland().event_fd();
+            unsigned long long frame = 0;
+            double last_tick = 0.0;
+            const auto now_ms = [] {
+                return std::chrono::duration<double, std::milli>(
+                           std::chrono::steady_clock::now().time_since_epoch())
+                    .count();
+            };
+            while (pump.load(std::memory_order_acquire)) {
+                (void)comp.wayland().dispatch(0);
+                comp.wayland().flush();
+                pollfd pf{loop_fd, POLLIN, 0};
+                (void)poll(&pf, 1, 2);
+                const double now = now_ms();
+                if (now - last_tick < 16.6)
+                    continue;
+                last_tick = now;
+                lx::scheduler::frame_tick t{};
+                t.timestamp_ns =
+                    static_cast<long long>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                               std::chrono::steady_clock::now().time_since_epoch())
+                                               .count());
+                t.delta_seconds = 1.0 / 60.0;
+                t.frame_index = static_cast<unsigned>(++frame);
+                comp.tick_ui(t);
+                comp.wayland().flush();
+                (void)comp.render_and_wait();
+                comp.run_posted_ui_tasks();
+                comp.wayland().flush();
+            }
+        });
+        lx::runtime::set_current_affinity(lx::runtime::affinity::ui);
+        // The virtual output's wl_output global materializes shortly after start (the
+        // session probe's async scan adds the head, the wire layer's sync_globals follows)
+        // — and the compositor advertises globals per client at registry bind, so a
+        // client that connects earlier never sees the output. Give it the time before the
+        // panel connects.
+        std::this_thread::sleep_for(std::chrono::milliseconds(600));
+        // The render node pins the client tier (the headless compositor names no main
+        // device — test_ui_host's shape); 0 leaves the automatic choice.
+        std::uint64_t device = 0;
+        if (const int node = lumen_test::open_render_node(); node >= 0) {
+            struct stat st{};
+            if (::fstat(node, &st) == 0)
+                device = static_cast<std::uint64_t>(st.st_rdev);
+            ::close(node);
+        }
+        LUMEN_CHECK(lx::panel::tray_seam::start(app, k_socket, device));
+        lx::panel::tray_seam::strips(app);
+    }
+
+    ~pin_rig() {
+        pump.store(false, std::memory_order_release);
+        if (pump_thread.joinable())
+            pump_thread.join();
+    }
+};
+
+/// The world's side: the driver, the item and its dbusmenu object on one socketpair end;
+/// the app's tray service joins the bus through the seam. `step()` interleaves the ends
+/// (drain the world, process the bus, drain the app's tray) — every panel-side path here
+/// is asynchronous, so one thread drives both.
+struct tray_rig {
+    sd_bus* server = nullptr;
+    sd_bus* client = nullptr;
+    sd_bus_slot* driver_slot = nullptr;
+    sd_bus_slot* item_slot = nullptr;
+    sd_bus_slot* menu_slot = nullptr;
+    lx::shell::user_bus bus{};
+
+    tray_rig() {
+        int fds[2];
+        if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, fds) != 0)
+            throw lumen_test::assertion_error("socketpair");
+        sd_id128_t id{};
+        (void)sd_id128_randomize(&id);
+        sd_bus_new(&server);
+        sd_bus_set_fd(server, fds[0], fds[0]);
+        sd_bus_set_server(server, 1, id);
+        sd_bus_start(server);
+        sd_bus_new(&client);
+        sd_bus_set_fd(client, fds[1], fds[1]);
+        // A bus client: its name requests and match installs go to the driver.
+        LUMEN_CHECK(sd_bus_set_bus_client(client, 1) >= 0);
+        sd_bus_start(client);
+        LUMEN_CHECK(sd_bus_add_object_vtable(server, &driver_slot, "/org/freedesktop/DBus",
+                                             "org.freedesktop.DBus", k_pin_driver_vtable,
+                                             nullptr) >= 0);
+        LUMEN_CHECK(sd_bus_add_object_vtable(server, &item_slot, "/StatusNotifierItem",
+                                             "org.kde.StatusNotifierItem", k_pin_item_vtable,
+                                             nullptr) >= 0);
+        LUMEN_CHECK(sd_bus_add_object_vtable(server, &menu_slot, "/MenuBar",
+                                             "com.canonical.dbusmenu", k_pin_menu_vtable,
+                                             nullptr) >= 0);
+        bus.adopt(client);
+    }
+
+    ~tray_rig() {
+        sd_bus_slot_unref(menu_slot);
+        sd_bus_slot_unref(item_slot);
+        sd_bus_slot_unref(driver_slot);
+        sd_bus_flush_close_unref(client);
+        sd_bus_flush_close_unref(server);
+    }
+
+    /// The item registers at the app's watcher (the wire's §5.1 entry).
+    bool register_item(const char* service) {
+        return sd_bus_call_method_async(server, nullptr, "org.kde.StatusNotifierWatcher",
+                                        "/StatusNotifierWatcher", "org.kde.StatusNotifierWatcher",
+                                        "RegisterStatusNotifierItem", nullptr, nullptr, "s",
+                                        service) >= 0;
+    }
+
+    /// One interleaved round: drain the world, process the bus, drain the app's tray.
+    void step(lx::panel::panel_app& app) {
+        for (int i = 0; i < 64; ++i)
+            if (sd_bus_process(server, nullptr) <= 0)
+                break;
+        bus.process();
+        lx::panel::tray_seam::tray_after_dispatch(app);
+    }
+
+    /// Steps until `pred` holds or the round budget passes (false: a hang would spin
+    /// forever, so every wait is bounded).
+    template <typename F>
+    bool settle(lx::panel::panel_app& app, F&& pred, int rounds = 4000) {
+        for (int i = 0; i < rounds; ++i) {
+            if (pred())
+                return true;
+            step(app);
+        }
+        return pred();
+    }
+};
+
+} // namespace
+
+LUMEN_TEST(tray_menu_guard_and_tooltip_hover_out) {
+    // Both §5.1 pins against one rig — the wire layer's output globals are process
+    // statics, so a second in-process compositor never advertises its output and the
+    // pins share the first one's app.
+    //
+    // The menu's guard (a6ac981): a tray menu fetch left in flight may not answer under
+    // the history menu. The reply refuses while any menu is open — menu_.open's
+    // close-over-open ran the replaced menu's on_closed with menu_key_ already swapped:
+    // the history wiring clobbered (menu_strip_ dropped, the strip's keyboard flip
+    // uncounted), the tray menu half-wired (its rows falling into the history handler),
+    // and its close never sending the dbusmenu "closed" — the service's set_menu_shown
+    // stranded at 1.
+    tray_rig w;
+    pin_rig h;
+    LUMEN_CHECK(lx::panel::tray_seam::tray_attach(h.app, w.bus));
+    lx::panel::tray_seam::hold_session_bus_closed(h.app);
+    LUMEN_CHECK(w.settle(h.app, [&] { return lx::panel::tray_seam::tray_watcher_owned(h.app); }));
+    LUMEN_CHECK(w.register_item("org.kde.StatusNotifierItem-7-1"));
+    LUMEN_CHECK(w.settle(h.app, [&] { return lx::panel::tray_seam::tray_item_ready(h.app); }));
+    const unsigned key = lx::panel::tray_seam::tray_item_key(h.app);
+    LUMEN_CHECK(key != 0);
+    auto* rec = lx::panel::tray_seam::output(h.app, 0);
+    LUMEN_CHECK(rec != nullptr);
+    // The strip mapped (a popup's parent exists).
+    LUMEN_CHECK(lx::panel::tray_seam::settle(
+        h.app, [&] { return lx::panel::tray_seam::strip_drawn(h.app, 0); }, 8000));
+
+    // The bell's history menu opens (the link carries no rows here: the empty menu).
+    const lx::rect2i cell{900, 0, 32, 32};
+    lx::panel::tray_seam::open_history(h.app, *rec, cell, 77u);
+    LUMEN_CHECK(lx::panel::tray_seam::menu_open(h.app));
+    LUMEN_CHECK(lx::panel::tray_seam::menu_key(h.app) == 0);
+    LUMEN_CHECK(lx::panel::tray_seam::menu_strip_is(h.app, *rec));
+    g_menu_events.clear();
+
+    // The fetch left in flight answers: the click it answers is staged (key, strip, cell,
+    // serial) and the reply's items arrive.
+    lx::panel::tray_seam::stage_menu(h.app, key, *rec, cell, 91u);
+    std::vector<lx::shell::menu_entry> items(2);
+    items[0].label = "_Open";
+    items[0].id = 1;
+    items[1].label = "_Quit";
+    items[1].id = 2;
+    lx::panel::tray_seam::open_tray_menu(h.app, key, std::move(items));
+
+    // The guard held: the history menu's wiring is intact and the tray menu did not
+    // open — after the flush and a pump of both ends, no dbusmenu Event of any kind
+    // crossed to the item (an "opened" would mean the tray menu came up; a "closed"
+    // would mean the replaced menu's on_closed ran with the swapped key).
+    LUMEN_CHECK(lx::panel::tray_seam::menu_open(h.app));
+    LUMEN_CHECK(lx::panel::tray_seam::menu_key(h.app) == 0);
+    LUMEN_CHECK(lx::panel::tray_seam::menu_strip_is(h.app, *rec));
+    LUMEN_CHECK(sd_bus_flush(w.client) >= 0);
+    for (int i = 0; i < 16; ++i)
+        w.step(h.app);
+    LUMEN_CHECK(g_menu_events.empty());
+
+    // The menu closed the way a second bell click closes it, so the hover-out's state is
+    // the production one.
+    lx::panel::tray_seam::close_menu(h.app);
+    LUMEN_CHECK(!lx::panel::tray_seam::menu_open(h.app));
+
+    // The tooltip's hover-out (c6ce8ee): tray_hovered ends the shown tooltip at once —
+    // key 0 (the pointer left the tray) unmaps the popup, which previously stayed mapped
+    // until a click, the item's removal or teardown. The popup itself is the observable:
+    // the hover-out's own assignments reset the key and the strip either way, so only
+    // close_tooltip's popup close separates the fix from its absence.
+    const lx::rect2i tip_cell{940, 0, 32, 32};
+    lx::panel::tray_seam::hover(h.app, key, *rec, tip_cell);
+    LUMEN_CHECK(lx::panel::tray_seam::tooltip_key(h.app) == key);
+    // The timer's work maps the popup (the rig's item carries ToolTip "Tip").
+    lx::panel::tray_seam::show_tooltip(h.app);
+    LUMEN_CHECK(lx::panel::tray_seam::tooltip_open(h.app));
+
+    // The pointer leaves the tray: the popup unmaps at once.
+    lx::panel::tray_seam::hover(h.app, 0, *rec, {});
+    LUMEN_CHECK(!lx::panel::tray_seam::tooltip_open(h.app));
+    LUMEN_CHECK(lx::panel::tray_seam::tooltip_key(h.app) == 0);
+
+    // A new hover still shows (the close did not break the next tooltip).
+    lx::panel::tray_seam::hover(h.app, key, *rec, tip_cell);
+    lx::panel::tray_seam::show_tooltip(h.app);
+    LUMEN_CHECK(lx::panel::tray_seam::tooltip_open(h.app));
 }
 
 LUMEN_TEST(bell_invoke_token_expiry_drains_without_a_token) {

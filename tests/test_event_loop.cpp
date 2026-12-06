@@ -6,6 +6,38 @@
 import std;
 import lx.runtime;
 
+namespace {
+
+/// A source whose fd only exists after `arm()` — the panel's bus-source shape (the
+/// source joins the loop before the bus opens; the fd appears then). The wake-discipline
+/// rule's two directions pin against it: dormant while unarmed, awake once re-added with
+/// a live fd (the e90806a trap: add_source epoll_ctls poll_fd() once — an fd that was -1
+/// at that moment never enters the epoll set, and nothing ever wakes).
+class late_source final : public lx::runtime::event_source {
+public:
+    bool prepare(lx::runtime::clock_time& timeout) override {
+        (void)timeout;
+        return false;
+    }
+    bool check() override { return ready_; }
+    bool dispatch() override {
+        ready_ = false;
+        std::uint64_t v = 0;
+        while (fd >= 0 && ::read(fd, &v, sizeof(v)) == static_cast<ssize_t>(sizeof(v))) {
+        }
+        ++runs;
+        return true;
+    }
+    [[nodiscard]] int poll_fd() const override { return fd; }
+    void on_readable() override { ready_ = true; }
+    void arm(int f) { fd = f; }
+    int fd = -1;
+    bool ready_ = false;
+    unsigned runs = 0;
+};
+
+} // namespace
+
 // The event loop's source table is process-wide and fixed-size (event_loop::
 // source_capacity()) while event_loops come and go — the compositor creates one per
 // start() in one process. A loop that dies must return the slots it filled: otherwise a
@@ -106,6 +138,35 @@ LUMEN_TEST(a_source_outliving_its_loop_joins_a_later_one) {
     second.remove_source(&watched);
     LUMEN_CHECK(second.source_count() == 0);
     ::close(watched.poll_fd());
+}
+
+LUMEN_TEST(a_source_armed_after_add_is_dormant_until_readded_then_wakes) {
+    lx::runtime::event_loop loop;
+    late_source src;
+    // Unarmed: the add arms nothing (fd −1), and the loop runs to its deadline without
+    // dispatching it — the idle direction of the rule (prepare's −1, no fd in the set).
+    loop.add_source(&src);
+    LUMEN_CHECK(loop.source_count() == 1);
+    lx::runtime::timer_source deadline{200'000'000, [&] { loop.quit(2); }, false};
+    deadline.schedule_at(loop.now() + 200'000'000);
+    loop.add_source(&deadline);
+    LUMEN_CHECK(loop.run() == 2);
+    LUMEN_CHECK(src.runs == 0);
+    // Late arming: the fd appears, the source is re-added (remove + add — add_source
+    // appends a slot, so the re-add must go through remove first), and one write wakes
+    // the loop into exactly one dispatch — the stimulus direction.
+    const int efd = ::eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
+    LUMEN_CHECK(efd >= 0);
+    src.arm(efd);
+    loop.remove_source(&src);
+    loop.add_source(&src);
+    LUMEN_CHECK(loop.source_count() == 2);
+    const std::uint64_t one = 1;
+    LUMEN_CHECK(::write(efd, &one, sizeof(one)) == static_cast<ssize_t>(sizeof(one)));
+    deadline.schedule_at(loop.now() + 200'000'000);
+    LUMEN_CHECK(loop.run() == 2); // the deadline is only the stopper
+    LUMEN_CHECK(src.runs == 1);
+    ::close(efd);
 }
 
 int main(int argc, char** argv) {
