@@ -1479,7 +1479,10 @@ void lx::panel::panel_app::expire_invokes() {
 // ── the tray (§5.1): the watcher and host, the strip's cells, menus, tooltips ──
 
 void lx::panel::panel_app::fill_tray(panel_tray_input& out, void* user) {
-    auto& a = *static_cast<panel_app*>(user);
+    // The strip's sources' `user` is the strip's output record; the app hangs off it
+    // (fill_bell's shape).
+    auto& rec = *static_cast<output_record*>(user);
+    panel_app& a = *rec.app;
     out.count = 0;
     for (unsigned i = 0; i < a.tray_.count() && out.count < k_max_tray_cells; ++i)
         if (const tray_item* it = a.tray_.item(i); it && !it->hidden())
@@ -1487,12 +1490,13 @@ void lx::panel::panel_app::fill_tray(panel_tray_input& out, void* user) {
 }
 
 const std::uint32_t* lx::panel::panel_app::tray_icon_src(unsigned key, int px, void* user) {
-    return static_cast<panel_app*>(user)->tray_icon(key, px);
+    auto& rec = *static_cast<output_record*>(user);
+    return rec.app->tray_icon(key, px);
 }
 
 char lx::panel::panel_app::tray_letter_src(unsigned key, void* user) {
-    auto& a = *static_cast<panel_app*>(user);
-    const tray_item* it = a.tray_.find(key);
+    auto& rec = *static_cast<output_record*>(user);
+    const tray_item* it = rec.app->tray_.find(key);
     const std::string& s = it ? (!it->title.empty() ? it->title : it->id) : std::string{};
     return s.empty() ? '?' : s[0];
 }
@@ -1619,16 +1623,17 @@ void lx::panel::panel_app::on_tray_click(output_record& o, const lx::rect2i& cel
 }
 
 void lx::panel::panel_app::tray_hovered(unsigned key, const lx::rect2i& cell, void* user) {
-    auto& a = *static_cast<panel_app*>(user);
+    auto& rec = *static_cast<output_record*>(user);
+    panel_app& a = *rec.app;
     a.tooltip_key_ = key;
-    a.tooltip_strip_ = key ? static_cast<output_record*>(user) : nullptr;
+    a.tooltip_strip_ = key ? &rec : nullptr;
     a.tooltip_cell_ = cell;
     // The 500 ms timer, unless a menu is open (the shell's rule) — or nothing hovers.
     a.arm_tooltip(key && !a.menu_.is_open() ? k_tooltip_delay_ns : 0);
 }
 
 void lx::panel::panel_app::tray_scrolled(unsigned key, int delta, void* user) {
-    static_cast<panel_app*>(user)->tray_.scroll(key, -delta * 120, false);
+    static_cast<output_record*>(user)->app->tray_.scroll(key, -delta * 120, false);
 }
 
 void lx::panel::panel_app::open_tray_menu(unsigned key, std::vector<lx::shell::menu_entry> items) {
