@@ -129,7 +129,7 @@ call_shell at k_call_timeout_us = 50 ms). Its gate BLOCKED once more on probe fr
 (the 08:05 PASS predated the fixes — 2nd strike of that family) — closed this morning:
 brokered probe on ce16221, OPTIN-BELL PASS every row, ticket-20261206093045-59884-4455
 (evidence/2026-12-06-optin-bell-check-regate/ in the regate worktree). Landing executed
-per the gate's own prescription: merge e70c3f0 (parents c58ccdd + ce16221), merged-tree
+per the gate's own prescription: merge e70c3f0 (parents ec8f602 + ce16221), merged-tree
 re-gate 160/160, pushed main + branch (c58ccdd..e70c3f0). The bell/history link — the
 panel side of §5.2 — is now fully in main. Remaining phase 3: panel-tray-move (the tray
 service into lx.shell.panel), optin-tray-bell-smokes, m6-asbuilt-landing.

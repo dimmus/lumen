@@ -559,7 +559,7 @@ shell's byte-identical copies (verified empty diff at the move), and phase 4 doe
 switchover.
 
 **§5.2 bell/history — the panel is the bell** (`zcode/task/panel-bell-link52`, merged
-`c58ccdd`; review fixes + landing `e70c3f0`, parents `c58ccdd` + `ce16221`). The
+`c58ccdd`; review fixes + landing `e70c3f0`, parents `ec8f602` + `ce16221`). The
 notification server stays `lumen-shell`'s (N1–N3 unchanged); the panel side consumes
 5.2's interface as drafted — `GetState`, `SetDnd`, `ClearHistory`, `Forget`, `Invoke`,
 the `Changed` signal the panel refetches after, and `ActivationToken(id, token)` emitted
