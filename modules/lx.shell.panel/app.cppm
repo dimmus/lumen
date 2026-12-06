@@ -96,6 +96,7 @@ public:
 private:
     friend struct globals;
     friend struct invoke_seam;
+    friend struct tray_seam;
     friend struct tick_source;
     friend struct clock_source;
     friend struct bus_source;
@@ -558,6 +559,148 @@ struct bus_source final : public lx::runtime::event_source {
     panel_app& app;
     lx::shell::user_bus& bus;
     bool ready_ = false;
+};
+
+/// The tray's menu and tooltip seam (tests/test_panel_bell.cpp; panel_app is its
+/// friend): the tray menu's guard (open_tray_menu refuses while a menu is up) and the
+/// hover-out tooltip close, driven at their production members on an app whose start is
+/// replicated member by member in run()'s order (calendar init, the registration-then-
+/// connect order of connect_to_display, the ui host, the menu's and tooltip's init, the
+/// strips' sweep) — the loop's timer and signal sources stay run()'s, so the pins'
+/// settle() borrows the loop the way the startup pin borrows the pump. State readers
+/// beside the drivers; no behavior is added or changed anywhere else.
+struct tray_seam final {
+    /// run()'s init minus the loop: what the pins need before they drive members. The
+    /// render node's dev_t pins the client tier the way test_ui_host pins it (the
+    /// in-process compositor names no main device). False when any step failed.
+    [[nodiscard]] static bool start(panel_app& app, const char* socket_name, std::uint64_t device) {
+        app.calendar_.init(app.ui_host_);
+        if (auto connected = app.connect_to_display(socket_name); !connected) {
+            log_app.error(connected.get_error());
+            return false;
+        }
+        lx::ui::host::context_options ho{};
+        ho.device_override = device;
+        if (auto started = app.ui_host_.start(app.client_, app.loop_, ho); !started) {
+            log_app.error(started.get_error());
+            return false;
+        }
+        app.menu_.init(
+            {.ui = &app.ui_host_},
+            [](const char* name, int px, void* user) {
+                return static_cast<panel_app*>(user)->icons_.lookup(name ? name : "", px);
+            },
+            &app);
+        app.tooltip_.init({.ui = &app.ui_host_});
+        return true;
+    }
+    /// run()'s sweep: the strips for the outputs that are already up.
+    static void strips(panel_app& app) {
+        for (unsigned slot = 0; slot < app.client_.output_capacity(); ++slot)
+            if (app.client_.output_at(slot))
+                app.create_strip(slot);
+    }
+    /// The output record of `slot` (the pins' `user`; null past the capacity).
+    [[nodiscard]] static panel_app::output_record* output(panel_app& app, unsigned slot) {
+        return slot < std::size(app.outputs_) ? &app.outputs_[slot] : nullptr;
+    }
+    /// The strip was configured and drew (a popup's parent is usable — the bar
+    /// test_shell_menu's lifecycle drive waits for).
+    [[nodiscard]] static bool strip_drawn(const panel_app& app, unsigned slot) {
+        return slot < std::size(app.outputs_) && app.outputs_[slot].strip_created &&
+               app.outputs_[slot].strip.first_frame_committed();
+    }
+    /// A bounded window of run()'s loop (the wayland source, the strips' tick, a poll
+    /// timer of the caller's `pred`, a deadline): the frames draw, the connection
+    /// dispatches. False when `ms` passed without `pred`.
+    template <typename F>
+    static bool settle(panel_app& app, F&& pred, int ms) {
+        if (pred())
+            return true;
+        lx::wayland::display_source wayland{app.client_, app.loop_, lx::runtime::task{[] {}}};
+        wayland.attach();
+        tick_source tick{app};
+        app.loop_.add_source(&tick);
+        lx::runtime::event_loop& loop = app.loop_;
+        lx::runtime::timer_source poll{1'000'000, lx::runtime::task{[&] {
+                                           if (pred())
+                                               loop.quit(0);
+                                       }}};
+        lx::runtime::timer_source limit{0, lx::runtime::task{[&] { loop.quit(1); }}, false};
+        limit.schedule_at(loop.now() + static_cast<long long>(ms) * 1'000'000);
+        loop.add_source(&poll);
+        loop.add_source(&limit);
+        (void)loop.run();
+        loop.remove_source(&limit);
+        loop.remove_source(&poll);
+        loop.remove_source(&tick);
+        return pred();
+    }
+    /// The app's tray service joins `bus` (the pin rig's; production joins the session's
+    /// user bus at open_session_bus). Names requested as in production.
+    [[nodiscard]] static bool tray_attach(panel_app& app, lx::shell::user_bus& bus) {
+        return app.tray_.attach(bus, true);
+    }
+    /// The service's after_dispatch (the rig pumps its end and the bus; the results
+    /// drain here, as every bus's work does).
+    static void tray_after_dispatch(panel_app& app) { app.tray_.after_dispatch(); }
+    /// The once-only session-bus open stays shut: after_tick's gate (`bus_open_`) would
+    /// otherwise attach the link AND re-attach the tray service to the real user bus —
+    /// the rig's bus stands in for it here, and the fixes under pin carry no session-bus
+    /// behavior of their own.
+    static void hold_session_bus_closed(panel_app& app) { app.bus_open_ = true; }
+    /// The service owns org.kde.StatusNotifierWatcher (the rig's driver answers primary).
+    [[nodiscard]] static bool tray_watcher_owned(const panel_app& app) {
+        return app.tray_.watcher_owned();
+    }
+    /// The rig's first item is whole (registered, its properties fetched).
+    [[nodiscard]] static bool tray_item_ready(const panel_app& app) {
+        return app.tray_.count() == 1 && app.tray_.item(0) && app.tray_.item(0)->fetched;
+    }
+    /// The rig's first item's key (0: none).
+    [[nodiscard]] static unsigned tray_item_key(const panel_app& app) {
+        return app.tray_.count() == 1 && app.tray_.item(0) ? app.tray_.item(0)->key : 0;
+    }
+    /// Stages the click a tray menu fetch answers (on_tray_click's pending discipline;
+    /// the fetch itself rides the wire paths the tray pins cover).
+    static void stage_menu(panel_app& app, unsigned key, panel_app::output_record& o,
+                           const lx::rect2i& cell, unsigned serial) {
+        app.menu_pending_key_ = key;
+        app.menu_pending_strip_ = &o;
+        app.menu_pending_cell_ = cell;
+        app.menu_pending_serial_ = serial;
+    }
+    /// The fetch's reply path (the guard's subject).
+    static void open_tray_menu(panel_app& app, unsigned key,
+                               std::vector<lx::shell::menu_entry> items) {
+        app.open_tray_menu(key, std::move(items));
+    }
+    /// The history menu's open (the bell's click path; the link's rows stay empty here,
+    /// so the menu is the two switches, the separator and the header).
+    static void open_history(panel_app& app, panel_app::output_record& o, const lx::rect2i& cell,
+                             unsigned serial) {
+        app.open_history(o, cell, serial);
+    }
+    /// The second bell click's close (menu_.close() — the replaced menu's on_closed runs).
+    static void close_menu(panel_app& app) { app.menu_.close(); }
+    /// The strip's hover transition (the tooltip close's subject).
+    static void hover(panel_app& app, unsigned key, panel_app::output_record& o,
+                      const lx::rect2i& cell) {
+        panel_app::tray_hovered(key, cell, &o);
+    }
+    /// The tooltip timer's work — show_tooltip (the popup's production open).
+    static void show_tooltip(panel_app& app) { app.show_tooltip(); }
+    // ── readers (the pins' assertions) ──
+    [[nodiscard]] static bool menu_open(const panel_app& app) { return app.menu_.is_open(); }
+    [[nodiscard]] static unsigned menu_key(const panel_app& app) { return app.menu_key_; }
+    /// The open menu belongs to `o`'s strip (the history open's wiring).
+    [[nodiscard]] static bool menu_strip_is(const panel_app& app,
+                                            const panel_app::output_record& o) {
+        return app.menu_strip_ == &o;
+    }
+    /// The tooltip popup is mapped (close_tooltip's observable: it closes the popup).
+    [[nodiscard]] static bool tooltip_open(const panel_app& app) { return app.tooltip_.is_open(); }
+    [[nodiscard]] static unsigned tooltip_key(const panel_app& app) { return app.tooltip_key_; }
 };
 
 } // namespace lx::panel
