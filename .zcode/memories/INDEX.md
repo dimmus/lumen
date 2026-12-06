@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (89 records, generated 2026-12-06)
+# Memory index by module (90 records, generated 2026-12-06)
 
 ## (general)
 
@@ -186,6 +186,7 @@
 
 ## lx.shell.panel
 
+- **adr014 optin tray bell smokes** (2026-12-06) — ADR-014 §5.1 2026-12-06: optin-tray-check.sh 25-row PASS + M2 A/B inside letter, but gate BLOCKED — evidence predates review-fix binaries (freshness 3rd strike); wiring delivered first; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, opt-in, seat-smoke, broker, evidence-freshness, review-noise, m2]
 - **adr014 panel bell link52 closeout** (2026-12-06) — Bell close-out 2026-12-06: 397d37d regated, merged c58ccdd→main, pushed; review 4/4/0 fixed (50 ms bus bound, atomic refetch); fix-round green, gate BLOCKED again — probe predates fixes (2nd strike)  [topics: adr014, bell, regate, gate, review-noise, dbus, seat-smoke, evidence-freshness; LONG (127 lines — split candidate)]
 - **adr014 panel tray move** (2026-12-06) — ADR-014 §5.1 2026-12-06: tray_service →lx.shell.panel:tray verbatim (~1320 ln), :body_markup prep; shell copy byte-identical; ctest 161/161+smokes PASS; gate READY, 83b6633 unmerged; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, StatusNotifier, review-noise, seat-smoke, byte-fidelity]
 - **adr014 panel bell link52** (2026-12-05) — ADR-014 panel bell 2026-12-05: §5.2 client + bell item (11 commits f54ae03..3fd17c9); bus-fd/epoll trap fixed; ctest 160/160 + smokes PASS; gate BLOCKED on final-tree probe run; noise 7/7/0  [topics: adr014, dbus, notifications, bell, epoll, event-loop, review-noise, uinput, seat-smoke, xdg-activation; LONG (142 lines — split candidate)]
@@ -264,6 +265,7 @@
 
 ## scripts
 
+- **adr014 optin tray bell smokes** (2026-12-06) — ADR-014 §5.1 2026-12-06: optin-tray-check.sh 25-row PASS + M2 A/B inside letter, but gate BLOCKED — evidence predates review-fix binaries (freshness 3rd strike); wiring delivered first; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, opt-in, seat-smoke, broker, evidence-freshness, review-noise, m2]
 - **adr014 panel bell link52 closeout** (2026-12-06) — Bell close-out 2026-12-06: 397d37d regated, merged c58ccdd→main, pushed; review 4/4/0 fixed (50 ms bus bound, atomic refetch); fix-round green, gate BLOCKED again — probe predates fixes (2nd strike)  [topics: adr014, bell, regate, gate, review-noise, dbus, seat-smoke, evidence-freshness; LONG (127 lines — split candidate)]
 - **adr014 panel tray move** (2026-12-06) — ADR-014 §5.1 2026-12-06: tray_service →lx.shell.panel:tray verbatim (~1320 ln), :body_markup prep; shell copy byte-identical; ctest 161/161+smokes PASS; gate READY, 83b6633 unmerged; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, StatusNotifier, review-noise, seat-smoke, byte-fidelity]
 - **adr014 panel bell link52** (2026-12-05) — ADR-014 panel bell 2026-12-05: §5.2 client + bell item (11 commits f54ae03..3fd17c9); bus-fd/epoll trap fixed; ctest 160/160 + smokes PASS; gate BLOCKED on final-tree probe run; noise 7/7/0  [topics: adr014, dbus, notifications, bell, epoll, event-loop, review-noise, uinput, seat-smoke, xdg-activation; LONG (142 lines — split candidate)]
@@ -290,6 +292,7 @@
 
 ## tests
 
+- **adr014 optin tray bell smokes** (2026-12-06) — ADR-014 §5.1 2026-12-06: optin-tray-check.sh 25-row PASS + M2 A/B inside letter, but gate BLOCKED — evidence predates review-fix binaries (freshness 3rd strike); wiring delivered first; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, opt-in, seat-smoke, broker, evidence-freshness, review-noise, m2]
 - **adr014 panel bell link52 closeout** (2026-12-06) — Bell close-out 2026-12-06: 397d37d regated, merged c58ccdd→main, pushed; review 4/4/0 fixed (50 ms bus bound, atomic refetch); fix-round green, gate BLOCKED again — probe predates fixes (2nd strike)  [topics: adr014, bell, regate, gate, review-noise, dbus, seat-smoke, evidence-freshness; LONG (127 lines — split candidate)]
 - **adr014 panel tray move** (2026-12-06) — ADR-014 §5.1 2026-12-06: tray_service →lx.shell.panel:tray verbatim (~1320 ln), :body_markup prep; shell copy byte-identical; ctest 161/161+smokes PASS; gate READY, 83b6633 unmerged; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, StatusNotifier, review-noise, seat-smoke, byte-fidelity]
 - **adr014 panel bell link52** (2026-12-05) — ADR-014 panel bell 2026-12-05: §5.2 client + bell item (11 commits f54ae03..3fd17c9); bus-fd/epoll trap fixed; ctest 160/160 + smokes PASS; gate BLOCKED on final-tree probe run; noise 7/7/0  [topics: adr014, dbus, notifications, bell, epoll, event-loop, review-noise, uinput, seat-smoke, xdg-activation; LONG (142 lines — split candidate)]

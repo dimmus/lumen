@@ -2,6 +2,7 @@
      edit the records' frontmatter (summary:, ≤200 chars) and regenerate. -->
 
 - [adr skill](lumen-adr-skill.md) — When an ADR is required (cross-module/protocol, weighed alternatives, supersede) and the corpus conventions; ADR=decision, decisions=measured, TODO=open
+- [adr014 optin tray bell smokes](lumen-adr014-optin-tray-bell-smokes.md) — ADR-014 §5.1 2026-12-06: optin-tray-check.sh 25-row PASS + M2 A/B inside letter, but gate BLOCKED — evidence predates review-fix binaries (freshness 3rd strike); wiring delivered first; noise 3/3/0
 - [adr014 panel bell link52 closeout](lumen-adr014-panel-bell-link52-closeout.md) — Bell close-out 2026-12-06: 397d37d regated, merged c58ccdd→main, pushed; review 4/4/0 fixed (50 ms bus bound, atomic refetch); fix-round green, gate BLOCKED again — probe predates fixes (2nd strike)
 - [adr014 panel bell link52](lumen-adr014-panel-bell-link52.md) — ADR-014 panel bell 2026-12-05: §5.2 client + bell item (11 commits f54ae03..3fd17c9); bus-fd/epoll trap fixed; ctest 160/160 + smokes PASS; gate BLOCKED on final-tree probe run; noise 7/7/0
 - [adr014 panel tray move](lumen-adr014-panel-tray-move.md) — ADR-014 §5.1 2026-12-06: tray_service →lx.shell.panel:tray verbatim (~1320 ln), :body_markup prep; shell copy byte-identical; ctest 161/161+smokes PASS; gate READY, 83b6633 unmerged; noise 3/3/0

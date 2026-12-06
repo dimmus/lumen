@@ -1082,7 +1082,7 @@ current when an item closes.
   carries the rule proposal. Fix shape: when a task is free to edit both tray copies
   together (the byte-fidelity window closes), give Event an explicit bounded timeout (or
   a drop-the-reply slot) in BOTH copies.
-- [ ] **The panel's tray copy has no wired process and no seat coverage of its own — the
+- [x] **The panel's tray copy has no wired process and no seat coverage of its own — the
   `panel-tray-move` smokes ran the shell's byte-identical copy** (found 2026-12-06 in
   review of `panel-tray-move`, pre-existing as a classifier-derivation tension; low;
   source: `.zcode/memories/lumen-adr014-panel-tray-move.md`): SEAT_SURFACE carries
@@ -1095,6 +1095,26 @@ current when an item closes.
   brokered seat coverage of the panel copy — org.kde.StatusNotifier*/StatusNotifierHost
   names moving to lumen-panel in an opt-in session — and must not cite this diff's smokes
   as that coverage.
+  **Closed 2026-12-06** (memory `.zcode/memories/lumen-adr014-optin-tray-bell-smokes.md`):
+  the wiring landed (`zcode/task/panel-tray-wiring` 5a52699..a77f7e2 — lumen-panel runs the
+  moved tray_service, app.cppm; carried inside `zcode/task/optin-tray-bell-smokes`) and
+  `scripts/optin-tray-check.sh` delivers exactly the demanded brokered opt-in coverage
+  (25 rows PASS, ticket-20261206123128-201600-14717, watcher/host/item/tooltip/Activate
+  asserted on lumen-panel's log). Caveat carried by the gate, not this row: that run's
+  evidence is stale against the review-fixed binaries — the gate's unblock re-run is owed
+  before landing.
+- [ ] **`destroy_strip` doesn't close the popups parented to the going strip's layer role
+  nor clear menu_strip_/menu_key_/menu_pending_*/tooltip_strip_** (found 2026-12-06 in
+  review of `optin-tray-bell-smokes`, pre-existing when the wiring landed; medium; source:
+  `.zcode/memories/lumen-adr014-optin-tray-bell-smokes.md`): destroy_strip is only
+  `o.strip.destroy(); o.strip_created = false;` (`modules/lx.shell.panel/app.cppm:797-799`),
+  while the shell's pre-move remove_output closed the menu/tooltip and reset the pending
+  keys on output removal. Bounded, not a UAF: output_record is a fixed array member,
+  `panel_strip strip{}` is inline (app.cppm:105-111), key_popup guards `!role_.valid()`,
+  and open_tray_menu re-checks strip_created (app.cppm:1653) — but an output hot-unplug
+  with a menu/tooltip open leaves half-wired popup state until the next interaction.
+  Fix shape: mirror the shell's remove_output discipline — close menu_ and tooltip_ and
+  clear the strip-keyed menu/tooltip state when the destroyed strip owns them.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 
