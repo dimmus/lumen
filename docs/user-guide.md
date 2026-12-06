@@ -67,6 +67,28 @@ process shows the bridge traffic (`compositor.shell`, `shell.bridge`, `shell.pan
 `shell.launcher`, `shell.apps`, `shell.idle`, `shell.notify`, `shell.tray`, `shell.menu`,
 `shell.bus`).
 
+### The top panel as its own process (opt-in)
+
+ADR-014 phase 2/3: `lumen-panel` — one strip per output, the window table,
+workspaces, the clock and its calendar — can run as an unprivileged layer-shell
+client beside a strip-less shell. The install ships the correct `ExecStart`
+override; a hand-rolled one that forgets the empty `ExecStart=` reset line or
+the absolute binary path dies with `203/EXEC` before anything draws
+(`Unable to locate executable '-no-panel'`):
+
+```bash
+mkdir -p ~/.config/systemd/user/lumen-shell.service.d
+cp <prefix>/share/lumen/examples/lumen-shell-optin.conf \
+   ~/.config/systemd/user/lumen-shell.service.d/optin.conf
+systemctl --user daemon-reload
+systemctl --user start lumen-shell lumen-panel   # inside a running session
+```
+
+A crash of either unit restarts it (the zone hold keeps the strip's space while
+the panel is down). The default session keeps the strip in `lumen-shell` and
+nothing pulls `lumen-panel` in — the switchover (the compositor's `Wants=`, the
+in-shell strip deleted) is ADR-014 phase 4.
+
 Key bindings (the configurable ones are `config.toml`'s `[bindings]` defaults, below; the
 compositor matches every key and runs the shell's actions through zlm_shell_v1 v7):
 
