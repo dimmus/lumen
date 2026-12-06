@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (91 records, generated 2026-12-06)
+# Memory index by module (92 records, generated 2026-12-06)
 
 ## (general)
 
@@ -187,6 +187,7 @@
 ## lx.shell.panel
 
 - **adr014 optin tray bell smokes closeout** (2026-12-06) — ADR-014 regate 2026-12-06: optin re-takes PASS + M2 240/240×6 inside letter → READY at e0e94cd; pins bitten (:852/:877); freshness rule = pins before re-take; landing owed; noise 5/5/0  [topics: adr014, tray, regate, evidence-freshness, m2, counterfactual, review-noise, provenance, landing]
+- **adr014 optin tray bell smokes land** (2026-12-06) — ADR-014 land 2026-12-06: e0e94cd → main true-merge dde8d6f (product diff vs tip empty), merged-tree re-gate 161/161 ×4, seat validity by source identity; pushed main+branch; noise 3/3/0  [topics: adr014, tray, landing, merge, evidence-freshness, provenance, review-noise]
 - **adr014 optin tray bell smokes** (2026-12-06) — ADR-014 §5.1 2026-12-06: optin-tray-check.sh 25-row PASS + M2 A/B inside letter, but gate BLOCKED — evidence predates review-fix binaries (freshness 3rd strike); wiring delivered first; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, opt-in, seat-smoke, broker, evidence-freshness, review-noise, m2]
 - **adr014 panel bell link52 closeout** (2026-12-06) — Bell close-out 2026-12-06: 397d37d regated, merged c58ccdd→main, pushed; review 4/4/0 fixed (50 ms bus bound, atomic refetch); fix-round green, gate BLOCKED again — probe predates fixes (2nd strike)  [topics: adr014, bell, regate, gate, review-noise, dbus, seat-smoke, evidence-freshness; LONG (127 lines — split candidate)]
 - **adr014 panel tray move** (2026-12-06) — ADR-014 §5.1 2026-12-06: tray_service →lx.shell.panel:tray verbatim (~1320 ln), :body_markup prep; shell copy byte-identical; ctest 161/161+smokes PASS; gate READY, 83b6633 unmerged; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, StatusNotifier, review-noise, seat-smoke, byte-fidelity]
@@ -267,6 +268,7 @@
 ## scripts
 
 - **adr014 optin tray bell smokes closeout** (2026-12-06) — ADR-014 regate 2026-12-06: optin re-takes PASS + M2 240/240×6 inside letter → READY at e0e94cd; pins bitten (:852/:877); freshness rule = pins before re-take; landing owed; noise 5/5/0  [topics: adr014, tray, regate, evidence-freshness, m2, counterfactual, review-noise, provenance, landing]
+- **adr014 optin tray bell smokes land** (2026-12-06) — ADR-014 land 2026-12-06: e0e94cd → main true-merge dde8d6f (product diff vs tip empty), merged-tree re-gate 161/161 ×4, seat validity by source identity; pushed main+branch; noise 3/3/0  [topics: adr014, tray, landing, merge, evidence-freshness, provenance, review-noise]
 - **adr014 optin tray bell smokes** (2026-12-06) — ADR-014 §5.1 2026-12-06: optin-tray-check.sh 25-row PASS + M2 A/B inside letter, but gate BLOCKED — evidence predates review-fix binaries (freshness 3rd strike); wiring delivered first; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, opt-in, seat-smoke, broker, evidence-freshness, review-noise, m2]
 - **adr014 panel bell link52 closeout** (2026-12-06) — Bell close-out 2026-12-06: 397d37d regated, merged c58ccdd→main, pushed; review 4/4/0 fixed (50 ms bus bound, atomic refetch); fix-round green, gate BLOCKED again — probe predates fixes (2nd strike)  [topics: adr014, bell, regate, gate, review-noise, dbus, seat-smoke, evidence-freshness; LONG (127 lines — split candidate)]
 - **adr014 panel tray move** (2026-12-06) — ADR-014 §5.1 2026-12-06: tray_service →lx.shell.panel:tray verbatim (~1320 ln), :body_markup prep; shell copy byte-identical; ctest 161/161+smokes PASS; gate READY, 83b6633 unmerged; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, StatusNotifier, review-noise, seat-smoke, byte-fidelity]
@@ -295,6 +297,7 @@
 ## tests
 
 - **adr014 optin tray bell smokes closeout** (2026-12-06) — ADR-014 regate 2026-12-06: optin re-takes PASS + M2 240/240×6 inside letter → READY at e0e94cd; pins bitten (:852/:877); freshness rule = pins before re-take; landing owed; noise 5/5/0  [topics: adr014, tray, regate, evidence-freshness, m2, counterfactual, review-noise, provenance, landing]
+- **adr014 optin tray bell smokes land** (2026-12-06) — ADR-014 land 2026-12-06: e0e94cd → main true-merge dde8d6f (product diff vs tip empty), merged-tree re-gate 161/161 ×4, seat validity by source identity; pushed main+branch; noise 3/3/0  [topics: adr014, tray, landing, merge, evidence-freshness, provenance, review-noise]
 - **adr014 optin tray bell smokes** (2026-12-06) — ADR-014 §5.1 2026-12-06: optin-tray-check.sh 25-row PASS + M2 A/B inside letter, but gate BLOCKED — evidence predates review-fix binaries (freshness 3rd strike); wiring delivered first; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, opt-in, seat-smoke, broker, evidence-freshness, review-noise, m2]
 - **adr014 panel bell link52 closeout** (2026-12-06) — Bell close-out 2026-12-06: 397d37d regated, merged c58ccdd→main, pushed; review 4/4/0 fixed (50 ms bus bound, atomic refetch); fix-round green, gate BLOCKED again — probe predates fixes (2nd strike)  [topics: adr014, bell, regate, gate, review-noise, dbus, seat-smoke, evidence-freshness; LONG (127 lines — split candidate)]
 - **adr014 panel tray move** (2026-12-06) — ADR-014 §5.1 2026-12-06: tray_service →lx.shell.panel:tray verbatim (~1320 ln), :body_markup prep; shell copy byte-identical; ctest 161/161+smokes PASS; gate READY, 83b6633 unmerged; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, StatusNotifier, review-noise, seat-smoke, byte-fidelity]
