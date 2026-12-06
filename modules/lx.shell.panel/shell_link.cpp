@@ -1,6 +1,7 @@
 module;
 
 #ifdef LUMEN_HAS_LOGIND
+#include <stdarg.h>
 #include <string.h>
 #include <time.h>
 #include <systemd/sd-bus.h>
@@ -43,6 +44,13 @@ constexpr std::int64_t k_discover_cooldown_ns = 5'000'000'000ll;
 /// which froze the loop ~125 s on the first scan before the bound).
 constexpr std::uint64_t k_probe_timeout_us = 50'000;
 
+/// The interface's method calls wait no longer for a reply than the discovery probes do
+/// (the same bound): a local-bus round trip answers in microseconds, and a
+/// wedged-but-connected shell must not hold the strip's thread for sd-bus's 25 s default
+/// — three of the bell's members run straight from a click, and GetState runs inside
+/// process()'s drain.
+constexpr std::uint64_t k_call_timeout_us = k_probe_timeout_us;
+
 /// Introspect `sender` at the shell's object path under the probe timeout. Null when the
 /// peer does not answer in time or keeps no object there (the error is freed here).
 [[nodiscard]] sd_bus_message* introspect_shell(sd_bus* bus, const char* sender) {
@@ -55,6 +63,35 @@ constexpr std::uint64_t k_probe_timeout_us = 50'000;
     const int r = sd_bus_call(bus, m, k_probe_timeout_us, &err, &reply);
     sd_bus_message_unref(m);
     sd_bus_error_free(&err);
+    if (r < 0) {
+        if (reply)
+            sd_bus_message_unref(reply);
+        return nullptr;
+    }
+    return reply;
+}
+
+/// One method call on the shell under the bounded reply wait: builds the message,
+/// appends `types`/… and waits k_call_timeout_us for the answer (see above). Null on a
+/// failed build or call — `err` (the caller's, freed by its error_guard) carries why;
+/// none of the interface's members read a reply body.
+[[nodiscard]] sd_bus_message* call_shell(sd_bus* bus, const char* destination, sd_bus_error* err,
+                                         const char* member, const char* types, ...) {
+    va_list ap;
+    va_start(ap, types);
+    sd_bus_message* m = nullptr;
+    const bool built = sd_bus_message_new_method_call(bus, &m, destination, lx::shell::k_shell_path,
+                                                      lx::shell::k_shell_interface, member) >= 0 &&
+                       sd_bus_message_appendv(m, types, ap) >= 0;
+    va_end(ap);
+    if (!built) {
+        if (m)
+            sd_bus_message_unref(m);
+        return nullptr;
+    }
+    sd_bus_message* reply = nullptr;
+    const int r = sd_bus_call(bus, m, k_call_timeout_us, err, &reply);
+    sd_bus_message_unref(m);
     if (r < 0) {
         if (reply)
             sd_bus_message_unref(reply);
@@ -364,18 +401,14 @@ bool shell_link::set_dnd(bool on) {
     }
     sd_bus* bus = static_cast<sd_bus*>(bus_);
     error_guard e;
-    sd_bus_message* reply = nullptr;
-    const int r =
-        sd_bus_call_method(bus, shell_, lx::shell::k_shell_path, lx::shell::k_shell_interface,
-                           "SetDnd", &e.err, &reply, "b", on ? 1 : 0);
-    if (reply)
-        sd_bus_message_unref(reply);
-    if (r < 0) {
+    sd_bus_message* reply = call_shell(bus, shell_, &e.err, "SetDnd", "b", on ? 1 : 0);
+    if (!reply) {
         // The shell is gone (its restart re-discovers on the next signal): forget it.
         log_link.warn("SetDnd failed: {}", e.err.message ? e.err.message : "bus error");
         shell_[0] = '\0';
         return false;
     }
+    sd_bus_message_unref(reply);
     return true;
 #else
     static_cast<void>(on);
@@ -389,14 +422,10 @@ void shell_link::clear_history() {
         return;
     sd_bus* bus = static_cast<sd_bus*>(bus_);
     error_guard e;
-    sd_bus_message* reply = nullptr;
-    if (sd_bus_call_method(bus, shell_, lx::shell::k_shell_path, lx::shell::k_shell_interface,
-                           "ClearHistory", &e.err, &reply, "") < 0) {
-        // Silent: the menu's entry is best-effort; a dead shell shows through the next
-        // Changed-less idle (the state stays what the last fetch brought).
-    }
-    if (reply)
+    if (sd_bus_message* reply = call_shell(bus, shell_, &e.err, "ClearHistory", ""))
         sd_bus_message_unref(reply);
+    // Silent: the menu's entry is best-effort; a dead shell shows through the next
+    // Changed-less idle (the state stays what the last fetch brought).
 #endif
 }
 
@@ -406,14 +435,10 @@ void shell_link::forget(unsigned id) {
         return;
     sd_bus* bus = static_cast<sd_bus*>(bus_);
     error_guard e;
-    sd_bus_message* reply = nullptr;
-    if (sd_bus_call_method(bus, shell_, lx::shell::k_shell_path, lx::shell::k_shell_interface,
-                           "Forget", &e.err, &reply, "u", id) < 0) {
-        // Silent, as the clear: the row leaves at the next refetch or stays with a dead
-        // shell's last state.
-    }
-    if (reply)
+    if (sd_bus_message* reply = call_shell(bus, shell_, &e.err, "Forget", "u", id))
         sd_bus_message_unref(reply);
+    // Silent, as the clear: the row leaves at the next refetch or stays with a dead
+    // shell's last state.
 #else
     static_cast<void>(id);
 #endif
@@ -425,17 +450,13 @@ void shell_link::invoke(unsigned id, const char* key, const char* token) {
         return;
     sd_bus* bus = static_cast<sd_bus*>(bus_);
     error_guard e;
-    sd_bus_message* reply = nullptr;
     // The refusal (closed entry, unknown key, gone sender) is the shell's silent
     // nothing — no reply difference, nothing emitted; the panel reads none of it.
-    if (sd_bus_call_method(bus, shell_, lx::shell::k_shell_path, lx::shell::k_shell_interface,
-                           "Invoke", &e.err, &reply, "uss", id, key ? key : "",
-                           token ? token : "") < 0) {
-        // Silent, as the other fire-and-forget members: a dead shell's action dies with
-        // the click's context (the entry it pointed at stays for the next fetch).
-    }
-    if (reply)
+    if (sd_bus_message* reply = call_shell(bus, shell_, &e.err, "Invoke", "uss", id, key ? key : "",
+                                           token ? token : ""))
         sd_bus_message_unref(reply);
+    // Silent, as the other fire-and-forget members: a dead shell's action dies with
+    // the click's context (the entry it pointed at stays for the next fetch).
 #else
     static_cast<void>(id);
     static_cast<void>(key);
@@ -456,14 +477,11 @@ bool shell_link::refetch_state() {
         return false;
     sd_bus* bus = static_cast<sd_bus*>(bus_);
     error_guard e;
-    sd_bus_message* reply = nullptr;
-    if (sd_bus_call_method(bus, shell_, lx::shell::k_shell_path, lx::shell::k_shell_interface,
-                           "GetState", &e.err, &reply, "") < 0) {
+    sd_bus_message* reply = call_shell(bus, shell_, &e.err, "GetState", "");
+    if (!reply) {
         // The shell is gone (its restart re-discovers on the next signal): forget it.
         log_link.warn("GetState failed: {}", e.err.message ? e.err.message : "bus error");
         shell_[0] = '\0';
-        if (reply)
-            sd_bus_message_unref(reply);
         return false;
     }
     int owned = 0, dnd = 0;
