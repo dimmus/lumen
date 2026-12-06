@@ -1,12 +1,14 @@
 module;
 
-// lx.shell.panel:layout — the strip solver and diff (ADR-014 §3.3): today's
-// lx.shell:panel layout_panel moved out of the shell and generalised over the item
-// registry's enable bits. Pure: no Wayland, no UI engine types below lx.layout — the UI
+// lx.shell.panel:layout — the strip solver and diff (ADR-014 §3.3): the shell's strip
+// solver, moved out of the shell (phase 3) and generalised over the item registry's
+// enable bits; the phase-4 switchover deleted the shell-side copy, leaving this one.
+// Pure: no Wayland, no UI engine types below lx.layout — the UI
 // tree is described from one snapshot of the solved layout, and the tests read the same
 // geometry the strip draws. On the default item set (every key of [panel] at its default,
-// no tray, no bell) it produces today's geometry exactly; a parity test pins that
-// (tests/test_panel_layout_parity.cpp compares it against lx.shell's layout_panel).
+// no tray, no bell) it produced the in-shell strip's geometry entry for entry; the parity
+// test that pinned that (tests/test_panel_layout_parity.cpp, against lx.shell's
+// layout_panel) was retired at the switchover — there is nothing left to compare.
 
 import lx.foundation;
 import lx.text;
@@ -17,7 +19,7 @@ import std;
 
 export namespace lx::panel {
 
-// ── Strip geometry (as lx.shell:panel has always had it) ─────────────────────
+// ── Strip geometry (as the in-shell strip always had it) ─────────────────────
 
 inline constexpr int k_panel_height = 32;
 inline constexpr int k_panel_pad = 4;
@@ -277,9 +279,10 @@ struct task_view {
 /// client captures the screen (zlm_panel_v1.capture): the indicator shows. `ws`: the
 /// workspace indicator's cells (null or fewer than two: not shown). `tray`/`bell` (phase 3):
 /// the tray's items and the notification indicator. `clock`: the clock (empty text or width
-/// 0: not shown). With `want` all true and no tray and no bell this is today's
-/// lx.shell:panel layout_panel geometry, entry for entry (tests/test_panel_layout_parity.cpp
-/// pins it against the shell's).
+/// 0: not shown). With `want` all true and no tray and no bell this is the in-shell
+/// strip's layout_panel geometry, entry for entry — byte-parity was pinned by
+/// tests/test_panel_layout_parity.cpp until the phase-4 switchover retired the shell-side
+/// solver (and the test with it).
 void layout_panel(const task_view& tasks, int width, int height, double pointer_x, double pointer_y,
                   strip_items want, panel_layout& out, panel_logout logout = {},
                   panel_apps apps = {}, panel_notice notice = {}, bool capturing = false,

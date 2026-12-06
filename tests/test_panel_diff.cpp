@@ -3,8 +3,9 @@
 // strip's cell band), a content change to several entries reports one rect each, an
 // arrangement change (a size, an entry count, any position or width) is one whole-strip
 // rect, and rects that would not fit the caller's cap collapse into the whole strip.
-// Pure solver: no strip, no wire. The diff's parity against the shell's solver is
-// test_panel_layout_parity's (parity_hit_and_diff); this file pins the rect semantics.
+// Pure solver: no strip, no wire. The diff's parity against the shell's solver was
+// test_panel_layout_parity's (parity_hit_and_diff — retired with the shell-side solver at
+// the phase-4 switchover); this file pins the rect semantics.
 #include "lumen_test.hpp"
 
 #include <stdio.h>

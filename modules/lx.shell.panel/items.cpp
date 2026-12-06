@@ -1,8 +1,9 @@
 module;
 
 // Implementation of lx.shell.panel:items — the strip's tree, its input state machine and
-// the item builds. The drawing follows lx.shell:panel's describer cell for cell (the
-// default item set yields today's strip; the parity test pins the geometry).
+// the item builds. The drawing followed lx.shell:panel's describer cell for cell (the
+// default item set yielded the in-shell strip's geometry; the parity test that pinned it
+// was retired with the shell-side solver at the phase-4 switchover).
 
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
