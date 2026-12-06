@@ -99,10 +99,11 @@
 #     E3 a new foot that retitles itself: it maps below the panel, the entry is added,
 #        renamed live, and the redraw damages that entry only
 #     E4 a window's client exits: its entry is removed
-#     E5 the shell is stopped and started again: the bridge goes, the compositor holds the
-#        panel's strip (the zone hold, ADR 011: the usable area never returns to the whole
-#        output) until the new panel maps, a new snapshot lists the current windows (in the
-#        order the old panel showed them), the panel comes back
+#     E5 the shell is stopped and started again: the bridge goes; the strip is lumen-panel's
+#        and does not follow it (ADR-014 §5.4: the shell holds no zone of its own any more,
+#        the panel's PID holds the output) — no zone hold fires, the usable area stays
+#        y=32 the whole time, a new snapshot lists the current windows (in the order the
+#        panel already showed them)
 #     E6 a copy of lumen-shell at another path is refused at bind (exit 1; the compositor's
 #        warning names both paths) and the running shell is unaffected
 #   F  clipboard and primary selection (foot and alacritty, real copy and paste; files
@@ -466,6 +467,7 @@ SQUARE="${BUILD}/lumen-square"
 PROBE="${BUILD}/lumen-probe"
 PORTAL_PROBE="${BUILD}/lumen-portal-probe"
 SHELL_BIN="${BUILD}/lumen-shell"
+PANEL_BIN="${BUILD}/lumen-panel"
 UI_DEMO="${BUILD}/lumen-ui-demo"
 INJ="${ROOT}/scripts/inject-input.py"
 # The injection nodes are picked after the log redirect (scripts/inject-devices.sh):
@@ -515,12 +517,15 @@ INJ_LOG="${LOG_DIR}/inject.jsonl"
 SCEN_LOG="${LOG_DIR}/scenarios.jsonl"
 WATCH_LOG="${LOG_DIR}/watch.jsonl"
 RUN_LOG="${LOG_DIR}/run.log"
+# The session's strip provider's log (ADR-014 phase 4): the rows that judge the strip's
+# layout, draws and tray read this — the shell draws none of it any more.
+PANEL_LOG="${LOG_DIR}/panel.log"
 
 mkdir -p "$LOG_DIR"
 for f in "$COMP_LOG" "$INJ_LOG" "$SCEN_LOG" "$WATCH_LOG"; do : > "$f"; done
 rm -f "$LOG_DIR"/foot*.log "$LOG_DIR"/gtk*.log "$LOG_DIR"/square*.log "$LOG_DIR"/probe*.log \
   "$LOG_DIR"/shell*.log "$LOG_DIR"/fake-shell* "$LOG_DIR"/alacritty*.log "$LOG_DIR"/F*.out \
-  "$LOG_DIR"/J*.token "$LOG_DIR"/J*.go "$LOG_DIR"/lumen-screenshot-*.ppm
+  "$LOG_DIR"/J*.token "$LOG_DIR"/J*.go "$LOG_DIR"/lumen-screenshot-*.ppm "$LOG_DIR"/panel.log
 
 exec > >(tee "$RUN_LOG") 2>&1
 # The broker's own acquired line predates this redirect (it is printed inside the broker
@@ -565,6 +570,8 @@ fi
 # shellcheck source=build-fresh.sh
 source "$ROOT/scripts/build-fresh.sh"
 FRESH_TARGETS=(lumen-compositor lumen-square lumen-probe lumen-shell)
+# The session's strip provider (ADR-014 phase 4): a stale panel is as wrong as a stale shell.
+[[ -x "$BUILD/lumen-panel" ]] && FRESH_TARGETS+=(lumen-panel)
 [[ -x "$BUILD/xdg-desktop-portal-lumen" ]] && FRESH_TARGETS+=(xdg-desktop-portal-lumen)
 build_fresh "$BUILD" "${FRESH_TARGETS[@]}"; fresh=$?
 if (( fresh == 1 )); then
@@ -1407,10 +1414,11 @@ fi
 if want E; then
   SHELL_LOG="$LOG_DIR/shell.log"; SHELL2_LOG="$LOG_DIR/shell-restart.log"
   : >"$SHELL_LOG"; : >"$SHELL2_LOG"
-  ebegin() { begin "$1"; SH_BEGIN=$(lines "$2"); }
+  ebegin() { begin "$1"; SH_BEGIN=$(lines "$2"); PA_BEGIN=$(lines "$PANEL_LOG"); }
   efinish() { # shell-log key=value...
     local log=$1; shift
-    finish sh_a="$SH_BEGIN" sh_b="$(lines "$log")" "$@"
+    finish sh_a="$SH_BEGIN" sh_b="$(lines "$log")" pa_a="$PA_BEGIN" pa_b="$(lines "$PANEL_LOG")" \
+      "$@"
   }
   # E1 — two windows first, then the shell.
   ebegin E1 "$SHELL_LOG"
@@ -1424,16 +1432,16 @@ if want E; then
   start_panel
   SHELL_PID=$LAST_PID
   wait_since "compositor.layer: layer map surface=[0-9]+ layer=top namespace=lumen-panel " 5
-  wait_for "$SHELL_LOG" "shell.panel: draw entries=2 " 5
+  wait_for "$PANEL_LOG" "panel.strip: draw entries=2 " 5
   sleep 0.3
   efinish "$SHELL_LOG" sq="${E_SQ_ID:-0}" foot="${E_FOOT_ID:-0}"
 
-  # E2 — click the entry that is not highlighted.
+  # E2 — click the entry that is not highlighted (the panel's strip: ADR-014 §1.2).
   ebegin E2 "$SHELL_LOG"
-  FOC=$(grep -oE "shell.panel: draw entries=[0-9]+ hidden=[0-9]+ focused=-?[0-9]+" "$SHELL_LOG" |
+  FOC=$(grep -oE "panel.strip: draw entries=[0-9]+ hidden=[0-9]+ focused=-?[0-9]+" "$PANEL_LOG" |
         tail -1 | sed 's/.*focused=//')
   CLICK_IDX=0; [[ "$FOC" == "0" ]] && CLICK_IDX=1
-  read -r EX EW < <(grep -oE "shell.panel: layout idx=$CLICK_IDX x=[0-9]+ w=[0-9]+" "$SHELL_LOG" |
+  read -r EX EW < <(grep -oE "panel.strip: layout idx=$CLICK_IDX x=[0-9]+ w=[0-9]+" "$PANEL_LOG" |
                     tail -1 | sed -E 's/.*x=([0-9]+) w=([0-9]+)/\1 \2/')
   if [[ -n "${EX:-}" ]]; then
     inject move $((EX + EW / 2)) 16; sleep 0.3
@@ -1460,14 +1468,18 @@ if want E; then
   sleep 0.5
   efinish "$SHELL_LOG"
 
-  # E5 — restart the shell.
+  # E5 — restart the shell. The strip is lumen-panel's and does not follow it (ADR-014
+  # §5.4): the shell holds no exclusive zone of its own any more, so the restart neither
+  # unmaps the strip nor fires the zone hold — the usable area stays y=32 the whole time,
+  # the panel keeps drawing, and the fresh shell takes the same snapshot.
   ebegin E5 "$SHELL2_LOG"
   stop_client "$SHELL_PID"; forget_client "$SHELL_PID"
   wait_since "compositor.shell: bridge destroyed" 3
   sleep 0.3
   start_client shell-restart env LUMEN_LOG=debug "$SHELL_BIN"
   SHELL_PID=$LAST_PID
-  wait_for "$SHELL2_LOG" "shell.panel: draw entries=" 5
+  comp_since "compositor.shell: bridge bound " 5
+  wait_for "$SHELL2_LOG" "key bindings: the compositor's" 5
   sleep 0.5
   efinish "$SHELL2_LOG"
 
@@ -2121,8 +2133,8 @@ if want J; then
   comp_since "compositor.activation: activate token=.* result=" 4
   wait_for "$J_SHELL_LOG" "shell.bridge: flags handle=[0-9]+ flags=2" 3
   sleep 0.5
-  read -r EX EW < <(grep -oE 'shell.panel: layout idx=[0-9]+ x=[0-9]+ w=[0-9]+ handle=[0-9]+ title="lumen-j2-target"' \
-                    "$J_SHELL_LOG" | tail -1 | sed -E 's/.* x=([0-9]+) w=([0-9]+).*/\1 \2/')
+  read -r EX EW < <(grep -oE 'panel.strip: layout idx=[0-9]+ x=[0-9]+ w=[0-9]+ slot=[0-9]+ title="lumen-j2-target"' \
+                    "$PANEL_LOG" | tail -1 | sed -E 's/.* x=([0-9]+) w=([0-9]+).*/\1 \2/')
   if [[ -n "${EX:-}" ]]; then
     inject move $((EX + EW / 2)) 16; sleep 0.3
     inject button left click
@@ -3449,7 +3461,9 @@ if want Q; then
   fi
   Q5_MIN=$(lines "$COMP_LOG")
   inject key KEY_LEFTMETA+KEY_H tap; sleep 0.8
-  Q5_CELL=$(grep -oE 'layout idx=[0-9]+ x=[0-9]+ w=[0-9]+ handle=[0-9]+ title="q1c"' "$LOG_DIR/shell-q.log" | tail -1)
+  # The entry is the panel's task list (ADR-014 §1.2); its activation goes over the wlr
+  # handle's activate — the request_activate path (ADR-014 §2.1).
+  Q5_CELL=$(grep -oE 'panel.strip: layout idx=[0-9]+ x=[0-9]+ w=[0-9]+ slot=[0-9]+ title="q1c"' "$PANEL_LOG" | tail -1)
   Q5_CLICK=$(lines "$COMP_LOG")
   if [[ -n "$Q5_CELL" ]]; then
     CX=$(sed -E 's/.* x=([0-9]+) w=([0-9]+).*/\1/' <<<"$Q5_CELL")
@@ -3697,9 +3711,10 @@ fi
 
 if want N; then
   # N — notifications and the tray (design-session-and-wm Part N). lumen-shell owns
-  # org.freedesktop.Notifications and org.kde.StatusNotifierWatcher on the user bus;
-  # notify-send (libnotify) and lumen-probe sni are the applications; dbus-monitor records
-  # every Notifications signal; gdbus and busctl make the protocol-level calls. The shell's
+  # org.freedesktop.Notifications on the user bus and lumen-panel the watcher and host
+  # (ADR-014 §5.1, §5.2 — the shell's cards and the panel's tray/bell); notify-send
+  # (libnotify) and lumen-probe sni are the applications; dbus-monitor records every
+  # Notifications signal; gdbus and busctl make the protocol-level calls. The shell's
   # state (next id, do-not-disturb) goes to this run's directory, never the user's.
   N_STATE="$LOG_DIR/N-shell-state"
   rm -f "$N_STATE"
@@ -3707,13 +3722,14 @@ if want N; then
   start_panel
   N_SHELL_PID=$LAST_PID
   wait_for "$LOG_DIR/shell-n.log" "bus name org.freedesktop.Notifications: owned" 8
-  wait_for "$LOG_DIR/shell-n.log" "tray: watcher and host" 3
+  wait_for "$PANEL_LOG" "tray: watcher and host" 5
   start_client n-monitor dbus-monitor --session \
     "type='signal',interface='org.freedesktop.Notifications'"
   N_MON_PID=$LAST_PID
   sleep 0.5
   nsh() { lines "$LOG_DIR/shell-n.log"; }
   nmon() { lines "$LOG_DIR/n-monitor.log"; }
+  npn() { lines "$PANEL_LOG"; }
   NGD=(gdbus call --session --dest org.freedesktop.Notifications
        --object-path /org/freedesktop/Notifications --method)
   n_card() { # id → "LX LY BOX CLOSE BUTTONS": the stack's origin on the output, then the
@@ -3823,10 +3839,10 @@ if want N; then
   finish id="${N4_ID:-0}" sh0="$N4_SH" shm="$N4_MID" sh1="$(nsh)"
 
   # N5 — do not disturb while the screen is captured: a normal one goes to the history, a
-  # critical one still pops up; afterwards off. N5b: a middle click on the bell sets it, a
-  # second clears it.
+  # critical one still pops up; afterwards off. N5b: a middle click on the panel's bell
+  # sets it (over io.lumen.Shell SetDnd, ADR-014 §5.2), a second clears it.
   begin N5
-  N5_SH=$(nsh)
+  N5_SH=$(nsh); N5_PN=$(npn)
   OUT_NAME=${OUT_NAME:-$(grep -m1 -oE "output 0 name=\S+" "$COMP_LOG" | sed 's/.*name=//')}
   start_client probe-n5-capture "$PROBE" capture --output "$OUT_NAME" --frames 100000 --timeout 6
   N5_CAP_PID=$LAST_PID
@@ -3837,7 +3853,7 @@ if want N; then
   stop_client "$N5_CAP_PID"; forget_client "$N5_CAP_PID"
   wait_for "$LOG_DIR/shell-n.log" "notifications: do not disturb off" 3
   "${NGD[@]}" org.freedesktop.Notifications.CloseNotification "${N5C_ID:-0}" >/dev/null 2>&1
-  read -r BELLX BELLW < <(grep -oE "shell.panel: layout bell x=[0-9]+ w=[0-9]+" "$LOG_DIR/shell-n.log" |
+  read -r BELLX BELLW < <(grep -oE "panel.strip: layout bell x=[0-9]+ w=[0-9]+" "$PANEL_LOG" |
                           tail -1 | sed -E 's/.*x=([0-9]+) w=([0-9]+)/\1 \2/')
   if [[ -n "${BELLX:-}" ]]; then
     inject move $((BELLX + BELLW / 2)) 16; sleep 0.3
@@ -3846,7 +3862,8 @@ if want N; then
     sleep 0.4
     inject button middle click; sleep 0.4
   fi
-  finish id="${N5_ID:-0}" cid="${N5C_ID:-0}" bid="${N5B_ID:-0}" sh0="$N5_SH" sh1="$(nsh)"
+  finish id="${N5_ID:-0}" cid="${N5C_ID:-0}" bid="${N5B_ID:-0}" sh0="$N5_SH" sh1="$(nsh)" \
+    pn0="$N5_PN" pn1="$(npn)"
   SCEN=park; inject move 20 $((OUT_H - 20)); sleep 0.2
 
   # N6 — the tray: lumen-probe sni (pixmap icon, a dbusmenu menu) appears in the panel; a left
@@ -3854,17 +3871,17 @@ if want N; then
   # watcher; a right click → its menu (an xdg_popup of the panel with a grab), Down, Return →
   # Event(1, "clicked"); the wheel → Scroll.
   begin N6
-  N6_SH=$(nsh)
+  N6_SH=$(nsh); N6_PN=$(npn)
   start_client probe-n6-sni "$PROBE" sni --pixmap --title "Smoke item" --exit-after 120
   N6_PID=$LAST_PID
   wait_for "$LOG_DIR/probe-n6-sni.log" "^sni registered watcher=" 3
-  wait_for "$LOG_DIR/shell-n.log" "shell.panel: layout tray key=[0-9]+ x=[0-9]+" 3
+  wait_for "$PANEL_LOG" "panel.strip: layout tray key=[0-9]+ x=[0-9]+" 3
   sleep 0.4
   busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher \
     org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems >"$LOG_DIR/N6-busctl.out" 2>&1
   busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher \
     org.kde.StatusNotifierWatcher IsStatusNotifierHostRegistered >>"$LOG_DIR/N6-busctl.out" 2>&1
-  read -r TRX TRW < <(grep -oE "shell.panel: layout tray key=[0-9]+ x=[0-9]+ w=[0-9]+" "$LOG_DIR/shell-n.log" |
+  read -r TRX TRW < <(grep -oE "panel.strip: layout tray key=[0-9]+ x=[0-9]+ w=[0-9]+" "$PANEL_LOG" |
                       tail -1 | sed -E 's/.*x=([0-9]+) w=([0-9]+)/\1 \2/')
   N6_SHOT=""
   if [[ -n "${TRX:-}" ]]; then
@@ -3877,11 +3894,13 @@ if want N; then
     inject key KEY_DOWN tap; sleep 0.2
     inject key KEY_ENTER tap; sleep 0.8
   fi
-  finish tx="${TRX:-0}" tw="${TRW:-0}" sh0="$N6_SH" sh1="$(nsh)" shot="\"${N6_SHOT}\""
+  finish tx="${TRX:-0}" tw="${TRW:-0}" sh0="$N6_SH" sh1="$(nsh)" pn0="$N6_PN" pn1="$(npn)" \
+    shot="\"${N6_SHOT}\""
   SCEN=park; inject move 20 $((OUT_H - 20)); sleep 0.2
 
-  # N7 — the shell is killed and started again: the item registers with the new watcher
-  # within a second; ids continue after the persisted block.
+  # N7 — the shell is killed and started again: the item registers with the new panel's
+  # watcher within a second (§5.1: an item re-registers when the watcher's owner changes);
+  # ids continue after the persisted block.
   begin N7
   N7_SN=$(lines "$LOG_DIR/probe-n6-sni.log")
   kill -KILL "$N_SHELL_PID" 2>/dev/null; wait "$N_SHELL_PID" 2>/dev/null; forget_client "$N_SHELL_PID"
@@ -3889,14 +3908,14 @@ if want N; then
   start_client shell-n2 env LUMEN_LOG=debug LUMEN_SHELL_STATE="$N_STATE" "$SHELL_BIN"
   start_panel
   N_SHELL_PID=$LAST_PID
-  wait_for "$LOG_DIR/shell-n2.log" "bus name org.kde.StatusNotifierWatcher: owned" 8
+  wait_for "$PANEL_LOG" "tray: watcher and host" 8
   T0=$(date +%s%N)
   for _ in $(seq 1 40); do
     (( $(grep -c "^sni registered watcher=" "$LOG_DIR/probe-n6-sni.log") >= 2 )) && break
     sleep 0.05
   done
   N7_MS=$(( ($(date +%s%N) - T0) / 1000000 ))
-  wait_for "$LOG_DIR/shell-n2.log" "tray: item org.kde.StatusNotifierItem" 3
+  wait_for "$PANEL_LOG" "tray: item org.kde.StatusNotifierItem" 3
   N7_ID=$(notify-send -p -a smoke -t 1000 "n7 after restart" "a new id")
   sleep 0.3
   finish ms="$N7_MS" id="${N7_ID:-0}" first="${N1_ID:-0}" sn0="$N7_SN" \
@@ -5038,16 +5057,23 @@ if s is not None:
 
 # ── E: lumen-shell ─────────────────────────────────────────────────────────
 SH1, SH2 = read("shell.log"), read("shell-restart.log")
+PA1 = read("panel.log")
 BOUND = re.compile(r"compositor\.shell: bridge bound client=\d+ snapshot=(\d+) focus=(\d+)")
 BREQ = re.compile(r"compositor\.shell: bridge request=(\w+) id=(\d+) result=(\w+)")
 KBID = re.compile(r"compositor\.wm: focus keyboard id=(\d+)$")
-SDRAW = re.compile(r"shell\.panel: draw entries=(\d+) hidden=(\d+) focused=(-?\d+) damage=(\d+)(\(full\))?")
-SLAYOUT = re.compile(r'shell\.panel: layout idx=(\d+) x=(\d+) w=(\d+) handle=(\d+) title="(.*)"$')
+# The strip's lines are lumen-panel's now (ADR-014 §1.2, phase 4): its task cells name the
+# panel's table slot where the shell's task-model handle used to be.
+SDRAW = re.compile(r"panel\.strip: draw entries=(\d+) hidden=(\d+) focused=(-?\d+) damage=(\d+)(\(full\))?")
+SLAYOUT = re.compile(r'panel\.strip: layout idx=(\d+) x=(\d+) w=(\d+) slot=(\d+) title="(.*)"$')
 PANELMAP = re.compile(r"compositor\.layer: layer map surface=\d+ layer=top namespace=lumen-panel x=(-?\d+) y=(-?\d+) w=(\d+) h=(\d+)")
 USABLE = re.compile(r"compositor\.wm: usable area x=(-?\d+) y=(-?\d+) w=(\d+) h=(\d+)")
 
 def sh_lines(log, s):
     return log[s["sh_a"]:s["sh_b"]]
+
+def pa_lines(s):
+    """The strip's lines (panel.log) between a scenario's panel marks."""
+    return PA1[s.get("pa_a", 0):s.get("pa_b", 0)]
 
 def comp_find(r, rx):
     return [m for i in r if (m := rx.search(comp[i]))]
@@ -5064,15 +5090,15 @@ def layout_titles(lines):
 
 s = scen.get("E1")
 if s is not None:
-    r, sh = rng(s), sh_lines(SH1, s)
+    r, sh, pa = rng(s), sh_lines(SH1, s), pa_lines(s)
     bound = comp_find(r, BOUND)
     pm = comp_find(r, PANELMAP)
     usable = [m.group(1, 2, 3, 4) for m in comp_find(r, USABLE)]
     snap = [l for l in sh if "shell.bridge: snapshot toplevels=2" in l]
     focus_after = any("shell.bridge: focus handle=" in l and "none" not in l
                       for l in sh[next((k for k, l in enumerate(sh) if "snapshot toplevels=" in l), len(sh)):])
-    draws = [m for l in sh if (m := SDRAW.search(l))]
-    titles = layout_titles(sh)
+    draws = [m for l in pa if (m := SDRAW.search(l))]
+    titles = layout_titles(pa)
     fidx = int(draws[-1].group(3)) if draws else -1
     ok = bool(bound) and bound[0].group(1) == "2" and bool(pm) and \
         pm[0].group(1, 2, 3, 4) == ("0", "0", str(out_w), "32") and \
@@ -5088,14 +5114,14 @@ if s is not None:
 
 s = scen.get("E2")
 if s is not None and "E1" in scen:
-    r, sh = rng(s), sh_lines(SH1, s)
+    r, pa = rng(s), pa_lines(s)
     idx = s["idx"]
-    titles = layout_titles(SH1[:s["sh_a"]])
+    titles = layout_titles(PA1[:s.get("pa_a", 0)])
     want_id = scen["E1"]["sq"] if titles.get(idx) == "lumen-square" else scen["E1"]["foot"]
     reqs = [m.group(1, 2, 3) for m in comp_find(r, BREQ)]
     kb = [int(m.group(1)) for m in comp_find(r, KBID)]
-    draws = [m for l in sh if (m := SDRAW.search(l))]
-    clicked = any(f"shell.panel: click idx={idx} " in l for l in sh)
+    draws = [m for l in pa if (m := SDRAW.search(l))]
+    clicked = any(f"panel.strip: click idx={idx} " in l for l in pa)
     raised = any(re.search(rf"compositor\.wm: raise id={want_id} index=", comp[i]) for i in r)
     # From the client's side: lumen-square prints every configure it receives; the
     # activating configure the compositor sent during E2 reached it with `activated`.
@@ -5118,59 +5144,64 @@ if s is not None and "E1" in scen:
 
 s = scen.get("E3")
 if s is not None:
-    sh = sh_lines(SH1, s)
+    sh, pa = sh_lines(SH1, s), pa_lines(s)
     added = any("shell.bridge: add handle=" in l for l in sh)
     k = next((k for k, l in enumerate(sh) if 'title="lumen-title-e3"' in l and "shell.bridge: title" in l), None)
-    after = [m for l in (sh[k + 1:] if k is not None else []) if (m := SDRAW.search(l))]
+    # The panel's draws in this window: the add's (full) and the retitle's (that entry
+    # only — damage=1, not full). The shell's title line and the panel's draws are
+    # different logs since the strip moved to lumen-panel (ADR-014 §1.2); the range holds
+    # just these two events, so the retitle's redraw is the range's last draw.
+    draws = [m for l in pa if (m := SDRAW.search(l))]
+    retitle_draw = draws[-1] if k is not None and len(draws) >= 2 else None
     tid = s.get("id", 0)
     fr = [m for i in rng(s) if (m := re.search(rf"compositor\.deco: decoration apply id={tid} mode=server "
                                               r"frame=(-?\d+),(-?\d+),(\d+)x(\d+)", comp[i]))]
     below = bool(tid) and bool(fr) and int(fr[0].group(2)) >= 32
-    ok = added and k is not None and bool(after) and after[0].group(4) == "1" and not after[0].group(5) \
-        and below
+    ok = added and k is not None and retitle_draw is not None and \
+        retitle_draw.group(4) == "1" and not retitle_draw.group(5) and below
     record("E3 live: a new window below the panel adds an entry, its retitle redraws that entry only", ok,
-           f"added={added}, retitled={k is not None}, redraw after it: "
-           f"{after[0].group(0) if after else '-'} (want damage=1, not full); new window {tid} frame "
+           f"added={added}, retitled={k is not None}, the retitle's draw: "
+           f"{retitle_draw.group(0) if retitle_draw else '-'} (want damage=1, not full); new window {tid} frame "
            f"top y={fr[0].group(2) if fr else '-'} (want >= 32, below the panel)")
 
 s = scen.get("E4")
 if s is not None:
-    sh = sh_lines(SH1, s)
+    sh, pa = sh_lines(SH1, s), pa_lines(s)
     removed = any("shell.bridge: remove handle=" in l for l in sh)
-    draws = [m for l in sh if (m := SDRAW.search(l))]
+    draws = [m for l in pa if (m := SDRAW.search(l))]
     ok = removed and bool(draws) and draws[-1].group(1) == "2" and bool(draws[-1].group(5))
     record("E4 a client exits: its entry goes", ok,
            f"removed={removed}, last draw={draws[-1].group(0) if draws else '-'} (want 2 entries, full)")
 
 s = scen.get("E5")
 if s is not None:
-    r, sh = rng(s), sh_lines(SH2, s)
+    r, sh, pa = rng(s), sh_lines(SH2, s), pa_lines(s)
     lines_ = [comp[i] for i in r]
     i_destroyed = next((k for k, l in enumerate(lines_) if "compositor.shell: bridge destroyed" in l), None)
     i_full = next((k for k, l in enumerate(lines_) if (m := USABLE.search(l)) and
                    m.group(1, 2, 3, 4) == ("0", "0", str(out_w), str(out_h))), None)
     bound = comp_find(r, BOUND)
-    i_back = max((k for k, l in enumerate(lines_) if (m := USABLE.search(l)) and m.group(2) == "32"),
-                 default=None)
-    snap = any("shell.bridge: snapshot toplevels=2" in l for l in sh)
-    draws = [m for l in sh if (m := SDRAW.search(l))]
-    # The snapshot is in creation order: the restarted panel lists what the old one did.
-    before, after = layout_titles(SH1), layout_titles(sh)
-    # The zone hold (ADR 011 S6): the dead shell's strip stays reserved until the new panel
-    # maps, so the usable area never becomes the whole output in between (and, unchanged, is
-    # not logged again: `usable y=32 again` is informational).
+    # The strip is lumen-panel's and does not follow the shell (ADR-014 §5.4: zone holds
+    # name owner PIDs — the shell holds no zone of its own any more, the panel's PID holds
+    # the output): no zone hold may fire, the usable area stays y=32 through the restart,
+    # and the panel keeps drawing.
+    usable_y = [m.group(2) for l in lines_ if (m := USABLE.search(l))]
     i_hold = next((k for k, l in enumerate(lines_) if "compositor.layer: zone hold on output" in l), None)
-    i_release = next((k for k, l in enumerate(lines_)
-                      if "zone hold released on output" in l and "a new zone mapped" in l), None)
-    ok = i_destroyed is not None and i_full is None and i_hold is not None and \
-        i_release is not None and i_release > i_hold and bool(bound) and \
+    snap = any("shell.bridge: snapshot toplevels=2" in l for l in sh)
+    draws = [m for l in pa if (m := SDRAW.search(l))]
+    # The snapshot is in creation order: the restarted shell's entry order matches what the
+    # panel listed before (the panel never restarted, its entries never moved).
+    before, after = layout_titles(PA1[:s.get("pa_a", 0)]), layout_titles(pa)
+    ok = i_destroyed is not None and i_full is None and i_hold is None and \
+        (not usable_y or all(v == "32" for v in usable_y)) and bool(bound) and \
         bound[-1].group(1) == "2" and snap and \
         bool(draws) and draws[-1].group(1) == "2" and before == after
-    record("E5 restart: bridge destroyed, panel strip held, fresh snapshot, panel back", ok,
+    record("E5 restart: bridge destroyed, the panel's strip unaffected (usable y=32 throughout, "
+           "no zone hold — ADR-014 §5.4), fresh snapshot, shell back", ok,
            f"destroyed={i_destroyed is not None}, usable full meanwhile={i_full is not None}, "
-           f"zone hold={i_hold is not None}, released by the new panel={i_release is not None}, rebound snapshot="
-           f"{bound[-1].group(1) if bound else '-'}, usable y=32 again={i_back is not None}, "
-           f"shell snapshot of 2={snap}, draw={draws[-1].group(0) if draws else '-'}, "
+           f"zone hold fired={i_hold is not None} (want no), usable y={sorted(set(usable_y)) or '-'}, "
+           f"rebound snapshot={bound[-1].group(1) if bound else '-'}, "
+           f"shell snapshot of 2={snap}, panel draw={draws[-1].group(0) if draws else '-'}, "
            f"same entry order as before={before == after} ({list(after.values())})")
 
 s = scen.get("E6")
@@ -5187,9 +5218,9 @@ if s is not None:
            f"shell said why={said}, bridge rebound={bool(rebound)} (want no), real shell alive="
            f"{s['shell_alive'] == 1}")
 
-shell_problems = [l for l in SH1 + SH2 if l.startswith(("[ERROR]", "[WARN]"))]
+shell_problems = [l for l in SH1 + SH2 + PA1 if l.startswith(("[ERROR]", "[WARN]"))]
 if "E1" in scen:
-    record("E shell logs: no error or warning", not shell_problems,
+    record("E shell and panel logs: no error or warning", not shell_problems,
            f"{len(shell_problems)}" + (f"; first: {shell_problems[0]}" if shell_problems else ""))
 
 # ── F: clipboard and primary selection ─────────────────────────────────────
@@ -5944,7 +5975,10 @@ if s is not None:
     sh = read("shell-j.log")
     handle = None
     for l in sh:
-        if (m := re.search(r'shell\.panel: layout idx=\d+ x=\d+ w=\d+ handle=(\d+) title="lumen-j2-target"', l)):
+        # The shell's own bridge line names the handle (its flags events use the same
+        # numbering); the panel's layout line names the panel's table slot — a different
+        # table since the strip moved to lumen-panel (ADR-014 §1.3).
+        if (m := re.search(r'shell\.bridge: title handle=(\d+) app_id=\S+ title="lumen-j2-target"', l)):
             handle = m.group(1)
     flags = [int(m.group(2)) for l in sh if (m := re.search(r"shell\.bridge: flags handle=(\d+) flags=(\d+)", l))
              and m.group(1) == handle]
@@ -7441,16 +7475,19 @@ if s is not None:
     ok = (has(sh, r"do not disturb on \(screen captured\)") and
           has(sh, rf'notify id={i} .*history \(do not disturb\)') and
           has(sh, rf'notify id={c} .*urgency=critical.* popup') and has(sh, r"do not disturb off") and
-          has(sh, r"do not disturb set \(a middle click on the indicator\)") and
+          # The bell is the panel's; its middle click reaches the model over the shell
+          # link's SetDnd (ADR-014 §5.2), which is what the shell's why names.
+          has(sh, r"do not disturb set \(the panel link\)") and
           has(sh, rf'notify id={b} .*history \(do not disturb\)') and has(sh, r"do not disturb cleared"))
     record("N5 do not disturb while the screen is captured (normal → history, critical shown), off "
-           "after; a middle click on the bell sets and clears it", ok,
+           "after; a middle click on the panel's bell sets and clears it", ok,
            f"{[l.split('] ', 1)[-1] for l in sh if 'disturb' in l]}")
 
 s = scen.get("N6")
 if s is not None:
     sn = read("probe-n6-sni.log")
-    sh = shell_n(s)
+    # The tray is the panel's: its Activate and tooltip lines are in its log (ADR-014 §5.1).
+    pn = read("panel.log")[s.get("pn0", 0):s.get("pn1", 0)]
     tok = next((l.split()[2] for l in sn if l.startswith("sni token ")), "")
     act = [l for l in sn if l.startswith("sni activate ")]
     bus = read("N6-busctl.out")
@@ -7468,11 +7505,11 @@ if s is not None:
                 if c and abs(c[0] - 0xF0) <= 3 and abs(c[1] - 0x90) <= 3 and abs(c[2] - 0x20) <= 3:
                     orange += 1
     tray_ok = (bool(tok) and bool(act) and act[-1].endswith(f"token={tok}") and
-               has(sh, r"tray: .* Activate x=\d+ y=\d+ token=yes") and
+               has(pn, r"tray: .* Activate x=\d+ y=\d+ token=yes") and
                any("StatusNotifierItem" in l for l in bus) and any(l.strip() == "b true" for l in bus) and
                bool(grabs) and bool(maps) and "sni menu event id=0 type=opened" in sn and
                "sni menu clicked id=1 label=_Open" in sn and "sni menu event id=0 type=closed" in sn and
-               "sni scroll delta=120 orientation=vertical" in sn and has(sh, r'tray: tooltip "Smoke item"'))
+               "sni scroll delta=120 orientation=vertical" in sn and has(pn, r'tray: tooltip "Smoke item"'))
     ok = tray_ok and orange >= 100
     record_limited("N6 the tray: lumen-probe sni in the panel (its pixmap drawn), tooltip, left click → "
            "ProvideXdgActivationToken then Activate with it, busctl lists it, right click → its "
@@ -7487,7 +7524,7 @@ if s is not None:
     sn = read("probe-n6-sni.log")[s.get("sn0", 0):s.get("sn1", 0)]
     i = s.get("id", 0)
     ok = (s.get("ms", 9999) <= 1000 and any(l.startswith("sni registered watcher=") for l in sn) and
-          i >= 1 + 64 and has(read("shell-n2.log"), r"tray: item org\.kde\.StatusNotifierItem-\d+-1/StatusNotifierItem id=\"lumen-probe\""))
+          i >= 1 + 64 and has(read("panel.log"), r"tray: item org\.kde\.StatusNotifierItem-\d+-1/StatusNotifierItem id=\"lumen-probe\""))
     record("N7 the shell killed and started again: the item registers with the new watcher within "
            "1 s; ids continue after the persisted block", ok,
            f"re-registered after {s.get('ms')} ms ({[l for l in sn if 'watcher' in l]}); new id {i}")
