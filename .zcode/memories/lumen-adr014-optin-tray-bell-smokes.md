@@ -88,12 +88,10 @@ checks) was executed for the default smokes only.
 six M2 rounds — the evidence for acceptance items 1/4/5 — ran 12:31:28–12:49:30 against
 binaries built 12:25–12:26, while candidate c6ce8ee's fixes modify exactly the exercised
 surfaces (open_tray_menu's guard, tray_hovered's close_tooltip) and relink lumen-panel at
-13:13:10 (binary mtime, mine). The fixes also have no pinning test: grep over tests/ for
-tray_hovered/close_tooltip/menu_pending_key_ finds nothing — removing either fix fails
-nothing. Provenance wart: evidence/2026-12-06-default-app-smoke/ holds the **pre-fix**
-app-smoke (-25386) while the post-fix artifacts live outside evidence/ (drag-smoke-logs/,
-app-smoke-logs/ at the worktree root) — the evidence tree should carry the artifacts of the
-candidate it certifies.
+13:13:10 (binary mtime, mine). The fixes also had no pinning test (grep over tests/ found
+nothing — removing either fix failed nothing) and the evidence tree carried the pre-fix
+app-smoke with the post-fix artifacts at the worktree root — both closed by the same-day
+regate (pins at e0e94cd; re-takes + re-archival), [[lumen-adr014-optin-tray-bell-smokes-closeout]].
 
 **Why:** a review fix after the evidence run re-buys the seat rounds — the exact
 review-after-evidence ordering [[lumen-adr014-panel-bell-link52-closeout]] already recorded,
@@ -101,13 +99,11 @@ now on the evidence side too: a fix to a module invalidates every smoke whose as
 that process's log. And a card's named dependency must be checked for actually delivering the
 behavior the rows assert, not assumed.
 
-**How to apply:** unblock path (gate's own prescription): re-run optin-tray-check.sh +
-optin-bell-check.sh and the 6-round M2 A/B brokered against the current build/test (binaries
-13:13:10, no rebuild needed), add the two unit pins (tooltip-unmap-on-leave;
-tray-menu-refusal-under-history-menu), re-archive the post-fix artifacts under evidence/,
-re-gate on the same commit c6ce8ee — any further edit re-opens the review receipt. Then
-landing per the Positive-work rule — the task branch already carries the wiring commits, one
-tree to merge.
+**How to apply:** the unblock path above was executed the same day by the regate
+(`regate-optin-tray-bell-smokes`): re-takes 13:57, M2 refresh 240/240 ×6 inside the letter,
+pins landed at e0e94cd and counterfactual-bitten — **READY**; freshness rule settled (pins
+commits sequenced before the evidence re-take, no standing exemption). Landing of e0e94cd
+authorized and pending. Detail: [[lumen-adr014-optin-tray-bell-smokes-closeout]].
 
 Rule proposal: **3rd strike of the decisive-evidence-staleness family** (Dec-5
 [[lumen-adr014-panel-bell-link52]]; Dec-6 bell regate strike 2, its standing gatekeeper

@@ -1102,7 +1102,32 @@ current when an item closes.
   (25 rows PASS, ticket-20261206123128-201600-14717, watcher/host/item/tooltip/Activate
   asserted on lumen-panel's log). Caveat carried by the gate, not this row: that run's
   evidence is stale against the review-fixed binaries — the gate's unblock re-run is owed
-  before landing.
+  before landing. (Re-run delivered 2026-12-06 by the regate — 13:57 re-takes PASS + M2
+  refresh 240/240×6 inside the letter, READY at e0e94cd;
+  `.zcode/memories/lumen-adr014-optin-tray-bell-smokes-closeout.md`.)
+- [ ] **`zcode/task/optin-tray-bell-smokes` e0e94cd is gate-READY and unmerged — the
+  landing (non-ff merge into main + merged-tree re-gate) is owed; the regate task's own
+  branch is empty by design** (found 2026-12-06 in review of `regate-optin-tray-bell-smokes`;
+  low; source: `.zcode/memories/lumen-adr014-optin-tray-bell-smokes-closeout.md`): the
+  regate card named branch `zcode/task/regate-optin-tray-bell-smokes`, whose tip is
+  704bf6a = main with a 0-line diff — the card's required class was `empty-diff`; it
+  re-gated the candidate in the optin worktree without touching any tree. The packet under
+  review lives on `zcode/task/optin-tray-bell-smokes` at e0e94cd (9 commits over 83b6633,
+  8 files +1696/−17), READY per its GATE-VERDICT.md; `git merge-base --is-ancestor e0e94cd
+  main` fails at main 704bf6a. Fix shape (the verdict's own prescription): merge e0e94cd
+  into main (merge, not fast-forward — the branch predates main's memory commits
+  3b4c9f3/1005eb9), re-gate the merged tree with a fresh captured ctest log, then push
+  over SSH.
+- [ ] **`arm_tooltip` ignores `timerfd_settime`'s return — a failed arm silently never
+  fires the tooltip** (found 2026-12-06 in review of `regate-optin-tray-bell-smokes`;
+  pre-existing pattern instance, not a regression of the tray diff; low; source:
+  `.zcode/memories/lumen-adr014-optin-tray-bell-smokes-closeout.md`):
+  `modules/lx.shell.panel/app.cppm:1910` calls `timerfd_settime(tooltip_fd_, 0, &its,
+  nullptr)` unchecked — failure mode bounded (the tooltip never fires, nothing else
+  breaks) — replicating the file's own unchecked convention at :1981 (`arm_clock_timer`,
+  present at the 83b6633 base). Fix shape: check both sites' returns and log a failure
+  once at the boundary, or a shared `arm_fd_timer` helper for both; fold into the next
+  app.cppm touch.
 - [ ] **`destroy_strip` doesn't close the popups parented to the going strip's layer role
   nor clear menu_strip_/menu_key_/menu_pending_*/tooltip_strip_** (found 2026-12-06 in
   review of `optin-tray-bell-smokes`, pre-existing when the wiring landed; medium; source:
