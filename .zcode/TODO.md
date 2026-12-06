@@ -1039,7 +1039,7 @@ current when an item closes.
   (tests/test_shell_dbus.cpp:607-618). Close by re-wording the acceptance template ("present
   in the tested ancestry") or by echoing the tip SHAs into the packet's NOTES provenance line
   at assembly.
-- [ ] **panel-bell-link52 is BLOCKED: its seat probe optin-bell-check is not idempotent and
+- [x] **panel-bell-link52 is BLOCKED: its seat probe optin-bell-check is not idempotent and
   has no run on the final tree** (found 2026-12-05 by the task's gate; medium; memory
   `lumen-adr014-panel-bell-link52`): the probe's captured PASS (ticket-20261205222445,
   worktree evidence/2026-12-05-optin-bell-check/) ran on the pre-fix tree — 7 commits
@@ -1054,6 +1054,15 @@ current when an item closes.
   notification state's dnd or run the shell with a clean state file before asserting the
   start state; (2) hardening the click step (next row); (3) one brokered run on 3fd17c9
   captured under evidence/.
+  **Closed 2026-12-06** (memory `lumen-adr014-panel-bell-link52-closeout`): all three close
+  legs delivered — (1) idempotency: the probe now normalizes the notification state's start
+  (its "normalized start" row resets the persisted dnd); (2) the click steps await a
+  compositor pointer-focus proof (its "pointer-focus proof" row); (3) the
+  idempotency-normalized brokered refresh ran the final tree — OPTIN-BELL VERDICT: PASS
+  every row, ticket-20261206093045-59884-4455 on ce16221 (all review fixes in; the final
+  tree moved past 3fd17c9 to the bell branch's ce16221), evidence
+  2026-12-06-optin-bell-check-regate/ in the regate worktree, the fixes landed via merge
+  e70c3f0. The suspected base-compositor click-focus defect keeps its own row below.
 - [ ] **Injected clicks sometimes land nowhere: the base compositor intermittently fails to
   move pointer focus onto a layer surface** (suspected base defect, first seen 2026-12-05 in
   the panel-bell-link52 gate; medium; memory `lumen-adr014-panel-bell-link52`): two of three
@@ -1082,6 +1091,10 @@ current when an item closes.
   carries the rule proposal. Fix shape: when a task is free to edit both tray copies
   together (the byte-fidelity window closes), give Event an explicit bounded timeout (or
   a drop-the-reply slot) in BOTH copies.
+  Updated 2026-12-06 (records stage): still present in the merged phase-3 tree (dde8d6f) —
+  the Event call still passes timeout 0 (tray_bus.cpp:914 re-verified on the merged tree);
+  the refreshed opt-in evidence (13:57 re-takes) and the landing do not address it. Stays
+  open — not a phase-3 blocker and not that run's fix.
 - [x] **The panel's tray copy has no wired process and no seat coverage of its own — the
   `panel-tray-move` smokes ran the shell's byte-identical copy** (found 2026-12-06 in
   review of `panel-tray-move`, pre-existing as a classifier-derivation tension; low;
@@ -1146,6 +1159,10 @@ current when an item closes.
   with a menu/tooltip open leaves half-wired popup state until the next interaction.
   Fix shape: mirror the shell's remove_output discipline — close menu_ and tooltip_ and
   clear the strip-keyed menu/tooltip state when the destroyed strip owns them.
+  Updated 2026-12-06 (records stage): still present in the merged phase-3 tree (dde8d6f) —
+  destroy_strip still only destroys the strip and clears strip_created (the cited lines
+  shifted to app.cppm:939-946); the refreshed evidence does not address it. Stays open —
+  not a phase-3 blocker and not that run's fix.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 
