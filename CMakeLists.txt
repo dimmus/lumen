@@ -388,6 +388,17 @@ if(LUMEN_BUILD_DM)
     if(NOT LIBSYSTEMD_FOUND OR NOT XKBCOMMON_FOUND OR NOT LIBDRM_FOUND OR NOT LIBINPUT_FOUND OR NOT LIBUDEV_FOUND OR NOT HARFBUZZ_FOUND)
         message(FATAL_ERROR "lumen-dm needs systemd, libdrm, libinput, libudev, xkbcommon and text rendering")
     endif()
+    # greetd is an absolute dependency, not a documented side note: the installed unit's
+    # ExecStart IS greetd and authentication runs through its PAM stack. Failing the
+    # configure here keeps an install from ever producing a display manager that dies at
+    # boot on a machine that skipped the package.
+    find_program(LUMEN_GREETD_PROGRAM greetd)
+    if(NOT LUMEN_GREETD_PROGRAM)
+        message(FATAL_ERROR
+            "lumen-dm requires greetd (absolute dependency: ExecStart=greetd, PAM policy "
+            "greetd). Install it (Arch: pacman -S --needed greetd) or configure "
+            "-DLUMEN_BUILD_DM=OFF for a console-only build.")
+    endif()
     pkg_check_modules(LUMEN_DM_JSON REQUIRED IMPORTED_TARGET json-c>=0.15)
     add_executable(lumen-dm executables/lumen-dm/main.cpp executables/lumen-dm/greetd.cpp
         executables/lumen-dm/kms_host.cpp)

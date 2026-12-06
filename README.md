@@ -71,33 +71,36 @@ with `pam_systemd` and `pam_umask`, and `json-c` at build and run time. Keep the
 distro's PAM policy; do not use a shared or interactive account for the greeter.
 
 The `release` preset includes `lumen-dm`; use `-DLUMEN_BUILD_DM=OFF` for a
-console-only build. The Arch installation also needs the `greetd` package for
-its PAM policy and session broker. Installing it does not require Weston.
+console-only build. **greetd is an absolute dependency**: the installed unit's
+`ExecStart` is greetd itself and login runs through its PAM stack, so configure
+fails when it is missing. Installing it does not require Weston.
 
 ```bash
 sudo pacman -S --needed greetd  # Arch; use your distro's package elsewhere
 cmake --preset release
 cmake --build --preset release
 sudo cmake --install build/release --prefix /usr
-sudo systemd-sysusers lumen-dm.conf
-sudo systemctl daemon-reload
 ```
 
-Installation does not enable anything. Before switching, verify that a text login
-on **VT2** works (Ctrl+Alt+F2), and check `systemctl is-enabled display-manager.service`.
-If another display manager owns the alias, disable it explicitly before enabling Lumen;
-do not force the alias over an active manager. Then configure the next boot:
+Installing provisions the display manager itself — no manual systemd steps. The
+install creates the `lumen-dm` greeter account (`systemd-sysusers`), reloads
+systemd, enables `lumen-dm.service` as `display-manager.service`, and switches
+the default target to `graphical.target` when the machine would otherwise stay
+on console logins. Three cases stay out of the way on purpose: packaging
+installs (`DESTDIR`) provision nothing — apply the sysusers fragment and enable
+the unit on the target machine; a machine without a booted systemd system
+manager gets the manual steps printed; and if `display-manager.service`
+already belongs to another manager, the install refuses to take the alias and
+prints the exact switch commands instead of forcing it over an active manager.
 
-```bash
-sudo systemctl enable lumen-dm.service
-sudo systemctl set-default graphical.target   # only if the default is not already graphical
-```
-
-On the next boot the greeter takes **VT1**. If recovery is needed, use the VT2 login
-(or boot with `systemd.unit=multi-user.target`), inspect `journalctl -b -u lumen-dm.service`,
-and run `sudo systemctl disable --now lumen-dm.service`. Re-enable your previous display
-manager or return to `multi-user.target` for console logins. The installed files and
-all parent directories must be trusted, root-owned, and not writable by ordinary users.
+Before rebooting into the greeter, verify that a text login on **VT2** works
+(Ctrl+Alt+F2) — that is the recovery path. On the next boot the greeter takes
+**VT1**. If recovery is needed, use the VT2 login (or boot with
+`systemd.unit=multi-user.target`), inspect `journalctl -b -u lumen-dm.service`,
+and run `sudo systemctl disable --now lumen-dm.service`. Re-enable your previous
+display manager or return to `multi-user.target` for console logins. The
+installed files and all parent directories must be trusted, root-owned, and not
+writable by ordinary users.
 
 ### Split-VT login preview (Arch Linux)
 
