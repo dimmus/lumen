@@ -1628,6 +1628,9 @@ void lx::panel::panel_app::on_tray_click(output_record& o, const lx::rect2i& cel
 void lx::panel::panel_app::tray_hovered(unsigned key, const lx::rect2i& cell, void* user) {
     auto& rec = *static_cast<output_record*>(user);
     panel_app& a = *rec.app;
+    // A hover transition ends the shown tooltip at once (the shell closed it on every
+    // tray_hover): key 0 means the pointer left the tray — nothing else unmaps it.
+    a.close_tooltip();
     a.tooltip_key_ = key;
     a.tooltip_strip_ = key ? &rec : nullptr;
     a.tooltip_cell_ = cell;
