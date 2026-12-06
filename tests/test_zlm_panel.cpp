@@ -1293,7 +1293,9 @@ int main() {
     // the shell's exit and its restart leave the panel's hold alone (the E5 shape). One
     // process plays every role, and §9's remark applies here too: the shell's strip is
     // destroyed before anything entered this process, and the owner disconnects at the
-    // end, clearing its entry.
+    // end, clearing its entry. The exit half keeps E5's order here — before the hold
+    // arms (one PID: a disconnect under the armed hold would remove the owner entry
+    // itself) — so the literal exit-under-the-hold row stays E5's seat row.
     {
         client shellc{};
         client app{};
@@ -1340,8 +1342,8 @@ int main() {
             check("shell hold: the shell connection is protocol-clean", protocol_ok(shellc), "");
             disconnect(shellc); // its exit leaves nothing behind
 
-            // The panel's own hold, with a shell exit and a shell restart in between:
-            // neither may disturb the owner entry (E5's rows).
+            // The panel's own hold, armed after the shell's exit and before the shell's
+            // restart: neither may disturb the owner entry (E5's rows).
             zlm_panel_v1_hold_exclusive_zones(owner.panel);
             settle(owner);
             strip s1{};
@@ -1359,10 +1361,15 @@ int main() {
                   mw.height == with_owner && mw.configures == configures_before,
                   std::to_string(mw.height) + " configures +" +
                       std::to_string(mw.configures - configures_before));
-            // The shell's exit under the armed hold drops nothing.
+            // The exit itself ran before the hold armed (E5's order, above); what a row
+            // here can claim: with the shell gone, the armed hold persists across another
+            // round trip — no grow-back, no reconfigure.
             answer(app, mw);
-            check("shell hold: the shell's exit under the hold changes nothing",
-                  mw.height == with_owner, std::to_string(mw.height));
+            check("shell hold: the armed hold persists across another round trip with "
+                  "the shell gone (nothing moves)",
+                  mw.height == with_owner && mw.configures == configures_before,
+                  std::to_string(mw.height) + " configures +" +
+                      std::to_string(mw.configures - configures_before));
             // A restarted shell binds.
             client shell2{};
             const bool up2 = connect(shell2);
