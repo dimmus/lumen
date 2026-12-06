@@ -118,3 +118,18 @@ a one-line check that turns both BLOCKs from a per-run judgement call into a har
 Related: [[lumen-adr014-panel-bell-link52]] (the build + the night),
 [[lumen-adr014-shell-dbus52-tray-gate]] (§5.2 server), [[lumen-panel-p2-closeout]],
 [[lumen-app-smoke-known-noise]] (B6/G11), [[lumen-notebook-hw]].
+
+**2026-12-06 morning, UNBLOCKED and LANDED:** the continuation run's review had found 4
+findings on top of the merge (2 medium product: refetch_state committed bell_ before the
+history parse — a half-written cache contradicting the adjacent invariant; the five bell
+bus members ran unbounded 25 s sd-bus timeouts on the panel's UI thread — the file's own
+50 ms discovery bound exists because of that exact freeze) — all fixed on
+zcode/task/regate-merge-bell-link52 (atomic parse-into-locals commit; every member through
+call_shell at k_call_timeout_us = 50 ms). Its gate BLOCKED once more on probe freshness
+(the 08:05 PASS predated the fixes — 2nd strike of that family) — closed this morning:
+brokered probe on ce16221, OPTIN-BELL PASS every row, ticket-20261206093045-59884-4455
+(evidence/2026-12-06-optin-bell-check-regate/ in the regate worktree). Landing executed
+per the gate's own prescription: merge e70c3f0 (parents c58ccdd + ce16221), merged-tree
+re-gate 160/160, pushed main + branch (c58ccdd..e70c3f0). The bell/history link — the
+panel side of §5.2 — is now fully in main. Remaining phase 3: panel-tray-move (the tray
+service into lx.shell.panel), optin-tray-bell-smokes, m6-asbuilt-landing.
