@@ -9899,20 +9899,19 @@ void compositor_impl::render_loop() {
             // stale or absent aim is the old indefinite wait (idle: nothing to miss).
             const long long aim = render_wake_aim_ns_.load(std::memory_order_acquire);
             if (aim != 0) {
-                const lx::runtime::clock_time give_up_by =
-                    aim + k_render_wake_slack_ns;
+                const lx::runtime::clock_time give_up_by = aim + k_render_wake_slack_ns;
                 if (give_up_by > now_ns())
                     render_cv.wait_until(
                         lock,
-                        std::chrono::steady_clock::time_point{
-                            std::chrono::nanoseconds{give_up_by}},
+                        std::chrono::steady_clock::time_point{std::chrono::nanoseconds{give_up_by}},
                         wait_pred);
                 else
                     render_cv.wait(lock, wait_pred);
             } else {
                 render_cv.wait(lock, wait_pred);
             }
-            if (!running.load(std::memory_order_acquire)) break;
+            if (!running.load(std::memory_order_acquire))
+                break;
             render_pending = false;
         }
 
