@@ -125,19 +125,31 @@ current when an item closes.
   `pointer().hovered()`/resolve stats at press on the live seat; fix at the layer that
   names. Phase 4 stays blocked; phase 2 stays opt-in-only.
 
-- [ ] **`panel_strip::pointer_button`'s press-path `dirty_` sites carry no tick poke — a
-  pressed highlight effectively never paints** (found 2026-12-04 in review of
+- [x] **`panel_strip::pointer_button`'s press-path `dirty_` sites carried no tick poke — a
+  pressed highlight effectively never painted** (found 2026-12-04 in review of
   `panel-hover-tick-fix`, confirmed pre-existing at base `9c3ec7a`; low; source:
-  `.zcode/memories/lumen-panel-hover-tick-fix.md` and the run's gate):
-  `modules/lx.shell.panel/items.cpp:622, :627, :642, :647, :657, :662, :671, :698, :703`
-  set `dirty_` with no `poke_tick()`, while `needs_tick()` (app.cppm:204-210) reads only
-  `tick_pending_`/`workspaces_pending_`/table/calendar — none set by a bare press — so the
-  pressed state only paints when coincident async consequences (calendar open, activation,
-  table updates) tick, and `pressed_` is already false by then. Deliberately out of the
-  fix card's scope (which named only `pointer_motion`/`pointer_leave` sites); the hover fix
-  landed first because M2 gated on it. Fix shape: the same `poke_tick()` call at the press
-  sites (or a press-path transition predicate), pinned beside
-  `panel_strip_hover_pokes_tick` in `test_panel_item`.
+  `.zcode/memories/lumen-panel-hover-tick-fix.md` and the run's gate). **Closed
+  2026-12-08** on `zcode/task/t1-strip-damage-scoping` (commit `0f8fc4d`, in review):
+  every press and release site carries `dirty_` + `poke_tick()` again — the scoping
+  task first removed them (the engine paints press states), but the app-smoke E2 A/B
+  showed the click's async consequences starve behind the compositor's flip cadence
+  without the strip's own wake (base 2/2 PASS, scoped 4/4 FAIL; see
+  `.zcode/memories/lumen-panel-strip-damage-scoping.md`). Pinned in
+  `panel_strip_hover_pokes_tick` (a press pokes; a hover still does not).
+- [ ] **An idle strip's armed repaint waits for the compositor's flip cadence** (found
+  2026-12-07 with t1-strip-damage-scoping's idle-tick probes; pre-existing frame-loop
+  property, now reachable from more strip states; source:
+  `.zcode/memories/lumen-panel-strip-damage-scoping.md`): the compositor fires
+  wl_callbacks only in `release_flip_callbacks` (per output flip), so a client whose
+  last commit left a callback pending and whose next repaint arms while that callback
+  is outstanding (surface `frame_due` gates on `frame_pending`) draws only when some
+  OTHER client damages the output — the probes measured 42 s and one probe never drew
+  inside its window. The strip's tick_source now re-arms its one-refresh wake for its
+  own armed/unlogged case (app.cppm `strips_frame_unlogged`), but the compositor-side
+  cadence is untouched. Fix shape (t2's neighborhood): fire pending callbacks of
+  visible surfaces on the frame clock even without a flip, or let the frame clock run
+  briefly after arming. Probe artifacts:
+  evidence/2026-12-07-t1-strip-damage-scoping/{tick-probe,tick-probe2}-task/.
 
 - [ ] **The hover-tick poke commit's security scan is open — no security claim exists for
   `d721a3d` either way** (found 2026-12-04 at the commit of `d721a3d` on
@@ -1420,5 +1432,6 @@ shell-side tiling, area-filter cost at non-integer render scales — see
   number derives from the ui-bench in-process basis — a basis mismatch to resolve, not a
   regression); M5 opt-in 11.6–12.0 ms, default 14.0–14.4 (pass); M1 pass; M4 0 everywhere
   except once 4 (optin-r2 panel — the known single-digit swing family, above the gate's
-  "at most 2" letter; flagged, not hidden). The press-path poke TODO row below remains open
-  (separate defect).
+  "at most 2" letter; flagged, not hidden). The press-path poke row below was closed
+  2026-12-08 with the t1 strip damage-scoping fix (commit 0f8fc4d on
+  zcode/task/t1-strip-damage-scoping).
