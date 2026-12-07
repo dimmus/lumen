@@ -526,15 +526,18 @@ LUMEN_TEST(item_live_toggle) {
 }
 
 LUMEN_TEST(panel_strip_hover_pokes_tick) {
-    // ADR-014 phase 2 M2's fix: a hover TRANSITION dirties the strip, but dirty_ alone
-    // never wakes the process — after_dispatch runs only from the tick source, and the
-    // tick source dispatches only when poked (its needs_tick reads tick_pending_ and
-    // friends, never the strip's dirty_). The pin: pointer_motion/pointer_leave call the
-    // request_tick sink exactly on their dirty transitions, a motion that transitions
-    // nothing pokes nothing, a null sink (the headless fixtures' default) stays a no-op,
-    // and the poke allocates nothing.
+    // t1 strip damage-scoping: the CELLS' hover and press painting is the engine's — the
+    // cells are interactive control nodes, so their state changes damage their ink bounds
+    // and answer on the surface's own frame; the strip's builds read none of it. A
+    // transition that changes nothing the builds read wakes nothing; the clock's hover and
+    // press do (its build renders the text colour from them) and poke the tick sink
+    // exactly there — the original pin's intent (ADR-014 phase 2's M2 fix: dirty_ alone
+    // never wakes the process; the poke is the wake). A motion that transitions nothing
+    // pokes nothing, a null sink (the headless fixtures' default) stays a no-op, and the
+    // poke allocates nothing.
     strip_fixture fx;
     fx.src.request_tick = [](void*) { ++g_pokes; };
+    fx.src.clock_popup = [](const lx::rect2i&, unsigned, void*) {};
     fx.src.fill_workspaces = [](lx::panel::panel_ws_input& out, void*) {
         // Two cells: the indicator hides below two (the layout's own rule).
         out.count = 2;
@@ -566,52 +569,131 @@ LUMEN_TEST(panel_strip_hover_pokes_tick) {
     CHECKF(g_pokes == 0, "attaching pokes nothing");
 
     fx.strip.pointer_motion(c0x, cy);
-    CHECKF(g_pokes == 1, "hover onto an entry is a transition: one poke");
+    CHECKF(g_pokes == 0, "hover onto an entry wakes nothing: the engine paints the cell");
     fx.strip.pointer_motion(c0x + 1.0, cy);
-    CHECKF(g_pokes == 1, "motion within a cell transitions nothing: no poke");
+    CHECKF(g_pokes == 0, "motion within a cell transitions nothing: no poke");
 
-    // Two transitions (entry→entry, entry→gap) and their pokes cost no allocation.
+    // Entry→entry, entry→gap and the ws/apps/logout transitions cost no poke and no
+    // allocation: the strip's state records them, its builds read none of them.
     const unsigned long long before = g_allocations.load(std::memory_order_relaxed);
     fx.strip.pointer_motion(c1x, cy);
     fx.strip.pointer_motion(gapx, cy);
-    CHECKF(g_pokes == 3, "entry→entry and entry→gap: one poke each");
+    fx.strip.pointer_motion(ws0x, cy);
+    fx.strip.pointer_motion(appsx, cy);
+    fx.strip.pointer_motion(logoutx, cy);
+    CHECKF(g_pokes == 0, "entry, gap, workspace, Apps and logout hover transitions wake nothing");
 #if LUMEN_TEST_ALLOC_COUNTING
     CHECKF(g_allocations.load(std::memory_order_relaxed) == before,
-           "a hover transition and its poke must allocate 0 times (got %llu)",
+           "engine-painted hover transitions must allocate 0 times (got %llu)",
            g_allocations.load(std::memory_order_relaxed) - before);
 #else
     (void)before;
 #endif
 
-    fx.strip.pointer_motion(ws0x, cy);
-    CHECKF(g_pokes == 4,
-           "entering a workspace cell (no entry under the pointer): the ws site pokes");
-    fx.strip.pointer_motion(appsx, cy);
-    CHECKF(g_pokes == 5, "entering the Apps button: the apps site pokes");
-    fx.strip.pointer_motion(logoutx, cy);
-    CHECKF(g_pokes == 7, "apps→logout: the apps exit and the logout enter each poke");
     fx.strip.pointer_motion(clockx, cy);
-    CHECKF(g_pokes == 9, "logout→clock: the logout exit and the clock enter each poke");
+    CHECKF(g_pokes == 1, "entering the clock: its build reads the hover — one poke");
     fx.strip.pointer_motion(clockx + 1.0, cy);
-    CHECKF(g_pokes == 9, "motion within the clock transitions nothing: no poke");
+    CHECKF(g_pokes == 1, "motion within the clock transitions nothing: no poke");
+    fx.strip.pointer_button(0x110, true, 9);
+    CHECKF(g_pokes == 2, "a clock press: the build reads the pressed flag — one poke");
+    fx.strip.pointer_button(0x110, false, 0);
+    CHECKF(g_pokes == 3, "the clock's release: the pressed flag clears — one poke");
     fx.strip.pointer_leave();
-    CHECKF(g_pokes == 10, "leave with the clock hovered: pointer_leave's own dirty site pokes; "
-                          "the tail pointer_motion finds every hover already settled");
+    CHECKF(g_pokes == 4, "leave with the clock hovered: the clock's hover loss pokes");
 
     fx.strip.pointer_motion(c0x, cy);
-    CHECKF(g_pokes == 11, "hover onto an entry again");
-    fx.strip.pointer_button(0x110, true); // the press's dirty is the button path, not this pin
-    CHECKF(g_pokes == 11, "the press itself pokes nothing");
+    CHECKF(g_pokes == 4, "hover onto an entry again wakes nothing");
+    fx.strip.pointer_button(0x110, true, 10);
+    CHECKF(g_pokes == 4, "a press on an entry paints through the engine: no poke");
     fx.strip.pointer_leave();
-    CHECKF(g_pokes == 13, "leave with a press held: the press-state site pokes once and the "
-                          "tail pointer_motion pokes the hover loss");
+    CHECKF(g_pokes == 4, "leave with a press held: the press state is engine-painted, no poke");
 
     // The null sink (the headless fixtures' default): a transition stays a plain no-op
     // and the strip works unchanged.
     fx.src.request_tick = nullptr;
     fx.attach(lx::panel::strip_items{});
     fx.strip.pointer_motion(c1x, cy);
-    CHECKF(g_pokes == 13, "a null sink pokes nothing; attach_headless_for_test works unchanged");
+    CHECKF(g_pokes == 4, "a null sink pokes nothing; attach_headless_for_test works unchanged");
+}
+
+LUMEN_TEST(clock_tick_scopes_dispatch_and_repaint) {
+    // t1 strip damage-scoping, the minute tick (ADR-014 §4.1): the clock's minute passed —
+    // exactly the clock reducer dispatches (its subtree re-describes; the reconciler
+    // reuses every other node) and the frame damages only the clock's cell. The strip this
+    // replaces dispatched all nine reducers (the snapshot revision moved for every item)
+    // and asked the ledger for the whole strip.
+    strip_fixture fx;
+    static unsigned clock_minute = 30;
+    static unsigned clock_rev = 7;
+    fx.src.fill_clock = [](lx::panel::panel_clock& out, void*) {
+        *std::format_to_n(out.text, sizeof(out.text) - 1, "Mon, 03 Dec  10:{:02}", clock_minute)
+             .out = '\0';
+        out.width = 96;
+        out.rev = clock_rev;
+    };
+    fx.attach(lx::panel::strip_items{}); // every item on
+
+    // Every item's reducer is live; the warm-up frames left them all caught up.
+    lx::panel::item_id ids[lx::panel::k_item_count] = {
+        lx::panel::item_id::apps,       lx::panel::item_id::workspaces,
+        lx::panel::item_id::tasks,      lx::panel::item_id::clock,
+        lx::panel::item_id::logout,     lx::panel::item_id::capture,
+        lx::panel::item_id::notice,     lx::panel::item_id::tray,
+        lx::panel::item_id::bell,
+    };
+    unsigned rebuilds0[lx::panel::k_item_count];
+    for (unsigned i = 0; i < lx::panel::k_item_count; ++i) {
+        CHECKF(fx.reg.node(ids[i]) != nullptr, "every item's reducer remembered");
+        rebuilds0[i] = fx.reg.node(ids[i])->rebuilds();
+    }
+    const lx::panel::panel_layout& l = fx.strip.committed();
+    CHECKF(l.clock_w > 0, "the clock's cell is laid out");
+    const lx::rect2i cell{l.clock_x, l.cell_y, l.clock_w, l.cell_h};
+
+    // The minute tick: the clock's text and revision move, the strip is told, the next
+    // frame runs — in the fixture the re-attach plays after_dispatch's relayout and the
+    // set_describer its repaint arming (the surface steps are the seat's).
+    ++clock_minute;
+    ++clock_rev;
+    fx.strip.clock_changed();
+    fx.strip.attach_headless_for_test(fx.root.context(), fx.reg, fx.strip.items(), fx.src, 1280);
+    g_test_strip = &fx.strip;
+    fx.root.set_describer(&describe_test_strip);
+    CHECKF(fx.root.tick(*fx.list), "the minute-tick frame succeeds");
+
+    // Exactly the clock reducer dispatched: one more rebuild for the clock, none for the
+    // other eight (the idle items' subtrees were reused untouched).
+    for (unsigned i = 0; i < lx::panel::k_item_count; ++i) {
+        const unsigned now = fx.reg.node(ids[i])->rebuilds();
+        if (ids[i] == lx::panel::item_id::clock)
+            CHECKF(now == rebuilds0[i] + 1, "the clock dispatched once (got %u → %u)", rebuilds0[i],
+                   now);
+        else
+            CHECKF(now == rebuilds0[i], "item %u stayed idle on a clock tick (got %u → %u)", i,
+                   rebuilds0[i], now);
+    }
+
+    // The tick's damage is the clock's cell alone: non-empty (the text re-rendered), and
+    // every rect inside the cell — never the whole strip.
+    const lx::ui::damage_ledger& damage = fx.root.frame_damage();
+    CHECKF(damage.count() > 0, "the tick damaged the clock's cell");
+    for (unsigned i = 0; i < damage.count(); ++i) {
+        const lx::rect2i& r = damage.rects()[i];
+        CHECKF(r.x >= cell.x && r.y >= cell.y && r.x + r.width <= cell.x + cell.width &&
+                   r.y + r.height <= cell.y + cell.height,
+               "damage rect %i,%i %ux%u leaves the clock's cell %i,%i %ux%u", r.x, r.y,
+               static_cast<unsigned>(r.width), static_cast<unsigned>(r.height), cell.x, cell.y,
+               static_cast<unsigned>(cell.width), static_cast<unsigned>(cell.height));
+    }
+
+    // A describe with nothing changed dispatches nothing: an idle frame costs no rebuild.
+    const unsigned clock_rebuilds = fx.reg.node(lx::panel::item_id::clock)->rebuilds();
+    lx::ui::invalidate_layout(*fx.root.tree());
+    CHECKF(fx.root.tick(*fx.list), "a describe with nothing changed succeeds");
+    CHECKF(fx.reg.node(lx::panel::item_id::clock)->rebuilds() == clock_rebuilds,
+           "an idle describe dispatches nothing");
+
+    g_test_strip = nullptr;
 }
 
 int main(int argc, char** argv) {
