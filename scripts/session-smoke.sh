@@ -218,7 +218,8 @@ else
   grep -q foot "$S1/ctl-windows.txt" && ok "lumen-ctl windows: $(grep foot "$S1/ctl-windows.txt" | head -1 | tr -s ' ')" ||
     bad "lumen-ctl windows: no foot"
 
-  # Shell restart with its state: a maximized window keeps its place (zone hold).
+  # Shell restart with its state: a maximized window keeps its place (the panel's
+  # strip keeps its zone — no hold may fire; the shell owns none).
   "$CTL" action window.maximize-toggle >/dev/null 2>&1
   sleep 0.5
   geo_before=$("$CTL" windows | awk '/foot/ {print $4, $5}')
