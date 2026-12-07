@@ -1552,26 +1552,13 @@ void lx::panel::panel_strip::log_draw_line() {
     log_strip.debug("draw entries={} hidden={} focused={} damage={}{} ", next_.count, next_.hidden,
                     focused, surface_.stats().last_damage_rects,
                     (arranged_ || surface_.last_damage().full) ? "(full)" : "");
-    logged_frames_ = surface_.stats().frames;
 }
 
 void lx::panel::panel_strip::after_dispatch() {
     if (closed_)
         return;
-    const bool frame_advanced = ui_ && surface_.valid() && surface_.stats().frames > 0 &&
-                                surface_.stats().frames != logged_frames_;
-    if (!dirty_ && !arranged_) {
-        // Nothing of ours is owed. A frame the surface's own loop ran (an armed repaint
-        // answered while a callback throttle held the passes below out, or the engine's
-        // own paint) still gets its `draw entries=…` line — with the arrangement latch
-        // that frame answered. The surface's frame loop does not clear the latch; this
-        // does, so the next arrangement latches afresh.
-        if (frame_advanced) {
-            log_draw_line();
-            arranged_ = false;
-        }
+    if (!dirty_ && !arranged_)
         return;
-    }
     // What this snapshot changes: the changed cells, or the whole strip on an
     // arrangement (a size, an entry count, any position or width) — the arrangement
     // repaints everything in one pass (the freed cell, the moved ones and the dirty

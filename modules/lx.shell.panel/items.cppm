@@ -282,14 +282,6 @@ public:
     /// Call after every dispatch: consumes the table's and the clock's changes, lays the
     /// strip out and draws at most once per frame.
     void after_dispatch();
-    /// The surface produced a frame this strip's `draw entries=…` line has not logged
-    /// yet (the debug log is on and the frame count moved past the last logged one).
-    /// The tick source re-arms its one-refresh wake on this: a frame the surface's own
-    /// loop ran while a callback throttle held after_dispatch out still gets its line.
-    [[nodiscard]] bool frame_unlogged() const {
-        return surface_.valid() && log_strip.enabled(lx::trace::level::debug) &&
-               surface_.stats().frames != logged_frames_;
-    }
     /// What the last paint request asked the surface's ledger to add — the changed cells'
     /// rects, or the whole strip once on an arrangement (a move, a size, a count). The
     /// pin's view of the strip's repaint decision; the surface's ledger is the consumer.
@@ -450,8 +442,6 @@ private:
     /// The last paint request's rects (paint_ledger's backing, §3.5's fixed capacity).
     lx::rect2i paint_ledger_[8]{};
     unsigned paint_ledger_n_ = 0;
-    /// The surface frame count the last `draw entries=…` line logged.
-    unsigned logged_frames_ = 0;
     /// The configure size as last logged (`configure w=… h=…`, −1: none yet).
     int configure_logged_w_ = -1;
     int configure_logged_h_ = -1;
