@@ -15,6 +15,10 @@ module;
 #include <time.h>
 
 #include <wayland-client.h>
+#ifdef LUMEN_PROTOCOL_EXT_BACKGROUND_EFFECT_V1
+#include "ext-background-effect-v1-client-protocol.h"
+#define LUMEN_PANEL_BACKGROUND_EFFECT 1
+#endif
 
 module lx.shell.panel;
 
@@ -1029,7 +1033,8 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
 
 lx::result<void> lx::panel::panel_strip::create(lx::ui::host::context& ui, item_registry& items,
                                                 strip_items want, sources src, action_fn fn,
-                                                void* user, unsigned output_slot) {
+                                                void* user, unsigned output_slot,
+                                                void* background_effect) {
     if (!ui.started())
         return lx::invalid_argument("panel_strip: the lx.ui.host context is not started");
     ui_ = &ui;
@@ -1038,10 +1043,14 @@ lx::result<void> lx::panel::panel_strip::create(lx::ui::host::context& ui, item_
     src_ = src;
     action_fn_ = fn;
     action_user_ = user;
+    // Translucent over a blur of what is behind it, else opaque: the buffers are picked
+    // here and stay for the surface's life.
+    const bool blur = background_effect != nullptr;
     lx::ui::host::surface_options so{};
     so.describe = &strip_describe;
     so.size = {0, k_panel_height};
-    so.opaque = true;
+    so.opaque = !blur;
+    blurred_ = blur;
     so.frame_records = false;
     if (auto made = surface_.create(*ui_, so); !made) {
         log_strip.error(made.get_error());
@@ -1066,6 +1075,22 @@ lx::result<void> lx::panel::panel_strip::create(lx::ui::host::context& ui, item_
             log_strip.warn("layer surface closed by the compositor");
         },
         this);
+#ifdef LUMEN_PANEL_BACKGROUND_EFFECT
+    if (blur) {
+        // Translucent over a blur of everything behind it: no opaque region, the whole
+        // surface the blur region (the compositor clips it).
+        auto* effect = ext_background_effect_manager_v1_get_background_effect(
+            static_cast<ext_background_effect_manager_v1*>(background_effect),
+            static_cast<wl_surface*>(surface_.wl().native()));
+        if (auto* region = wl_compositor_create_region(static_cast<wl_compositor*>(
+                ui.display().native_global(lx::wayland::global_kind::compositor)))) {
+            wl_region_add(region, 0, 0, 1 << 30, 1 << 30);
+            ext_background_effect_surface_v1_set_blur_region(effect, region);
+            wl_region_destroy(region);
+        }
+        effect_ = effect;
+    }
+#endif
     if (auto shown = surface_.show(); !shown) {
         log_strip.error(shown.get_error());
         role_.destroy();
@@ -1103,6 +1128,13 @@ void lx::panel::panel_strip::destroy() {
     for (panel_strip*& s : strips)
         if (s == this)
             s = nullptr;
+#ifdef LUMEN_PANEL_BACKGROUND_EFFECT
+    if (effect_)
+        ext_background_effect_surface_v1_destroy(
+            static_cast<ext_background_effect_surface_v1*>(effect_));
+#endif
+    effect_ = nullptr;
+    blurred_ = false;
     role_.destroy();
     surface_.destroy();
     ui_ = nullptr;
@@ -1399,6 +1431,9 @@ lx::ui::child lx::panel::panel_strip::build_ui() {
     root.flex.style.width = lx::layout::percent(100.f);
     root.flex.style.height = lx::layout::percent(100.f);
     root.flex.fill = lx::ui::active_theme().color(lx::ui::tok::panel_background);
+    // Keep the theme background at 72% opacity over the blur, opaque otherwise (picked
+    // at create with the buffers).
+    root.flex.fill.a = blurred_ ? 0.72f : 1.f;
     root.mouse = &root_mouse;
     root.user = this;
     lx::ui::child items[k_item_count];
