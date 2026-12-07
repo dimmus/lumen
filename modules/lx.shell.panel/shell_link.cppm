@@ -8,10 +8,10 @@ module;
 // With the shell found, the link reads LauncherOpen and LaunchNotice, fetches the bell's
 // GetState, subscribes LaunchFailed, Changed and PropertiesChanged, and serves the strip's
 // requests: ToggleLauncher (the Apps button), LaunchSettings (the calendar's Settings
-// button — the settings application through the shell's launcher), SetPointerOutput (the
-// output the pointer was
-// last on — where the launcher opens when no window is focused), SetDnd (the bell's
-// middle click, KDE's gesture), ClearHistory, Forget and Invoke (a history row's action —
+// button — the settings application through the shell's launcher), SetPointerOutput
+// (the output the pointer was last on — where the launcher opens when no window is
+// focused), SetDnd (the bell's middle click, KDE's gesture), ClearHistory, Forget and
+// Invoke (a history row's action —
 // `token` is the caller's, minted on its own click; §3.4). A Changed signal refetches the
 // bell's state; the shell restarting re-discovers on the next signal by interface match
 // and refetches. Without sd-bus, the whole link is absent (not_implemented at attach).
