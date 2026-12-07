@@ -765,7 +765,7 @@ Binaries `build/test` at `d6f4f09`, `ninja: no work to do` before the runs; ctes
 
 - **M1 pass** — the shell's RssAnon is 2.76–2.82 MB fresh, identical idle (no rise;
   below even the old `--no-panel` 3.3 MB — the strip code is gone); the panel is
-  12.15–12.19 MB fresh (idle +0/+0.2/−0.03 MB), under the recorded default shell's
+  12.15–12.18 MB fresh (idle +0/+0.2/+0 MB), under the recorded default shell's
   12.4–13.2 MB and inside the recorded panel's 11.7–12.2 MB neighborhood; the total
   (shell + panel ≈ 15.0 MB vs the old default shell's 12.4–13.2, +~2 MB) is inside the
   phase-2 measured delta the owner accepted (+2.6–2.9) — the phase-4 directive's
