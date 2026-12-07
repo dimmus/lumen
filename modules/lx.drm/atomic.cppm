@@ -368,6 +368,16 @@ private:
     bool vblank_probed_ = false;
     unsigned framebuffer_id_ = 0;
     unsigned damage_blob_id_ = 0;
+    /// The damage region the blob names (converting to clips is a pure function of this
+    /// and the mode's bounds): when a commit's region is this same list — a redraw of the
+    /// same region, the common in-place animation — the blob is reused and the
+    /// create/destroy ioctl pair is skipped; the destroy is deferred to the commit whose
+    /// region differs. The mode rides in the key: clips are validated against the
+    /// framebuffer, and a blob clamped to the old mode would fail the new one.
+    lx::rect2i damage_blob_region_[16]{};
+    unsigned damage_blob_region_count_ = 0;
+    unsigned damage_blob_mode_w_ = 0;
+    unsigned damage_blob_mode_h_ = 0;
     std::atomic<bool> flip_pending_{false};
     bool last_rejected_state_ = false;
     bool last_lost_master_ = false;

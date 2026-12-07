@@ -1846,14 +1846,31 @@ void lx::drm::kms_pipeline::build_damage_blob(const kms_damage_region& region) {
         ++n;
     }
 
+    // Defer the create/destroy pair to a commit whose damage actually differs: a redraw
+    // of the same region (video, a spinner, an in-place animation) converts to the same
+    // clips, and the blob already on the plane names exactly that region — reusing it is
+    // this commit's damage, byte for byte. The mode bounds ride in the key (clips are
+    // validated against the framebuffer: a blob clamped to the old mode would fail the
+    // new one). A differing list replaces — the kernel pins a blob its in-flight commit
+    // reads, so the destroy right before is safe.
+    if (n > 0 && n == damage_blob_region_count_ &&
+        mode_.width == damage_blob_mode_w_ && mode_.height == damage_blob_mode_h_ &&
+        std::memcmp(region.rects, damage_blob_region_, sizeof(region.rects[0]) * n) == 0)
+        return;
+
     uint32_t blob = 0;
     if (n > 0 && drmModeCreatePropertyBlob(fd, clips, sizeof(clips[0]) * n, &blob) != 0)
         blob = 0;
-    // Replace unconditionally: keeping the old blob would attach a previous frame's damage
-    // to this commit, so the driver would refresh the wrong region.
+    // Replace when the region differs: keeping the old blob would attach a previous
+    // frame's damage to this commit, so the driver would refresh the wrong region.
     if (damage_blob_id_)
         drmModeDestroyPropertyBlob(fd, damage_blob_id_);
     damage_blob_id_ = blob;
+    damage_blob_region_count_ = n;
+    damage_blob_mode_w_ = mode_.width;
+    damage_blob_mode_h_ = mode_.height;
+    if (n > 0)
+        std::memcpy(damage_blob_region_, region.rects, sizeof(region.rects[0]) * n);
 #else
     (void)region;
 #endif
