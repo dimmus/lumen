@@ -159,8 +159,9 @@ lx::gfx::damage_region two_rects() {
 
 // The conversion memo: the same draw list's second ask (a screencast frame after the
 // composite, a composite retried for its missed damage) is the cached blits, and the next
-// publish's ask is served the new draws — never the previous frame's span. The frame index
-// rides in the memo key because the slot's snapshot object is reused by the next publish.
+// publish's ask is served the new draws — never the previous frame's span. The publish
+// serial rides in the memo key: a slot's snapshot object is reused by the next publish,
+// and frame counters restart per clock, so neither alone identifies a draw list.
 LUMEN_TEST(surfaces_memoizes_one_draw_list_and_invalidates_on_the_next) {
     textures tex{};
     lx::gfx::cpu_compositor comp;
