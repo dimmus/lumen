@@ -1,7 +1,7 @@
 ---
 name: lumen-adr014-phase4-mgates-landing
-description: "Verified 2026-12-07 on notebook iritur: ADR-014 phase-4 M1–M6 PASS on the final tree (M2 p50 0.48–0.49 ms, M3 543.5–553.6 µs/frame, M6 strip AE 0 both scales vs the phase-3 baseline), landed 33e35e0, pushed e3f5978..3eb050f; VM legs owed."
-summary: "Phase-4 M1–M6 notebook PASS (M2 p50 0.48–0.49 ms, M6 AE 0 vs baseline); one-config A/B vs recorded numbers; M6 cross-day clock-pin + DND controls; landing 33e35e0 + install-test fixes; VM legs owed."
+description: "Verified 2026-12-07 on notebook iritur: ADR-014 phase-4 M1–M6 PASS on the final tree (M2 p50 0.48–0.49 ms, M3 543.5–553.6 µs/frame, M6 strip AE 0 both scales vs the phase-3 baseline), landed 33e35e0, pushed e3f5978..3eb050f; review noise 5/5/0, M1 row corrected to the re-run set — detail in -closeout; VM legs owed."
+summary: "Phase-4 M1–M6 notebook PASS (M2 p50 0.48–0.49 ms, M6 AE 0 vs baseline); one-config A/B vs recorded numbers; M6 cross-day clock-pin + DND controls; landing 33e35e0; review 5/5/0; VM legs owed."
 modules: lx.shell.panel, scripts, deploy, docs/adr
 topics: m-gates, seat, pixel-parity, landing
 metadata:
@@ -20,7 +20,7 @@ Verified 2026-12-07 on notebook iritur (i915+nouveau), branch
   the RECORDED phase-2/3 numbers (ADR-014 :538-544, :604-608) — the acceptance named
   exactly that basis. Protocol = the phase-2 packet's (`evidence/2026-12-04-panel-p2-m-gates/`).
 - M1 pass: shell RssAnon 2.76–2.82 MB fresh == idle (below the old `--no-panel` 3.3 MB);
-  panel 12.15–12.19 MB fresh, idle ±0.2 MB; panel < the recorded default shell's
+  panel 12.15–12.18 MB fresh, idle +0/+0.2/+0 MB; panel < the recorded default shell's
   12.4–13.2 MB; total ≈ 15.0 MB, +~2 MB over the old default — inside the phase-2
   delta the owner accepted; no new sign-off (phase-4 directive on record).
 - M2 pass: 240/240 miss=0 ×3, p50 0.48/0.49/0.49 ms, p95 0.51–0.52 (gate +0.5/+2 ms;
@@ -95,6 +95,16 @@ halves). Rule proposal: seat-lock invocations driven by scripts must save the WH
 stream (`> log 2>&1`) unconditionally — never `tail` a brokered run's output, and a
 superseded set stays in the raw files with the re-run below it.
 
+## Update 2026-12-07 (records pass — review noise 5/5/0)
+
+- Review **5 raised / 5 confirmed / 0 refuted + 0 preexisting**, all low, all fixed; the
+  M1 bullet above now reads the brokered re-run set (the `12.15–12.19 / −0.03` cells it
+  replaced were the superseded first set's — raw halves verified per file). Fix `b71f5eb`
+  (the ADR :768 correction) is branch-only at this commit; main also still carries the M6
+  "byte-identical there" phrase (:791-792, unfixed on the branch too) — both fold into
+  the phase-4 landing commit. Findings, audit, rule extension:
+  [[lumen-adr014-phase4-mgates-landing-closeout]].
+
 **Why:** the switchover's gates had to measure one configuration against recorded
 numbers — knowing which recorded baseline is the A/B reference (and that the in-shell
 side no longer exists) is the difference between a valid gate and an invented one; and
@@ -107,4 +117,4 @@ for pixel gates across days, reuse the two state controls above; for landings, r
 FULL ctest on the merged tree before push (the install test is what catches
 deleted-path references). VM (vmwgfx) half of every gate row owed — see the TODO row
 `ADR-014's M6 gate row (:217 …)` extended 2026-12-07. Related:
-[[lumen-adr014-m6-pixel-parity]], [[lumen-panel-hover-m2-stall]].
+[[lumen-adr014-m6-pixel-parity]], [[lumen-panel-hover-m2-stall]], [[lumen-adr014-phase4-mgates-landing-closeout]] (review + landing owed).
