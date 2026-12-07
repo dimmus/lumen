@@ -2666,16 +2666,37 @@ bool surface_visible(lx::surface_id surface, unsigned frame, unsigned slot) {
     return n && n->visible_in(frame, slot);
 }
 
+/// The shown-mask memo's epoch (`pace_state_invalidated` bumps it wherever an answer
+/// could change: a tick's publish, a slot's teardown, a capture build). Starts above the
+/// surface_obj default so a fresh surface computes rather than "hits".
+unsigned long long g_shown_epoch = 1;
+
+void pace_state_invalidated() {
+    ++g_shown_epoch;
+}
+
 std::uint32_t surface_shown_mask(lx::surface_id surface) {
     if (!g_ctx || !g_ctx->surfaces)
         return 0;
+    surface_obj* s = surface_by_id(surface);
+    if (s && s->shown_epoch == g_shown_epoch)
+        return s->shown_cached;
     const lx::scene::surface_node* n = g_ctx->surfaces->node(surface);
-    if (!n)
+    if (!n) {
+        if (s) {
+            s->shown_cached = 0;
+            s->shown_epoch = g_shown_epoch;
+        }
         return 0;
+    }
     std::uint32_t mask = 0;
     for (unsigned v = 0; v < 16; ++v)
         if ((g_ctx->published_mask & (1u << v)) && n->visible_in(g_ctx->published_frame[v], v))
             mask |= 1u << v;
+    if (s) {
+        s->shown_cached = mask;
+        s->shown_epoch = g_shown_epoch;
+    }
     return mask;
 }
 
@@ -2689,6 +2710,8 @@ int surface_pace_output(lx::surface_id surface) {
             if (shown & (1u << v))
                 return static_cast<int>(v);
     }
+    // Shown on several: the node rect decides, and it can move within an epoch (a commit
+    // applied between ticks) — never cached, always taken fresh.
     const lx::rect2i rect = g_ctx->tree ? g_ctx->tree->node_rect(surface) : lx::rect2i{};
     return lx::compositor::pace_output(*g_ctx->outputs, shown, rect);
 }

@@ -8556,6 +8556,7 @@ void compositor_impl::remove_output(unsigned slot, bool connector_gone, const ch
     // fallback throttle (or the output it shows on next), never by this dead slot.
     wire_.published_mask &= ~bit;
     wire_.published_frame[slot] = 0;
+    pace_state_changed(wire_);
     lock_shown_.forget(slot);
     if (fallback_headless_slot_ == static_cast<int>(slot))
         fallback_headless_slot_ = -1;
@@ -11232,6 +11233,9 @@ void compositor::tick_ui(scheduler::frame_tick tick) {
     }
     impl->wire_.lit_mask = paused ? 0u : (live & ~dark);
     impl->wire_.cu_in_tick = false;
+    // This tick's publishes and lit mask move the wire's shown-mask memo (frame pacing
+    // reads it several times per tick per surface).
+    pace_state_changed(impl->wire_);
     if (published != 0) {
         // Published: commits dispatched between now and the next tick are the next
         // snapshot's. A dropped publish keeps this frame, whose damage carries forward.
