@@ -635,11 +635,9 @@ LUMEN_TEST(clock_tick_scopes_dispatch_and_repaint) {
 
     // Every item's reducer is live; the warm-up frames left them all caught up.
     lx::panel::item_id ids[lx::panel::k_item_count] = {
-        lx::panel::item_id::apps,       lx::panel::item_id::workspaces,
-        lx::panel::item_id::tasks,      lx::panel::item_id::clock,
-        lx::panel::item_id::logout,     lx::panel::item_id::capture,
-        lx::panel::item_id::notice,     lx::panel::item_id::tray,
-        lx::panel::item_id::bell,
+        lx::panel::item_id::apps,   lx::panel::item_id::workspaces, lx::panel::item_id::tasks,
+        lx::panel::item_id::clock,  lx::panel::item_id::logout,     lx::panel::item_id::capture,
+        lx::panel::item_id::notice, lx::panel::item_id::tray,       lx::panel::item_id::bell,
     };
     unsigned rebuilds0[lx::panel::k_item_count];
     for (unsigned i = 0; i < lx::panel::k_item_count; ++i) {
@@ -650,13 +648,31 @@ LUMEN_TEST(clock_tick_scopes_dispatch_and_repaint) {
     CHECKF(l.clock_w > 0, "the clock's cell is laid out");
     const lx::rect2i cell{l.clock_x, l.cell_y, l.clock_w, l.cell_h};
 
-    // The minute tick: the clock's text and revision move, the strip is told, the next
-    // frame runs — in the fixture the re-attach plays after_dispatch's relayout and the
-    // set_describer its repaint arming (the surface steps are the seat's).
+    // The seat's first after_dispatch answers the first layout with a whole-strip frame
+    // (`frame_` starts empty); the fixture plays that once so the tick below is measured
+    // the way the seat measures it — against the layout the last frame showed.
+    fx.strip.clock_changed(); // the same content: the baseline refresh
+    fx.strip.after_dispatch();
+
+    // The minute tick: the clock's text and revision move, the strip is told, and
+    // after_dispatch lays the strip out and asks the ledger for the clock's cell alone
+    // (the headless run stops at the plan; the surface steps are the seat's).
     ++clock_minute;
     ++clock_rev;
     fx.strip.clock_changed();
-    fx.strip.attach_headless_for_test(fx.root.context(), fx.reg, fx.strip.items(), fx.src, 1280);
+    fx.strip.after_dispatch();
+    const std::span<const lx::rect2i> ledger = fx.strip.paint_ledger();
+    CHECKF(ledger.size() >= 1, "the tick asked for a repaint");
+    for (unsigned i = 0; i < ledger.size(); ++i)
+        CHECKF(ledger[i].x == cell.x && ledger[i].y == cell.y && ledger[i].width == cell.width &&
+                   ledger[i].height == cell.height,
+               "the tick's ledger rect %u is the clock's cell %i,%i %ux%u (got %i,%i %ux%u)", i,
+               cell.x, cell.y, static_cast<unsigned>(cell.width),
+               static_cast<unsigned>(cell.height), ledger[i].x, ledger[i].y,
+               static_cast<unsigned>(ledger[i].width), static_cast<unsigned>(ledger[i].height));
+
+    // The frame: the describe dispatches the stale reducers, the reconciler reuses the
+    // rest, the engine damages the re-rendered clock's text.
     g_test_strip = &fx.strip;
     fx.root.set_describer(&describe_test_strip);
     CHECKF(fx.root.tick(*fx.list), "the minute-tick frame succeeds");
