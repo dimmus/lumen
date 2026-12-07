@@ -850,18 +850,27 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
     const double px = pointer_x_, py = pointer_y_;
     // The tray takes every button: press and release on the same cell is a click, handed
     // to the process with the press's serial (the activation token's press, §3.4). The
-    // cells' pressed painting is the engine's, so the state changes wake nothing.
+    // cells' pressed painting is the engine's; the dirty+poke on every press and release
+    // below is the click's wake, not the paint: the strip's own damage keeps the
+    // surface's frame-callback chain primed, and the click's async consequences (this
+    // click's redraw, an activation's) time against the compositor's flip cadence. The
+    // app-smoke E2 A/B pinned it: without the wake the focused-highlight redraw starved
+    // behind that cadence — base drew at once, the scoped tree seconds late.
     {
         const int on_tray = panel_hit_tray(committed_, px, py);
         if (down && on_tray >= 0) {
             tray_pressed_ = committed_.tray[on_tray].key;
             tray_pressed_button_ = button;
             tray_pressed_serial_ = serial;
+            dirty_ = true;
+            poke_tick();
             return;
         }
         if (!down && tray_pressed_) {
             const unsigned key = tray_pressed_;
             tray_pressed_ = 0;
+            dirty_ = true;
+            poke_tick();
             if (button == tray_pressed_button_ && on_tray >= 0 &&
                 committed_.tray[on_tray].key == key && src_.tray_click) {
                 const lx::rect2i cell{committed_.tray[on_tray].x, committed_.cell_y,
@@ -908,10 +917,14 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
             bell_pressed_ = true;
             bell_pressed_button_ = button;
             bell_pressed_serial_ = serial;
+            dirty_ = true;
+            poke_tick();
             return;
         }
         if (!down && bell_pressed_) {
             bell_pressed_ = false;
+            dirty_ = true;
+            poke_tick();
             if (on_bell && button == bell_pressed_button_ && src_.bell_click) {
                 const lx::rect2i cell{committed_.bell_x, committed_.cell_y, committed_.bell_w,
                                       committed_.cell_h};
@@ -928,10 +941,14 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
     if (down && on_logout) {
         logout_pressed_ = true;
         logout_pressed_serial_ = serial;
+        dirty_ = true;
+        poke_tick();
         return;
     }
     if (!down && logout_pressed_) {
         logout_pressed_ = false;
+        dirty_ = true;
+        poke_tick();
         if (on_logout && action_fn_)
             action_fn_(strip_action::logout, 0, action_user_);
         logout_pressed_serial_ = 0;
@@ -941,10 +958,14 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
     const bool on_apps = panel_hit_apps(committed_, px, py);
     if (down && on_apps) {
         apps_pressed_ = true;
+        dirty_ = true;
+        poke_tick();
         return;
     }
     if (!down && apps_pressed_) {
         apps_pressed_ = false;
+        dirty_ = true;
+        poke_tick();
         if (on_apps && action_fn_)
             action_fn_(strip_action::apps, 0, action_user_);
         return;
@@ -953,11 +974,15 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
     const int on_ws = panel_hit_workspace(committed_, px, py);
     if (down && on_ws >= 0) {
         ws_pressed_ = on_ws;
+        dirty_ = true;
+        poke_tick();
         return;
     }
     if (!down && ws_pressed_ >= 0) {
         const int was = ws_pressed_;
         ws_pressed_ = -1;
+        dirty_ = true;
+        poke_tick();
         if (on_ws == was && action_fn_ && static_cast<unsigned>(was) < ws_input_.count)
             action_fn_(strip_action::workspace, ws_input_.items[was].id, action_user_);
         return;
@@ -966,10 +991,14 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
     const bool on_notice = panel_hit_notice(committed_, px, py);
     if (down && on_notice) {
         notice_pressed_ = true;
+        dirty_ = true;
+        poke_tick();
         return;
     }
     if (!down && notice_pressed_) {
         notice_pressed_ = false;
+        dirty_ = true;
+        poke_tick();
         if (on_notice)
             set_notice(nullptr);
         return;
@@ -978,10 +1007,14 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
     const unsigned under = hit >= 0 ? committed_.cells[hit].index : ~0u;
     if (down) {
         pressed_ = under;
+        dirty_ = true;
+        poke_tick();
         return;
     }
     const unsigned pressed = pressed_;
     pressed_ = ~0u;
+    dirty_ = true;
+    poke_tick();
     if (pressed == ~0u || pressed != under || !src_.toplevels)
         return;
     if (log_strip.enabled(lx::trace::level::debug)) {
@@ -1511,11 +1544,34 @@ lx::ui::child lx::panel::panel_strip::build_ui() {
                                  {items, n});
 }
 
+void lx::panel::panel_strip::log_draw_line() {
+    int focused = -1;
+    for (unsigned i = 0; i < next_.count; ++i)
+        if (next_.cells[i].flags & cell_focused)
+            focused = static_cast<int>(i);
+    log_strip.debug("draw entries={} hidden={} focused={} damage={}{} ", next_.count, next_.hidden,
+                    focused, surface_.stats().last_damage_rects,
+                    (arranged_ || surface_.last_damage().full) ? "(full)" : "");
+    logged_frames_ = surface_.stats().frames;
+}
+
 void lx::panel::panel_strip::after_dispatch() {
     if (closed_)
         return;
-    if (!dirty_ && !arranged_)
+    const bool frame_advanced = ui_ && surface_.valid() && surface_.stats().frames > 0 &&
+                                surface_.stats().frames != logged_frames_;
+    if (!dirty_ && !arranged_) {
+        // Nothing of ours is owed. A frame the surface's own loop ran (an armed repaint
+        // answered while a callback throttle held the passes below out, or the engine's
+        // own paint) still gets its `draw entries=…` line — with the arrangement latch
+        // that frame answered. The surface's frame loop does not clear the latch; this
+        // does, so the next arrangement latches afresh.
+        if (frame_advanced) {
+            log_draw_line();
+            arranged_ = false;
+        }
         return;
+    }
     // What this snapshot changes: the changed cells, or the whole strip on an
     // arrangement (a size, an entry count, any position or width) — the arrangement
     // repaints everything in one pass (the freed cell, the moved ones and the dirty
@@ -1549,17 +1605,8 @@ void lx::panel::panel_strip::after_dispatch() {
                 log_strip.info("configure w={} h={}", settled.width, settled.height);
             }
         }
-        if (log_strip.enabled(lx::trace::level::debug) && surface_.stats().frames > 0) {
-            // The `draw entries=…` line the smokes parse: what the last frame showed and
-            // what it damaged (the engine's damage rects; `(full)` the whole strip).
-            int focused = -1;
-            for (unsigned i = 0; i < next_.count; ++i)
-                if (next_.cells[i].flags & cell_focused)
-                    focused = static_cast<int>(i);
-            log_strip.debug("draw entries={} hidden={} focused={} damage={}{} ", next_.count,
-                            next_.hidden, focused, surface_.stats().last_damage_rects,
-                            (arranged_ || surface_.last_damage().full) ? "(full)" : "");
-        }
+        if (log_strip.enabled(lx::trace::level::debug) && surface_.stats().frames > 0)
+            log_draw_line();
         arranged_ = false;
         if (surface_.stats().frames == 1)
             log_strip.info("panel drawn {}×{}", width(), k_panel_height);

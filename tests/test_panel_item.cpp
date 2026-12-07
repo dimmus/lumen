@@ -604,16 +604,18 @@ LUMEN_TEST(panel_strip_hover_pokes_tick) {
     fx.strip.pointer_motion(c0x, cy);
     CHECKF(g_pokes == 4, "hover onto an entry again wakes nothing");
     fx.strip.pointer_button(0x110, true, 10);
-    CHECKF(g_pokes == 4, "a press on an entry paints through the engine: no poke");
+    CHECKF(g_pokes == 5,
+           "a press wakes the click's frame (its async consequences time against it)");
     fx.strip.pointer_leave();
-    CHECKF(g_pokes == 4, "leave with a press held: the press state is engine-painted, no poke");
+    CHECKF(g_pokes == 5,
+           "leave with a press held: the reset is engine-painted, no poke of its own");
 
     // The null sink (the headless fixtures' default): a transition stays a plain no-op
     // and the strip works unchanged.
     fx.src.request_tick = nullptr;
     fx.attach(lx::panel::strip_items{});
     fx.strip.pointer_motion(c1x, cy);
-    CHECKF(g_pokes == 4, "a null sink pokes nothing; attach_headless_for_test works unchanged");
+    CHECKF(g_pokes == 5, "a null sink pokes nothing; attach_headless_for_test works unchanged");
 }
 
 LUMEN_TEST(clock_tick_scopes_dispatch_and_repaint) {

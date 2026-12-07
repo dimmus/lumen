@@ -332,6 +332,16 @@ private:
                 return true;
         return false;
     }
+    /// A strip's surface produced a frame its `draw entries=…` line has not logged (the
+    /// debug log on): one more wake after it, so a frame the surface's own loop ran while
+    /// a callback throttle held after_dispatch out still gets its line (the smokes parse
+    /// it).
+    [[nodiscard]] bool strips_frame_unlogged() {
+        for (auto& o : outputs_)
+            if (o.strip_created && o.strip.frame_unlogged())
+                return true;
+        return false;
+    }
     /// True when any strip/table/workspace/calendar/menu/invoke work awaits after_tick().
     [[nodiscard]] bool needs_tick() {
         if (workspaces_.bound() && workspaces_.view().take_changed())
@@ -473,10 +483,15 @@ struct tick_source final : public lx::runtime::event_source {
         // it out and asked for the frame, and without this the loop sleeps until an
         // unrelated event — the clock's wall boundary held a task entry's highlight for
         // a wall minute (diag ticket-20261207013107: click 01:34:17.15, draw 01:35:00.008).
-        timeout = app.strips_frame_due() ? 16'000'000 : -1; // one refresh
+        // The unlogged-frame term covers the same shape one step later: a frame the
+        // surface's own loop ran (a callback throttle held after_dispatch out) still
+        // gets its `draw entries=…` line — the smokes parse it.
+        timeout = (app.strips_frame_due() || app.strips_frame_unlogged()) ? 16'000'000 : -1;
         return false;
     }
-    bool check() override { return app.needs_tick() || app.strips_frame_due(); }
+    bool check() override {
+        return app.needs_tick() || app.strips_frame_due() || app.strips_frame_unlogged();
+    }
     bool dispatch() override {
         app.tick_pending_ = false;
         app.after_tick();
