@@ -52,6 +52,8 @@ constexpr const char* k_peer = ":1.0"; // the server connection's peer name on t
 /// What the interface told the shell, recorded (the §5.3 stub beside the bell's rows).
 struct host_log {
     unsigned toggles = 0;
+    unsigned launch_serials = 0;
+    unsigned launch_serial = 0;
     bool open = false;
     unsigned sets = 0;
     char output[32] = "";
@@ -72,6 +74,12 @@ struct host_log {
 shell_dbus_host stub_host(host_log& log) {
     return {
         .toggle_launcher = [](void* user) { ++static_cast<host_log*>(user)->toggles; },
+        .launch_settings =
+            [](unsigned serial, void* user) {
+                auto& l = *static_cast<host_log*>(user);
+                ++l.launch_serials;
+                l.launch_serial = serial;
+            },
         .launcher_open = [](void* user) { return static_cast<host_log*>(user)->open; },
         .pointer_output =
             [](char* out, unsigned cap, void* user) {
@@ -949,6 +957,29 @@ LUMEN_TEST(bell_invoke_token_expiry_drains_without_a_token) {
     LUMEN_CHECK(h.invoke_token[0] == '\0');
     LUMEN_CHECK(lx::panel::invoke_seam::waiting(app) == 0);
     LUMEN_CHECK(!lx::panel::invoke_seam::gate_pending(app));
+}
+
+LUMEN_TEST(calendar_settings_launch_reaches_the_shell_over_the_link) {
+    // The calendar's Settings button (ADR-013): the handler open_calendar hands the
+    // popup forwards the click's serial as io.lumen.Shell's LaunchSettings — the launch
+    // the shell's (its launcher, its launch-failure notice). Driven headless: the
+    // production handler against the real server partition over the socketpair.
+    peer p;
+    host_log h;
+    shell_dbus_server server;
+    LUMEN_CHECK(server.attach(p.server, stub_host(h)));
+    sink_log s;
+    lx::panel::panel_app app;
+    LUMEN_CHECK(p.served(
+        [&] { return lx::panel::settings_seam::link(app).attach(p.client, make_sink(s)); }));
+    constexpr unsigned k_serial = 4242u;
+    p.served([&] { lx::panel::settings_seam::fire(app, k_serial); });
+    LUMEN_CHECK(h.launch_serials == 1 && h.launch_serial == k_serial);
+    // The no-shell path reports through the handler's log and answers nothing on the
+    // wire: the link detached, the next click re-discovers.
+    lx::panel::settings_seam::link(app).detach();
+    p.served([&] { lx::panel::settings_seam::fire(app, 7u); });
+    LUMEN_CHECK(h.launch_serials == 1);
 }
 
 #endif // LUMEN_HAS_LOGIND

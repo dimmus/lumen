@@ -1521,6 +1521,21 @@ if(LUMEN_BUILD_TESTS)
     add_test(NAME test_panel_bell COMMAND test_panel_bell)
     set_tests_properties(test_panel_bell PROPERTIES TIMEOUT 120)
 
+    # test_panel_blur: the strip's blur ([panel] blur, ext-background-effect-v1) on the
+    # panel process — the decision (config + the manager's capabilities choose what
+    # create_strip passes, headless) and the request (the manager bound on the strips'
+    # own connection, the strips following the decision live through destroy + create,
+    # the produced request accepted on the wire; in-process, one virtual output — the
+    # subscription the in-shell strip carried at panel.cppm's background_effect field).
+    add_executable(test_panel_blur tests/test_panel_blur.cpp)
+    target_link_libraries(test_panel_blur PRIVATE lx.shell.panel lx.shell.shared
+                                                  lx.compositor)
+    lumen_apply_module_properties(test_panel_blur)
+    lumen_link_platform(test_panel_blur)
+    target_include_directories(test_panel_blur PRIVATE tests "${LUMEN_GENERATED_DIR}")
+    add_test(NAME test_panel_blur COMMAND test_panel_blur)
+    set_tests_properties(test_panel_blur PROPERTIES TIMEOUT 120)
+
     # test_panel_tray: the tray service over the same arrangement (ADR-014 §5.1 — the
     # whole tray_service moved into :tray, the watcher and host names being lumen-panel's
     # in every session since the phase-4 switchover): the pure parts in lx::panel, a GetLayout reply

@@ -179,9 +179,11 @@ received the click, so the panel mints it and the shell emits `ActivationToken(i
 `ActionInvoked`. Until the shell owns `org.freedesktop.Notifications` the panel shows the
 configuration notice itself and drops it when the server appears, as today.
 
-**5.3 Launcher.** On the same interface: `ToggleLauncher`, the launcher's open state, a transient
-launch-failure notice, and `PointerOutput` (the panel last pointed at, where the launcher opens
-when no window is focused).
+**5.3 Launcher.** On the same interface: `ToggleLauncher`, `LaunchSettings` (the calendar's
+Settings button — the settings application, ADR-013, through the launcher's launch path; the
+argument is the caller's click serial, advisory across the link), the launcher's open state, a
+transient launch-failure notice, and `PointerOutput` (the panel last pointed at, where the
+launcher opens when no window is focused).
 
 **5.4 Zone hold.** `layer_shell` holds zones for a small set of owner PIDs instead of one: the
 shell's PID at its bind, as today, the panel's at `hold_exclusive_zones()`; a logout clears the

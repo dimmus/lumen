@@ -370,6 +370,37 @@ bool shell_link::toggle_launcher() {
 #endif
 }
 
+bool shell_link::launch_settings(unsigned serial) {
+#ifdef LUMEN_HAS_LOGIND
+    if (!bus_)
+        return false;
+    if (!shell_[0]) {
+        if (now_mono_ns() - last_discover_ns_ < k_discover_cooldown_ns || !discover())
+            return false;
+    }
+    sd_bus* bus = static_cast<sd_bus*>(bus_);
+    error_guard e;
+    sd_bus_message* reply = nullptr;
+    const int r =
+        sd_bus_call_method(bus, shell_, lx::shell::k_shell_path, lx::shell::k_shell_interface,
+                           "LaunchSettings", &e.err, &reply, "u", serial);
+    if (reply)
+        sd_bus_message_unref(reply);
+    if (r < 0) {
+        // The shell is gone (its restart re-discovers on the next signal): forget it —
+        // the calendar's next Settings click re-discovers. The refusal itself (no
+        // settings entry, the launch failed) is the shell's notice, not a wire error.
+        log_link.warn("LaunchSettings failed: {}", e.err.message ? e.err.message : "bus error");
+        shell_[0] = '\0';
+        return false;
+    }
+    return true;
+#else
+    static_cast<void>(serial);
+    return false;
+#endif
+}
+
 void shell_link::set_pointer_output(const char* output) {
 #ifdef LUMEN_HAS_LOGIND
     if (!bus_ || !shell_[0])

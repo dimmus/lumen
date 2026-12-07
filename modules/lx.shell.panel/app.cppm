@@ -31,6 +31,15 @@ module;
 #include "zlm_panel_v1-client-protocol.h"
 #define LUMEN_PANEL_ZLM 1
 #endif
+// The strip's blur ([panel] blur): ext_background_effect_manager_v1 binds on THIS — the
+// panels' — connection, because get_background_effect names a strip surface and an
+// object id resolves only on the connection that owns it (a manager bound elsewhere
+// marshals a foreign id and the server kills that connection — the recorded
+// lumen-panel-blur-fix crash loop).
+#ifdef LUMEN_PROTOCOL_EXT_BACKGROUND_EFFECT_V1
+#include "ext-background-effect-v1-client-protocol.h"
+#define LUMEN_PANEL_BACKGROUND_EFFECT 1
+#endif
 // The history action's activation token (§3.4/§5.2): minted on the panel's own
 // connection — an activation token must come from the process that received the click.
 #include "xdg-activation-v1-client-protocol.h"
@@ -94,8 +103,10 @@ public:
     void on_output_added(lx::wayland::display& d, unsigned slot) override;
 
 private:
+    friend struct blur_seam;
     friend struct globals;
     friend struct invoke_seam;
+    friend struct settings_seam;
     friend struct tray_seam;
     friend struct tick_source;
     friend struct clock_source;
@@ -126,6 +137,16 @@ private:
     void create_strip(unsigned output_slot);
     void destroy_strip(unsigned output_slot);
     [[nodiscard]] const char* connector_of(unsigned output_slot) const;
+
+    /// The blur manager to create a strip with ([panel] blur and the compositor offering
+    /// blur — its capabilities event); null: the strip is opaque. Read at create, with
+    /// the buffers — a change is a create again (`rebuild_strips_for_blur`).
+    [[nodiscard]] void* strip_background_effect() const;
+    /// Re-creates every strip whose `blurred()` differs from
+    /// `strip_background_effect()`: the opaque/translucent buffers and the blur effect
+    /// are made at create (the shell's rebuild_panels shape — a `[panel] blur` config or
+    /// a capabilities flip lands here, once per strip and only when it differs).
+    void rebuild_strips_for_blur();
 
     /// The strips' action handler (strip_action; `user` is the strip's output record).
     static void on_action(strip_action action, int arg, void* user);
@@ -160,6 +181,12 @@ private:
     /// The calendar opens on the strip whose clock was clicked (§3.4: the popup is a
     /// popup_role of that strip's layer role; it takes the keyboard while open).
     void open_calendar(output_record& o, const lx::rect2i& cell, unsigned serial);
+    /// The calendar's Settings button (ADR-013): the shell opens the settings
+    /// application through its launcher (io.lumen.Shell's LaunchSettings), the click's
+    /// serial passed through — advisory across the link (the token's triggering input).
+    /// The handler the popup holds; a dead link reports here and the next click
+    /// re-discovers.
+    static void on_calendar_settings(unsigned serial, void* user);
 
     /// The clock's wall boundary passed: its text changed, the calendar's time too.
     void on_clock_tick();
@@ -314,6 +341,16 @@ private:
     std::uint32_t zlm_version_ = 0;
     std::uint32_t wlr_name_ = 0;
     std::uint32_t wlr_version_ = 0;
+    /// ext_background_effect_manager_v1* — bound on this, the strips' connection: the
+    /// blur request names a strip surface, and an object id resolves only on the
+    /// connection that owns it (a manager on another connection marshals a foreign id
+    /// and the server kills that connection — the lumen-panel-blur-fix crash loop).
+    void* background_effect_ = nullptr;
+    /// The manager's capabilities said blur (sent once, at bind; may arrive after the
+    /// strips exist — they follow it either way, `rebuild_strips_for_blur`).
+    bool blur_offered_ = false;
+    /// config.toml `[panel] blur` (the compositor's live config; a flip re-creates).
+    bool panel_blur_ = false;
     /// hold_exclusive_zones was sent (once; repeat requests enter the same PID again).
     bool zones_held_ = false;
     /// The compositor is ending the session (logout asked): the connection loss then is
@@ -456,6 +493,70 @@ struct invoke_seam final {
     /// no wake).
     [[nodiscard]] static bool gate_pending(panel_app& app) { return app.invokes_pending(); }
     /// The app's own link (the Invoke a branch produced is read on the wire).
+    static lx::panel::shell_link& link(panel_app& app) { return app.link_; }
+};
+
+/// The strip blur's seam (tests/test_panel_blur.cpp; panel_app is its friend): the
+/// `[panel] blur` decision — the config key, the manager's capabilities and the bound
+/// manager together deciding what create_strip passes — driven without a live manager.
+/// The wire-level half of the pin (the strip actually requesting the effect) runs
+/// against the in-process compositor on a real manager.
+struct blur_seam final {
+    /// apply_config, the member the compositor's config event calls: the [panel] keys of
+    /// a parsed configuration applied live (the production reader, not a copy).
+    static void apply(panel_app& app, const lx::config::config_snapshot& c) { app.apply_config(c); }
+    /// The manager's capabilities event, replayed (the listener's body is this line).
+    static void offered(panel_app& app, bool blur) { app.blur_offered_ = blur; }
+    /// The manager as the registry bind left it (a sentinel stands in for the proxy).
+    static void manager(panel_app& app, void* m) { app.background_effect_ = m; }
+    /// The bound manager as on_global left it (0: none seen yet).
+    [[nodiscard]] static void* bound(const panel_app& app) { return app.background_effect_; }
+    /// The capabilities flag (the offered half of the decision).
+    [[nodiscard]] static bool blur_offered(const panel_app& app) { return app.blur_offered_; }
+    /// The config half of the decision ([panel] blur as apply_config left it).
+    [[nodiscard]] static bool config_blur(const panel_app& app) { return app.panel_blur_; }
+    /// The decision itself: what create_strip passes (null: opaque).
+    [[nodiscard]] static void* for_strip(const panel_app& app) {
+        return app.strip_background_effect();
+    }
+    /// The app's connection is alive (the wire pin's health check across the flips).
+    [[nodiscard]] static bool connected(const panel_app& app) { return app.client_.connected(); }
+    /// The live flip: the strips re-created whose blurred() differs.
+    static void rebuild(panel_app& app) { app.rebuild_strips_for_blur(); }
+};
+
+/// The calendar's Settings button seam (panel_app is its friend): the wiring —
+/// open_calendar's handler as the popup holds it — and the launch it forwards, driven
+/// at their production members. `fire` runs headless in test_panel_bell.cpp (the
+/// produced LaunchSettings read on the wire against the harness's shell); the wiring
+/// readback runs open_calendar on the in-process compositor in test_panel_blur.cpp
+/// (the popup needs a live parent, a seat and a serial — the click path itself is the
+/// calendar popup test's subject).
+struct settings_seam final {
+    /// open_calendar, the member the strip's clock click source calls (`serial` is the
+    /// click's — the popup's grab cites it; the grab's serial validation is the
+    /// compositor's and only sharpens the grab, not the wiring).
+    static void open_calendar(panel_app& app, panel_app::output_record& o, const lx::rect2i& cell,
+                              unsigned serial) {
+        app.open_calendar(o, cell, serial);
+    }
+    /// The handler the calendar holds after open_calendar ran (null: nothing wired —
+    /// the pre-fix nullptr).
+    [[nodiscard]] static void* calendar_handler(panel_app& app) {
+        return reinterpret_cast<void*>(app.calendar_.on_settings_handler());
+    }
+    /// The handler open_calendar passes (the wiring's expected identity).
+    [[nodiscard]] static void* wired_handler() {
+        return reinterpret_cast<void*>(&panel_app::on_calendar_settings);
+    }
+    /// Closes the calendar (the toggle's other way).
+    static void close_calendar(panel_app& app) { app.calendar_.close(); }
+    /// The production handler itself, driven directly: forwards the click's serial to
+    /// the shell link (the LaunchSettings the harness's server reads).
+    static void fire(panel_app& app, unsigned serial) {
+        panel_app::on_calendar_settings(serial, &app);
+    }
+    /// The app's own link (the produced LaunchSettings is read on the wire).
     static lx::panel::shell_link& link(panel_app& app) { return app.link_; }
 };
 
@@ -882,6 +983,14 @@ void lx::panel::panel_app::teardown() {
             o.strip.destroy();
             o.strip_created = false;
         }
+#ifdef LUMEN_PANEL_BACKGROUND_EFFECT
+    // The manager's goodbye, with the same connected() guard as the proxies above (a
+    // connect that failed mid-dispatch already freed the wl_display).
+    if (background_effect_ && client_.connected())
+        ext_background_effect_manager_v1_destroy(
+            static_cast<ext_background_effect_manager_v1*>(background_effect_));
+#endif
+    background_effect_ = nullptr;
     ui_host_.stop();
     if (clock_fd_ >= 0) {
         ::close(clock_fd_);
@@ -935,8 +1044,8 @@ void lx::panel::panel_app::create_strip(unsigned output_slot) {
     src.tray_scroll = &panel_app::tray_scrolled;
     src.pointer_entered = &panel_app::pointer_entered;
     src.request_tick = &panel_app::request_tick;
-    if (auto made =
-            o.strip.create(ui_host_, items_, want_, src, &panel_app::on_action, &o, output_slot);
+    if (auto made = o.strip.create(ui_host_, items_, want_, src, &panel_app::on_action, &o,
+                                   output_slot, strip_background_effect());
         !made) {
         log_app.error(made.get_error());
         return;
@@ -960,6 +1069,28 @@ void lx::panel::panel_app::destroy_strip(unsigned output_slot) {
     o.strip_created = false;
 }
 
+void* lx::panel::panel_app::strip_background_effect() const {
+#ifdef LUMEN_PANEL_BACKGROUND_EFFECT
+    return panel_blur_ && blur_offered_ ? background_effect_ : nullptr;
+#else
+    return nullptr;
+#endif
+}
+
+void lx::panel::panel_app::rebuild_strips_for_blur() {
+    const bool want = strip_background_effect() != nullptr;
+    bool any = false;
+    for (unsigned i = 0; i < std::size(outputs_); ++i) {
+        if (!outputs_[i].strip_created || outputs_[i].strip.blurred() == want)
+            continue;
+        destroy_strip(i);
+        create_strip(i);
+        any = true;
+    }
+    if (any)
+        tick_pending_ = true;
+}
+
 void lx::panel::panel_app::on_global(lx::wayland::display& d, std::uint32_t name,
                                      const char* interface, std::uint32_t version) {
     if (std::strcmp(interface, "zwlr_foreign_toplevel_manager_v1") == 0) {
@@ -972,6 +1103,34 @@ void lx::panel::panel_app::on_global(lx::wayland::display& d, std::uint32_t name
         if (!workspaces_.bound())
             workspaces_.bind(d.native_registry(), name, version < 1 ? version : 1);
     }
+#ifdef LUMEN_PANEL_BACKGROUND_EFFECT
+    else if (std::strcmp(interface, "ext_background_effect_manager_v1") == 0) {
+        if (background_effect_)
+            return;
+        // The strips' blur ([panel] blur); what it offers comes with the bind. The
+        // manager rides this — the strips' — connection: get_background_effect names a
+        // strip surface, and an object id resolves only on the connection that owns it.
+        auto* manager = static_cast<ext_background_effect_manager_v1*>(wl_registry_bind(
+            static_cast<wl_registry*>(d.native_registry()), name,
+            &ext_background_effect_manager_v1_interface, version < 1 ? version : 1));
+        static const ext_background_effect_manager_v1_listener k_effect_listener = {
+            .capabilities =
+                [](void* data, ext_background_effect_manager_v1*, std::uint32_t flags) {
+                    // May come after the strips: they follow it either way (re-created
+                    // when the decision differs from what they were created with).
+                    auto& a = *static_cast<panel_app*>(data);
+                    a.blur_offered_ =
+                        (flags & EXT_BACKGROUND_EFFECT_MANAGER_V1_CAPABILITY_BLUR) != 0;
+                    if (a.panel_blur_ && !a.blur_offered_)
+                        log_app.info("panel.blur: the compositor offers no blur here; the "
+                                     "strip stays opaque");
+                    a.rebuild_strips_for_blur();
+                },
+        };
+        background_effect_ = manager;
+        ext_background_effect_manager_v1_add_listener(manager, &k_effect_listener, this);
+    }
+#endif
     // Both toplevel globals present: one bind, the zlm dump with the next dispatch.
     if (zlm_name_ && wlr_name_ && !toplevels_.bound()) {
         panel_session_sink sink{};
@@ -1098,6 +1257,13 @@ void lx::panel::panel_app::apply_config(const lx::config::config_snapshot& c) {
     for (auto& o : outputs_)
         if (o.strip_created)
             o.strip.set_items(want);
+    // [panel] blur (live): the strips' translucent/opaque buffers and the blur effect
+    // are picked at create — a flip re-creates the strips whose blurred() differs
+    // (rebuild_backgrounds' rule, the shell's rebuild_panels shape).
+    if (panel_blur_ != c.panel.blur) {
+        panel_blur_ = c.panel.blur;
+        rebuild_strips_for_blur();
+    }
     // [clock]: live (§4.1). The calendar re-configures at once; a later open reads it.
     clock_settings_ = c.clock;
     ++clock_rev_;
@@ -1431,8 +1597,14 @@ void lx::panel::panel_app::open_calendar(output_record& o, const lx::rect2i& cel
     // The anchor: the clock's cell, the popup slides below it (right inset as the shell's).
     lx::rect2i anchor{cell.x, cell.y + cell.height, cell.width, 1};
     if (!calendar_.open(o.strip.popup_parent(), anchor, serial, clock_settings_, time(nullptr),
-                        nullptr, this))
+                        &panel_app::on_calendar_settings, this))
         log_app.warn("the calendar popup did not open");
+}
+
+void lx::panel::panel_app::on_calendar_settings(unsigned serial, void* user) {
+    auto& a = *static_cast<panel_app*>(user);
+    if (!a.link_.launch_settings(serial))
+        log_app.warn("the settings did not launch (no shell link)");
 }
 
 // ── the bell (§5.2): the indicator's facts, its click, its history menu ──────

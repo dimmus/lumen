@@ -33,6 +33,8 @@ constexpr const char* k_path = "/io/lumen/Shell";
 /// What the interface told the shell, recorded.
 struct host_log {
     unsigned toggles = 0;
+    unsigned launch_serials = 0;
+    unsigned launch_serial = 0;
     bool open = false;
     unsigned sets = 0;
     char output[32] = "";
@@ -41,6 +43,12 @@ struct host_log {
 shell_dbus_host stub_host(host_log& log) {
     return {
         .toggle_launcher = [](void* user) { ++static_cast<host_log*>(user)->toggles; },
+        .launch_settings =
+            [](unsigned serial, void* user) {
+                auto& l = *static_cast<host_log*>(user);
+                ++l.launch_serials;
+                l.launch_serial = serial;
+            },
         .launcher_open = [](void* user) { return static_cast<host_log*>(user)->open; },
         .pointer_output =
             [](char* out, unsigned cap, void* user) {
@@ -375,6 +383,32 @@ LUMEN_TEST(toggle_and_open_state) {
     server.detach();
     LUMEN_CHECK(!server.attached());
     LUMEN_CHECK(server.attach(p.server, stub_host(log))); // the shell re-attaches on a new bus
+}
+
+LUMEN_TEST(launch_settings_reaches_the_host_with_the_serial) {
+    // §5.3's LaunchSettings (the calendar's Settings button): the shell opens the
+    // settings application through its launcher's launch path; the argument is the
+    // caller's click serial, passed through whole. A null host answers the neutral
+    // default (empty reply, no host call) without dying.
+    peer p;
+    host_log log;
+    shell_dbus_server server;
+    LUMEN_CHECK(server.attach(p.server, stub_host(log)));
+    auto box = call(p, "LaunchSettings", "u", 4242u);
+    LUMEN_CHECK(sd_bus_message_is_method_error(box.msg, nullptr) == false);
+    LUMEN_CHECK(log.launch_serials == 1 && log.launch_serial == 4242u);
+    call(p, "LaunchSettings", "u", 7u);
+    LUMEN_CHECK(log.launch_serials == 2 && log.launch_serial == 7u);
+
+    // Detached: the object is gone, the member unknown — the caller sees an error, not
+    // a silent ok (a panel firing at a restarted shell re-discovers on the next signal).
+    server.detach();
+    reply_box gone;
+    const int r = sd_bus_call_method_async(p.client, nullptr, k_iface, k_path, k_iface,
+                                           "LaunchSettings", on_reply, &gone, "u", 1u);
+    LUMEN_CHECK(r >= 0);
+    p.pump();
+    LUMEN_CHECK(gone.done && !gone.error.empty());
 }
 
 LUMEN_TEST(launch_notice_is_transient) {

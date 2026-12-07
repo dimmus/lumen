@@ -185,6 +185,12 @@ void lx::shell::shell_app::start_desktop_services() {
                      if (log_link.enabled(lx::trace::level::debug))
                          log_link.debug("pointer output: {}", a.dbus_pointer_output_);
                  },
+             // LaunchSettings (the calendar's Settings button): the launcher's launch
+             // path — its transient notice covers a refusal, as every launch's does.
+             .launch_settings =
+                 [](unsigned serial, void* user) {
+                     static_cast<shell_app*>(user)->launch_settings(serial);
+                 },
              // The bell's members (ADR-014 §5.2): the model answers, live.
              .notify_state =
                  [](shell_notify_state* out, void* user) {

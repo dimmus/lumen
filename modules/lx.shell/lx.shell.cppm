@@ -265,6 +265,10 @@ private:
     /// back to it (Escape, a click outside), else it closes as on any keyboard leave.
     void launcher_menu_closed();
     void launch_terminal(unsigned serial);
+    /// io.lumen.Shell's LaunchSettings (the calendar's Settings button): the settings
+    /// application (org.lumen.Settings.desktop) through the entry path, the serial the
+    /// click's — advisory across the panel's connection (request_token names the input).
+    void launch_settings(unsigned serial);
     void begin_launch(std::unique_ptr<prepared_launch> p, unsigned serial, void* surface);
     /// An xdg-activation token for the input `serial` on `surface`, handed to `t`'s launch
     /// when done (or without one after 100 ms). False when there is no activation (the
@@ -1826,6 +1830,36 @@ void lx::shell::shell_app::launch_terminal(unsigned serial) {
     }
     // The token names the launcher's surface when it is open; advisory only (the serial
     // names the input — see request_token).
+    begin_launch(std::move(p), serial, launcher_.is_open() ? launcher_.surface() : nullptr);
+    if (launcher_.is_open())
+        close_launcher();
+}
+
+void lx::shell::shell_app::launch_settings(unsigned serial) {
+    // The settings application (ADR-013) through the entry path — the catalog's
+    // org.lumen.Settings.desktop (OnlyShowIn=Lumen; TryExec=lumen-settings), so Exec
+    // expansion, the workdir, the environment and the GPU choice are the launcher's.
+    ensure_catalog();
+    static constexpr char k_settings_id[] = "org.lumen.Settings.desktop";
+    const desktop_entry* e = catalog_.find(k_settings_id);
+    if (!e) {
+        // The entry is installed with the session (deploy/applications); its absence is
+        // the launcher's not-installed verdict, the notice the same.
+        report_failure(k_settings_id, "Settings", launch_failure::not_installed, nullptr, 0,
+                       nullptr);
+        return;
+    }
+    const char* home = std::getenv("HOME");
+    auto p = std::make_unique<prepared_launch>();
+    const launch_failure f = prepare_entry_launch(*e, catalog_, home ? home : "/", *p);
+    if (f != launch_failure::none) {
+        report_failure(k_settings_id, e->name.data(), f, nullptr, 0, nullptr);
+        return;
+    }
+    // The serial is the panel's click (its connection's input): advisory for the token
+    // (request_token names the input; a serial this client never saw is refused and the
+    // window opens unfocused). The launcher closes when it is open — a launch from the
+    // link is a launch (launch_terminal's rule).
     begin_launch(std::move(p), serial, launcher_.is_open() ? launcher_.surface() : nullptr);
     if (launcher_.is_open())
         close_launcher();
