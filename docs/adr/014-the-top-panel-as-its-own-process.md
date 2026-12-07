@@ -708,3 +708,39 @@ worktree): brokered app-smoke 175 PASS / 0 FAIL / 5 WARN on the final tree
 PASS run judged the identical row set); ctest 165 registered, 160/160 `-LE bench`.
 Still owed: the M2 click→activated round trip's p50/p95 on both hosts (phase 3's M-row
 carry), and the M6 VM half.
+
+**The switchover's service half (2026-12-07, notebook iritur; delivered on
+`zcode/task/phase4-service-flip-smokes-docs`, base `be8eb3f`).**
+
+`lumen-compositor.service` now pulls `lumen-panel.service` in (`Wants=`; S2 as amended) —
+the default session shape is compositor + shell + panel, and no opt-in is left anywhere:
+the shell draws no strip, the panel process is the session's own spawn. `run-desktop.sh`
+starts and restarts `lumen-panel` as §1.4 says (direct mode beside the shell, restart on
+crash under the same `--no-restart-shell` gate; `--systemd` stages the unit beside the
+shell's, with its own log drop-in), and `session-smoke.sh`'s rows moved to the owner-set
+shape: the shell row lost its dead `shell.panel: configure` grep (no logger left since
+the strip deletion — the row failed every run), the panel row reads
+`lumen-panel.service` + the strip's `panel.strip: configure` line in `panel.log`, and the
+shell-restart group now expects **no** zone hold (the shell entered nothing at its bind;
+the panel service stays up with the same pid, and `zone hold on output` in the
+compositor log is a FAIL). ADR-011 was amended the same day (S2, S6, N1, N5 — per the
+Consequences bullet, plus ADR-005 step 5's forward pointer), with `docs/api/README.md`'s
+four dead panel rows re-pointed at the post-deletion module map, architecture §3's
+module map gaining the `lx.shell.panel` node and UML 17 the panel unit.
+
+Evidence (this task's `evidence/2026-12-07-service-flip/`): tests-enabled ctest **160/160
+`-LE bench`** (165 registered); brokered `session-smoke` **VERDICT: PASS**
+(ticket-20261207055042-1207450-22038 — the panel row active with its strip configured,
+the restart group's no-hold + panel-untouched rows, reload generation 2, clean logout,
+`no session unit left`); the §5.x seat checks pass against the default configuration and
+are **kept** under their optin-* names (bell/tray drive the default chrome shape,
+`optin-check`'s shell-only session is that check's deliberate §5.3 scope and the
+smoke-harness broker-provenance fixture): optin-check PASS
+(ticket-20261207055148-1209234-23086), optin-bell-check PASS
+(ticket-20261207055118-1208525-30075), optin-tray-check PASS
+(ticket-20261207055129-1208859-16530). `monitor-smoke`'s own run stays VM-side and is
+**owed with this tree**: the script is vmwgfx-specific by construction (it drives hotplug
+through the SVGA connector tool; the build-run skill says so), and on the notebook it
+exits 2 SKIP at its host gate (ticket-20261207055000-1207192-10055) — its notebook leg
+is not runnable, so the "monitor-smoke passes" half of phase 4's smoke acceptance can
+only be delivered on the VM, beside the M6 VM half.
