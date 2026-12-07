@@ -106,6 +106,7 @@ private:
     friend struct blur_seam;
     friend struct globals;
     friend struct invoke_seam;
+    friend struct settings_seam;
     friend struct tray_seam;
     friend struct tick_source;
     friend struct clock_source;
@@ -180,6 +181,12 @@ private:
     /// The calendar opens on the strip whose clock was clicked (§3.4: the popup is a
     /// popup_role of that strip's layer role; it takes the keyboard while open).
     void open_calendar(output_record& o, const lx::rect2i& cell, unsigned serial);
+    /// The calendar's Settings button (ADR-013): the shell opens the settings
+    /// application through its launcher (io.lumen.Shell's LaunchSettings), the click's
+    /// serial passed through — advisory across the link (the token's triggering input).
+    /// The handler the popup holds; a dead link reports here and the next click
+    /// re-discovers.
+    static void on_calendar_settings(unsigned serial, void* user);
 
     /// The clock's wall boundary passed: its text changed, the calendar's time too.
     void on_clock_tick();
@@ -518,6 +525,40 @@ struct blur_seam final {
     static void rebuild(panel_app& app) { app.rebuild_strips_for_blur(); }
 };
 
+/// The calendar's Settings button seam (panel_app is its friend): the wiring —
+/// open_calendar's handler as the popup holds it — and the launch it forwards, driven
+/// at their production members. `fire` runs headless in test_panel_bell.cpp (the
+/// produced LaunchSettings read on the wire against the harness's shell); the wiring
+/// readback runs open_calendar on the in-process compositor in test_panel_blur.cpp
+/// (the popup needs a live parent, a seat and a serial — the click path itself is the
+/// calendar popup test's subject).
+struct settings_seam final {
+    /// open_calendar, the member the strip's clock click source calls (`serial` is the
+    /// click's — the popup's grab cites it; the grab's serial validation is the
+    /// compositor's and only sharpens the grab, not the wiring).
+    static void open_calendar(panel_app& app, panel_app::output_record& o, const lx::rect2i& cell,
+                              unsigned serial) {
+        app.open_calendar(o, cell, serial);
+    }
+    /// The handler the calendar holds after open_calendar ran (null: nothing wired —
+    /// the pre-fix nullptr).
+    [[nodiscard]] static void* calendar_handler(panel_app& app) {
+        return reinterpret_cast<void*>(app.calendar_.on_settings_handler());
+    }
+    /// The handler open_calendar passes (the wiring's expected identity).
+    [[nodiscard]] static void* wired_handler() {
+        return reinterpret_cast<void*>(&panel_app::on_calendar_settings);
+    }
+    /// Closes the calendar (the toggle's other way).
+    static void close_calendar(panel_app& app) { app.calendar_.close(); }
+    /// The production handler itself, driven directly: forwards the click's serial to
+    /// the shell link (the LaunchSettings the harness's server reads).
+    static void fire(panel_app& app, unsigned serial) {
+        panel_app::on_calendar_settings(serial, &app);
+    }
+    /// The app's own link (the produced LaunchSettings is read on the wire).
+    static lx::panel::shell_link& link(panel_app& app) { return app.link_; }
+};
 
 /// The strips' tick source: after the display's dispatch (registration order: the loop
 /// dispatches sources in order), before the surface frame sources added later — the
@@ -1556,8 +1597,14 @@ void lx::panel::panel_app::open_calendar(output_record& o, const lx::rect2i& cel
     // The anchor: the clock's cell, the popup slides below it (right inset as the shell's).
     lx::rect2i anchor{cell.x, cell.y + cell.height, cell.width, 1};
     if (!calendar_.open(o.strip.popup_parent(), anchor, serial, clock_settings_, time(nullptr),
-                        nullptr, this))
+                        &panel_app::on_calendar_settings, this))
         log_app.warn("the calendar popup did not open");
+}
+
+void lx::panel::panel_app::on_calendar_settings(unsigned serial, void* user) {
+    auto& a = *static_cast<panel_app*>(user);
+    if (!a.link_.launch_settings(serial))
+        log_app.warn("the settings did not launch (no shell link)");
 }
 
 // ── the bell (§5.2): the indicator's facts, its click, its history menu ──────

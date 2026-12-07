@@ -13,7 +13,10 @@
 //   recorded lumen-panel-blur-fix crash loop), the strips follow the decision live (a
 //   flip is a destroy + create: the buffers are picked at create), and the produced
 //   request is accepted on the wire — the roundtrips stay healthy and the re-created
-//   strip commits its row translucent.
+//   strip commits its row translucent. The same rig pins the calendar's Settings
+//   button wiring: open_calendar hands the popup the link-forwarding handler, not the
+//   nullptr the button fired into (test_panel_bell.cpp's socketpair pin carries the
+//   handler → LaunchSettings half).
 //
 // Harness notes: the pin_rig shape of test_panel_bell — the compositor pumped and
 // ticked on a helper thread (a virtual output's wl_output global materializes at the
@@ -250,6 +253,26 @@ LUMEN_TEST(strip_follows_the_blur_decision_live_and_the_wire_accepts_it) {
     LUMEN_CHECK(o && !o->strip.blurred() && rig.connected());
 }
 
+LUMEN_TEST(open_calendar_wires_the_settings_button_to_the_link) {
+    // The calendar's Settings button (ADR-013): the defect was open_calendar passing
+    // nullptr for the popup's on_settings — the button drew, clicked, and fired into
+    // the void. The pin drives the production open_calendar on a real strip (the rig's
+    // app) and reads back what the popup holds: the link-forwarding handler, not null —
+    // and null before any open (the popup stores nothing it was not given).
+    blur_rig& rig = shared_rig();
+    auto* o = rig.output(0);
+    LUMEN_CHECK(o != nullptr);
+    LUMEN_CHECK(lx::panel::settings_seam::calendar_handler(rig.app_) == nullptr);
+    // The click's serial: the popup requires a non-zero one. The rig's press is the
+    // calendar popup test's subject — the compositor's serial validation denies an
+    // unmatched grab and leaves the wiring untouched (denied is not an error).
+    lx::panel::settings_seam::open_calendar(rig.app_, *o, {600, 0, 40, 32}, 0x1000u);
+    LUMEN_CHECK(lx::panel::settings_seam::calendar_handler(rig.app_) ==
+                lx::panel::settings_seam::wired_handler());
+    // Gone with the popup: close unwires (the next open re-wires, the toggle's shape).
+    lx::panel::settings_seam::close_calendar(rig.app_);
+    LUMEN_CHECK(lx::panel::settings_seam::calendar_handler(rig.app_) == nullptr);
+}
 
 #endif // LUMEN_TEST_PANEL_BLUR
 

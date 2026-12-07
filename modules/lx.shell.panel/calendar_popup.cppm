@@ -56,6 +56,9 @@ public:
                             const lx::config::clock_settings& settings, std::time_t now,
                             settings_fn on_settings, void* user);
     void close();
+    /// The handler `open` was given (the panel pin's readback of the wiring; null until
+    /// an open stored one).
+    [[nodiscard]] settings_fn on_settings_handler() const { return on_settings_; }
     [[nodiscard]] bool is_open() const { return surface_.valid(); }
     [[nodiscard]] bool needs_dispatch() const {
         return surface_.valid() && (close_pending_ || surface_.frame_due());

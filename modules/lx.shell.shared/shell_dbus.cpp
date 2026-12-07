@@ -46,6 +46,19 @@ struct lx::shell::shell_dbus_server::events {
         return sd_bus_reply_method_return(m, "");
     }
 
+    static int launch_settings(sd_bus_message* m, void* data, sd_bus_error*) {
+        auto& s = self(data);
+        std::uint32_t serial = 0;
+        int r = sd_bus_message_read(m, "u", &serial);
+        if (r < 0)
+            return r;
+        if (s.host_.launch_settings)
+            s.host_.launch_settings(serial, s.host_.user);
+        if (log_link.enabled(lx::trace::level::debug))
+            log_link.debug("io.lumen.Shell: LaunchSettings serial={}", serial);
+        return sd_bus_reply_method_return(m, "");
+    }
+
     static int set_pointer_output(sd_bus_message* m, void* data, sd_bus_error*) {
         auto& s = self(data);
         const char* output = nullptr;
@@ -185,6 +198,9 @@ const sd_bus_vtable k_shell_vtable[] = {
     SD_BUS_VTABLE_START(0),
     SD_BUS_METHOD_WITH_ARGS("ToggleLauncher", SD_BUS_NO_ARGS, SD_BUS_NO_RESULT,
                             lx::shell::shell_dbus_server::events::toggle_launcher,
+                            SD_BUS_VTABLE_UNPRIVILEGED),
+    SD_BUS_METHOD_WITH_ARGS("LaunchSettings", SD_BUS_ARGS("u", serial), SD_BUS_NO_RESULT,
+                            lx::shell::shell_dbus_server::events::launch_settings,
                             SD_BUS_VTABLE_UNPRIVILEGED),
     SD_BUS_METHOD_WITH_ARGS("SetPointerOutput", SD_BUS_ARGS("s", output), SD_BUS_NO_RESULT,
                             lx::shell::shell_dbus_server::events::set_pointer_output,
