@@ -1057,6 +1057,15 @@ struct compositor_impl {
     scheduler::frame_clocks clocks_{};
     /// UI → render: bit per output whose view published since render last looked.
     std::atomic<std::uint32_t> render_mask_{0};
+    /// UI → render: the frame timer's next arm point (steady ns, `rearm_frame_timer`); 0
+    /// when no clock runs. The render thread bounds its wait by it plus the UI tick
+    /// budget, so a notify it misses costs at most one period of composite latency —
+    /// the predicate still decides under the mutex, so behavior is unchanged when the
+    /// notify lands (idle: no aim, the old indefinite wait).
+    std::atomic<long long> render_wake_aim_ns_{0};
+    /// A deadline-bounded wake gives up `render_wake_aim_ns_` + this much (the UI tick's
+    /// own budget: a healthy tick has notified by then).
+    static constexpr lx::runtime::clock_time k_render_wake_slack_ns = 2'000'000;
     /// Health pairing counter: publishes the UI put on `render_mask_` vs bits a render tick
     /// exchanged out of it. The gap is publishes no render has met — a missed wake or
     /// composites outpacing publishes (health.md, `frames_published`/`frames_rendered`).
@@ -3438,10 +3447,14 @@ void compositor_impl::rearm_frame_timer() {
     const lx::runtime::clock_time next = clocks_.next_wakeup();
     if (next != 0) {
         vsync_timer->schedule_at(next);
+        // The render thread bounds its wait by this aim (+ the UI tick budget): a notify
+        // it misses costs one period, not an indefinite sleep (see render_wake_aim_ns_).
+        render_wake_aim_ns_.store(static_cast<long long>(next), std::memory_order_release);
         if (housekeeping_timer)
             housekeeping_timer->set_enabled(false);
         return;
     }
+    render_wake_aim_ns_.store(0, std::memory_order_release);
     vsync_timer->set_enabled(false);
     if (housekeeping_timer && !housekeeping_timer->enabled())
         housekeeping_timer->schedule_at(now_ns() + k_housekeeping_ns);
@@ -9877,9 +9890,28 @@ void compositor_impl::render_loop() {
     while (running.load(std::memory_order_acquire)) {
         {
             std::unique_lock lock{render_mutex};
-            render_cv.wait(lock, [this] {
+            const auto wait_pred = [this] {
                 return render_pending || !running.load(std::memory_order_acquire);
-            });
+            };
+            // Deadline-bounded wake: while the frame clock runs, a missed notify still
+            // wakes at the next tick's aim (+ the UI tick budget) and the predicate sees
+            // render_pending under the mutex — one period of cost, not a stuck frame. A
+            // stale or absent aim is the old indefinite wait (idle: nothing to miss).
+            const long long aim = render_wake_aim_ns_.load(std::memory_order_acquire);
+            if (aim != 0) {
+                const lx::runtime::clock_time give_up_by =
+                    aim + k_render_wake_slack_ns;
+                if (give_up_by > now_ns())
+                    render_cv.wait_until(
+                        lock,
+                        std::chrono::steady_clock::time_point{
+                            std::chrono::nanoseconds{give_up_by}},
+                        wait_pred);
+                else
+                    render_cv.wait(lock, wait_pred);
+            } else {
+                render_cv.wait(lock, wait_pred);
+            }
             if (!running.load(std::memory_order_acquire)) break;
             render_pending = false;
         }
