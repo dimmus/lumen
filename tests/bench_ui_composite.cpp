@@ -464,6 +464,22 @@ int main(int argc, char** argv) {
                 std::printf("gl   surfaces()  %3u draws  %8.0f ns p50 %8.0f ns p95 | composite %8.1f us p50 "
                             "(%.2f %%)\n",
                             n, c.p50, c.p95, tt.p50, tt.p50 > 0 ? c.p50 / (10.0 * tt.p50) : 0.0);
+                // The conversion memo: presenting the same draw list twice (a screencast
+                // frame after the composite, a composite retried for its missed damage)
+                // must cost the memo hit, not a second walk.
+                lx::compositor::frame_painter memo;
+                const auto& snap = s.publish();
+                (void)memo.surfaces(snap);
+                std::vector<double> hits;
+                for (unsigned f = 0; f < frames; ++f) {
+                    const auto t0 = std::chrono::steady_clock::now();
+                    (void)memo.surfaces(snap);
+                    hits.push_back(1000.0 * us_since(t0));
+                }
+                s.release(snap);
+                const stats hh = summarize(hits);
+                std::printf("gl   surfaces()  %3u draws  %8.0f ns p50 repeat ask (memo hit)\n", n,
+                            hh.p50);
             }
         }
         // The device (and its fd) live until exit: the context must outlive the GL objects
