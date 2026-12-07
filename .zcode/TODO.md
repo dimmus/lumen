@@ -1190,6 +1190,32 @@ current when an item closes.
   apparent citation error (PROTOCOL.md:43 citing config.toml ":152, actual :153") was
   itself refuted by the gate: `grep -n 'show-seconds' ~/.config/lumen/config.toml`
   returns `152:show-seconds = false`. Closed with no action.
+- [ ] **docs/subsystems/shell-state-sync.md:470 still says the compositor "keeps the dead
+  shell's exclusive zones (the zone hold, ADR 011 S6)" — the retired pre-switchover
+  shape** (found 2026-12-07 with phase4-zone-hold-owner; pre-existing at base `a1727b6`
+  and on main, identical line verified both — mine; low; source:
+  `.zcode/memories/lumen-adr014-phase4-zone-hold-owner.md`): since the switchover the
+  shell maps no strip, and after `981ef1d` it is not even a zone-hold owner — the hold
+  keeps the dead PANEL's zones (owners = `hold_exclusive_zones` enterers only; the
+  shell's bind enters nothing). Fix shape: rewrite the sentence for the owner-set shape
+  when the subsystem doc is next touched.
+- [ ] **docs/subsystems/errors-and-logging.md:159 quotes the zone-hold info line as
+  "(the shell went without a logout)" but the code emits "(a zone-hold owner went
+  without a logout)"** (found 2026-12-07 with phase4-zone-hold-owner; pre-existing since
+  phase 1, verified on main — mine; low; source:
+  `.zcode/memories/lumen-adr014-phase4-zone-hold-owner.md`): the emitted line is
+  `modules/lx.compositor/layer_shell.cppm:970-971`; smoke scripts grep log text, so the
+  spec is the contract future greps are written from. Fix shape: quote the actual line
+  in the compositor.layer spec row.
+- [ ] **protocols/lumen/zlm_panel_v1.xml:69-70 "The hold the session core (zlm_shell_v1's
+  shell) gets at its bind needs no request" is false since the owner flip** (found
+  2026-12-07 by the phase4-zone-hold-owner gatekeeper — third of the doc-drift class the
+  review missed; text present at base `a1727b6` and at HEAD `be8eb3f`, verified mine;
+  low; source: `.zcode/memories/lumen-adr014-phase4-zone-hold-owner.md`): the shell no
+  longer receives any hold at its bind — owners are exactly the `hold_exclusive_zones`
+  enterers. Fix shape: amend the request description through the protocol pipeline
+  (`protocols/manifest.toml` + `protocol_manifest.py` regeneration / `wl-scanner-cpp`) —
+  never a hand edit standing in for generated output.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 

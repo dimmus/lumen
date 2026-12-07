@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (98 records, generated 2026-12-07)
+# Memory index by module (100 records, generated 2026-12-07)
 
 ## (general)
 
@@ -72,6 +72,8 @@
 
 - **adr014 phase4 redesign regate closeout** (2026-12-07) — Detail for lumen-adr014-phase4-redesign-regate: per-commit chronology, 23-row cause table, evidence walk, findings 1–9 dispositions, provenance caveats  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, ctest]
 - **adr014 phase4 redesign regate** (2026-12-07) — ADR-014 phase-4 regate 2026-12-07: 7397f89=9553021+48da2b5; 23-row smoke FAIL was a stale shell binary (SHELL_PID bug); :notify_view restored; smoke PASS 175/0; ctest 165/160; READY; noise 9/9/0  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, gate, ctest]
+- **adr014 phase4 zone hold owner closeout** (2026-12-07) — phase4-zone-hold-owner closeout: 5 fuckups (weak 9b row→7e72ce4, mid-file return→0abd557, ADR drift→be8eb3f, bench base JSONs lost with scratch, LastTest.log overwrite); tickets+bench detail  [topics: adr014, phase-4, zone-hold, closeout, review-noise, evidence]
+- **adr014 phase4 zone hold owner** (2026-12-07) — ADR-014 owner flip 2026-12-07: 981ef1d..be8eb3f shell leaves the zone-hold owner set, panel hold_exclusive_zones owns, pid-0 trap killed, ctest 160/160, smokes PASS, READY; noise 5/5/0+2  [topics: adr014, phase-4, zone-hold, owner-set, panel, review-noise, gate, ctest, seat-smoke]
 - **adr014 phase3 records closeout** (2026-12-06) — ADR-014 phase-3 closeout 2026-12-06: as-built+TODO+addendum merged 4edf728, re-gate 161/161, pushed ef3471d; noise 4/4/0; lock deadline 18:28 missed; parent-list fix f873a9b branch-only, landing owed  [topics: adr014, phase-3, as-built, records, landing, run-lock, review-noise, provenance]
 - **adr014 phase4 strip deletions closeout** (2026-12-06) — Detail for lumen-adr014-phase4-strip-deletions: per-commit chronology, ctest log walk, app-smoke 14-row diagnosis, findings 1–6 dispositions  [topics: adr014, phase-4, deletion, ctest, seat-smoke, review-noise]
 - **adr014 phase4 strip deletions** (2026-12-06) — ADR-014 phase-4 strip deletion 2026-12-06: lx.shell −8.5k lines, 6 commits → 48da2b5, NOT_READY — app-smoke strip rows FAIL, new-shape seat evidence owed, registry 166→165 owner sign-off; noise 6/6/0  [topics: adr014, phase-4, deletion, strip, review-noise, gate, seat-smoke, ctest]
@@ -96,6 +98,8 @@
 
 ## lx.compositor
 
+- **adr014 phase4 zone hold owner closeout** (2026-12-07) — phase4-zone-hold-owner closeout: 5 fuckups (weak 9b row→7e72ce4, mid-file return→0abd557, ADR drift→be8eb3f, bench base JSONs lost with scratch, LastTest.log overwrite); tickets+bench detail  [topics: adr014, phase-4, zone-hold, closeout, review-noise, evidence]
+- **adr014 phase4 zone hold owner** (2026-12-07) — ADR-014 owner flip 2026-12-07: 981ef1d..be8eb3f shell leaves the zone-hold owner set, panel hold_exclusive_zones owns, pid-0 trap killed, ctest 160/160, smokes PASS, READY; noise 5/5/0+2  [topics: adr014, phase-4, zone-hold, owner-set, panel, review-noise, gate, ctest, seat-smoke]
 - **adr014 m6 pixel parity** (2026-12-06) — M6 pixel parity PASS 2026-12-06 notebook: strip AE 0 (0) scales 1+2 on merged phase-3 tree dde8d6f (evidence-only, no commits); blur flip byte-restored; VM half owed; noise 6/5/1 + 2 preexisting  [topics: adr014, pixel-parity, m6, grim, screencopy, seat, scale, review-noise]
 - **panel hover m2 stall** (2026-12-04) — M2 stall: two complementary wire-silent legs — the missing tick wake (fixed, panel-hover-tick-fix d721a3d) and explicit-sync release starvation; probe A (cpu lumen-panel) decides on the seat.  [topics: hover, panel, syncobj, frame-loop]
 - **psi warn attribution** (2026-11-30) — t1 2026-11-30: PSI warn scoping in both smoke judges, source-named warns, tickets on disk (7bc2927..34e4bab); bench COULD-NOT-RUN parked (warm-host), READY unmerged; noise 4/4/0, 3/3/0+1  [topics: psi, app-smoke, judge, optin-check, evidence-provenance, ui-bench, cgroup, review-noise]
