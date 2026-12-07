@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run a Lumen session on the console: compositor, lumen-shell's panel, and a first client.
+# Run a Lumen session on the console: compositor, shell, panel, and a first client.
 #
 #   ./scripts/run-desktop.sh                      # foot, from the TTY you are logged into
 #   ./scripts/run-desktop.sh -- gtk4-widget-factory
@@ -40,7 +40,7 @@
 #                         compositor
 #   --scale S             output scale, fractional allowed (1.25, 1.5, 2); passed to the
 #                         compositor
-#   --no-shell            do not start lumen-shell
+#   --no-shell            do not start lumen-shell (nor lumen-panel: no chrome)
 #   --no-portals          leave xdg-desktop-portal and the user manager's environment alone
 #   --blank-after S       lumen-shell powers the outputs off after S seconds without input
 #                         (default 600; 0 = never); any input wakes them
@@ -59,8 +59,8 @@
 #   --join-seat-session   move the compositor into the active seat0 logind session's
 #                         cgroup, so logind lets libinput open input devices; needed when
 #                         started from SSH (uses sudo)
-#   --no-restart-shell    leave lumen-shell dead when it crashes (default: restarted, at most
-#                         5 times in 30 s, as lumen-shell.service does)
+#   --no-restart-shell    leave the shell and the panel dead when they crash (default:
+#                         either restarted, at most 5 times in 30 s, as their services do)
 #   --systemd             the real session path instead (design-session-and-wm S.10): the
 #                         session's units are written to $XDG_RUNTIME_DIR/systemd/user for
 #                         this run only and lumen-session starts them, so the compositor runs
@@ -95,6 +95,7 @@ BUILD="${LUMEN_BUILD_DIR:-${ROOT}/build/release}"
 [[ "$BUILD" == /* ]] || BUILD="$PWD/$BUILD"
 COMP="${BUILD}/lumen-compositor"
 SHELL_BIN="${BUILD}/lumen-shell"
+PANEL_BIN="${BUILD}/lumen-panel"
 
 SOCKET="lumen-0"
 LIMIT=600
@@ -157,8 +158,9 @@ run_systemd_session() {
   export PATH="$s_bin:$PATH"
   export XDG_DATA_DIRS="${s_dbus%/dbus-1/services}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
   for f in "$s_bin/lumen-session" "$s_bin/lumen-ctl" "$s_bin/lumen-compositor" \
-           "$s_bin/lumen-shell" "$s_units/lumen-compositor.service" \
-           "$s_units/lumen-shell.service" "$s_units/lumen-shutdown.target"; do
+           "$s_bin/lumen-shell" "$s_bin/lumen-panel" "$s_units/lumen-compositor.service" \
+           "$s_units/lumen-shell.service" "$s_units/lumen-panel.service" \
+           "$s_units/lumen-shutdown.target"; do
     [[ -e "$f" ]] || { echo "$f is missing (build, or cmake --install --prefix)"; return 2; }
   done
   command -v "${CLIENT[0]}" >/dev/null || { echo "client '${CLIENT[0]}' not found"; return 2; }
@@ -174,7 +176,8 @@ run_systemd_session() {
     return 2
   fi
   local unit_dir="$XDG_RUNTIME_DIR/systemd/user" units=(lumen-compositor.service
-    lumen-shell.service lumen-shutdown.target xdg-desktop-portal-lumen.service)
+    lumen-shell.service lumen-panel.service lumen-shutdown.target
+    xdg-desktop-portal-lumen.service)
   for u in "${units[@]}"; do
     [[ -e "$unit_dir/$u" ]] && { echo "$unit_dir/$u exists already (another run?)"; return 2; }
   done
@@ -190,8 +193,9 @@ run_systemd_session() {
 
   mkdir -p "$LOG_DIR"
   local comp_log="$LOG_DIR/compositor.log" shell_log="$LOG_DIR/shell.log"
+  local panel_log="$LOG_DIR/panel.log"
   local client_log="$LOG_DIR/client.log" session_log="$LOG_DIR/session.log"
-  : >"$comp_log"; : >"$shell_log"; : >"$client_log"; : >"$session_log"
+  : >"$comp_log"; : >"$shell_log"; : >"$panel_log"; : >"$client_log"; : >"$session_log"
 
   # What must be exactly as it was afterwards.
   systemctl --user show-environment >"$LOG_DIR/manager-env.before"
@@ -215,7 +219,8 @@ run_systemd_session() {
   if [[ -n "$WATCHDOG_SEC" ]]; then
     sed -i "s/^WatchdogSec=.*/WatchdogSec=${WATCHDOG_SEC}s/" "$unit_dir/lumen-compositor.service"
   fi
-  mkdir -p "$unit_dir/lumen-compositor.service.d" "$unit_dir/lumen-shell.service.d"
+  mkdir -p "$unit_dir/lumen-compositor.service.d" "$unit_dir/lumen-shell.service.d" \
+    "$unit_dir/lumen-panel.service.d"
   local q_comp_args="" q_shell_args="" a
   for a in "${COMP_ARGS[@]}"; do q_comp_args+=" \"${a//\"/\\\"}\""; done
   for a in "${SHELL_ARGS[@]}"; do q_shell_args+=" \"${a//\"/\\\"}\""; done
@@ -239,6 +244,15 @@ StandardError=append:$shell_log
 EOF
   [[ -n "$q_shell_args" ]] && printf 'ExecStart=\nExecStart=%s\n' "$s_bin/lumen-shell$q_shell_args" \
     >>"$unit_dir/lumen-shell.service.d/run-desktop.conf"
+  # The panel takes no arguments: its drop-in is the logs alone (its staged unit's own
+  # ExecStart= already points at this run's prefix/build binary).
+  cat >"$unit_dir/lumen-panel.service.d/run-desktop.conf" <<EOF
+# run-desktop.sh --systemd: this run's logs (removed at its end).
+[Service]
+Environment=LUMEN_LOG=$LOG_LEVEL
+StandardOutput=append:$panel_log
+StandardError=append:$panel_log
+EOF
   # The portal backend's D-Bus service (a standard session service directory) and the
   # frontend's portal list with lumen.portal and lumen-portals.conf beside the system's.
   if [[ -e "$s_dbus/org.freedesktop.impl.portal.desktop.lumen.service" ]]; then
@@ -290,7 +304,8 @@ EOF
       systemctl --user reset-failed "$fu"
     done
     for u in "${units[@]}"; do rm -f "$unit_dir/$u"; done
-    rm -rf "$unit_dir/lumen-compositor.service.d" "$unit_dir/lumen-shell.service.d"
+    rm -rf "$unit_dir/lumen-compositor.service.d" "$unit_dir/lumen-shell.service.d" \
+      "$unit_dir/lumen-panel.service.d"
     (( made_unit_dir )) && rmdir "$unit_dir" 2>/dev/null
     rm -f "$dbus_dir/org.freedesktop.impl.portal.desktop.lumen.service"
     (( made_dbus_dir )) && rmdir "$dbus_dir" "${dbus_dir%/services}" 2>/dev/null
@@ -338,8 +353,10 @@ EOF
     ended="compositor did not start"
   else
     # The panel first, as in the direct mode: a window placed before it sits under it.
+    # The strip lines are the panel process's now (its panel.strip category); the shell's
+    # log carries none since the switchover.
     for _ in $(seq 1 60); do
-      grep -q "shell.panel: configure" "$shell_log" 2>/dev/null && break
+      grep -q "panel.strip: configure" "$panel_log" 2>/dev/null && break
       sleep 0.05
     done
     WAYLAND_DISPLAY="$SOCKET" LUMEN_SOCKET="$control" XDG_CURRENT_DESKTOP=Lumen \
@@ -397,6 +414,7 @@ EOF
   fi
   echo "  logs: $comp_log"
   echo "        $shell_log"
+  echo "        $panel_log"
   echo "        $session_log"
   echo "        $client_log"
   [[ "$ended" == "session ended"* || "$ended" == "time limit reached" ]] || verdict=1
@@ -412,7 +430,7 @@ export PATH="$BUILD:$PATH"
 export XDG_DATA_DIRS="$BUILD/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 
 # ── Preconditions ────────────────────────────────────────────────────────────
-for bin in "$COMP" $( (( WITH_SHELL )) && echo "$SHELL_BIN"); do
+for bin in "$COMP" $( (( WITH_SHELL )) && echo "$SHELL_BIN $PANEL_BIN"); do
   if [[ ! -x "$bin" ]]; then
     echo "$bin is missing. Build first:  cmake --build --preset release"
     exit 2
@@ -428,7 +446,7 @@ fi
 # shellcheck source=build-fresh.sh
 source "$ROOT/scripts/build-fresh.sh"
 FRESH_TARGETS=(lumen-compositor)
-(( WITH_SHELL )) && FRESH_TARGETS+=(lumen-shell)
+(( WITH_SHELL )) && FRESH_TARGETS+=(lumen-shell lumen-panel)
 build_fresh "$BUILD" "${FRESH_TARGETS[@]}"
 if (( $? == 1 )); then
   echo "NOTE: $BUILD is not up to date (${build_fresh_why}) — rebuild to run the current code:"
@@ -497,19 +515,26 @@ rm -f "$SOCKET_PATH" "$LOCK_PATH"
 mkdir -p "$LOG_DIR"
 COMP_LOG="$LOG_DIR/compositor.log"
 SHELL_LOG="$LOG_DIR/shell.log"
+PANEL_LOG="$LOG_DIR/panel.log"
 CLIENT_LOG="$LOG_DIR/client.log"
-: >"$COMP_LOG"; : >"$SHELL_LOG"; : >"$CLIENT_LOG"
+: >"$COMP_LOG"; : >"$SHELL_LOG"; : >"$PANEL_LOG"; : >"$CLIENT_LOG"
 
 # ── Processes and cleanup ────────────────────────────────────────────────────
 # shellcheck source=portal-session.sh
 source "$ROOT/scripts/portal-session.sh"
-COMP_PID=""; SHELL_PID=""; CLIENT_PID=""
+COMP_PID=""; SHELL_PID=""; PANEL_PID=""; CLIENT_PID=""
 COMP_RC=""; CLIENT_RC=""; ENDED_BY=""
 SHELL_RESTARTS=()
+PANEL_RESTARTS=()
 
 start_shell() { # appends to the shell log: a restart keeps the crash's lines above it
   LUMEN_LOG="$LOG_LEVEL" "$SHELL_BIN" "${SHELL_ARGS[@]}" >>"$SHELL_LOG" 2>&1 &
   SHELL_PID=$!
+}
+
+start_panel() { # appends to the panel log, for the same reason
+  LUMEN_LOG="$LOG_LEVEL" "$PANEL_BIN" >>"$PANEL_LOG" 2>&1 &
+  PANEL_PID=$!
 }
 
 stop() { # pid — SIGTERM, wait up to 5 s, then SIGKILL
@@ -526,6 +551,7 @@ cleanup() {
   # The portal backends are clients of the session: they go before the compositor, and the
   # user manager's environment and xdg-desktop-portal are put back as they were.
   portal_session_stop >>"$LOG_DIR/portals.log" 2>&1
+  stop "$PANEL_PID"; PANEL_PID=""
   stop "$SHELL_PID"; SHELL_PID=""
   if [[ -n "$COMP_PID" ]]; then
     # SIGTERM, never SIGKILL first: the compositor's teardown restores text mode.
@@ -582,12 +608,14 @@ else
 
   if (( WITH_SHELL )); then
     start_shell
+    start_panel
     # Let the panel reserve its strip before the first window is placed, or that window
-    # is placed against the whole output and sits under the panel. Bounded: a shell that
-    # fails to come up must not stop the session.
+    # is placed against the whole output and sits under the panel. Bounded: chrome that
+    # fails to come up must not stop the session. The configure lines are the panel
+    # process's (panel.strip) — the shell draws no strip since the switchover.
     for _ in $(seq 1 60); do
-      grep -q "shell.panel: configure" "$SHELL_LOG" 2>/dev/null && break
-      kill -0 "$SHELL_PID" 2>/dev/null || break
+      grep -q "panel.strip: configure" "$PANEL_LOG" 2>/dev/null && break
+      kill -0 "$PANEL_PID" 2>/dev/null || break
       sleep 0.05
     done
   fi
@@ -631,6 +659,28 @@ else
         fi
       fi
     fi
+    # A crashed panel comes back the same way (ADR-014 §1.4: run-desktop and the panel's
+    # unit start and restart it as they do the shell): the panel's own hold keeps its
+    # strips' space meanwhile (the owner set, §5.4), and a clean exit at the session's
+    # end is not a crash — the compositor's logout closes the strips with exit 1 only
+    # while it is still serving, and the guard above keeps that from restarting.
+    if [[ -n "$PANEL_PID" ]] && ! kill -0 "$PANEL_PID" 2>/dev/null; then
+      wait "$PANEL_PID" 2>/dev/null; panel_rc=$?; PANEL_PID=""
+      if (( panel_rc != 0 && RESTART_SHELL )) && kill -0 "$COMP_PID" 2>/dev/null &&
+         ! grep -q "compositor.session: logout requested" "$COMP_LOG" 2>/dev/null; then
+        now=$(date +%s)
+        recent=()
+        for t in "${PANEL_RESTARTS[@]}"; do (( now - t < 30 )) && recent+=("$t"); done
+        PANEL_RESTARTS=("${recent[@]}" "$now")
+        if (( ${#PANEL_RESTARTS[@]} <= 5 )); then
+          echo "[run-desktop] lumen-panel exited ($panel_rc); restarting it" >>"$PANEL_LOG"
+          sleep 0.3
+          start_panel
+        else
+          echo "[run-desktop] lumen-panel keeps failing; not restarted again" >>"$PANEL_LOG"
+        fi
+      fi
+    fi
     if ! kill -0 "$COMP_PID" 2>/dev/null; then
       ENDED_BY="compositor exited"
       break
@@ -653,7 +703,7 @@ errors=$(grep -cE '^\[(ERROR|WARN)\]' "$COMP_LOG" 2>/dev/null || true)
 (( errors > 0 )) && { echo "  compositor errors/warnings: $errors (first ones below)"; grep -m5 -E '^\[(ERROR|WARN)\]' "$COMP_LOG" | sed 's/^/    /'; }
 [[ "$ENDED_BY" == "compositor did not start" ]] && tail -15 "$COMP_LOG" | sed 's/^/    /'
 echo "  logs: $COMP_LOG"
-(( WITH_SHELL )) && echo "        $SHELL_LOG"
+(( WITH_SHELL )) && echo "        $SHELL_LOG" && echo "        $PANEL_LOG"
 (( WITH_PORTALS )) && echo "        $LOG_DIR/portals.log (xdpw.log, portal-lumen.log)"
 echo "        $CLIENT_LOG"
 [[ "$ENDED_BY" == "logged out" && "${COMP_RC:-1}" == "0" ]]

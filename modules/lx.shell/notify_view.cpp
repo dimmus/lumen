@@ -70,8 +70,7 @@ namespace {
 
 /// One line of text in the stack's fonts, clipped to its box.
 [[nodiscard]] lx::ui::child notify_text(const char* text, std::uint32_t argb,
-                                        const lx::text::font_desc& font,
-                                        lx::ui::element_key key) {
+                                        const lx::text::font_desc& font, lx::ui::element_key key) {
     lx::ui::text_block_props t{};
     t.text = text;
     t.font = font;
@@ -127,8 +126,8 @@ namespace {
 }
 
 /// The markup spans as the text_block's attrs: a link's tag carries its colour.
-[[nodiscard]] std::span<const lx::text::text_attr> body_attrs(
-    const lx::shell::rich_text& body, std::vector<lx::text::text_attr>& out) {
+[[nodiscard]] std::span<const lx::text::text_attr>
+body_attrs(const lx::shell::rich_text& body, std::vector<lx::text::text_attr>& out) {
     out.clear();
     out.reserve(body.spans.size());
     for (const lx::text::text_span& s : body.spans) {
@@ -137,8 +136,8 @@ namespace {
         a.end = s.end;
         a.weight = s.weight;
         a.style = s.style;
-        a.underline = s.underline ? lx::text::text_underline::single
-                                  : lx::text::text_underline::none;
+        a.underline =
+            s.underline ? lx::text::text_underline::single : lx::text::text_underline::none;
         if (s.tag > 0) {
             a.color = k_link_color & 0xFFFFFFu; // sRGB 0xRRGGBBAA, straight alpha
             a.role = lx::text::span_role::link;
@@ -173,14 +172,15 @@ unsigned lx::shell::notify_button_actions(const notification& n, int* out, unsig
 
 void lx::shell::layout_notifications(const notification* const* shown, unsigned n, unsigned waiting,
                                      notify_position position, notify_body_fn body_height,
-                                     void* user, bool (*has_icon)(const notification& n, void* user),
+                                     void* user,
+                                     bool (*has_icon)(const notification& n, void* user),
                                      notify_layout& out) {
     out.width = k_card_width;
     out.count = 0;
     out.more = waiting;
     out.more_box = {};
-    const bool bottom = position == notify_position::bottom_right ||
-                        position == notify_position::bottom_left;
+    const bool bottom =
+        position == notify_position::bottom_right || position == notify_position::bottom_left;
     int heights[k_max_cards];
     for (unsigned i = 0; i < n && i < k_max_cards; ++i) {
         const notification& note = *shown[i];
@@ -210,10 +210,10 @@ void lx::shell::layout_notifications(const notification* const* shown, unsigned 
             y += 10;
             const int inner = k_card_width - 2 * k_card_pad;
             const int gap = 8;
-            const int bw = (inner - gap * static_cast<int>(c.buttons - 1)) / static_cast<int>(c.buttons);
-            const int top_of_buttons = c.has_icon && y < k_card_pad + k_card_icon + 10
-                                           ? k_card_pad + k_card_icon + 10
-                                           : y;
+            const int bw =
+                (inner - gap * static_cast<int>(c.buttons - 1)) / static_cast<int>(c.buttons);
+            const int top_of_buttons =
+                c.has_icon && y < k_card_pad + k_card_icon + 10 ? k_card_pad + k_card_icon + 10 : y;
             for (unsigned b = 0; b < c.buttons; ++b) {
                 c.button[b] = {k_card_pad + static_cast<int>(b) * (bw + gap), top_of_buttons, bw,
                                k_card_button_h};
@@ -274,11 +274,16 @@ namespace {
     using lx::shell::notify_position;
     using namespace lx::wayland;
     switch (p) {
-    case notify_position::top_right: return anchor_top | anchor_right;
-    case notify_position::top_center: return anchor_top;
-    case notify_position::top_left: return anchor_top | anchor_left;
-    case notify_position::bottom_right: return anchor_bottom | anchor_right;
-    case notify_position::bottom_left: return anchor_bottom | anchor_left;
+    case notify_position::top_right:
+        return anchor_top | anchor_right;
+    case notify_position::top_center:
+        return anchor_top;
+    case notify_position::top_left:
+        return anchor_top | anchor_left;
+    case notify_position::bottom_right:
+        return anchor_bottom | anchor_right;
+    case notify_position::bottom_left:
+        return anchor_bottom | anchor_left;
     }
     return anchor_top | anchor_right;
 }
@@ -291,8 +296,8 @@ void lx::shell::notification_view::init(notify_globals g, notify_icon_fn icons, 
     user_ = user;
 }
 
-lx::shell::notification_view::card_cache* lx::shell::notification_view::cache_for(
-    const notification& n) {
+lx::shell::notification_view::card_cache*
+lx::shell::notification_view::cache_for(const notification& n) {
     card_cache* c = nullptr;
     for (auto& e : cache_)
         if (e->id == n.id)
@@ -349,9 +354,8 @@ void lx::shell::notification_view::relayout() {
             auto& v = *static_cast<notification_view*>(user);
             if (note.req.image.size > 0)
                 return true;
-            const int px = static_cast<int>(std::lround(k_card_icon * (v.surface_.valid()
-                                                                           ? v.surface_.scale()
-                                                                           : 1.f)));
+            const int px = static_cast<int>(
+                std::lround(k_card_icon * (v.surface_.valid() ? v.surface_.scale() : 1.f)));
             return v.icons_ && v.icons_(note, px, v.user_) != nullptr;
         },
         layout_);
@@ -364,7 +368,6 @@ void lx::shell::notification_view::set_position(notify_position p) {
     position_ = p;
     close(); // made again where it now belongs at the next update
 }
-
 
 void lx::shell::notification_view::update(const notification_center& c, unsigned output_slot) {
     center_ = &c;
@@ -489,9 +492,9 @@ lx::shell::notification_view::hit lx::shell::notification_view::hit_at(double x,
             for (const auto& e : cache_)
                 if (e->id == c.id) {
                     const double s = e->scale > 0.0 ? e->scale : 1.0;
-                    const int p = lx::text::wrapped_piece_at(
-                        e->body, static_cast<int>((x - c.body.x) * s),
-                        static_cast<int>((y - c.body.y) * s));
+                    const int p =
+                        lx::text::wrapped_piece_at(e->body, static_cast<int>((x - c.body.x) * s),
+                                                   static_cast<int>((y - c.body.y) * s));
                     const notification* n = center_ ? center_->find(c.id) : nullptr;
                     if (p >= 0 && n && e->body.pieces[p].span < n->body.spans.size() &&
                         n->body.spans[e->body.pieces[p].span].tag > 0)
@@ -522,7 +525,8 @@ void lx::shell::notification_view::on_part_hover(const part_ref& ref, bool hover
         input_.hover(hover_card_ >= 0, input_.user);
 }
 
-void lx::shell::notification_view::on_part_event(const part_ref& ref, const lx::ui::pointer_event& e) {
+void lx::shell::notification_view::on_part_event(const part_ref& ref,
+                                                 const lx::ui::pointer_event& e) {
     pointer_x_ = e.at.x;
     pointer_y_ = e.at.y;
     switch (e.kind) {
@@ -616,10 +620,10 @@ lx::ui::child lx::shell::notification_view::build_ui() {
             char* end = buttons;
             char* const last = buttons + sizeof(buttons) - 1;
             for (unsigned b = 0; b < c.buttons && end < last; ++b)
-                end = std::format_to_n(end, last - end, "{}{},{},{},{}", b ? ";" : "",
-                                       c.button[b].x, c.button[b].y, c.button[b].width,
-                                       c.button[b].height)
-                          .out;
+                end =
+                    std::format_to_n(end, last - end, "{}{},{},{},{}", b ? ";" : "", c.button[b].x,
+                                     c.button[b].y, c.button[b].width, c.button[b].height)
+                        .out;
             log_notify.debug(
                 "notifications: card id={} box={},{},{},{} close={},{},{},{} buttons={}", c.id,
                 c.box.x, c.box.y, c.box.width, c.box.height, c.close.x, c.close.y, c.close.width,
@@ -643,9 +647,9 @@ lx::ui::child lx::shell::notification_view::build_ui() {
 
         // The critical stripe down the left edge.
         if (c.critical)
-            parts[p++] = notify_quad(at({c.box.x, c.box.y + k_card_radius, 4,
-                                         c.box.height - 2 * k_card_radius}),
-                                     k_critical, 0, {}, 0x6100'0000u + i);
+            parts[p++] = notify_quad(
+                at({c.box.x, c.box.y + k_card_radius, 4, c.box.height - 2 * k_card_radius}),
+                k_critical, 0, {}, 0x6100'0000u + i);
         // The icon: the notification's own image-data resampled, else the resolver's.
         if (c.has_icon) {
             const std::uint32_t* pixels = nullptr;
@@ -655,9 +659,8 @@ lx::ui::child lx::shell::notification_view::build_ui() {
                     cache = e.get();
             if (note->req.image.size > 0 && cache) {
                 if (cache->image_px != icon_px) {
-                    cache->image.assign(static_cast<std::size_t>(icon_px) *
-                                            static_cast<std::size_t>(icon_px),
-                                        0u);
+                    cache->image.assign(
+                        static_cast<std::size_t>(icon_px) * static_cast<std::size_t>(icon_px), 0u);
                     resample_icon(note->req.image.pixels.data(), note->req.image.size,
                                   cache->image.data(), icon_px);
                     cache->image_px = icon_px;
@@ -678,14 +681,13 @@ lx::ui::child lx::shell::notification_view::build_ui() {
                 if (auto tile = surface_.atlas().insert(
                         lx::gfx::atlas_format::rgba8, static_cast<unsigned>(icon_px),
                         static_cast<unsigned>(icon_px),
-                        std::span<const std::uint8_t>{rgba,
-                                                      static_cast<std::size_t>(icon_px * icon_px * 4)},
+                        std::span<const std::uint8_t>{
+                            rgba, static_cast<std::size_t>(icon_px * icon_px * 4)},
                         static_cast<unsigned>(icon_px * 4))) {
                     // The icon at its rect, the raster at the pixels it lands on (no clip:
                     // at a scale over 1 the raster is the rect's own device pixels).
-                    const lx::ui::child image[1] = {
-                        lx::ui::image(surface_.atlas(), tile.value(), {icon_px, icon_px},
-                                      0x6101'0000u + i)};
+                    const lx::ui::child image[1] = {lx::ui::image(
+                        surface_.atlas(), tile.value(), {icon_px, icon_px}, 0x6101'0000u + i)};
                     lx::shell::shell_box_props icon_at{};
                     icon_at.control.layout = at(c.icon);
                     parts[p++] = lx::shell::shell_box(icon_at, image, 0x6101'1000u + i);
@@ -716,8 +718,8 @@ lx::ui::child lx::shell::notification_view::build_ui() {
                 static_cast<part_ref*>(user)->view->on_part_event(*static_cast<part_ref*>(user), e);
             };
             close.user = &refs[1];
-            const lx::ui::child x[1] = {notify_text("\xC3\x97", close_hover ? k_summary_color
-                                                                           : k_dim_color,
+            const lx::ui::child x[1] = {notify_text("\xC3\x97",
+                                                    close_hover ? k_summary_color : k_dim_color,
                                                     k_close_font, 0x6103'0000u + i)};
             parts[p++] = lx::shell::shell_box(close, x, 0x6103'1000u + i);
         }
@@ -768,8 +770,9 @@ lx::ui::child lx::shell::notification_view::build_ui() {
             for (unsigned b = 0; b < c.buttons; ++b) {
                 refs[2 + b] = {this, static_cast<int>(i), 2 + static_cast<int>(b)};
                 const int a = c.button_action[b];
-                const char* label = a < 0 ? "More\xE2\x80\xA6"
-                                          : note->req.actions[static_cast<unsigned>(a)].label.c_str();
+                const char* label = a < 0
+                                        ? "More\xE2\x80\xA6"
+                                        : note->req.actions[static_cast<unsigned>(a)].label.c_str();
                 lx::shell::shell_box_props button{};
                 button.control.layout = at(c.button[b]).flex_row().items_center().justify_center();
                 button.control.interactive = true;
@@ -818,9 +821,8 @@ lx::ui::child lx::shell::notification_view::build_ui() {
 
     // The root: nothing over the cards (clicks between them go through — the input region).
     lx::shell::shell_box_props root_props{};
-    root_props.control.layout = lx::ui::style{}
-                                    .w(lx::layout::percent(100.f))
-                                    .h(lx::layout::percent(100.f));
+    root_props.control.layout =
+        lx::ui::style{}.w(lx::layout::percent(100.f)).h(lx::layout::percent(100.f));
     return lx::shell::shell_box(root_props, {cards, n}, 0x6000u);
 }
 
@@ -857,5 +859,6 @@ void lx::shell::notification_view::after_dispatch() {
     }
 }
 
-
-lx::shell::notification_view::~notification_view() { close(); }
+lx::shell::notification_view::~notification_view() {
+    close();
+}

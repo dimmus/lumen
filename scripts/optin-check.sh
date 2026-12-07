@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# The opt-in seat check for ADR-014 phase 2's shell side (--no-panel + io.lumen.Shell
-# §5.3 on the shell's user bus), committed from run 2's ad-hoc procedure — the t5 session's
+# ADR-014 phase 4: the in-shell strip is gone — this checks the shell-only shape
+# (no flag; the shell itself no longer draws a strip, and this script starts no
+# lumen-panel — the default session shape's strip is the session's own spawn,
+# exercised by the app-smoke). The checks: io.lumen.Shell
+# §5.3 on the shell's user bus. Formerly the phase-2 opt-in (--no-panel), committed from
+# run 2's ad-hoc procedure — the t5 session's
 # evidence copy of this file (evidence/2026-11-30-t5-shell-no-panel/optin-check.sh there)
 # plus the provenance its ad-hoc run lacked: run under the seat broker with both capture
 # streams tee'd into the evidence dir, so a fresh run leaves the broker's
@@ -17,8 +21,9 @@
 # stdout (the check's verdict lines) into evidence/optin-check.out, stderr (the broker's
 # acquired line — its release is silent on success, scripts/seat-lock.sh:337 — and any
 # check errors) into evidence/optin-broker.log — tee'd, so the console still sees both as
-# they happen. The checks themselves: the shell runs --no-panel
-# on the seat; the compositor log carries no strip namespace (lumen-panel) while the
+# they happen. The checks themselves: the shell runs
+# on the seat; the compositor log carries no strip namespace (lumen-panel — nothing
+# here starts the panel, so none can map one) while the
 # background's (lumen-background) shows, the io.lumen.Shell interface comes up on the
 # shell's user bus with the N1 ordering (after the first own surface drew), ToggleLauncher
 # opens the launcher (the lumen-launcher namespace appears), the LauncherOpen readback
@@ -91,14 +96,14 @@ env LUMEN_LOG=debug "$BUILD/lumen-compositor" "$SOCKET" --shell "$BUILD/lumen-sh
     >"$COMP_LOG" 2>&1 &
 COMP=$!
 
-# The shell connected to it, --no-panel, also debugging logged.
+# The shell connected to it, also debugging logged.
 COMP_READY=0
 for ((i = 0; i < 100; ++i)); do
     [[ -e "$XDG_RUNTIME_DIR/$SOCKET" ]] && { COMP_READY=1; break; }
     sleep 0.2
 done
 (( COMP_READY )) || { kill "$COMP" 2>/dev/null; fail "compositor socket never appeared"; }
-env LUMEN_LOG=debug "$BUILD/lumen-shell" --no-panel --display "$SOCKET" \
+env LUMEN_LOG=debug "$BUILD/lumen-shell" --display "$SOCKET" \
     >"$SHELL_LOG" 2>&1 &
 SH=$!
 
@@ -116,10 +121,12 @@ ok "interface up: io.lumen.Shell at /io/lumen/Shell on $BUSNAME (after the backg
 grep -q 'namespace=lumen-background' "$COMP_LOG" || {
     kill "$SH" "$COMP" 2>/dev/null; fail "the background never drew"; }
 
-# 1. No strip namespace anywhere in the compositor log.
+# 1. No strip namespace in the compositor log: the shell maps none of its own, and
+#    this script starts no panel — the default shape's lumen-panel is the session's
+#    spawn (the app-smoke drives it), so a run here cannot exercise that process.
 PANELS=$(grep -c 'namespace=lumen-panel' "$COMP_LOG" || true)
 [[ "$PANELS" == 0 ]] || { kill "$SH" "$COMP" 2>/dev/null; fail "strip namespace appeared ($PANELS)"; }
-ok "no namespace=lumen-panel in the compositor log"
+ok "no namespace=lumen-panel in the compositor log (no panel started here)"
 
 # 2. ToggleLauncher: the launcher's layer surface appears.
 busctl --user call "$BUSNAME" /io/lumen/Shell io.lumen.Shell ToggleLauncher >/dev/null ||

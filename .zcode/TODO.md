@@ -6,6 +6,43 @@ current when an item closes.
 
 ## Now
 
+- [x] **The phase-4 switchover inherits two fix-round stragglers: `scripts/monitor-smoke.sh`
+  asserts the deleted "panel requested on output Virtual-N" line (its verdict row FAILs
+  every run), and `policy_bridge::request_logout` has no caller left in the shell** (found
+  2026-12-06 in the review/fix round of `zcode/task/phase4-strip-deletions` — the strip
+  deletion `0929d92`; medium + low; both outside that change's unit gate: ADR-014's
+  phase-4 row owns "move the smokes"):
+  monitor-smoke.sh starts only `lumen-shell` and waits on `panel requested on output
+  Virtual-1` (`scripts/monitor-smoke.sh:279`) and greps the same for Virtual-2 (:293,
+  :305-306) — that line was the deleted `create_panel`'s `log_shell.info`; lumen-shell's
+  startup line is now "connected to …; the top strip is lumen-panel's"
+  (`modules/lx.shell/lx.shell.cppm:2102`), and the only "panel requested on output"
+  logger left is the panel itself (`modules/lx.shell.panel/app.cppm:932`), which the
+  script never launches (no `lumen-panel` reference in the script) — so the
+  "add: lumen-shell puts a panel on it" row cannot pass and `wait_after` burns its 5 s
+  timeout twice per run. Fix shape (the switchover's move-the-smokes): start
+  `lumen-panel` beside `lumen-shell` in the script and pin the panel's "panel requested
+  on output Virtual-N" line, re-baselining the affected row names. Second: the deleted
+  session menu was `bridge_.request_logout()`'s last in-shell caller — grep over
+  `modules/`, `executables/` and `tests/` finds only the definition
+  (`modules/lx.shell/bridge.cppm:760-766`), the compositor-side wire entry points
+  (`wire_panel.cpp:428` "panel", `wire_shell.cpp:345-348` "shell"), and the panel's own
+  implementation — it survives the deletion per the ask's MUST-SURVIVE list, so sweep it
+  (or re-wire it) at the switchover's dead-code pass. Two siblings of this finding were
+  fixed outright in the same round: the invalid `lumen-shell --no-panel` instruction in
+  `deploy/systemd/lumen-panel.service.in` (`244c510`) and the launcher warm-up's
+  integer-scale trade-off, recorded at the prepare site (`modules/lx.shell/lx.shell.cppm:1383-1393`,
+  `8ffa639`).
+  **Closed 2026-12-07** on the service-flip branch (`zcode/task/phase4-service-flip-smokes-docs`,
+  both fixes verified present at its tip `d6f4f09`): `monitor-smoke` starts `lumen-panel`
+  itself (`PANEL_BIN`, `scripts/monitor-smoke.sh:97`) and its panel rows read
+  `lumen-panel`'s log (`:284`, `:298` — "the strip is lumen-panel's own process now",
+  `:281-282`); the dead `request_logout` shell-side API is swept (`f0f1c98` — grep over
+  `modules/lx.shell/`, `executables/`, `tests/` finds no reference left; the
+  compositor-side wire entry points remain per the MUST-SURVIVE list). The script's own
+  VM run stays owed with the monitor-smoke row (ADR-014 phase-4 as-built; notebook leg
+  exits 2 SKIP at its vmwgfx host gate).
+
 - [x] **`lumen-panel`'s strip never repaints on hover — the opt-in strip's task cells give no
   hover feedback, failing ADR-014 phase 2's M2 (and blocking M3's measurement)** (found
   2026-12-04 by the M1–M5 A/B gates on the notebook, main `633ff6c`; high for the phase 2

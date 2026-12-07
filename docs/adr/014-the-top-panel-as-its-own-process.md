@@ -641,3 +641,172 @@ fire-and-forget dbusmenu `Event` call still passing timeout 0 to `sd_bus_call_as
 (`tray_bus.cpp:914` in the merged tree — the bell's five members are bounded at 50 ms
 since `f34d1ea`, the dbusmenu Event path is not; TODO row); `arm_tooltip` ignoring
 `timerfd_settime`'s return (TODO row).
+
+**Phase 4 as built (2026-12-07, notebook iritur; delivered on
+`zcode/task/phase4-redesign-regate`, tip `41ec027` — the merge commit records the
+landing).**
+
+The switchover shipped: `lumen-panel` is the strip for every session shape — the
+shell's strip and its byte-identical copies are deleted (strip-deletion tip `48da2b5`,
+six commits over the phase-3 work, joined by merge `7397f89` without rewriting it), and
+exactly one panel serves the session: the session's shape spawns it, and the shell no
+longer draws a strip of its own (its `panel requested` log lines are gone with the
+strip code). Two phase-4 corrections kept the drafted shapes: the notice overlay card
+view deleted alongside the strip came back verbatim (`:notify_view` restored from
+`0929d92^` and re-wired — §5.2 keeps the notification server AND its cards in the
+shell), and E5's zone-hold expectation was rewritten to §5.4's (the shell holds no zone
+of its own any more: no zone hold may fire, usable stays y=32).
+
+The owner half of §5.4's switchover landed after that note (`981ef1d`): the shell
+leaves the zone-hold owner set. Since the strip deletion none of its remaining layer
+surfaces carries an exclusive zone, so its bind-side entry —
+`compositor_impl::on_shell_bound` writing `set_zone_hold_pid(bridge_pid)` — was dead
+weight with one live failure shape: a (re)bind during a logout wrote pid 0, and
+`set_zone_hold_pid(0)` cleared every owner, the panel's included, so a later panel
+crash would have grown windows back into the strip. The whole chain is gone
+(`on_shell_bound`; `set_zone_hold_pid` and `hold_pid_`, replaced by the logout's
+`clear_zone_hold_owners()`; shell_bridge's bound handler), and the owners are exactly
+the processes that entered themselves via `zlm_panel_v1.hold_exclusive_zones`.
+§5.4's "the shell's PID at its bind, as today" was drafted while the bind still
+entered the set and reads as built without that clause; a logout clears the set
+(unchanged), and a shell restart can neither fire nor drop a hold.
+`tests/test_zlm_panel.cpp` case 9b pins the shape in-process; the literal exit under
+the panel's armed hold is E5's seat row above.
+
+The smokes moved to the panel: `scripts/app-smoke.sh` drives it through a
+`start_panel` helper — exactly one panel per session shape, an append-only panel.log
+(the rows' judgment ranges index one log across panel replacements), and the shell's
+pid captured before `start_panel` at all nine call sites (the migrated run's `9553021`
+shape captured it after and killed the panel at every group stop, orphaning the shell).
+`scripts/optin-check.sh` states what it now is — the shell-only shape (`io.lumen.Shell`
+§5.3 on the user bus, no strip layer surface of the shell's own; the default shape's
+panel is the session's own spawn, driven by the app-smoke) — and
+`scripts/monitor-smoke.sh`'s panel rows read `lumen-panel`'s log (the script starts the
+panel itself).
+
+**test_panel_layout_parity is retired** (the owner's phase-4 directive accepted this at
+the deletion task's gate, NOT_READY delivery 2026-12-06): its premise — two solvers of
+one layout compared byte for byte — died with the shell-side solver; there is nothing
+left to compare. The surviving solver's true coverage moved to
+`tests/test_panel_clock.cpp` and `tests/test_panel_clock_popup.cpp` (18 restored pins +
+2 new keyboard_flip pins); the default/opt-in pixel identity stays M6's. Registry
+arithmetic: 166 − 4 registrations that died with the strip test files + 3 panel-side
+re-registrations = 165.
+
+**A phase-3 panel defect, newly exposed by the switchover:** an armed strip frame had
+no tick-source wakeup — a task entry's highlight drew at the next wall-minute boundary
+(diag ticket-20261207013107: click 01:34:17.15, draw 01:35:00.008). Fix `41ec027`: the
+tick source arms a one-refresh timeout (16 ms) only while a strip's frame is due
+(`strips_frame_due`), else −1; idle stays −1 (M4 untouched). This exceeds the regate
+card's panel carve-out (functional panel-side wiring was allowed only for the
+notice-path fix); recorded as a disclosed scope deviation in the regate packet,
+justified by the seat diagnostics.
+
+**Gate evidence** (regate packet `evidence/2026-12-06-phase4-redesign-regate/` in the
+worktree): brokered app-smoke 175 PASS / 0 FAIL / 5 WARN on the final tree
+(ticket-20261207014346-998986-8197, `LUMEN_SMOKE_SCALE=1`; the pre-deletion phase-3
+PASS run judged the identical row set); ctest 165 registered, 160/160 `-LE bench`.
+Still owed: the M2 click→activated round trip's p50/p95 on both hosts (phase 3's M-row
+carry), and the M6 VM half.
+
+**The switchover's service half (2026-12-07, notebook iritur; delivered on
+`zcode/task/phase4-service-flip-smokes-docs`, base `be8eb3f`).**
+
+`lumen-compositor.service` now pulls `lumen-panel.service` in (`Wants=`; S2 as amended) —
+the default session shape is compositor + shell + panel, and no opt-in is left anywhere:
+the shell draws no strip, the panel process is the session's own spawn. `run-desktop.sh`
+starts and restarts `lumen-panel` as §1.4 says (direct mode beside the shell, restart on
+crash under the same `--no-restart-shell` gate; `--systemd` stages the unit beside the
+shell's, with its own log drop-in), and `session-smoke.sh`'s rows moved to the owner-set
+shape: the shell row lost its dead `shell.panel: configure` grep (no logger left since
+the strip deletion — the row failed every run), the panel row reads
+`lumen-panel.service` + the strip's `panel.strip: configure` line in `panel.log`, and the
+shell-restart group now expects **no** zone hold (the shell entered nothing at its bind;
+the panel service stays up with the same pid, and `zone hold on output` in the
+compositor log is a FAIL). ADR-011 was amended the same day (S2, S6, N1, N5 — per the
+Consequences bullet, plus ADR-005 step 5's forward pointer), with `docs/api/README.md`'s
+four dead panel rows re-pointed at the post-deletion module map, architecture §3's
+module map gaining the `lx.shell.panel` node and UML 17 the panel unit.
+
+Evidence (this task's `evidence/2026-12-07-service-flip/`): tests-enabled ctest **160/160
+`-LE bench`** (165 registered); brokered `session-smoke` **VERDICT: PASS**
+(ticket-20261207055042-1207450-22038 — the panel row active with its strip configured,
+the restart group's no-hold + panel-untouched rows, reload generation 2, clean logout,
+`no session unit left`); the §5.x seat checks pass against the default configuration and
+are **kept** under their optin-* names (bell/tray drive the default chrome shape,
+`optin-check`'s shell-only session is that check's deliberate §5.3 scope and the
+smoke-harness broker-provenance fixture): optin-check PASS
+(ticket-20261207055148-1209234-23086), optin-bell-check PASS
+(ticket-20261207055118-1208525-30075), optin-tray-check PASS
+(ticket-20261207055129-1208859-16530). `monitor-smoke`'s own run stays VM-side and is
+**owed with this tree**: the script is vmwgfx-specific by construction (it drives hotplug
+through the SVGA connector tool; the build-run skill says so), and on the notebook it
+exits 2 SKIP at its host gate (ticket-20261207055000-1207192-10055) — its notebook leg
+is not runnable, so the "monitor-smoke passes" half of phase 4's smoke acceptance can
+only be delivered on the VM, beside the M6 VM half.
+
+**The switchover's fix-round stragglers closed**: `monitor-smoke`'s panel rows read
+`lumen-panel`'s own log and the script starts the panel itself (`7369151`), and the
+dead `request_logout` shell-side API — the deleted session menu was its last caller —
+is swept (`f0f1c98`; nothing in `modules/`, `executables/` or `tests/` references it
+any more; the compositor-side wire entry points stay per the MUST-SURVIVE list).
+
+**M1–M6 on the final tree (2026-12-07, notebook iritur; delivered on
+`zcode/task/phase4-mgates-asbuilt-land`, base `d6f4f09` — the merge commit records the
+landing; packet `evidence/2026-12-06-phase4-mgates-asbuilt-land/` in the worktree,
+VERDICT.md/PROTOCOL.md).** The switchover leaves ONE configuration (compositor + shell
++ panel; the in-shell strip no longer exists), so the gates measure that shape against
+the RECORDED numbers — phase 2's acceptance (:538-544: p50 0.47–0.48 ms, 510–516
+µs/frame, default shell 576–584 µs/frame) and phase 3's re-confirm (:604-608) — the
+protocol otherwise the phase-2 packet's (`evidence/2026-12-04-panel-p2-m-gates/`).
+Binaries `build/test` at `d6f4f09`, `ninja: no work to do` before the runs; ctest
+**160/160 `-LE bench`** (165 registered) re-run the same day. Three brokered rounds
+(tickets -16775/-25955/-27744):
+
+- **M1 pass** — the shell's RssAnon is 2.76–2.82 MB fresh, identical idle (no rise;
+  below even the old `--no-panel` 3.3 MB — the strip code is gone); the panel is
+  12.15–12.19 MB fresh (idle +0/+0.2/−0.03 MB), under the recorded default shell's
+  12.4–13.2 MB and inside the recorded panel's 11.7–12.2 MB neighborhood; the total
+  (shell + panel ≈ 15.0 MB vs the old default shell's 12.4–13.2, +~2 MB) is inside the
+  phase-2 measured delta the owner accepted (+2.6–2.9) — the phase-4 directive's
+  acceptance of the memory total is on record and no new sign-off is taken.
+- **M2 pass** — 240/240 hover alternations, miss=0, every round: p50 0.48/0.49/0.49 ms,
+  p95 0.52/0.51/0.52 ms, max ≤ 3.4 ms — +0.01–0.02 ms on both percentiles over the
+  recorded panel baseline (0.47–0.48 / 0.50), far inside the +0.5/+2 ms gate and on the
+  phase-3 re-confirm's numbers (0.48–0.49 / 0.63–0.68).
+- **M3 pass** — 543.5/553.6/545.4 µs/frame (261–266 ms over the window, 480–481
+  frames): r2 lands exactly in the phase-3 re-confirm's 553.6–556.3, all rounds within
+  ~7 % of phase 2's 510–516 and below the recorded default shell's 576–584/598.7–617.8.
+  Whole-process schedstat basis, the same basis every recorded number used — the 314 µs
+  absolute gate stays the recorded caveat (:540-543, ui-bench derives it in-process); no
+  basis switch.
+- **M4 pass** — 0 context switches per 10 s on every process, every round (the known
+  single-digit swing showed twice in the superseded first set; the brokered re-run is
+  clean).
+- **M5 pass** — exec → first strip commit p50 12.1/11.3/12.4 ms over 10 starts each,
+  ~2 ms faster than the recorded in-shell default (13.8–14.6) and on the recorded
+  panel's numbers (11.6–12.2); gate ±10 ms.
+- **M6 pass, notebook** — the final-tree strip vs the phase-3 baseline captures
+  (`evidence/2026-12-06-m6-pixels/strips/`): `compare -metric AE` **0 (0) at scale 1
+  and scale 2** (against both recorded strips — default and opt-in are byte-identical
+  there), full-frame AE also 0 (0) at both scales, per-side shots byte-identical.
+  A cross-day comparison needs the two live state inputs aligned (the phase-3
+  protocol's same-minute trick cannot cross days): the panel's wall clock pinned to the
+  baseline strip's minute for the capture (a 70-line disclosed `LD_PRELOAD` interposer
+  in the packet; CLOCK_MONOTONIC untouched — timers and frames run on the real
+  monotonic clock), and the bell's DND bit set to the baseline session's persisted
+  `dnd 1` via the documented `LUMEN_SHELL_STATE` override
+  (`notifications.cppm:278`; the runtime state file holds `dnd 0` today). Context runs
+  on the real clock isolate the cross-day difference to exactly the clock text box
+  (141 px at scale 1, 600 px at scale 2) — no other pixel moved. The first pinned-s1
+  attempt without the DND control differed by 19 px — precisely the bell's slash glyph —
+  kept in the packet as the control's proof.
+
+Both-host status, per the owner's record-don't-block directive: the **notebook
+(i915+nouveau) half of every gate is measured above; the VM (vmwgfx) half of every gate
+row is owed** — M1–M5's scripts are host-agnostic and can run the identical packets on
+a VM seat session, M6's recipe is PROTOCOL.md, and `monitor-smoke`'s vmwgfx-only run
+is owed with them (above). Also still carried: the M2 click→activated round trip's
+p50/p95 (:709). The gate row's remaining clause — "the owner has accepted the measured
+memory total" — is satisfied by the phase-4 directive's on-record acceptance, with the
+final-tree total above inside the accepted delta.

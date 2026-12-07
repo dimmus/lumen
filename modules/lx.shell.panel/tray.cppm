@@ -5,8 +5,8 @@ module;
 // specification (org.kde.StatusNotifierWatcher at /StatusNotifierWatcher; items at
 // /StatusNotifierItem or the path they register), menus over com.canonical.dbusmenu.
 // The whole tray_service moved here from the shell (§5.1): the watcher and host names are
-// lumen-panel's — in opt-in sessions only (`--no-panel` hands the strip over; the shell
-// keeps its copy for the default session until phase 4).
+// lumen-panel's in every session since the phase-4 switchover (the shell's copy died with
+// the strip).
 //
 // Watcher: owns org.kde.StatusNotifierWatcher (queued behind another one, e.g. a KDE
 // component: then only the host role runs, against that watcher). Items register by bus

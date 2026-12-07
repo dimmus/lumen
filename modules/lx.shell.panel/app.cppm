@@ -325,6 +325,13 @@ private:
     bool tick_pending_ = false;
     /// A workspace view change was consumed in needs_tick() and awaits after_tick().
     bool workspaces_pending_ = false;
+    /// A strip has an armed repaint whose frame has not run (needs one more wake).
+    [[nodiscard]] bool strips_frame_due() {
+        for (auto& o : outputs_)
+            if (o.strip_created && o.strip.frame_due())
+                return true;
+        return false;
+    }
     /// True when any strip/table/workspace/calendar/menu/invoke work awaits after_tick().
     [[nodiscard]] bool needs_tick() {
         if (workspaces_.bound() && workspaces_.view().take_changed())
@@ -458,11 +465,18 @@ struct invoke_seam final {
 struct tick_source final : public lx::runtime::event_source {
     explicit tick_source(panel_app& a) : app{a} {}
     bool prepare(lx::runtime::clock_time& timeout) override {
-        const bool due = app.needs_tick();
-        timeout = due ? 0 : -1;
-        return due;
+        if (const bool due = app.needs_tick()) {
+            timeout = 0;
+            return true;
+        }
+        // An armed strip repaint needs one more wake a frame later: after_dispatch laid
+        // it out and asked for the frame, and without this the loop sleeps until an
+        // unrelated event — the clock's wall boundary held a task entry's highlight for
+        // a wall minute (diag ticket-20261207013107: click 01:34:17.15, draw 01:35:00.008).
+        timeout = app.strips_frame_due() ? 16'000'000 : -1; // one refresh
+        return false;
     }
-    bool check() override { return app.needs_tick(); }
+    bool check() override { return app.needs_tick() || app.strips_frame_due(); }
     bool dispatch() override {
         app.tick_pending_ = false;
         app.after_tick();
@@ -1232,8 +1246,9 @@ void lx::panel::panel_app::open_session_bus() {
     sink.user = this;
     if (link_.attach(bus_.bus(), sink))
         log_app.info("launcher link on {}", link_.shell_name());
-    // The tray (§5.1): the watcher and host names are this process's in the opt-in
-    // session. Same connection, same fd — the bus_source's wake serves it; the items'
+    // The tray (§5.1): the watcher and host names are this process's in every session
+    // (the shell's copy died with the strip). Same connection, same fd — the bus_source's
+    // wake serves it; the items'
     // GetAlls answer on it and after_tick's after_dispatch() reads them.
     if (!tray_.attach(bus_))
         log_app.warn("the tray service did not start (another watcher keeps the names)");

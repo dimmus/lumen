@@ -369,6 +369,8 @@ LUMEN_TEST(wrapped_body) {
     LUMEN_CHECK(lx::text::wrapped_piece_at(w, mid, w.line_height_px * 2) == -1);
 }
 
+// The popup cards' layout — the view the shell runs again (ADR-014 §5.2 keeps the server
+// and its overlay in lumen-shell; only the bell item is lumen-panel's).
 LUMEN_TEST(popup_stack_layout) {
     closed_log log;
     notification_center c = make_center(log);

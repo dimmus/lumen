@@ -14,6 +14,7 @@ flowchart TB
         SD["lumen-shutdown.target"]
         U_COMP["lumen-compositor.service<br/>Type=notify-reload, session.slice, WatchdogSec=30s"]
         U_SHELL["lumen-shell.service<br/>session.slice, Restart=on-failure"]
+        U_PANEL["lumen-panel.service<br/>session.slice, Restart=on-failure (ADR-014 §1.4: the top strip's process)"]
         U_AUTO["app-ID@autostart.service (generator, app.slice)"]
         U_APP["app-lumen-ID@RANDOM.service (app.slice, transient)"]
         U_XDP["xdg-desktop-portal.service (frontend)"]
@@ -28,7 +29,7 @@ flowchart TB
     LOGIND["logind: the login session<br/>(TakeControl, SetType wayland)"]
 
     subgraph FS["filesystem (install prefix)"]
-        BIN["bin/lumen-compositor, lumen-shell, lumen-ctl, lumen-session"]
+        BIN["bin/lumen-compositor, lumen-shell, lumen-panel, lumen-ctl, lumen-session"]
         DEMO["bin/lumen-ui-demo<br/>share/applications/org.lumen.UIDemo.desktop"]
         UNITS["lib/systemd/user/*.service, lumen-shutdown.target"]
         PROT["share/lumen/protocols"]
@@ -46,9 +47,11 @@ flowchart TB
     U_COMP -->|"BindsTo, Before"| GS
     U_COMP -->|"Wants, After"| GSP
     U_COMP -->|Wants| U_SHELL
+    U_COMP -->|Wants| U_PANEL
     U_COMP -->|"Wants, Before"| XA
     XA --> U_AUTO
     U_SHELL -.->|"PartOf, After"| GS
+    U_PANEL -.->|"PartOf, After"| GS
     U_AUTO -.->|"PartOf, After"| GS
     U_XDP -.->|"PartOf, After"| GS
     U_COMP -->|"SetEnvironment, then READY=1"| ENV
@@ -57,6 +60,7 @@ flowchart TB
     U_COMP --> SK_CTL
     CTL --> SK_CTL
     U_SHELL --> SK_WL
+    U_PANEL --> SK_WL
     U_COMP --> BIN
     U_SHELL --> BIN
     U_SHELL -->|"StartTransientUnit (user bus)"| U_APP
@@ -68,6 +72,7 @@ flowchart TB
     U_XDP -->|"ScreenCast"| U_PW
     U_PW -->|"--choose (dmenu chooser)"| U_PL
     ENV -.-> U_SHELL
+    ENV -.-> U_PANEL
     ENV -.-> U_AUTO
     ENV -.-> U_PL
     ENV -.-> U_PW

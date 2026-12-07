@@ -13,10 +13,10 @@ import lx.shell.panel;
 // the pointer's output). It binds no privileged global; zlm_shell_v1 refuses it like any
 // other binary.
 //
-// Opt-in at phase 2 (ADR-014 §6): the default session still draws the strip inside
-// lumen-shell; the compositor pulls this process in with Wants= at the phase-4
-// switchover. Until then it runs beside `lumen-shell --no-panel`, started by hand or by
-// lumen-panel.service (deploy/systemd/lumen-panel.service.in, no unit pulls it in).
+// The default session's strip (ADR-014 §6, phase 4 — the switchover): the shell draws no
+// strip of its own, and lumen-compositor.service pulls this process in with Wants=
+// (deploy/systemd/lumen-panel.service.in), so every session shape runs one panel — this
+// one. `systemctl --user start lumen-panel` starts it by hand against a running session.
 //
 // It links lx.shell.panel and never lx.shell (§1.3: the module edge the layer graph
 // refuses; tests/test_panel_link.sh pins the built binary's link closure) and exits 1

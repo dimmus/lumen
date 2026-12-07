@@ -7,12 +7,15 @@
 #              StatusText "Serving …"; graphical-session.target active; the user manager's
 #              environment has WAYLAND_DISPLAY, XDG_CURRENT_DESKTOP=Lumen, LUMEN_SOCKET,
 #              XDG_SESSION_TYPE=wayland; logind's session Type is wayland
-#   shell      lumen-shell.service active and its panel configured
+#   shell      lumen-shell.service active; lumen-panel.service active, its strip configured
+#              (the panel is the session's own spawn — the compositor's unit pulls it in
+#              with Wants=, ADR-014 §1.4)
 #   autostart  an XDG autostart unit (app-*@autostart.service) started after READY
 #   ctl        lumen-ctl status (ok or degraded), health, outputs, windows (the client)
 #   restart    the shell killed with SIGKILL: systemd restarts it (NRestarts=1), the
-#              compositor replays the same snapshot to it, holds the panel's strip meanwhile
-#              (a maximized window keeps its geometry) and the panel is configured again
+#              compositor replays the same snapshot to it, the panel's strip is untouched
+#              (the shell holds no zone, so no hold fires — a maximized window keeps its
+#              geometry) and lumen-panel.service stays up with the same pid
 #   reload     systemctl --user reload lumen-compositor: RELOADING/READY answered
 #   logout     lumen-ctl logout ends the session: lumen-session exits 0, logind's session
 #              Type is tty again, the console is shown, and run-desktop.sh's own checks pass
@@ -178,12 +181,16 @@ else
   grep -q 'ready: Serving' "$S1/compositor.log" && grep -q 'session environment exported' "$S1/compositor.log" &&
     ok "compositor log: environment exported, then ready" || bad "compositor log lacks the export/ready lines"
 
-  for _ in $(seq 1 60); do grep -q "shell.panel: configure" "$S1/shell.log" 2>/dev/null && break; sleep 0.1; done
+  for _ in $(seq 1 60); do grep -q "panel.strip: configure" "$S1/panel.log" 2>/dev/null && break; sleep 0.1; done
   shell_pid=$(prop lumen-shell.service MainPID)
   [[ "$(prop lumen-shell.service ActiveState)" == active && "$shell_pid" != 0 ]] &&
-    grep -q "shell.panel: configure" "$S1/shell.log" &&
-    ok "shell: lumen-shell.service active (pid $shell_pid), panel configured" ||
-    bad "shell: not active or no panel"
+    ok "shell: lumen-shell.service active (pid $shell_pid)" ||
+    bad "shell: not active"
+  panel_pid=$(prop lumen-panel.service MainPID)
+  [[ "$(prop lumen-panel.service ActiveState)" == active && "$panel_pid" != 0 ]] &&
+    grep -q "panel.strip: configure" "$S1/panel.log" &&
+    ok "panel: lumen-panel.service active (pid $panel_pid), strip configured" ||
+    bad "panel: not active or no strip"
 
   # XDG autostart: generated units this desktop runs, started after READY.
   sleep 1
@@ -211,7 +218,8 @@ else
   grep -q foot "$S1/ctl-windows.txt" && ok "lumen-ctl windows: $(grep foot "$S1/ctl-windows.txt" | head -1 | tr -s ' ')" ||
     bad "lumen-ctl windows: no foot"
 
-  # Shell restart with its state: a maximized window keeps its place (zone hold).
+  # Shell restart with its state: a maximized window keeps its place (the panel's
+  # strip keeps its zone — no hold may fire; the shell owns none).
   "$CTL" action window.maximize-toggle >/dev/null 2>&1
   sleep 0.5
   geo_before=$("$CTL" windows | awk '/foot/ {print $4, $5}')
@@ -234,17 +242,29 @@ else
   [[ -n "$snap_after" && "$snap_after" == "$snap_before" ]] &&
     ok "restart: the new shell got the same snapshot ($snap_after window(s))" ||
     bad "restart: snapshot before=$snap_before after=$snap_after"
-  grep -q 'zone hold on output' "$S1/compositor.log" && ok "restart: the panel's zone was held" ||
-    bad "restart: no zone hold logged"
-  for _ in $(seq 1 60); do (( $(grep -c "shell.panel: configure" "$S1/shell.log") >= 2 )) && break; sleep 0.1; done
-  (( $(grep -c "shell.panel: configure" "$S1/shell.log") >= 2 )) && ok "restart: panel configured again" ||
-    bad "restart: no second panel"
+  # The shell draws no strip since the switchover (ADR-014 phase 4): it entered no
+  # zone-hold owner set, so its death must fire no hold — the panel's strips and their
+  # reserved space stay exactly as they were (§5.4: the owners are the processes that
+  # entered themselves via hold_exclusive_zones; a shell restart can neither fire nor
+  # drop a hold).
+  panel_pid_after=$(prop lumen-panel.service MainPID)
+  [[ "$(prop lumen-panel.service ActiveState)" == active && "$panel_pid_after" == "$panel_pid" ]] &&
+    ok "restart: lumen-panel.service untouched (pid $panel_pid_after)" ||
+    bad "restart: the panel changed (pid $panel_pid -> $panel_pid_after)"
+  grep -q 'zone hold on output' "$S1/compositor.log" &&
+    bad "restart: a zone hold fired on the shell's death (the shell owns none)" ||
+    ok "restart: no zone hold on the shell's death"
+  grep -q "panel.strip: configure" "$S1/panel.log" &&
+    ok "restart: the panel's strip stayed configured" || bad "restart: no panel strip"
   sleep 0.5
   geo_after=$("$CTL" windows | awk '/foot/ {print $4, $5}')
   [[ -n "$geo_before" && "$geo_before" == "$geo_after" ]] &&
     ok "restart: the maximized window kept its geometry ($geo_after)" ||
     bad "restart: window geometry $geo_before -> $geo_after"
-  grep -q 'zone hold released' "$S1/compositor.log" && ok "restart: zone hold released" || note "zone hold release not logged yet"
+  # (No 'zone hold released' row: no hold can have fired here — the shell owns none and
+  # the panel never restarts in this smoke. The hold's fire/release pair is pinned
+  # in-process, tests/test_zlm_panel.cpp §9 (hold_exclusive_zones): no seat script kills
+  # the panel mid-run (only scenario teardown does), so the seat rows assert the negative.)
 
   # Reload
   # systemctl waits for READY=1, which comes once the configuration's new generation is

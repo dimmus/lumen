@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The opt-in seat probe for ADR-014 phase 3's bell (the panel's notification indicator and
+# ADR-014 phase 4: the in-shell strip is gone — this drives the default session
+# shape now (no flag). The seat probe for ADR-014 phase 3's bell (the panel's notification indicator and
 # its history menu over io.lumen.Shell §5.2), in the brokered optin-check.sh shape: outside
 # a broker lock the script re-execs itself under the tree's broker (class smoke, owner
 # optin-bell-check.sh) and captures the whole brokered run — stdout (the verdict lines)
@@ -9,8 +10,7 @@
 #
 #   scripts/optin-bell-check.sh <worktree> [evidence-dir]
 #
-# The session: lumen-shell --no-panel (the opt-in; the notification server stays its, §5.2)
-# beside lumen-panel on the seat. The checks, one per acceptance row:
+# The session: lumen-shell (the notification server stays its, §5.2) beside lumen-panel on the seat. The checks, one per acceptance row:
 #   bell badge/state — the shell owns org.freedesktop.Notifications (GetState owned=true),
 #     notify-send with an action lands in the history: GetState unread moves, the panel's
 #     link refetches on the Changed ("bell state: … rows=1" in its log) and the strip
@@ -111,8 +111,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# The compositor on the seat, in the session's cgroup; the shell --no-panel beside it;
-# the panel as the opt-in strip's process.
+# The compositor on the seat, in the session's cgroup; the shell beside it;
+# the panel as the top strip's process (the default session now)
 sudo -n tee "$SEAT_SCOPE/cgroup.procs" >/dev/null <<< "$$" || fail "cannot join the seat session"
 env LUMEN_LOG=debug "$BUILD/lumen-compositor" "$SOCKET" >"$COMP_LOG" 2>&1 &
 COMP_PID=$!
@@ -122,7 +122,7 @@ for ((i = 0; i < 100; ++i)); do
     sleep 0.2
 done
 (( COMP_READY )) || fail "compositor socket never appeared"
-env LUMEN_LOG=debug "$BUILD/lumen-shell" --no-panel --display "$SOCKET" >"$SHELL_LOG" 2>&1 &
+env LUMEN_LOG=debug "$BUILD/lumen-shell" --display "$SOCKET" >"$SHELL_LOG" 2>&1 &
 SH_PID=$!
 env LUMEN_LOG=debug "$BUILD/lumen-panel" --display "$SOCKET" >"$PANEL_LOG" 2>&1 &
 PANEL_PID=$!
@@ -130,10 +130,10 @@ PANEL_PID=$!
 # ── the session came up ──
 BUSNAME=$(await 150 "$SHELL_LOG" 'io.lumen.Shell at /io/lumen/Shell on :1\.[0-9]*' |
           awk '{print $NF}') || { tail -5 "$SHELL_LOG"; fail "io.lumen.Shell never came up"; }
-ok "interface up: io.lumen.Shell at /io/lumen/Shell on $BUSNAME (the shell --no-panel)"
+ok "interface up: io.lumen.Shell at /io/lumen/Shell on $BUSNAME (the default shape)"
 grep -q 'namespace=lumen-background' "$COMP_LOG" || fail "the background never drew"
 grep -q 'panel drawn' "$PANEL_LOG" || { tail -5 "$PANEL_LOG"; fail "the strip never drew"; }
-ok "the panel's strip drew (opt-in beside the --no-panel shell)"
+ok "the panel's strip drew (beside the shell)"
 
 # The bell's link discovered the shell on the bus.
 LINK=$(await 100 "$PANEL_LOG" 'launcher link open on :1\.[0-9]*') ||

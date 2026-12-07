@@ -1,5 +1,7 @@
-// lumen-shell's pure parts: the task model fed by zlm_policy_bridge_v1, and the panel's
-// layout and layout diff (what is repainted and what is damaged).
+// lumen-shell's pure parts: the task model fed by zlm_policy_bridge_v1 — order, focus,
+// titles, icons and parents, workspaces, the per-output listing rule (task_output). The
+// strip's layout and diff pins died with the in-shell strip (ADR-014 phase 4); the
+// surviving solver's own pins live in the lx.shell.panel tests.
 #include "lumen_test.hpp"
 
 import std;
@@ -208,152 +210,6 @@ LUMEN_TEST(full_table_refuses_without_corrupting) {
     LUMEN_CHECK(m.count() == lx::shell::k_max_tasks);
 }
 
-// ── Panel layout ──
-
-LUMEN_TEST(layout_widths_clamp_and_overflow_shows_plus_k) {
-    static lx::shell::panel_layout l;
-    task_model& m = snapshot_of(2);
-    lx::shell::layout_panel(m, 1914, 32, -1, -1, {}, l);
-    LUMEN_CHECK(l.count == 2 && l.hidden == 0);
-    LUMEN_CHECK(l.cells[0].x == 4 && l.cells[0].w == 220); // capped at 220
-    LUMEN_CHECK(l.cells[1].x == 4 + 220 + 4);
-    LUMEN_CHECK(l.cell_y == 4 && l.cell_h == 24);
-
-    task_model& many = snapshot_of(10);
-    lx::shell::layout_panel(many, 400, 32, -1, -1, {}, l);
-    // (400 - 8 - 9*4) / 10 = 35 < 48: does not fit; (392 - 44) / 52 = 6 shown, +4.
-    LUMEN_CHECK(l.count == 6 && l.hidden == 4);
-    LUMEN_CHECK(l.cells[0].w == 48 && l.more_x == 4 + 6 * 52);
-
-    task_model& some = snapshot_of(5);
-    lx::shell::layout_panel(some, 600, 32, -1, -1, {}, l);
-    LUMEN_CHECK(l.count == 5 && l.cells[0].w == (592 - 16) / 5);
-}
-
-LUMEN_TEST(layout_flags_focus_hover_press_and_hit) {
-    static lx::shell::panel_layout l;
-    task_model& m = snapshot_of(3);
-    task_handle order[3];
-    (void)m.ordered(order, 3);
-    m.set_focus(order[1]);
-    const int x2 = 4 + 2 * 224 + 10;
-    lx::shell::layout_panel(m, 1000, 32, x2, 16, order[0], l);
-    LUMEN_CHECK(l.cells[0].flags == lx::shell::cell_pressed);
-    LUMEN_CHECK(l.cells[1].flags == lx::shell::cell_focused);
-    LUMEN_CHECK(l.cells[2].flags == lx::shell::cell_hover);
-    LUMEN_CHECK(lx::shell::panel_hit(l, x2, 16) == 2);
-    LUMEN_CHECK(lx::shell::panel_hit(l, 2, 16) == -1);           // left padding
-    LUMEN_CHECK(lx::shell::panel_hit(l, 4 + 220 + 1, 16) == -1); // gap
-    LUMEN_CHECK(lx::shell::panel_hit(l, x2, 1) == -1);           // above the entries
-}
-
-LUMEN_TEST(diff_damages_only_changed_entries_or_everything) {
-    static lx::shell::panel_layout a, b;
-    lx::rect2i r[lx::shell::k_max_panel_cells];
-    task_model& m = snapshot_of(3);
-    task_handle order[3];
-    (void)m.ordered(order, 3);
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, a);
-    // Nothing committed yet: everything.
-    static lx::shell::panel_layout none;
-    LUMEN_CHECK(lx::shell::panel_diff(none, a, r, 8) == 1 && r[0].width == 1000);
-    // Unchanged: nothing.
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, b);
-    LUMEN_CHECK(lx::shell::panel_diff(a, b, r, 8) == 0);
-    // Focus moves from none to entry 1: that entry only.
-    m.set_focus(order[1]);
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, b);
-    LUMEN_CHECK(lx::shell::panel_diff(a, b, r, 8) == 1);
-    LUMEN_CHECK(r[0].x == b.cells[1].x && r[0].width == b.cells[1].w && r[0].y == 4 &&
-                r[0].height == 24);
-    // A title change on entry 2 plus focus: two rects.
-    (void)m.set_state(order[2], "app", "renamed", 0);
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, b);
-    LUMEN_CHECK(lx::shell::panel_diff(a, b, r, 8) == 2);
-    // With room for one rect only: everything instead.
-    LUMEN_CHECK(lx::shell::panel_diff(a, b, r, 1) == 1 && r[0].width == 1000);
-    // An entry added: positions move, everything.
-    (void)m.add(proxy(7));
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, b);
-    LUMEN_CHECK(lx::shell::panel_diff(a, b, r, 8) == 1 && r[0].width == 1000);
-    // A resize: everything.
-    lx::shell::layout_panel(m, 1200, 32, -1, -1, {}, a);
-    lx::shell::layout_panel(m, 1300, 32, -1, -1, {}, b);
-    LUMEN_CHECK(lx::shell::panel_diff(a, b, r, 8) == 1 && r[0].width == 1300);
-}
-
-// ── Logout button ──
-
-LUMEN_TEST(logout_button_takes_the_right_end_and_leaves_entries_the_rest) {
-    static lx::shell::panel_layout l;
-    task_model& many = snapshot_of(10);
-    lx::shell::layout_panel(many, 400, 32, -1, -1, {}, l, lx::shell::panel_logout{true});
-    LUMEN_CHECK(l.logout_w == lx::shell::k_logout_width);
-    LUMEN_CHECK(l.logout_x == 400 - 4 - lx::shell::k_logout_width);
-    // Entries share 400 - 8 - (28 + 4) = 360: (360 - 44) / 52 = 6 shown, +4, all left of it.
-    LUMEN_CHECK(l.count == 6 && l.hidden == 4);
-    LUMEN_CHECK(l.cells[l.count - 1].x + l.cells[l.count - 1].w < l.logout_x);
-    LUMEN_CHECK(l.more_x + lx::shell::k_panel_more_width <= l.logout_x);
-
-    // No windows at all: the button is still there.
-    task_model& none = snapshot_of(0);
-    lx::shell::layout_panel(none, 1000, 32, -1, -1, {}, l, lx::shell::panel_logout{true});
-    LUMEN_CHECK(l.count == 0 && l.logout_w == lx::shell::k_logout_width);
-
-    // Not supported by the compositor: no button, entries as before. (snapshot_of reuses
-    // one model, so the ten windows are rebuilt.)
-    task_model& again = snapshot_of(10);
-    lx::shell::layout_panel(again, 400, 32, -1, -1, {}, l);
-    LUMEN_CHECK(l.logout_w == 0 && l.count == 6);
-}
-
-LUMEN_TEST(logout_icon_hit_and_hover_flags) {
-    static lx::shell::panel_layout l;
-    task_model& m = snapshot_of(2);
-    const double bx = 1000 - 4 - lx::shell::k_logout_width + 10;
-    lx::shell::layout_panel(m, 1000, 32, bx, 16, {}, l,
-                            lx::shell::panel_logout{true, false});
-    LUMEN_CHECK(lx::shell::panel_hit_logout(l, bx, 16));
-    LUMEN_CHECK(!lx::shell::panel_hit_logout(l, bx, 1));   // above the row
-    LUMEN_CHECK(!lx::shell::panel_hit_logout(l, 10, 16));  // an entry
-    LUMEN_CHECK(lx::shell::panel_hit(l, bx, 16) == -1);    // never counted as an entry
-    LUMEN_CHECK(l.logout_flags == lx::shell::logout_hover);
-}
-
-LUMEN_TEST(pressing_the_logout_button_damages_only_the_button) {
-    static lx::shell::panel_layout a, b;
-    task_model& m = snapshot_of(3);
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, a, lx::shell::panel_logout{true});
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, b,
-                            lx::shell::panel_logout{true, true});
-    lx::rect2i r[8];
-    LUMEN_CHECK(lx::shell::panel_diff(a, b, r, 8) == 1);
-    LUMEN_CHECK(r[0].x == b.logout_x && r[0].width == b.logout_w);
-    // The button appearing (a compositor that supports logout) re-lays out everything.
-    static lx::shell::panel_layout c;
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, c);
-    LUMEN_CHECK(lx::shell::panel_diff(c, a, r, 8) == 1 && r[0].width == 1000);
-}
-
-// ── Screen-capture indicator (design-app-compat-capture CI1) ──
-
-LUMEN_TEST(capture_indicator_sits_left_of_logout_and_repaints_everything_when_it_comes_or_goes) {
-    static lx::shell::panel_layout a, b;
-    task_model& m = snapshot_of(3);
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, a, lx::shell::panel_logout{true});
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, b, lx::shell::panel_logout{true}, {}, {}, {},
-                            true);
-    LUMEN_CHECK(a.capture_w == 0);
-    LUMEN_CHECK(b.capture_w == lx::shell::k_capture_width);
-    LUMEN_CHECK(b.capture_x + b.capture_w + lx::shell::k_panel_gap == b.logout_x);
-    LUMEN_CHECK(b.cells[b.count - 1].x + b.cells[b.count - 1].w < b.capture_x);
-    lx::rect2i r[8];
-    LUMEN_CHECK(lx::shell::panel_diff(a, b, r, 8) == 1 && r[0].width == 1000);
-    LUMEN_CHECK(lx::shell::panel_diff(b, a, r, 8) == 1 && r[0].width == 1000);
-    // Without a logout button it takes the right end.
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, b, {}, {}, {}, {}, true);
-    LUMEN_CHECK(b.capture_x == 1000 - 4 - lx::shell::k_capture_width);
-}
 
 LUMEN_TEST(task_output_is_the_output_with_most_of_the_window) {
     const lx::rect2i outs[2] = {{0, 0, 1000, 800}, {1000, 0, 800, 600}};
@@ -377,27 +233,6 @@ bool keep_on_output(const lx::shell::task_entry& e, void* user) {
 }
 } // namespace
 
-LUMEN_TEST(panel_filter_lists_only_its_outputs_windows) {
-    static task_model m;
-    m.clear();
-    m.begin_snapshot();
-    (void)m.snapshot_add(proxy(0), "app", "left", 0, {10, 10, 100, 100}, 0);
-    (void)m.snapshot_add(proxy(1), "app", "right", 0, {1200, 10, 100, 100}, 1);
-    (void)m.snapshot_add(proxy(2), "app", "left2", 0, {300, 300, 100, 100}, 2);
-    m.end_snapshot();
-    (void)m.take_changes();
-    on_output left{{{0, 0, 1000, 800}, {1000, 0, 800, 600}}, 0};
-    on_output right{{{0, 0, 1000, 800}, {1000, 0, 800, 600}}, 1};
-    static lx::shell::panel_layout a, b;
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, a, {}, {}, {}, {&keep_on_output, &left});
-    lx::shell::layout_panel(m, 800, 32, -1, -1, {}, b, {}, {}, {}, {&keep_on_output, &right});
-    LUMEN_CHECK(a.count == 2 && b.count == 1);
-    LUMEN_CHECK(std::strcmp(m.get(b.cells[0].task)->title, "right") == 0);
-    // No filter: every window.
-    static lx::shell::panel_layout c;
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, c);
-    LUMEN_CHECK(c.count == 3);
-}
 
 // ── zlm v6: icons, parents, modal dialogs; the icon resampler ──
 
@@ -425,27 +260,9 @@ LUMEN_TEST(modal_child_is_hidden_from_the_panel) {
     (void)m.set_parent(h[2], h[0]);
     (void)m.set_state(h[2], "app", "w2", lx::shell::k_task_state_modal);
     LUMEN_CHECK(lx::shell::task_is_modal_child(m, *m.get(h[2])));
-    lx::shell::panel_layout l{};
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, l);
-    LUMEN_CHECK(l.count == 2 && l.cells[0].task == h[0] && l.cells[1].task == h[1]);
     // A modal state without a listed parent (its parent gone) is shown.
     (void)m.remove(h[0]);
     LUMEN_CHECK(!lx::shell::task_is_modal_child(m, *m.get(h[2])));
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, l);
-    LUMEN_CHECK(l.count == 2);
-}
-
-LUMEN_TEST(icon_revision_repaints_the_cell) {
-    task_model& m = snapshot_of(1);
-    task_handle h[1];
-    (void)m.ordered(h, 1);
-    lx::shell::panel_layout a{}, b{};
-    lx::shell::layout_panel(m, 600, 32, -1, -1, {}, a);
-    (void)m.set_icon(h[0], "foot");
-    lx::shell::layout_panel(m, 600, 32, -1, -1, {}, b);
-    lx::rect2i rects[4];
-    const unsigned n = lx::shell::panel_diff(a, b, rects, 4);
-    LUMEN_CHECK(n == 1 && rects[0].x == b.cells[0].x && rects[0].width == b.cells[0].w);
 }
 
 LUMEN_TEST(resample_icon_down_and_up) {
@@ -500,50 +317,6 @@ LUMEN_TEST(workspace_membership_and_the_current_workspace_filter) {
     LUMEN_CHECK(m.take_changes() & lx::shell::task_change_workspace);
 }
 
-LUMEN_TEST(minimized_tasks_are_listed_dimmed) {
-    task_model& m = snapshot_of(2);
-    task_handle order[4];
-    (void)m.ordered(order, 4);
-    (void)m.set_state(order[1], "app", "w1", lx::shell::k_task_state_minimized);
-    lx::shell::panel_layout l{};
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, l);
-    LUMEN_CHECK(l.count == 2 && !(l.cells[0].flags & lx::shell::cell_minimized) &&
-                (l.cells[1].flags & lx::shell::cell_minimized));
-}
-
-LUMEN_TEST(workspace_indicator_cells_hit_and_diff) {
-    task_model& m = snapshot_of(1);
-    lx::shell::panel_ws_input ws{};
-    ws.count = 3;
-    for (unsigned i = 0; i < 3; ++i) {
-        std::snprintf(ws.items[i].name, sizeof(ws.items[i].name), "%u", i + 1);
-        ws.items[i].id = static_cast<int>(10 + i);
-    }
-    ws.items[0].flags = lx::shell::ws_cell_active | lx::shell::ws_cell_occupied;
-    lx::shell::panel_layout a{};
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, a, {}, lx::shell::panel_apps{true, false, false},
-                            {}, {}, false, &ws);
-    LUMEN_CHECK(a.ws_count == 3 && a.ws[0].x > a.apps_x + a.apps_w - 1);
-    LUMEN_CHECK(a.cells[0].x > a.ws[2].x + a.ws[2].w - 1); // the tasks follow the indicator
-    LUMEN_CHECK(lx::shell::panel_hit_workspace(a, a.ws[1].x + 2, 16) == 1);
-    LUMEN_CHECK(lx::shell::panel_hit_workspace(a, a.cells[0].x + 2, 16) == -1);
-    // Switching to 2: only the two cells repaint.
-    ws.items[0].flags = lx::shell::ws_cell_occupied;
-    ws.items[1].flags = lx::shell::ws_cell_active;
-    ++ws.items[0].rev;
-    ++ws.items[1].rev;
-    lx::shell::panel_layout b{};
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, b, {}, lx::shell::panel_apps{true, false, false},
-                            {}, {}, false, &ws);
-    lx::rect2i rects[8];
-    const unsigned n = lx::shell::panel_diff(a, b, rects, 8);
-    LUMEN_CHECK(n == 2 && rects[0].x == a.ws[0].x && rects[1].x == a.ws[1].x);
-    // One workspace only (dynamic, nothing anywhere yet): no indicator.
-    ws.count = 1;
-    lx::shell::panel_layout c{};
-    lx::shell::layout_panel(m, 1000, 32, -1, -1, {}, c, {}, {}, {}, {}, false, &ws);
-    LUMEN_CHECK(c.ws_count == 0);
-}
 
 int main(int argc, char** argv) {
     return lumen_test::run_all(argc, argv);

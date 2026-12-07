@@ -10,8 +10,11 @@
 // default), the workspace (the client's own ext_workspace_handle_v1, null without one,
 // re-sent after a late ext-workspace bind's done), hold_exclusive_zones (ADR 014 §5.4: an
 // owner's destroyed strip holds its zone, a non-owner's does not, a new exclusive-zone
-// surface ends the hold early), logout, that sandboxed clients are not advertised the
-// global, and the inert over-cap bind (no error enum: the object just never speaks).
+// surface ends the hold early), the shell's bind entering no zone-hold owner (the
+// switchover: the shell's own strip holds nothing at its destroy, and a shell exit and
+// restart leave the panel's hold alone), logout, that sandboxed clients are not
+// advertised the global, and the inert over-cap bind (no error enum: the object just
+// never speaks).
 //
 // The configuration in use is the test's own file (LUMEN_CONFIG set here, never the user's):
 // absent at start (generation 1 is the defaults), written by the config_diagnostic case —
@@ -39,6 +42,7 @@
 #include "security-context-v1-client-protocol.h"
 #include "wlr-foreign-toplevel-management-unstable-v1-client-protocol.h"
 #include "zlm_panel_v1-client-protocol.h"
+#include "zlm_shell_v1-client-protocol.h"
 // The layer shell's surface request names an argument `namespace`, a C++ keyword; renamed
 // for this header only (Wayfire and wire_install.cpp do the same).
 #pragma clang diagnostic push
@@ -121,8 +125,11 @@ struct client {
     uint32_t dialog_name = 0;
     uint32_t layer_name = 0;
     uint32_t security_name = 0;
+    uint32_t shell_name = 0;
     zwlr_foreign_toplevel_manager_v1* ftl = nullptr;
     zlm_panel_v1* panel = nullptr;
+    zlm_shell_v1* shell = nullptr;
+    zlm_policy_bridge_v1* shell_bridge = nullptr;
     ext_workspace_manager_v1* wsm = nullptr;
     xdg_toplevel_icon_manager_v1* icons = nullptr;
     xdg_wm_dialog_v1* dialogs = nullptr;
@@ -326,6 +333,42 @@ const ext_workspace_manager_v1_listener wsm_listener = {
     [](void*, ext_workspace_manager_v1*) {},
 };
 
+// ── the shell side ──
+// The zone-hold cases bind zlm_shell_v1 and its policy bridge (the bind the switchover
+// removed the owner entry from, ADR 014 §5.4). The bridge's events are the shell's
+// business; the cases only need the bind to complete, so every event lands in a noop —
+// except the snapshot's and deltas' handle introductions, whose new_id proxies join
+// `created` so the disconnect destroys them.
+
+const zlm_shell_v1_listener shell_listener = {
+    [](void*, zlm_shell_v1*, uint32_t, uint32_t) {}, // capabilities
+};
+
+const zlm_policy_bridge_v1_listener shell_bridge_listener = {
+    [](void*, zlm_policy_bridge_v1*) {}, // snapshot_begin
+    [](void*, zlm_policy_bridge_v1*, zlm_workspace_v1*, uint32_t, const char*, uint32_t) {},
+    [](void* d, zlm_policy_bridge_v1*, zlm_toplevel_v1* t, zlm_workspace_v1*, const char*,
+       const char*, uint32_t, int32_t, int32_t, int32_t, int32_t,
+       uint32_t) { static_cast<client*>(d)->created.push_back(reinterpret_cast<wl_proxy*>(t)); },
+    [](void*, zlm_policy_bridge_v1*, wl_output*, const char*, int32_t, int32_t, int32_t) {},
+    [](void*, zlm_policy_bridge_v1*) {}, // snapshot_done
+    [](void* d, zlm_policy_bridge_v1*, zlm_toplevel_v1* t, zlm_workspace_v1*) {
+        static_cast<client*>(d)->created.push_back(reinterpret_cast<wl_proxy*>(t));
+    },
+    [](void*, zlm_policy_bridge_v1*, zlm_toplevel_v1*) {},
+    [](void*, zlm_policy_bridge_v1*, zlm_toplevel_v1*, const char*, const char*, uint32_t) {},
+    [](void*, zlm_policy_bridge_v1*, zlm_toplevel_v1*, int32_t, int32_t, int32_t, int32_t) {},
+    [](void*, zlm_policy_bridge_v1*, zlm_toplevel_v1*) {},
+    [](void*, zlm_policy_bridge_v1*, zlm_toplevel_v1*, uint32_t, uint32_t) {},
+    [](void*, zlm_policy_bridge_v1*, zlm_toplevel_v1*, uint32_t) {},
+    [](void*, zlm_policy_bridge_v1*, zlm_toplevel_v1*, const char*) {},
+    [](void*, zlm_policy_bridge_v1*, zlm_toplevel_v1*, int32_t, int32_t, int32_t) {},
+    [](void*, zlm_policy_bridge_v1*, zlm_toplevel_v1*) {},
+    [](void*, zlm_policy_bridge_v1*, zlm_toplevel_v1*, zlm_toplevel_v1*) {},
+    [](void*, zlm_policy_bridge_v1*, zlm_toplevel_v1*) {},
+    [](void*, zlm_policy_bridge_v1*, zlm_toplevel_v1*, ext_workspace_handle_v1*) {},
+};
+
 // ── registry / connection ──
 
 void on_global(void* data, wl_registry* r, uint32_t name, const char* iface, uint32_t version) {
@@ -355,6 +398,8 @@ void on_global(void* data, wl_registry* r, uint32_t name, const char* iface, uin
         c->layer_name = name;
     else if (std::strcmp(iface, wp_security_context_manager_v1_interface.name) == 0)
         c->security_name = name;
+    else if (std::strcmp(iface, zlm_shell_v1_interface.name) == 0)
+        c->shell_name = name;
 }
 const wl_registry_listener registry_listener = {on_global, [](void*, wl_registry*, uint32_t) {}};
 
@@ -595,6 +640,21 @@ void bind_layers(client& c) {
     c.created.push_back(reinterpret_cast<wl_proxy*>(c.layers));
 }
 
+/// The privileged shell bind (zlm_shell_v1, then its policy bridge): the compositor's
+/// configured shell binary is this test, so a client of the test may play the shell
+/// (test_peer_pidfd's idiom). The zone-hold cases need the bind itself — before the
+/// switchover the compositor entered the shell's PID as a zone-hold owner right here
+/// (ADR 014 §5.4's phase-4 flip moved the owner to the panel's hold_exclusive_zones).
+void bind_shell(client& c) {
+    c.shell = static_cast<zlm_shell_v1*>(
+        wl_registry_bind(c.registry, c.shell_name, &zlm_shell_v1_interface, 1));
+    zlm_shell_v1_add_listener(c.shell, &shell_listener, &c);
+    c.created.push_back(reinterpret_cast<wl_proxy*>(c.shell));
+    c.shell_bridge = zlm_shell_v1_get_policy_bridge(c.shell);
+    zlm_policy_bridge_v1_add_listener(c.shell_bridge, &shell_bridge_listener, &c);
+    c.created.push_back(reinterpret_cast<wl_proxy*>(c.shell_bridge));
+}
+
 // ── reading the log ──
 
 /// Window `w`'s panel event names since `m`, "created,workspace,done".
@@ -663,6 +723,12 @@ int main() {
     cfg.socket_name = k_socket;
     cfg.target_fps = 30.0;
     cfg.virtual_outputs = "1280x720,1280x720";
+    // The shell-bind cases play the shell from this same process: the privilege check
+    // matches the configured shell binary against the peer's /proc/<pid>/exe, and the
+    // peer here is this test.
+    char self_exe[4096]{};
+    if (const ssize_t n = ::readlink("/proc/self/exe", self_exe, sizeof(self_exe) - 1); n > 0)
+        cfg.shell_binary_path = self_exe;
     lx::compositor::compositor comp{cfg};
     if (auto started = comp.start(); !started) {
         std::fprintf(stderr, "compositor start failed\n");
@@ -1217,6 +1283,127 @@ int main() {
                   "(the owner went mid-case: its disconnect is the owner-entry removal the "
                   "case exercises)");
             disconnect(stranger);
+            disconnect(owner);
+            disconnect(app);
+        }
+    }
+
+    // ── 9b. The shell is not a zone-hold owner (ADR 014 §5.4, the switchover) ──
+    // The panel's hold_exclusive_zones is the owner; the shell's bind enters nothing, so
+    // the shell's exit and its restart leave the panel's hold alone (the E5 shape). One
+    // process plays every role, and §9's remark applies here too: the shell's strip is
+    // destroyed before anything entered this process, and the owner disconnects at the
+    // end, clearing its entry. The exit half keeps E5's order here — before the hold
+    // arms (one PID: a disconnect under the armed hold would remove the owner entry
+    // itself) — so the literal exit-under-the-hold row stays E5's seat row.
+    {
+        client shellc{};
+        client app{};
+        client owner{};
+        const bool up = connect(shellc) && connect(app) && connect(owner);
+        if (!up) {
+            check("shell hold: connect", false, "connect");
+            disconnect(shellc);
+            disconnect(app);
+            disconnect(owner);
+        } else {
+            bind_layers(shellc);
+            bind_shell(shellc);
+            bind_panel(owner);
+            bind_layers(owner);
+            settle(shellc);
+            // The maximized window's content height with no strip: the baseline.
+            window mw{};
+            create_window(app, mw, "maxi", "Maxi");
+            map_window(app, mw);
+            xdg_toplevel_set_maximized(mw.toplevel);
+            settle(app);
+            answer(app, mw);
+            const int base_h = mw.height;
+            check("shell hold: the maximized baseline", base_h > 400, std::to_string(base_h));
+            // The shell's strip maps and shrinks the window like any strip.
+            strip s{};
+            map_strip(shellc, s, 32);
+            answer(app, mw);
+            const int with_strip = mw.height;
+            check("shell hold: the shell's strip shrinks the maximized window",
+                  with_strip <= base_h - 32,
+                  std::to_string(with_strip) + " vs base " + std::to_string(base_h));
+            // Its destroy holds nothing: the bind entered no owner (the switchover's
+            // shape). Before it, the bind made the shell an owner and this armed a hold —
+            // the window stayed shrunk until a new zone mapped.
+            unmap_strip(shellc, s);
+            settle(app);
+            answer(app, mw);
+            check("shell hold: the shell's destroyed strip holds nothing (the bind "
+                  "entered no owner)",
+                  mw.height == base_h,
+                  std::to_string(mw.height) + " vs base " + std::to_string(base_h));
+            check("shell hold: the shell connection is protocol-clean", protocol_ok(shellc), "");
+            disconnect(shellc); // its exit leaves nothing behind
+
+            // The panel's own hold, armed after the shell's exit and before the shell's
+            // restart: neither may disturb the owner entry (E5's rows).
+            zlm_panel_v1_hold_exclusive_zones(owner.panel);
+            settle(owner);
+            strip s1{};
+            map_strip(owner, s1, 32);
+            answer(app, mw);
+            const int with_owner = mw.height;
+            check("shell hold: the owner's strip shrinks the maximized window",
+                  with_owner <= base_h - 32,
+                  std::to_string(with_owner) + " vs base " + std::to_string(base_h));
+            unmap_strip(owner, s1);
+            settle(app);
+            answer(app, mw);
+            const unsigned configures_before = mw.configures;
+            check("shell hold: the owner's destroyed strip holds its zone",
+                  mw.height == with_owner && mw.configures == configures_before,
+                  std::to_string(mw.height) + " configures +" +
+                      std::to_string(mw.configures - configures_before));
+            // The exit itself ran before the hold armed (E5's order, above); what a row
+            // here can claim: with the shell gone, the armed hold persists across another
+            // round trip — no grow-back, no reconfigure.
+            answer(app, mw);
+            check("shell hold: the armed hold persists across another round trip with "
+                  "the shell gone (nothing moves)",
+                  mw.height == with_owner && mw.configures == configures_before,
+                  std::to_string(mw.height) + " configures +" +
+                      std::to_string(mw.configures - configures_before));
+            // A restarted shell binds.
+            client shell2{};
+            const bool up2 = connect(shell2);
+            if (up2) {
+                bind_layers(shell2);
+                bind_shell(shell2);
+                settle(shell2);
+            }
+            check("shell hold: the restarted shell bound", up2 && shell2.shell != nullptr, "");
+            // The restart-dependent rows need the restart: on a failed bind they are
+            // skipped (their premise — a restarted shell — would be false) and the case
+            // falls through to the disconnects, the later cases and the summary, like
+            // every other check-first shape in this file.
+            if (shell2.layers) {
+                // The owner's next strip ends the armed hold with its own (16) zone; ITS
+                // destroy holds again — proof the restart left the owner entry in place.
+                // A bind that cleared the set would let the window grow back here.
+                strip s2{};
+                map_strip(owner, s2, 16);
+                answer(app, mw);
+                const int with_new = mw.height;
+                check("shell hold: the restarted shell's bind left the hold to the new zone",
+                      with_new > with_owner && with_new <= base_h - 16, std::to_string(with_new));
+                unmap_strip(owner, s2);
+                settle(app);
+                answer(app, mw);
+                check("shell hold: the restart did not disturb the owner's hold (the "
+                      "owner's next destroy holds again)",
+                      mw.height == with_new,
+                      std::to_string(mw.height) + " vs " + std::to_string(with_new));
+                check("shell hold: the surviving connections are protocol-clean",
+                      protocol_ok(app) && protocol_ok(owner) && protocol_ok(shell2), "");
+            }
+            disconnect(shell2);
             disconnect(owner);
             disconnect(app);
         }

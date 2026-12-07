@@ -57,7 +57,13 @@ inline constexpr unsigned k_max_cards = 10;
 /// Kept from the output's edge (and from the panel: exclusive zone 0).
 inline constexpr int k_notify_margin = 8;
 
-enum class notify_position : unsigned char { top_right, top_center, top_left, bottom_right, bottom_left };
+enum class notify_position : unsigned char {
+    top_right,
+    top_center,
+    top_left,
+    bottom_right,
+    bottom_left
+};
 
 /// Where one card's parts are (surface coordinates, logical).
 struct card_layout {
@@ -92,8 +98,7 @@ using notify_body_fn = int (*)(const notification& n, int width, void* user);
 /// `has_icon` decides each card's icon column.
 void layout_notifications(const notification* const* shown, unsigned n, unsigned waiting,
                           notify_position position, notify_body_fn body_height, void* user,
-                          bool (*has_icon)(const notification& n, void* user),
-                          notify_layout& out);
+                          bool (*has_icon)(const notification& n, void* user), notify_layout& out);
 /// The actions shown as buttons (not "default"); `out` gets action indices.
 unsigned notify_button_actions(const notification& n, int* out, unsigned cap);
 

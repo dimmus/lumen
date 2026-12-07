@@ -251,6 +251,10 @@ someone types into it.
    global that mysteriously does not exist. Requests whose compositor-side action does not
    exist yet (maximize/fullscreen/minimize, workspace objects, rule persistence) accept and
    do nothing, so the shell can bind and drive what does work instead of failing at bind.
+   (Forward pointer, per ADR-014's Consequences: that ADR later moved the desktop chrome's
+   panel off the shell — the strip, the tray and the bell are the panel process's, whose
+   session state and window facts ride `zlm_panel_v1`, and since ADR-014's phase 4
+   `lumen-shell` draws no panel at all.)
    - [x] **A real `lumen-shell`** consumes it. A one-thread libwayland-client process
      (`ppoll` on the display fd and a signalfd; no timers) binds `zlm_shell_v1`, keeps a task
      model from the snapshot and deltas (`lx.shell:task_model`), and draws a 32 px top
