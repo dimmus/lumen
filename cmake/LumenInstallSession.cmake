@@ -34,21 +34,15 @@ endfunction()
 
 lumen_stage(deploy/systemd/lumen-compositor.service.in lumen-compositor.service)
 lumen_stage(deploy/systemd/lumen-shell.service.in lumen-shell.service)
-# The panel's unit (ADR-014 §1.4): staged and installed like the shell's, but opt-in —
-# nothing pulls it in (the compositor's Wants= is the phase-4 switchover), so starting it
-# inside a running session is the user's call.
+# The panel's unit (ADR-014 §1.4/§6, the phase-4 switchover): staged and installed
+# like the shell's, part of the default session — the compositor pulls it in with
+# `Wants=lumen-panel.service`.
 lumen_stage(deploy/systemd/lumen-panel.service.in lumen-panel.service)
 file(INSTALL DESTINATION "${_unit_dir}" TYPE FILE FILES
     "${LUMEN_STAGE_DIR}/lumen-compositor.service"
     "${LUMEN_STAGE_DIR}/lumen-shell.service"
     "${LUMEN_STAGE_DIR}/lumen-panel.service"
     "${LUMEN_SOURCE_DIR}/deploy/systemd/lumen-shutdown.target")
-# The ADR-014 opt-in's correct drop-in, shipped rather than hand-rolled: an
-# ExecStart override that forgets the empty reset line or the absolute binary
-# path fails with 203/EXEC before the shell draws anything (seen in the wild).
-lumen_stage(deploy/systemd/lumen-shell-optin.conf.in lumen-shell-optin.conf)
-file(INSTALL DESTINATION "${_data}/lumen/examples" TYPE FILE FILES
-    "${LUMEN_STAGE_DIR}/lumen-shell-optin.conf")
 
 lumen_stage(deploy/wayland-sessions/lumen.desktop.in lumen.desktop)
 file(INSTALL DESTINATION "${_data}/wayland-sessions" TYPE FILE FILES
