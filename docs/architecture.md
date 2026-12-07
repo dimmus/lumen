@@ -355,7 +355,8 @@ flowchart TB
 
     subgraph L5["Desktop layer"]
         SH["lx.shell"]
-        SHB["lx.shell:bridge / task_model / panel / clock / calendar_popup / launcher / switcher / app_catalog / app_launch / notifications / notify_view / tray"]
+        SHB["lx.shell:bridge / task_model / launcher / switcher / app_catalog / app_launch / notifications / notify_view / background / idle_policy / visual_bell"]
+        SHPAN["lx.shell.panel:item / layout / toplevels / items / clock / calendar_popup / shell_link / tray / app (the panel process's — ADR 014)"]
         SHSH["lx.shell.shared:user_bus / view_ui / menu_popup / icon_theme / svg / desktop_entry / workspaces"]
         SHP["lx.shell.policy"]
         UI["lx.ui"]
@@ -409,6 +410,8 @@ flowchart TB
     PORTAL -.->|"Phase 5, P5-9"| UIH
     SH --> SHB
     SH --> SHSH
+    SHPAN --> SHSH
+    SHPAN --> UIH
     SH --> SHP --> WLC
     SH --> TEXT
     TEXT --> GFX
