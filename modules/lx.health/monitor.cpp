@@ -194,6 +194,9 @@ health_report evaluate(const health_inputs& in, const health_thresholds& t) {
         r.speed.push_back(s);
     }
 
+    r.frames_published = in.frames_published;
+    r.frames_rendered = in.frames_rendered;
+
     level overall = level::ok;
     for (const auto& p : r.parts)
         overall = worst(overall, p.lvl);

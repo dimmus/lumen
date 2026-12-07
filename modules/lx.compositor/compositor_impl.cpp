@@ -1057,6 +1057,11 @@ struct compositor_impl {
     scheduler::frame_clocks clocks_{};
     /// UI → render: bit per output whose view published since render last looked.
     std::atomic<std::uint32_t> render_mask_{0};
+    /// Health pairing counter: publishes the UI put on `render_mask_` vs bits a render tick
+    /// exchanged out of it. The gap is publishes no render has met — a missed wake or
+    /// composites outpacing publishes (health.md, `frames_published`/`frames_rendered`).
+    std::atomic<unsigned long long> frames_published_{0};
+    std::atomic<unsigned long long> frames_rendered_{0};
     /// UI → render: bumped after each resume UI posts (`resume_gen_`), work only a render
     /// tick notices.
     std::atomic<unsigned long long> render_posts_{1};
@@ -4439,6 +4444,8 @@ void compositor_impl::answer_health(unsigned token, bool render_answered, unsign
     in.last_tick_render_us = render_us;
     in.ui_over_budget = budget_.ui_over_total();
     in.render_over_budget = render_over;
+    in.frames_published = frames_published_.load(std::memory_order_relaxed);
+    in.frames_rendered = frames_rendered_.load(std::memory_order_relaxed);
     for (unsigned slot = 0; slot < output_manager::k_max && in.outputs.size() < in.outputs.capacity();
          ++slot) {
         if (!outputs.slot_live(slot))
@@ -11166,6 +11173,8 @@ void compositor::tick_ui(scheduler::frame_tick tick) {
         impl->last_published_any_ = tick.frame_index;
         impl->buffer_lifecycle_.on_frame_submitted(tick.frame_index);
         impl->render_mask_.fetch_or(published, std::memory_order_release);
+        impl->frames_published_.fetch_add(static_cast<unsigned long long>(std::popcount(published)),
+                                          std::memory_order_release);
         for (unsigned slot = 0; slot < output_manager::k_max; ++slot) {
             if (!(published & (1u << slot)))
                 continue;
@@ -11415,6 +11424,11 @@ void compositor::tick_render() {
     // damage a failed composite left. Oldest frame first, each composited right after the
     // texture updates its snapshot may show are applied (one GL texture serves every output).
     const std::uint32_t published = impl->render_mask_.exchange(0, std::memory_order_acq_rel);
+    // The pairing counter's render half: every bit taken here is a publish render met
+    // (multiple publishes to one output between ticks arrive as one bit — their composite
+    // is shared, and the gap is exactly the coalesced ones).
+    impl->frames_rendered_.fetch_add(static_cast<unsigned long long>(std::popcount(published)),
+                                     std::memory_order_relaxed);
     unsigned order[output_manager::k_max];
     unsigned n = 0;
     for (auto& up : impl->pipes_) {
