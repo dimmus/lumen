@@ -1853,8 +1853,8 @@ void lx::drm::kms_pipeline::build_damage_blob(const kms_damage_region& region) {
     // validated against the framebuffer: a blob clamped to the old mode would fail the
     // new one). A differing list replaces — the kernel pins a blob its in-flight commit
     // reads, so the destroy right before is safe.
-    if (n > 0 && n == damage_blob_region_count_ &&
-        mode_.width == damage_blob_mode_w_ && mode_.height == damage_blob_mode_h_ &&
+    if (n > 0 && n == damage_blob_region_count_ && mode_.width == damage_blob_mode_w_ &&
+        mode_.height == damage_blob_mode_h_ &&
         std::memcmp(region.rects, damage_blob_region_, sizeof(region.rects[0]) * n) == 0)
         return;
 
