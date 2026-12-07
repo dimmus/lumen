@@ -260,8 +260,10 @@ else
   [[ -n "$geo_before" && "$geo_before" == "$geo_after" ]] &&
     ok "restart: the maximized window kept its geometry ($geo_after)" ||
     bad "restart: window geometry $geo_before -> $geo_after"
-  # (No 'zone hold released' row: no hold can have fired here — the hold's fire/release
-  # pair is app-smoke's E5, where the panel process itself dies and comes back.)
+  # (No 'zone hold released' row: no hold can have fired here — the shell owns none and
+  # the panel never restarts in this smoke. The hold's fire/release pair is pinned
+  # in-process, tests/test_zlm_panel.cpp §9 (hold_exclusive_zones): no seat script kills
+  # the panel mid-run (only scenario teardown does), so the seat rows assert the negative.)
 
   # Reload
   # systemctl waits for READY=1, which comes once the configuration's new generation is
