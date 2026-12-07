@@ -57,20 +57,27 @@ environment, S4); `DesktopNames=` in the session entry (not a Desktop Entry key 
 ```
 lumen-compositor.service  Type=notify-reload, BindsTo= + Before=graphical-session.target,
                           Wants= + After=graphical-session-pre.target,
-                          Wants=lumen-shell.service xdg-desktop-autostart.target,
+                          Wants=lumen-shell.service lumen-panel.service
+                                xdg-desktop-autostart.target,
                           Before=xdg-desktop-autostart.target, Slice=session.slice,
                           Restart=no, WatchdogSec=30s, TimeoutStopSec=10s,
                           ExecStart=lumen-compositor --session $LUMEN_DISPLAY
 lumen-shell.service       Type=exec, PartOf= + After=graphical-session.target,
                           Requisite=graphical-session.target, Slice=session.slice,
                           Restart=on-failure, RestartSec=300ms, StartLimitBurst=5/30s
+lumen-panel.service       Type=exec, PartOf= + After=graphical-session.target
+                          lumen-compositor.service,
+                          Requisite=graphical-session.target, Slice=session.slice,
+                          Restart=on-failure, RestartSec=300ms, StartLimitBurst=5/30s
+                          (ADR-014 §1.4; pulled in by the compositor's Wants= since that
+                          ADR's phase 4 — the session shape is compositor + shell + panel)
 lumen-shutdown.target     Conflicts= + After= both session targets, StopWhenUnneeded=true
 ```
 
 No unit has an `[Install]` section: nothing is ever enabled; the compositor pulls in the rest
 with `Wants=`. `graphical-session.target` is `RefuseManualStart=` and is pulled in only by
-the `BindsTo=`, so the session's units (the shell, autostart applications, the portals, all
-`PartOf=` it) end with the compositor. `$LUMEN_DISPLAY` (the socket name) is expanded from
+the `BindsTo=`, so the session's units (the shell, the panel, autostart applications, the
+portals, all `PartOf=` it) end with the compositor. `$LUMEN_DISPLAY` (the socket name) is expanded from
 the manager's environment: unset, it expands to nothing and the compositor serves
 `lumen-0`.
 
@@ -121,13 +128,19 @@ released.
 `lumen-shell.service` restarts a failed shell after 300 ms, at most 5 times in 30 s; a clean
 exit (the session ending) is not restarted. The compositor never spawns it (KDE's model with
 `plasma-plasmashell.service`: rate limiting, the journal and the cgroup come from systemd).
-A reconnecting shell gets the snapshot replay over the policy bridge as before. New: the
-**zone hold** — when the shell's panel goes away other than at a logout or with its output
-(a crash, or a stop to restart it — whether the shell destroyed the surface first or its
-connection took it), the exclusive zone it reserved stays in the usable area until a
-surface with an exclusive zone maps on that output (the restarted panel) or 5 s pass, so maximized windows do not grow
-into the panel's strip and shrink back 300 ms later. `run-desktop.sh` restarts the shell the
-same way in its direct mode (`--no-restart-shell` turns it off).
+A reconnecting shell gets the snapshot replay over the policy bridge as before. The
+**zone hold** (ADR-014 §5.4, as amended by that ADR — amended here per its Consequences):
+the layer shell keeps a small *set* of owner PIDs instead of one — exactly the processes
+that entered themselves with `zlm_panel_v1.hold_exclusive_zones`. The panel enters at its
+startup; since that ADR's phase-4 switchover the shell enters nothing at its bind (it
+draws no strip of its own), so a shell restart can neither fire nor drop a hold. When an
+owner's surfaces go away other than at a logout or with their output (a crash, or a stop
+to restart it — whether the process destroyed the surface first or its connection took
+it), the exclusive zones it reserved stay in the usable area until a surface with an
+exclusive zone maps on that output (the restarted panel — `lumen-panel.service` and
+`run-desktop.sh` restart it as they do the shell) or 5 s pass, so maximized windows do
+not grow into the panel's strip and shrink back 300 ms later. A logout clears the owner
+set.
 
 The **placement hold**: in a session the shell starts in parallel with autostart
 applications. A window that maps in the 750 ms after READY while no shell has bound is
@@ -530,12 +543,15 @@ history); KDE's StatusNotifierItem specification (`org.kde.StatusNotifierWatcher
 `ProvideXdgActivationToken`), `com.canonical.dbusmenu`, waybar's tray (watcher and host in
 one process), libappindicator's path registrations.
 
-### N1. One user-bus connection, opened after the panel shows
+### N1. One user-bus connection, opened after the first own surface has drawn
 
-lumen-shell opens the user bus once its first panel frame is on screen (the start-up path
-stays as fast as before) and keeps one `sd_bus` for everything: the notification server,
-the tray's watcher and host, and the application launcher's `StartTransientUnit` calls
-(which no longer open a connection of their own). It is one more fd in the shell's `ppoll`
+lumen-shell opens the user bus once its first own surface has drawn (ADR-014's
+Consequences re-worded this from "after the panel shows": since that ADR's phase-4
+switchover the shell draws no panel — its own surfaces are the background, the
+launcher, the switcher and the notification cards; the panel process opens a bus of its
+own). The start-up path stays as fast as before, and the shell keeps one `sd_bus` for
+everything: the notification server and the application launcher's `StartTransientUnit`
+calls (which no longer open a connection of their own). It is one more fd in the shell's `ppoll`
 set; the bus's own reply deadline lowers the poll timeout; nothing polls or wakes
 periodically, so an idle desktop costs nothing (measured: no wakeup of the shell in 10 s
 with a history and a tray item). Well-known names are requested with `SD_BUS_NAME_QUEUE`
@@ -609,11 +625,14 @@ and older ones go to the history. The history (`history` entries, in memory) is 
 menu: each entry's time, application and summary; its actions while it is open and its
 sender is there; Clear all; a click removes an entry. The bell shows the unread count.
 
-### N5. The tray: watcher and host in the shell
+### N5. The tray: watcher and host in the panel
 
-The shell owns `org.kde.StatusNotifierWatcher` (queued behind another, e.g. KDE's
-kded: then it is only a host, registered with that watcher and following its signals) and
-`org.kde.StatusNotifierHost-<pid>`, and emits `StatusNotifierHostRegistered` when it gets the
+The panel process owns `org.kde.StatusNotifierWatcher` and
+`org.kde.StatusNotifierHost-<pid>` (ADR-014 §5.1 moved the tray there; amended here per
+its Consequences — since that ADR's phase-4 switchover every session's tray is
+lumen-panel's, the shell's copy having died with the in-shell strip). It is queued behind
+another watcher, e.g. KDE's kded: then it is only a host, registered with that watcher
+and following its signals, and emits `StatusNotifierHostRegistered` when it gets the
 watcher. Items register by bus name or by object path (the caller's unique name then);
 both are kept as `bus/path`, deduplicated, at most 32, dropped when their name loses its owner.
 Each item's properties are read once (`GetAll`) and again only when it signals a change,
@@ -623,8 +642,8 @@ order, premultiplied), the attention icon for `NeedsAttention`, the overlay comp
 `Passive` hidden; a tooltip after 500 ms. Left click: `ProvideXdgActivationToken(token)` (a
 token for the click's serial) then `Activate(x, y)`, or the menu for `ItemIsMenu`; middle:
 `SecondaryActivate`; right: the dbusmenu menu, else `ContextMenu(x, y)`; the wheel `Scroll`
-(120 per notch, KDE's units). When the shell restarts, items see the watcher's owner change
-and register again.
+(120 per notch, KDE's units). When the panel restarts (or a queued watcher takeover
+happens), items see the watcher's owner change and register again.
 
 ### N6. Menus are xdg_popups of the panel
 
