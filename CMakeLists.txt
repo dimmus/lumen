@@ -301,9 +301,9 @@ lumen_link_platform_parts(lumen-shell wayland_client xkb text systemd)
 
 # The panel process (ADR-014 §1.1/§1.3): the unprivileged client over lx.shell.panel. It
 # links lx.shell.panel and never lx.shell — the layer check refuses an upward edge here,
-# and the built artifact is pinned by the panel_executable_links ctest (§1.3's). Opt-in
-# until phase 4: the default session's strip stays in lumen-shell; no unit pulls
-# lumen-panel in yet (lumen-panel.service exists, compositor's Wants= is the switchover).
+# and the built artifact is pinned by the panel_executable_links ctest (§1.3's). The
+# default session's strip: lumen-compositor.service pulls lumen-panel.service in with
+# Wants= (ADR-014 §1.4 — the phase-4 switchover; the shell draws no strip of its own).
 add_executable(lumen-panel executables/lumen-panel/main.cpp)
 target_link_libraries(lumen-panel PRIVATE lx.shell.panel)
 lumen_apply_module_properties(lumen-panel)
@@ -1511,8 +1511,8 @@ if(LUMEN_BUILD_TESTS)
     set_tests_properties(test_panel_bell PROPERTIES TIMEOUT 120)
 
     # test_panel_tray: the tray service over the same arrangement (ADR-014 §5.1 — the
-    # whole tray_service moved into :tray, the watcher and host names becoming
-    # lumen-panel's in opt-in sessions): the pure parts in lx::panel, a GetLayout reply
+    # whole tray_service moved into :tray, the watcher and host names being lumen-panel's
+    # in every session since the phase-4 switchover): the pure parts in lx::panel, a GetLayout reply
     # parsed over a socketpair, the exported watcher's methods, properties and signals
     # with the names requested from a stub driver (primary → owned), the host reading an
     # item's properties, and the owner-change cases — queued behind another watcher

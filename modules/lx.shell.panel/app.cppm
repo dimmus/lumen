@@ -1246,8 +1246,9 @@ void lx::panel::panel_app::open_session_bus() {
     sink.user = this;
     if (link_.attach(bus_.bus(), sink))
         log_app.info("launcher link on {}", link_.shell_name());
-    // The tray (§5.1): the watcher and host names are this process's in the opt-in
-    // session. Same connection, same fd — the bus_source's wake serves it; the items'
+    // The tray (§5.1): the watcher and host names are this process's in every session
+    // (the shell's copy died with the strip). Same connection, same fd — the bus_source's
+    // wake serves it; the items'
     // GetAlls answer on it and after_tick's after_dispatch() reads them.
     if (!tray_.attach(bus_))
         log_app.warn("the tray service did not start (another watcher keeps the names)");
