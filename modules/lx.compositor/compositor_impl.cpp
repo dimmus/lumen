@@ -1786,9 +1786,16 @@ struct compositor_impl {
     void arm_commit_timers();
     /// tearing-control-v1: the output policy's verdict for the outputs just published.
     void evaluate_tearing(std::uint32_t published);
+    /// The debug scan behind the skipped verdict: names the first fullscreen async hint on
+    /// a card without the cap (once per process).
+    void log_tearing_hint_unsupported();
     /// Per output: the last `allow_async` verdict (what an async-capable commit path reads).
     std::uint32_t async_allowed_mask_ = 0;
     bool async_unsupported_logged_ = false;
+    /// A TEST_ONLY of an async commit passed on some pipeline (the atomic-async property
+    /// verification is future work; while nothing sets it, `allow_async` cannot answer yes
+    /// and `evaluate_tearing`'s toplevel scan is skipped).
+    bool async_pipeline_tested_any_ = false;
     /// Render: hands this composite's fence to explicit-sync release points (only while some
     /// client uses linux-drm-syncobj-v1). The dup is needed for the few microseconds until
     /// the mailbox imports it — the original stays owned by the pipeline for the commit —
@@ -3048,6 +3055,20 @@ void compositor_impl::arm_commit_timers() {
 }
 
 void compositor_impl::evaluate_tearing(std::uint32_t published) {
+    // The verdict needs card_capable && pipeline_tested; the TEST_ONLY verification of the
+    // atomic-async property set is not wired (no hardware here exposes the cap to validate
+    // it against), so `allow_async` answers vsync for every output no matter what the
+    // toplevels do. While that holds, the per-output scan cannot change the verdict — skip
+    // it (it walked every mapped toplevel per published output per tick) and clear the
+    // bits exactly as the scan's losing arm did. Wiring the TEST_ONLY sets
+    // async_pipeline_tested_any_ and the scan returns behind the same condition.
+    if (!wire_.async_flip_capable || !async_pipeline_tested_any_) {
+        async_allowed_mask_ &= ~published;
+        if (!wire_.async_flip_capable && !async_unsupported_logged_ &&
+            log_gfx.enabled(lx::trace::level::debug))
+            log_tearing_hint_unsupported();
+        return;
+    }
     const bool locked_or_paused = lock_.state() != lock_state::unlocked ||
                                   display_gate_.load(std::memory_order_relaxed) != 0;
     for (unsigned slot = 0; slot < output_manager::k_max; ++slot) {
@@ -3056,10 +3077,7 @@ void compositor_impl::evaluate_tearing(std::uint32_t published) {
             continue;
         async_flip_state st{};
         st.card_capable = wire_.async_flip_capable;
-        // No async commit has been TEST_ONLY-verified on any pipeline: the atomic-async
-        // property set is not wired yet (no hardware here exposes the cap to validate it
-        // against), so this stays false and the policy answers vsync everywhere.
-        st.pipeline_tested = false;
+        st.pipeline_tested = async_pipeline_tested_any_;
         st.locked_or_paused = locked_or_paused;
         toplevels.for_each([&](const toplevel_record& rec) {
             if (st.fullscreen_top || !rec.mapped || rec.state != lx::toplevel_state::fullscreen ||
@@ -3080,6 +3098,23 @@ void compositor_impl::evaluate_tearing(std::uint32_t published) {
                           "with vsync");
         }
     }
+}
+
+/// The scan's one observable while async is impossible anywhere: a fullscreen window whose
+/// surface asks for async on a card without the cap — one debug line, first hit only
+/// (app-smoke's tearing row greps it). Debug-enabled runs only: in a release run the scan
+/// feeds nothing.
+void compositor_impl::log_tearing_hint_unsupported() {
+    toplevels.for_each([&](const toplevel_record& rec) {
+        if (async_unsupported_logged_ || !rec.mapped || rec.state != lx::toplevel_state::fullscreen)
+            return;
+        if (surface_wants_async(wire_, rec.surface)) {
+            async_unsupported_logged_ = true;
+            log_gfx.debug("tearing hint async on a fullscreen window: async "
+                          "page flip unsupported by the card, presenting "
+                          "with vsync");
+        }
+    });
 }
 
 void compositor_impl::drm_fd_callback() {
