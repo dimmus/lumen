@@ -1218,6 +1218,17 @@ current when an item closes.
   **notebook-passed, not fully passed**, with the VM half explicitly owed — M6/:206 stay
   unticked on this evidence alone; the VM capture remains owed (recipe =
   evidence/2026-12-06-m6-pixels/PROTOCOL.md). Row stays open for that capture.
+  Updated 2026-12-07 (phase-4 M-gates + landing, merge `33e35e0`): the phase-4 gate row
+  (:207) has its **notebook half PASS on every gate** (M1–M6 on the final tree — M2 p50
+  0.48–0.49 ms, M3 543.5–553.6 µs/frame, M4 all 0, M5 p50 11.3–12.4 ms, M6 strip AE 0
+  at scales 1 and 2 vs the phase-3 baseline captures, full-frame AE 0;
+  `evidence/2026-12-06-phase4-mgates-asbuilt-land/` in the phase4-mgates worktree,
+  VERDICT.md/PROTOCOL.md) and the ADR's phase-4 as-built records them. The **VM half is
+  now owed for all six gate rows** (M1–M5's `m-gates-final.sh` is host-agnostic and can
+  run the identical packets on a VM seat session; M6's recipe = PROTOCOL.md — the
+  cross-day clock-pin + DND-state controls come with it; `monitor-smoke`'s vmwgfx-only
+  run is owed beside them). Recorded per the owner's record-don't-block directive; no
+  gate row is ticked fully passed on the notebook half alone.
 - [x] **m6-pixel-parity citation spot-check: every product-code citation verified correct —
   verification record, nothing to fix** (found 2026-12-06 in the task's review; low;
   source: `.zcode/memories/lumen-adr014-m6-pixel-parity.md`): ADR-014 :206/:217,
