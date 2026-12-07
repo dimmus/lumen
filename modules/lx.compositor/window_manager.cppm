@@ -2678,7 +2678,7 @@ void lx::compositor::window_manager::send_configure(toplevel_record& rec,
                            c.decoration == decoration_mode::server ? "server" : "client", c.serial);
         }
     }
-    toplevel_manager::on_sent(rec, c, now_ns);
+    toplevels_->sent(rec, c, now_ns);
     // The placement travels with the configures now on the wire; the answering commit
     // applies it.
     rec.desired.place = false;
@@ -2812,7 +2812,7 @@ void lx::compositor::window_manager::on_toplevel_commit(lx::toplevel_id id,
         on_unmap(id, "null-buffer");
         // xdg-shell: the next commit is a new initial commit.
         if (auto* again = toplevels_->find_mut(id))
-            toplevel_manager::reset_for_remap(*again);
+            toplevels_->remapped(*again);
         return;
     }
 
@@ -2839,7 +2839,7 @@ void lx::compositor::window_manager::on_toplevel_commit(lx::toplevel_id id,
     bool state_changed = false;
     bool fullscreen_changed = false;
     const bool was_fullscreen = rec->state == lx::toplevel_state::fullscreen;
-    if (toplevel_manager::consume_ack(*rec, applied)) {
+    if (toplevels_->ack_applied(*rec, applied)) {
         if (applied.place) {
             // Maximize / restore / snap: the origin the configure named, with the size the
             // client drew — in this same snapshot as that content. A snap to the right or the
@@ -3309,7 +3309,12 @@ bool lx::compositor::window_manager::needs_tick() const {
     if (surfaces_ && surfaces_->layout_changed())
         return true;
     bool waiting = false;
-    if (toplevels_) {
+    // The predicate needs `inflight`, so with no configure in flight it is false for every
+    // record — the scan runs only while one is outstanding (a configure storm), not on a
+    // quiet desktop's every tick. `flush_configures` cannot use the same gate: its
+    // want_send also answers non-inflight records (a due configure deferred by an
+    // outstanding one, answered by the client's ack between ticks).
+    if (toplevels_ && toplevels_->configure_inflight()) {
         toplevels_->for_each([&](const toplevel_record& rec) {
             if (rec.initial_configure_sent && rec.inflight &&
                 (!rec.desired.same_request(rec.last_sent) || rec.deco_configure_due ||
