@@ -1216,6 +1216,50 @@ current when an item closes.
   enterers. Fix shape: amend the request description through the protocol pipeline
   (`protocols/manifest.toml` + `protocol_manifest.py` regeneration / `wl-scanner-cpp`) —
   never a hand edit standing in for generated output.
+- [ ] **docs/adr/011-session-and-window-management.md N4 carries no explicit ownership
+  amendment — ADR-014's Consequences commit five ADR-011 amendments and this one never
+  landed** (found 2026-12-07 in the phase4-service-flip-smokes-docs review; pre-existing —
+  the flip landed S2/S6/N1/N5 + the ADR-005 pointer (`5a54382`) but left N4; low; source:
+  `.zcode/memories/lumen-adr014-phase4-service-flip.md`): ADR-014 :265-267 names "N4 (the
+  history menu is the panel's)" among the committed amendments; ADR-011 N4 (:616-628)
+  still has no ownership re-wording — its facts happen to read correctly under the new
+  shape ("a middle click on the panel's bell"). Fix shape: one sentence in N4 in the
+  N1/N5 style, folded into the next ADR-011 touch or the landing.
+- [ ] **tests/test_zlm_panel.cpp:1298 claims "the literal exit-under-the-hold row stays
+  E5's seat row" but E5 asserts the hold does NOT fire on a shell restart — no
+  exit-under-the-hold seat row exists anywhere** (found 2026-12-07 in the
+  phase4-service-flip-smokes-docs review; pre-existing at the branch base `be8eb3f`
+  (base app-smoke.sh E5 already asserts the negative); low; source:
+  `.zcode/memories/lumen-adr014-phase4-service-flip.md`): since the owner flip the hold's
+  fire→release pair runs only in-process (§9, :1209/:1250/:1257-1263) and every seat-level
+  zone-hold row asserts the negative — no script kills the panel mid-run. Fix shape: point
+  the stale cross-reference at §9, or add the seat row where a restarted panel's hold
+  fires and releases, whichever the phase-4 close-out prefers.
+- [ ] **docs/architecture.md §2.2 still describes the in-shell strip: the :25 table row,
+  the module list naming lx.shell `:panel`/`:shm_canvas` (:144-145), and the shell
+  "drawing its top panel" prose (:178-230)** (found 2026-12-07 with
+  phase4-service-flip-smokes-docs; pre-existing, disclosed by the author as owned by the
+  doc-drift family — untouched by the flip (which amends only §3 + UML 17, `19a20cb`);
+  low; source: `.zcode/memories/lumen-adr014-phase4-service-flip.md`): the code's lx.shell
+  has 11 partitions, none `:panel`/`:shm_canvas` — the strip is lumen-panel's own process
+  since ADR-014 phase 4. Fix shape: the ADR-014 "Panel process" rewrite of §2.2 when
+  architecture.md is next touched.
+- [ ] **docs/api/README.md's module links mix two depths — 151 rows link `../modules/`
+  (resolves to nonexistent docs/modules/) vs 3 rows `../../modules/` (the only depth that
+  resolves from docs/api/)** (found 2026-12-07 with phase4-service-flip-smokes-docs;
+  pre-existing, file-wide; low; source:
+  `.zcode/memories/lumen-adr014-phase4-service-flip.md`): the flip's re-pointed panel rows
+  deliberately kept each row's prior depth (:100 `../modules`, :101-102 `../../modules`,
+  :112 `../modules`), so the defect persists. Fix shape: normalize to `../../modules/`
+  (`ls docs/modules` fails; verified depth) in one mechanical pass.
+- [ ] **The panel-drift doc rows: shell-state-sync.md:497 names `lx.shell:panel` and :601
+  lists the dead `shell.panel` category in its grep-context list; errors-and-logging.md:200
+  still documents `shell.panel` as "lumen-shell's panel"** (found 2026-12-07 with
+  phase4-service-flip-smokes-docs; pre-existing — untouched by the flip (0 diff lines on
+  docs/subsystems/); low; distinct from the zone-hold trio's :470/:159 rows above; source:
+  `.zcode/memories/lumen-adr014-phase4-service-flip.md`): the strip lives in lumen-panel
+  and the `shell.panel` log category is gone — scripts grep these docs as the contract
+  future greps are written from. Fix shape: fold into the doc-drift family's next pass.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 

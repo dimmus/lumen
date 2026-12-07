@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (100 records, generated 2026-12-07)
+# Memory index by module (101 records, generated 2026-12-07)
 
 ## (general)
 
@@ -35,11 +35,13 @@
 
 ## deploy
 
+- **adr014 phase4 service flip** (2026-12-07) — ADR-014 service flip 2026-12-07: 4b9c834..d6f4f09 Wants= lumen-panel (default shape), optin kept, monitor-smoke VM-owed, ctest 160/160, 6 seat runs PASS, READY, landing owed; noise 8/8/0+6  [topics: adr014, phase-4, systemd, service-flip, panel, review-noise, seat-smoke, monitor-smoke]
 - **panel executable tests deploy** (2026-12-04) — ADR-014 p2 lumen-panel bin+unit+tests (1641c20..c4ccfa3) NOT_READY 2026-12-04: ctest 159→162 green, smokes PASS, seat probe blank (set_global_handler after connect); noise 3/3/0+2  [topics: adr014, panel, dbus, systemd, wayland-client, seat-probe, review-noise]
 - **panel config keys** (2026-11-29) — ADR-014 4.2: seven [panel] booleans (default true, live) in lx.config+deploy, 7c0b7af..fcc6632 READY 2026-11-29; ctest 154→155, test_panel_config 35/0; noise 4/4/0+1; landing owed  [topics: adr014, config, panel, settings, review-noise]
 
 ## docs
 
+- **adr014 phase4 service flip** (2026-12-07) — ADR-014 service flip 2026-12-07: 4b9c834..d6f4f09 Wants= lumen-panel (default shape), optin kept, monitor-smoke VM-owed, ctest 160/160, 6 seat runs PASS, READY, landing owed; noise 8/8/0+6  [topics: adr014, phase-4, systemd, service-flip, panel, review-noise, seat-smoke, monitor-smoke]
 - **cmake45 drop std shim** (2026-12-02) — CMake 4.5.1 builds std itself (@cmake_cxx_std@synth_N), colliding with lumen-std; shim dropped (a24e7a2, merge 2fe0d85), floor 4.5; 652/652 build, 150/151 ctest (session-lock pre-existing A/B)  [topics: cmake, cxx-modules, std-module, build, presets, session-lock]
 - **adr014 phase2a regate land** (2026-11-30) — Phase 2a re-gated on merged base and landed (5 merges + push); ctest 150/150 ×2 trees, 6 seat runs PASS, E6 green on split tree; fixes bff0f08+abe7e54 branch-only — landing owed; noise 3/3/0+1  [topics: adr014, regate, landing, pure-move, review-noise]
 - **adr014 t5 completion land** (2026-11-30) — t5 completion 2026-11-30: pins+startup-line fix+ADR append at 5d34761; ctest 151/151; app-smoke PSI row recurred (3rd) → STOP branch-only; optin tickets session-observed only; noise 4/4/0+1  [topics: adr014, no-panel, dbus, review-noise, app-smoke, evidence-provenance]
@@ -72,6 +74,7 @@
 
 - **adr014 phase4 redesign regate closeout** (2026-12-07) — Detail for lumen-adr014-phase4-redesign-regate: per-commit chronology, 23-row cause table, evidence walk, findings 1–9 dispositions, provenance caveats  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, ctest]
 - **adr014 phase4 redesign regate** (2026-12-07) — ADR-014 phase-4 regate 2026-12-07: 7397f89=9553021+48da2b5; 23-row smoke FAIL was a stale shell binary (SHELL_PID bug); :notify_view restored; smoke PASS 175/0; ctest 165/160; READY; noise 9/9/0  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, gate, ctest]
+- **adr014 phase4 service flip** (2026-12-07) — ADR-014 service flip 2026-12-07: 4b9c834..d6f4f09 Wants= lumen-panel (default shape), optin kept, monitor-smoke VM-owed, ctest 160/160, 6 seat runs PASS, READY, landing owed; noise 8/8/0+6  [topics: adr014, phase-4, systemd, service-flip, panel, review-noise, seat-smoke, monitor-smoke]
 - **adr014 phase4 zone hold owner closeout** (2026-12-07) — phase4-zone-hold-owner closeout: 5 fuckups (weak 9b row→7e72ce4, mid-file return→0abd557, ADR drift→be8eb3f, bench base JSONs lost with scratch, LastTest.log overwrite); tickets+bench detail  [topics: adr014, phase-4, zone-hold, closeout, review-noise, evidence]
 - **adr014 phase4 zone hold owner** (2026-12-07) — ADR-014 owner flip 2026-12-07: 981ef1d..be8eb3f shell leaves the zone-hold owner set, panel hold_exclusive_zones owns, pid-0 trap killed, ctest 160/160, smokes PASS, READY; noise 5/5/0+2  [topics: adr014, phase-4, zone-hold, owner-set, panel, review-noise, gate, ctest, seat-smoke]
 - **adr014 phase3 records closeout** (2026-12-06) — ADR-014 phase-3 closeout 2026-12-06: as-built+TODO+addendum merged 4edf728, re-gate 161/161, pushed ef3471d; noise 4/4/0; lock deadline 18:28 missed; parent-list fix f873a9b branch-only, landing owed  [topics: adr014, phase-3, as-built, records, landing, run-lock, review-noise, provenance]
