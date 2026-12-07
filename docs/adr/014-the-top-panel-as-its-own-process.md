@@ -788,8 +788,8 @@ Binaries `build/test` at `d6f4f09`, `ninja: no work to do` before the runs; ctes
   panel's numbers (11.6–12.2); gate ±10 ms.
 - **M6 pass, notebook** — the final-tree strip vs the phase-3 baseline captures
   (`evidence/2026-12-06-m6-pixels/strips/`): `compare -metric AE` **0 (0) at scale 1
-  and scale 2** (against both recorded strips — default and opt-in are byte-identical
-  there), full-frame AE also 0 (0) at both scales, per-side shots byte-identical.
+  and scale 2** (against both recorded strips — default and opt-in are pixel-identical
+  there, AE 0; byte-identical only as the -nometa copies), full-frame AE also 0 (0) at both scales, per-side shots byte-identical.
   A cross-day comparison needs the two live state inputs aligned (the phase-3
   protocol's same-minute trick cannot cross days): the panel's wall clock pinned to the
   baseline strip's minute for the capture (a 70-line disclosed `LD_PRELOAD` interposer
