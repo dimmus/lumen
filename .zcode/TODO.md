@@ -6,7 +6,7 @@ current when an item closes.
 
 ## Now
 
-- [ ] **The phase-4 switchover inherits two fix-round stragglers: `scripts/monitor-smoke.sh`
+- [x] **The phase-4 switchover inherits two fix-round stragglers: `scripts/monitor-smoke.sh`
   asserts the deleted "panel requested on output Virtual-N" line (its verdict row FAILs
   every run), and `policy_bridge::request_logout` has no caller left in the shell** (found
   2026-12-06 in the review/fix round of `zcode/task/phase4-strip-deletions` — the strip
@@ -33,6 +33,15 @@ current when an item closes.
   `deploy/systemd/lumen-panel.service.in` (`244c510`) and the launcher warm-up's
   integer-scale trade-off, recorded at the prepare site (`modules/lx.shell/lx.shell.cppm:1383-1393`,
   `8ffa639`).
+  **Closed 2026-12-07** on the service-flip branch (`zcode/task/phase4-service-flip-smokes-docs`,
+  both fixes verified present at its tip `d6f4f09`): `monitor-smoke` starts `lumen-panel`
+  itself (`PANEL_BIN`, `scripts/monitor-smoke.sh:97`) and its panel rows read
+  `lumen-panel`'s log (`:284`, `:298` — "the strip is lumen-panel's own process now",
+  `:281-282`); the dead `request_logout` shell-side API is swept (`f0f1c98` — grep over
+  `modules/lx.shell/`, `executables/`, `tests/` finds no reference left; the
+  compositor-side wire entry points remain per the MUST-SURVIVE list). The script's own
+  VM run stays owed with the monitor-smoke row (ADR-014 phase-4 as-built; notebook leg
+  exits 2 SKIP at its vmwgfx host gate).
 
 - [x] **`lumen-panel`'s strip never repaints on hover — the opt-in strip's task cells give no
   hover feedback, failing ADR-014 phase 2's M2 (and blocking M3's measurement)** (found

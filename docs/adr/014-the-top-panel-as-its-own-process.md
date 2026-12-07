@@ -744,3 +744,69 @@ through the SVGA connector tool; the build-run skill says so), and on the notebo
 exits 2 SKIP at its host gate (ticket-20261207055000-1207192-10055) — its notebook leg
 is not runnable, so the "monitor-smoke passes" half of phase 4's smoke acceptance can
 only be delivered on the VM, beside the M6 VM half.
+
+**The switchover's fix-round stragglers closed**: `monitor-smoke`'s panel rows read
+`lumen-panel`'s own log and the script starts the panel itself (`7369151`), and the
+dead `request_logout` shell-side API — the deleted session menu was its last caller —
+is swept (`f0f1c98`; nothing in `modules/`, `executables/` or `tests/` references it
+any more; the compositor-side wire entry points stay per the MUST-SURVIVE list).
+
+**M1–M6 on the final tree (2026-12-07, notebook iritur; delivered on
+`zcode/task/phase4-mgates-asbuilt-land`, base `d6f4f09` — the merge commit records the
+landing; packet `evidence/2026-12-06-phase4-mgates-asbuilt-land/` in the worktree,
+VERDICT.md/PROTOCOL.md).** The switchover leaves ONE configuration (compositor + shell
++ panel; the in-shell strip no longer exists), so the gates measure that shape against
+the RECORDED numbers — phase 2's acceptance (:538-544: p50 0.47–0.48 ms, 510–516
+µs/frame, default shell 576–584 µs/frame) and phase 3's re-confirm (:604-608) — the
+protocol otherwise the phase-2 packet's (`evidence/2026-12-04-panel-p2-m-gates/`).
+Binaries `build/test` at `d6f4f09`, `ninja: no work to do` before the runs; ctest
+**160/160 `-LE bench`** (165 registered) re-run the same day. Three brokered rounds
+(tickets -16775/-25955/-27744):
+
+- **M1 pass** — the shell's RssAnon is 2.76–2.82 MB fresh, identical idle (no rise;
+  below even the old `--no-panel` 3.3 MB — the strip code is gone); the panel is
+  12.15–12.19 MB fresh (idle +0/+0.2/−0.03 MB), under the recorded default shell's
+  12.4–13.2 MB and inside the recorded panel's 11.7–12.2 MB neighborhood; the total
+  (shell + panel ≈ 15.0 MB vs the old default shell's 12.4–13.2, +~2 MB) is inside the
+  phase-2 measured delta the owner accepted (+2.6–2.9) — the phase-4 directive's
+  acceptance of the memory total is on record and no new sign-off is taken.
+- **M2 pass** — 240/240 hover alternations, miss=0, every round: p50 0.48/0.49/0.49 ms,
+  p95 0.52/0.51/0.52 ms, max ≤ 3.4 ms — +0.01–0.02 ms on both percentiles over the
+  recorded panel baseline (0.47–0.48 / 0.50), far inside the +0.5/+2 ms gate and on the
+  phase-3 re-confirm's numbers (0.48–0.49 / 0.63–0.68).
+- **M3 pass** — 543.5/553.6/545.4 µs/frame (261–266 ms over the window, 480–481
+  frames): r2 lands exactly in the phase-3 re-confirm's 553.6–556.3, all rounds within
+  ~7 % of phase 2's 510–516 and below the recorded default shell's 576–584/598.7–617.8.
+  Whole-process schedstat basis, the same basis every recorded number used — the 314 µs
+  absolute gate stays the recorded caveat (:540-543, ui-bench derives it in-process); no
+  basis switch.
+- **M4 pass** — 0 context switches per 10 s on every process, every round (the known
+  single-digit swing showed twice in the superseded first set; the brokered re-run is
+  clean).
+- **M5 pass** — exec → first strip commit p50 12.1/11.3/12.4 ms over 10 starts each,
+  ~2 ms faster than the recorded in-shell default (13.8–14.6) and on the recorded
+  panel's numbers (11.6–12.2); gate ±10 ms.
+- **M6 pass, notebook** — the final-tree strip vs the phase-3 baseline captures
+  (`evidence/2026-12-06-m6-pixels/strips/`): `compare -metric AE` **0 (0) at scale 1
+  and scale 2** (against both recorded strips — default and opt-in are byte-identical
+  there), full-frame AE also 0 (0) at both scales, per-side shots byte-identical.
+  A cross-day comparison needs the two live state inputs aligned (the phase-3
+  protocol's same-minute trick cannot cross days): the panel's wall clock pinned to the
+  baseline strip's minute for the capture (a 70-line disclosed `LD_PRELOAD` interposer
+  in the packet; CLOCK_MONOTONIC untouched — timers and frames run on the real
+  monotonic clock), and the bell's DND bit set to the baseline session's persisted
+  `dnd 1` via the documented `LUMEN_SHELL_STATE` override
+  (`notifications.cppm:278`; the runtime state file holds `dnd 0` today). Context runs
+  on the real clock isolate the cross-day difference to exactly the clock text box
+  (141 px at scale 1, 600 px at scale 2) — no other pixel moved. The first pinned-s1
+  attempt without the DND control differed by 19 px — precisely the bell's slash glyph —
+  kept in the packet as the control's proof.
+
+Both-host status, per the owner's record-don't-block directive: the **notebook
+(i915+nouveau) half of every gate is measured above; the VM (vmwgfx) half of every gate
+row is owed** — M1–M5's scripts are host-agnostic and can run the identical packets on
+a VM seat session, M6's recipe is PROTOCOL.md, and `monitor-smoke`'s vmwgfx-only run
+is owed with them (above). Also still carried: the M2 click→activated round trip's
+p50/p95 (:709). The gate row's remaining clause — "the owner has accepted the measured
+memory total" — is satisfied by the phase-4 directive's on-record acceptance, with the
+final-tree total above inside the accepted delta.
