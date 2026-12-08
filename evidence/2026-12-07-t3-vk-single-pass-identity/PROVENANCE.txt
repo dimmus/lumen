@@ -1,0 +1,9 @@
+ctest-baseline.log, ctest-baseline-rerun.log, and ctest-count-baseline.log in
+this directory were captured at commit b56293a (165 total / 160 with -LE bench),
+prior to 127c10d (which added test_panel_blur).
+
+The t3 diff base is 483759f (an ancestor of this branch that includes 127c10d,
+giving 166 total / 161 with -LE bench). The +1 test-count delta between
+ctest-baseline.log and ctest-round1.log is test_panel_blur from 127c10d, not a
+t3 addition. The single failure in both logs (test_protocol_conformance,
+session-lock under a live seat) is the same pre-existing known-red family.
