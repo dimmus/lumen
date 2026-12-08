@@ -658,6 +658,15 @@ unsigned lx::panel::panel_diff(const panel_layout& a, const panel_layout& b, lx:
         out[n++] = r;
         return true;
     };
+    // The flags compared here carry the engine-painted hover/press states, and
+    // layout_panel stamps those from the live pointer at each layout's relayout (the
+    // in_box sites above: cells, ws cells, tray, bell, logout, apps). A dirty pass that
+    // answers something else — a clock tick, a bell flip — while the pointer rests over
+    // a cell therefore also diffs that cell's hover bit and adds its rect: on the seat
+    // the tick's ledger can hold the clock cell AND the hovered cell, where the headless
+    // pin (no pointer) sees the clock cell alone. Harmless — the engine repaints the
+    // cell it hovers anyway, and the item dispatch's described slices never read these
+    // flags — but read it in seat traces before calling a rect unexplained.
     for (unsigned i = 0; i < b.count; ++i) {
         const panel_cell& x = a.cells[i];
         const panel_cell& y = b.cells[i];

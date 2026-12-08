@@ -291,6 +291,12 @@ public:
     /// Call after every dispatch: consumes the table's and the clock's changes, lays the
     /// strip out and draws at most once per frame.
     void after_dispatch();
+    /// What the last paint request asked the surface's ledger to add — the changed cells'
+    /// rects, or the whole strip once on an arrangement (a move, a size, a count). The
+    /// pin's view of the strip's repaint decision; the surface's ledger is the consumer.
+    [[nodiscard]] std::span<const lx::rect2i> paint_ledger() const {
+        return {paint_ledger_, paint_ledger_n_};
+    }
     /// A repaint is armed and its frame has not run yet (after_dispatch laid out and
     /// asked for it; the surface's frame is due). The process's tick source wakes once
     /// more for it — nothing else does, and the armed redraw then waits for whatever
@@ -322,7 +328,24 @@ private:
     /// The tasks item's view: this strip's windows in creation order (the process's
     /// `task_listed` applied).
     unsigned fill_task_order();
+    /// Consumes `dirty_`: relayouts and answers what this snapshot changes against the
+    /// last frame — the changed cells' rects into `out` (≤ cap; the whole-strip rect once
+    /// they would not fit), with `arranged_` latched for an arrangement (a move, a size,
+    /// a count) as before.
+    unsigned refresh_layout(lx::rect2i* out, unsigned cap);
+    /// The `draw entries=…` line of the surface's last frame (the smokes parse it).
+    void log_draw_line();
+    /// Whether item `id`'s described content (the slice its build renders: its cells'
+    /// geometry and the facts the build reads — never the engine-painted hover or press
+    /// states) differs between what the subtrees render (`described_`) and this snapshot.
+    [[nodiscard]] bool item_stale(item_id id) const;
+    /// Arms a frame for the whole strip: an arrangement change, a theme reload — anything
+    /// that is not one item's cells.
     void request_repaint();
+    /// Arms a frame for `cells` alone (the cell-rect ledger): the frame re-describes (the
+    /// stale items' reducers dispatch inside it) and the surface repaints exactly those
+    /// rects.
+    void request_repaint(std::span<const lx::rect2i> cells);
     /// The pointer state machine dirtied the strip: the process's tick must run for the
     /// relayout+repaint (after_dispatch is the tick source's alone), so the strip pokes
     /// it through the request_tick sink. Null sink (headless fixtures): nothing.
@@ -398,6 +421,12 @@ private:
     unsigned clock_pressed_serial_ = 0;
     /// The clock's text of the layout being drawn (member storage, §3.5).
     char clock_text_[sizeof(panel_clock::text)]{};
+    /// The text the clock's width was measured for, and the scale it was measured at:
+    /// the strip measures the clock's width itself (the source leaves it 0), and shaping
+    /// is worth one run per text or scale change, not one per dirty frame.
+    char clock_measured_[sizeof(panel_clock::text)]{};
+    float clock_measured_scale_ = 0.f;
+    int clock_width_measured_ = 0;
     /// The indicator's input of the layout being drawn (its names).
     panel_ws_input ws_input_{};
     int ws_pressed_ = -1;
@@ -407,15 +436,37 @@ private:
     /// The task order of the layout being drawn (slot per cell).
     unsigned task_order_[k_max_panel_cells]{};
     unsigned task_count_ = 0;
-    unsigned snapshot_rev_ = 0;
+    /// Per-item snapshot revision: item i's bumps when its described content changes
+    /// (item_stale). A reducer dispatches when its state's rev is behind its item's —
+    /// a clock minute dispatches the clock alone, an idle frame nothing.
+    unsigned item_rev_[k_item_count]{};
     panel_layout committed_{};
     panel_layout next_{};
+    /// The layout the item subtrees describe: what item_stale measures the snapshot
+    /// against, copied forward when the frame's builds have run.
+    panel_layout described_{};
+    /// The clock text described_ was built with (the clock's slice reads it: the width
+    /// and revision alone do not name a text change).
+    char described_clock_text_[sizeof(panel_clock::text)]{};
     /// The layout as last logged (`layout idx=…` lines, on an arrangement change).
     panel_layout logged_{};
     /// The layout of the last frame: what an arrangement change is measured against.
     panel_layout frame_{};
     /// The last frame answered an arrangement change (a whole-strip repaint).
     bool arranged_ = false;
+    /// A repaint armed while the surface's frame callback was pending: the pass that
+    /// armed it could not run the frame (the frame gate held), so the surface's own
+    /// loop answers the ledger when the callback lands. The `draw entries=…` line
+    /// sticks with this until the answering frame is logged — after_dispatch pays it
+    /// (the session smokes parse the line; the app-smoke E2 silent window is the
+    /// pinned failure this closes).
+    bool line_owed_ = false;
+    /// `surface_stats::frames` when the owed repaint was armed; a frame past this one
+    /// answered it (uint64 to match the counter it is compared against).
+    std::uint64_t line_owed_frames_ = 0;
+    /// The last paint request's rects (paint_ledger's backing, §3.5's fixed capacity).
+    lx::rect2i paint_ledger_[8]{};
+    unsigned paint_ledger_n_ = 0;
     /// The configure size as last logged (`configure w=… h=…`, −1: none yet).
     int configure_logged_w_ = -1;
     int configure_logged_h_ = -1;
