@@ -49,7 +49,7 @@ PRESENT_PIPELINE = (
     "modules/lx.compositor/output_policy",
     "modules/lx.compositor/content_update",
 )
-DISPLAY_MANAGER = ("executables/lumen-dm/", "deploy/lumen-dm/", "deploy/systemd/lumen-dm.service.in")
+DISPLAY_MANAGER = ("executables/lumen-dm/", "deploy/lumen-dm/")
 SEAT_SURFACE = (
     "modules/lx.compositor/", "modules/lx.compositor.xwayland/",
     "modules/lx.input/", "modules/lx.drm/",

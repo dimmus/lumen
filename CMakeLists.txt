@@ -388,16 +388,18 @@ if(LUMEN_BUILD_DM)
     if(NOT LIBSYSTEMD_FOUND OR NOT XKBCOMMON_FOUND OR NOT LIBDRM_FOUND OR NOT LIBINPUT_FOUND OR NOT LIBUDEV_FOUND OR NOT HARFBUZZ_FOUND)
         message(FATAL_ERROR "lumen-dm needs systemd, libdrm, libinput, libudev, xkbcommon and text rendering")
     endif()
-    # greetd is an absolute dependency, not a documented side note: the installed unit's
-    # ExecStart IS greetd and authentication runs through its PAM stack. Failing the
-    # configure here keeps an install from ever producing a display manager that dies at
-    # boot on a machine that skipped the package.
+    # greetd is an absolute dependency, not a documented side note: authentication runs
+    # through its PAM stack, and the split-VT broker package (deploy/lumen-dm/broker/)
+    # depends on it while supplying the patched daemon (lumen-greetd-split-vt), canonical
+    # lumen-dm.service and /etc/lumen-dm/greetd.toml. Failing configure here keeps an
+    # install from ever producing a display manager on a machine without the PAM stack.
     find_program(LUMEN_GREETD_PROGRAM greetd)
     if(NOT LUMEN_GREETD_PROGRAM)
         message(FATAL_ERROR
-            "lumen-dm requires greetd (absolute dependency: ExecStart=greetd, PAM policy "
-            "greetd). Install it (Arch: pacman -S --needed greetd) or configure "
-            "-DLUMEN_BUILD_DM=OFF for a console-only build.")
+            "lumen-dm requires greetd's PAM stack and the split-VT broker daemon "
+            "(deploy/lumen-dm/broker/, which depends on greetd). Build and install "
+            "deploy/lumen-dm/broker (Arch: cd deploy/lumen-dm/broker && makepkg -si) or "
+            "configure -DLUMEN_BUILD_DM=OFF for a console-only build.")
     endif()
     pkg_check_modules(LUMEN_DM_JSON REQUIRED IMPORTED_TARGET json-c>=0.15)
     add_executable(lumen-dm executables/lumen-dm/main.cpp executables/lumen-dm/greetd.cpp
@@ -716,7 +718,6 @@ if(LUMEN_BUILD_DM)
         INSTALL_RPATH_USE_LINK_PATH FALSE)
     target_link_options(lumen-dm PRIVATE "LINKER:--enable-new-dtags")
     install(TARGETS lumen-dm RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
-    pkg_get_variable(_lumen_system_unit_dir_usr systemd systemdsystemunitdir)
     pkg_get_variable(_lumen_sysusers_dir_usr systemd sysusersdir)
 endif()
 install(CODE "
@@ -727,7 +728,6 @@ install(CODE "
     set(LUMEN_SYSTEMD_UNIT_DIR_USR \"${_lumen_unit_dir_usr}\")
     set(LUMEN_PORTAL_BUILT ${LUMEN_PORTAL_BUILT})
     set(LUMEN_DM_BUILT ${LUMEN_BUILD_DM})
-    set(LUMEN_SYSTEMD_SYSTEM_UNIT_DIR_USR \"${_lumen_system_unit_dir_usr}\")
     set(LUMEN_SYSTEMD_SYSUSERS_DIR_USR \"${_lumen_sysusers_dir_usr}\")
     set(LUMEN_BINDIR_REL \"${CMAKE_INSTALL_BINDIR}\")
     set(LUMEN_LIBEXECDIR_REL \"${CMAKE_INSTALL_LIBEXECDIR}\")
