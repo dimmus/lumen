@@ -1,0 +1,1051 @@
+Test project /home/dimmus/lumen-wt/t3-vk-single-pass-identity/build/test
+        Start   1: scanner_golden
+  1/160 Test   #1: scanner_golden ........................   Passed    0.07 sec
+        Start   2: layer_graph
+  2/160 Test   #2: layer_graph ...........................   Passed    0.27 sec
+        Start   3: test_lumen_dm_form
+  3/160 Test   #3: test_lumen_dm_form ....................   Passed    2.10 sec
+        Start   4: test_lumen_dm
+  4/160 Test   #4: test_lumen_dm .........................   Passed    0.05 sec
+        Start   5: test_lumen_dm_install
+  5/160 Test   #5: test_lumen_dm_install .................   Passed    0.19 sec
+        Start   6: test_result
+  6/160 Test   #6: test_result ...........................   Passed    0.00 sec
+        Start   7: test_config
+  7/160 Test   #7: test_config ...........................   Passed    0.01 sec
+        Start   8: test_panel_config
+  8/160 Test   #8: test_panel_config .....................   Passed    0.00 sec
+        Start   9: test_config_edit
+  9/160 Test   #9: test_config_edit ......................   Passed    0.00 sec
+        Start  10: test_input_config
+ 10/160 Test  #10: test_input_config .....................   Passed    0.01 sec
+        Start  11: test_theme_env
+ 11/160 Test  #11: test_theme_env ........................   Passed    0.01 sec
+        Start  12: test_health
+ 12/160 Test  #12: test_health ...........................   Passed    0.00 sec
+        Start  13: test_session_discovery
+ 13/160 Test  #13: test_session_discovery ................   Passed    0.01 sec
+        Start  14: test_peer_pidfd
+ 14/160 Test  #14: test_peer_pidfd .......................   Passed    0.01 sec
+        Start  15: test_fd_limit
+ 15/160 Test  #15: test_fd_limit .........................   Passed    0.01 sec
+        Start  16: test_control
+ 16/160 Test  #16: test_control ..........................   Passed    0.64 sec
+        Start  17: test_lumen_session
+ 17/160 Test  #17: test_lumen_session ....................   Passed    6.25 sec
+        Start  18: test_logf
+ 18/160 Test  #18: test_logf .............................   Passed    0.00 sec
+        Start  19: test_snapshot
+ 19/160 Test  #19: test_snapshot .........................   Passed    0.51 sec
+        Start  20: test_primitives
+ 20/160 Test  #20: test_primitives .......................   Passed    0.06 sec
+        Start  21: test_atlas
+ 21/160 Test  #21: test_atlas ............................   Passed    0.09 sec
+        Start  22: test_ui_golden
+ 22/160 Test  #22: test_ui_golden ........................   Passed    3.72 sec
+        Start  23: ui_gallery
+ 23/160 Test  #23: ui_gallery ............................   Passed    0.41 sec
+        Start  24: test_shell_menu
+ 24/160 Test  #24: test_shell_menu .......................   Passed    0.61 sec
+        Start  25: test_ui_golden_vk_validation
+ 25/160 Test  #25: test_ui_golden_vk_validation ..........   Passed    0.77 sec
+        Start  26: test_scene_outputs
+ 26/160 Test  #26: test_scene_outputs ....................   Passed    0.01 sec
+        Start  27: test_damage_region
+ 27/160 Test  #27: test_damage_region ....................   Passed    0.00 sec
+        Start  28: test_window_rules
+ 28/160 Test  #28: test_window_rules .....................   Passed    0.01 sec
+        Start  29: test_wm_geometry
+ 29/160 Test  #29: test_wm_geometry ......................   Passed    0.01 sec
+        Start  30: test_shm_staging
+ 30/160 Test  #30: test_shm_staging ......................   Passed    0.01 sec
+        Start  31: test_positioner
+ 31/160 Test  #31: test_positioner .......................   Passed    0.01 sec
+        Start  32: test_data_transfer
+ 32/160 Test  #32: test_data_transfer ....................   Passed    0.01 sec
+        Start  33: test_session_pause
+ 33/160 Test  #33: test_session_pause ....................   Passed    0.01 sec
+        Start  34: test_viewport_geometry
+ 34/160 Test  #34: test_viewport_geometry ................   Passed    0.07 sec
+        Start  35: test_presentation_feedback
+ 35/160 Test  #35: test_presentation_feedback ............   Passed    0.01 sec
+        Start  36: test_display_power
+ 36/160 Test  #36: test_display_power ....................   Passed    0.01 sec
+        Start  37: test_session_lock
+ 37/160 Test  #37: test_session_lock .....................   Passed    0.01 sec
+        Start  38: test_text_input
+ 38/160 Test  #38: test_text_input .......................   Passed    0.01 sec
+        Start  39: test_capture
+ 39/160 Test  #39: test_capture ..........................   Passed    0.01 sec
+        Start  40: test_gl_capture
+ 40/160 Test  #40: test_gl_capture .......................   Passed    0.10 sec
+        Start  41: test_vk_capture
+ 41/160 Test  #41: test_vk_capture .......................   Passed    0.24 sec
+        Start  42: test_portal_compose
+ 42/160 Test  #42: test_portal_compose ...................   Passed    0.02 sec
+        Start  43: test_portal_settings
+ 43/160 Test  #43: test_portal_settings ..................   Passed    0.02 sec
+        Start  44: test_content_update
+ 44/160 Test  #44: test_content_update ...................   Passed    0.01 sec
+        Start  45: test_idle_notify
+ 45/160 Test  #45: test_idle_notify ......................   Passed    0.01 sec
+        Start  46: test_keybindings
+ 46/160 Test  #46: test_keybindings ......................   Passed    0.02 sec
+        Start  47: test_workspaces
+ 47/160 Test  #47: test_workspaces .......................   Passed    0.01 sec
+        Start  48: test_toplevel_icon
+ 48/160 Test  #48: test_toplevel_icon ....................   Passed    0.02 sec
+        Start  49: test_pointer_constraints
+ 49/160 Test  #49: test_pointer_constraints ..............   Passed    0.01 sec
+        Start  50: test_input_serials
+ 50/160 Test  #50: test_input_serials ....................   Passed    0.01 sec
+        Start  51: test_dnd_grab
+ 51/160 Test  #51: test_dnd_grab .........................   Passed    0.01 sec
+        Start  52: test_output_membership
+ 52/160 Test  #52: test_output_membership ................   Passed    0.01 sec
+        Start  53: test_output_layout
+ 53/160 Test  #53: test_output_layout ....................   Passed    0.01 sec
+        Start  54: test_liveness
+ 54/160 Test  #54: test_liveness .........................   Passed    0.01 sec
+        Start  55: test_activation_policy
+ 55/160 Test  #55: test_activation_policy ................   Passed    0.02 sec
+        Start  56: test_decoration_geometry
+ 56/160 Test  #56: test_decoration_geometry ..............   Passed    0.08 sec
+        Start  57: test_ui_composite
+ 57/160 Test  #57: test_ui_composite .....................   Passed    0.11 sec
+        Start  58: test_deco_titles
+ 58/160 Test  #58: test_deco_titles ......................   Passed    0.31 sec
+        Start  59: test_deco_titles_vk_validation
+ 59/160 Test  #59: test_deco_titles_vk_validation ........   Passed    0.27 sec
+        Start  60: test_layer_arrange
+ 60/160 Test  #60: test_layer_arrange ....................   Passed    0.01 sec
+        Start  61: test_surface_tree
+ 61/160 Test  #61: test_surface_tree .....................   Passed    0.01 sec
+        Start  62: test_xcursor
+ 62/160 Test  #62: test_xcursor ..........................   Passed    0.15 sec
+        Start  63: test_runtime_memory
+ 63/160 Test  #63: test_runtime_memory ...................   Passed    0.03 sec
+        Start  64: test_runtime_psi
+ 64/160 Test  #64: test_runtime_psi ......................   Passed    0.03 sec
+        Start  65: test_event_loop
+ 65/160 Test  #65: test_event_loop .......................   Passed    0.40 sec
+        Start  66: test_input_keymap
+ 66/160 Test  #66: test_input_keymap .....................   Passed    0.08 sec
+        Start  67: test_repaint_schedule
+ 67/160 Test  #67: test_repaint_schedule .................   Passed    0.01 sec
+        Start  68: test_frame_clocks
+ 68/160 Test  #68: test_frame_clocks .....................   Passed    0.01 sec
+        Start  69: test_runtime_task
+ 69/160 Test  #69: test_runtime_task .....................   Passed    0.33 sec
+        Start  70: test_import_cache
+ 70/160 Test  #70: test_import_cache .....................   Passed    0.00 sec
+        Start  71: test_fence_deadline
+ 71/160 Test  #71: test_fence_deadline ...................   Passed    0.00 sec
+        Start  72: test_device_select
+ 72/160 Test  #72: test_device_select ....................   Passed    0.05 sec
+        Start  73: test_cpu_composite
+ 73/160 Test  #73: test_cpu_composite ....................   Passed    0.00 sec
+        Start  74: test_downsample
+ 74/160 Test  #74: test_downsample .......................   Passed    0.24 sec
+        Start  75: test_gl_composite
+ 75/160 Test  #75: test_gl_composite .....................   Passed    0.11 sec
+        Start  81: ui_bench_e2e_dry_run
+ 76/160 Test  #81: ui_bench_e2e_dry_run ..................   Passed    0.06 sec
+        Start  82: smoke_harness
+ 77/160 Test  #82: smoke_harness .........................   Passed    4.51 sec
+        Start  83: test_headless_golden
+ 78/160 Test  #83: test_headless_golden ..................   Passed    0.00 sec
+        Start  84: test_text_shaping
+ 79/160 Test  #84: test_text_shaping .....................   Passed    0.11 sec
+        Start  85: test_text_raster
+ 80/160 Test  #85: test_text_raster ......................   Passed    0.12 sec
+        Start  86: test_font_matches
+ 81/160 Test  #86: test_font_matches .....................   Passed    0.07 sec
+        Start  87: test_text_lines
+ 82/160 Test  #87: test_text_lines .......................   Passed    0.36 sec
+        Start  88: test_text_node
+ 83/160 Test  #88: test_text_node ........................   Passed    0.24 sec
+        Start  89: test_protocol_bind
+ 84/160 Test  #89: test_protocol_bind ....................   Passed    0.19 sec
+        Start  90: test_task_model
+ 85/160 Test  #90: test_task_model .......................   Passed    0.01 sec
+        Start  91: test_panel_toplevels
+ 86/160 Test  #91: test_panel_toplevels ..................   Passed    0.01 sec
+        Start  92: test_panel_item
+ 87/160 Test  #92: test_panel_item .......................   Passed    0.09 sec
+        Start  93: test_panel_diff
+ 88/160 Test  #93: test_panel_diff .......................   Passed    0.01 sec
+        Start  94: test_panel_clock
+ 89/160 Test  #94: test_panel_clock ......................   Passed    0.01 sec
+        Start  95: test_panel_clock_popup
+ 90/160 Test  #95: test_panel_clock_popup ................   Passed    2.21 sec
+        Start  96: test_panel_shell_link
+ 91/160 Test  #96: test_panel_shell_link .................   Passed    1.50 sec
+        Start  97: test_panel_bell
+ 92/160 Test  #97: test_panel_bell .......................   Passed    1.00 sec
+        Start  98: test_panel_tray
+ 93/160 Test  #98: test_panel_tray .......................   Passed    0.21 sec
+        Start  99: panel_executable_links
+ 94/160 Test  #99: panel_executable_links ................   Passed    0.01 sec
+        Start 100: test_tray
+ 95/160 Test #100: test_tray .............................   Passed    0.01 sec
+        Start 101: test_desktop_entry
+ 96/160 Test #101: test_desktop_entry ....................   Passed    0.01 sec
+        Start 102: test_app_catalog
+ 97/160 Test #102: test_app_catalog ......................   Passed    0.12 sec
+        Start 103: test_app_launch
+ 98/160 Test #103: test_app_launch .......................   Passed    1.81 sec
+        Start 104: test_launcher_layout
+ 99/160 Test #104: test_launcher_layout ..................   Passed    0.01 sec
+        Start 105: test_background
+100/160 Test #105: test_background .......................   Passed    0.04 sec
+        Start 106: test_switcher
+101/160 Test #106: test_switcher .........................   Passed    0.01 sec
+        Start 107: test_notifications
+102/160 Test #107: test_notifications ....................   Passed    0.03 sec
+        Start 108: test_icon_theme
+103/160 Test #108: test_icon_theme .......................   Passed    0.01 sec
+        Start 109: test_shell_dbus
+104/160 Test #109: test_shell_dbus .......................   Passed    0.01 sec
+        Start 110: test_shell_bridge
+105/160 Test #110: test_shell_bridge .....................   Passed    0.27 sec
+        Start 111: test_protocol_conformance
+106/160 Test #111: test_protocol_conformance .............***Failed    1.27 sec
+[INFO] compositor.session: RLIMIT_NOFILE soft limit 524288 -> 524288
+[WARN] compositor.drm: card /dev/dri/card2 (i915) not usable: failed to open DRM card
+[ERROR] compositor.drm: drm:1: no display device usable: running on a virtual output (HEADLESS-1), nothing on screen
+[INFO] compositor.gfx: Vulkan device Intel(R) HD Graphics 5500 (BDW GT2) (integrated): no card to match
+[INFO] compositor.gfx: Vulkan composite path active (no scanout)
+[INFO] compositor.output: output 0 mode=1920x1080 refresh_mhz=60000 scale=1 (120/120) logical=1920x1080
+[INFO] compositor.output: output 0 name=HEADLESS-1 mode=1920x1080 refresh_mhz=60000 scale=1 (120/120) logical=1920x1080+0+0 render_scale=1 identifier="connector:HEADLESS-1"
+[INFO] wayland: client pidfds: SO_PEERPIDFD, /proc/<pid> checks race-free
+[INFO] compositor.cursor: cursor theme=default size=24 scale=120/120 from_theme=36 builtin=0
+[INFO] compositor.cursor: software cursor: no KMS scanout
+[INFO] compositor.capture: capabilities read-back=1 window-capture=1 dmabuf=1
+[INFO] compositor.memory: GPU memory: DRM fdinfo of i915 (2 clients, 2 regions)
+[INFO] compositor.input: seat open took 20 ms: keymap 4 ms, libinput 16 ms of which 16 device opens 0 ms (slowest /dev/input/event0 0 ms)
+[INFO] compositor.input: libinput seat opened
+[INFO] wayland: shell binary /home/dimmus/lumen-wt/t3-vk-single-pass-identity/build/test/lumen-shell
+[INFO] runtime.psi: kernel memory pressure: /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/com.zhipu.zcode.server.3b44f6b5.service/memory.pressure (some 150 ms → moderate, full 100 ms → critical, per 2 s)
+[INFO] compositor.session: session - vt=0 can_switch_vt=0 active=0 drm=0:0 found=none type=-
+[INFO] compositor: threads: ui(main)+render+worker; frame clocks armed
+[WARN] wayland: privileged global zlm_shell_v1 denied: client pid=748123 exe=/home/dimmus/lumen-wt/t3-vk-single-pass-identity/build/test/test_protocol_conformance is not the shell binary /home/dimmus/lumen-wt/t3-vk-single-pass-identity/build/test/lumen-shell
+error in client communication (pid 748123)
+wl_display#1: error 3: privileged global denied
+error in client communication (pid 748123)
+wl_subcompositor#6: error 0: wl_surface@25 already has a role or a wl_subsurface
+error in client communication (pid 748123)
+wl_subcompositor#6: error 0: wl_surface@25 already has a role or a wl_subsurface
+error in client communication (pid 748123)
+wl_subcompositor#6: error 1: parent wl_surface@3 is the surface itself or one of its descendants
+error in client communication (pid 748123)
+wl_subcompositor#6: error 1: parent wl_surface@26 is the surface itself or one of its descendants
+error in client communication (pid 748123)
+wl_subsurface#28: error 0: place_above: the reference is neither the parent nor a sibling
+error in client communication (pid 748123)
+wl_subsurface#26: error 0: place_below: the reference is neither the parent nor a sibling
+error in client communication (pid 748123)
+wl_surface#3: error 0: buffer scale is not positive
+error in client communication (pid 748123)
+wl_surface#3: error 1: buffer transform is not a wl_output.transform value
+error in client communication (pid 748123)
+wl_surface#3: error 3: attach with a non-zero offset (use wl_surface.offset)
+error in client communication (pid 748123)
+wl_surface#3: error 2: buffer size is not divisible by the buffer scale
+error in client communication (pid 748123)
+wp_viewporter#14: error 0: the surface already has a viewport
+error in client communication (pid 748123)
+wp_viewport#25: error 0: source x/y negative or width/height not positive
+error in client communication (pid 748123)
+wp_viewport#25: error 0: source x/y negative or width/height not positive
+error in client communication (pid 748123)
+wp_viewport#25: error 0: destination width/height not positive
+error in client communication (pid 748123)
+wp_viewport#25: error 0: destination width/height not positive
+error in client communication (pid 748123)
+wp_viewport#25: error 1: source size is not an integer and no destination is set
+error in client communication (pid 748123)
+wp_viewport#25: error 2: source rectangle extends outside the buffer
+error in client communication (pid 748123)
+wp_viewport#25: error 2: source rectangle extends outside the buffer
+error in client communication (pid 748123)
+wp_viewport#25: error 3: set_destination on a viewport whose wl_surface is gone
+[INFO] compositor.wm: map id=3 app_id=conformance-viewport x=860 y=480 w=200 h=120
+[INFO] compositor.wm: unmap id=3 reason=destroyed
+error in client communication (pid 748123)
+wp_fractional_scale_manager_v1#15: error 0: the surface already has a fractional scale object
+[INFO] compositor.wm: map id=5 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=5 reason=destroyed
+[INFO] compositor.wm: map id=6 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=6 reason=destroyed
+error in client communication (pid 748123)
+[destroyed object]: error 4: wl_surface destroyed before its role object
+error in client communication (pid 748123)
+[destroyed object]: error 4: wl_surface destroyed before its role object
+[INFO] compositor.wm: map id=8 app_id= x=860 y=465 w=200 h=150
+  PASS  zlm_shell_v1: bind from a binary that is not the configured shell — got wl_display/3, want wl_display/3
+  PASS  subsurface: second wl_subsurface for one surface — got wl_subcompositor/0, want wl_subcompositor/0
+  PASS  subsurface: surface with another role (xdg_toplevel) — got wl_subcompositor/0, want wl_subcompositor/0
+  PASS  subsurface: parent is the surface itself — got wl_subcompositor/1, want wl_subcompositor/1
+  PASS  subsurface: parent is a descendant — got wl_subcompositor/1, want wl_subcompositor/1
+  PASS  subsurface: place_above a non-sibling — got wl_subsurface/0, want wl_subsurface/0
+  PASS  subsurface: place_below itself — got wl_subsurface/0, want wl_subsurface/0
+  PASS  subsurface: place relative to parent and sibling is fine — got none/0, want none/0
+  PASS  surface: set_buffer_scale 0 — got wl_surface/0, want wl_surface/0
+  PASS  surface: set_buffer_transform 8 — got wl_surface/1, want wl_surface/1
+  PASS  surface: v5+ attach with a non-zero offset — got wl_surface/3, want wl_surface/3
+  PASS  surface: toplevel buffer not divisible by its scale — got wl_surface/2, want wl_surface/2
+  PASS  surface: role-less buffer not divisible by its scale is tolerated — got none/0, want none/0
+  PASS  surface: scale 2 and every transform, damage in both spaces — got none/0, want none/0
+  PASS  viewporter: second viewport for a surface — got wp_viewporter/0, want wp_viewporter/0
+  PASS  viewport: source with a negative x — got wp_viewport/0, want wp_viewport/0
+  PASS  viewport: source with zero width — got wp_viewport/0, want wp_viewport/0
+  PASS  viewport: destination 0x5 — got wp_viewport/0, want wp_viewport/0
+  PASS  viewport: destination -1x5 (only -1x-1 unsets) — got wp_viewport/0, want wp_viewport/0
+  PASS  viewport: fractional source size without a destination — got wp_viewport/1, want wp_viewport/1
+  PASS  viewport: source past the buffer — got wp_viewport/2, want wp_viewport/2
+  PASS  viewport: source past a scale-2, 90-degree buffer — got wp_viewport/2, want wp_viewport/2
+  PASS  viewport: exactly the scale-2, 90-degree buffer is inside — got none/0, want none/0
+  PASS  viewport: request after its wl_surface is gone — got wp_viewport/3, want wp_viewport/3
+  PASS  viewport: destroyed before the commit — its state goes with it — got none/0, want none/0
+  PASS  viewport: -1 everywhere unsets the source — got none/0, want none/0
+  PASS  viewport: a viewport surviving its wl_surface may still be destroyed — got none/0, want none/0
+  PASS  viewport: toplevel geometry is the destination size — got none/0, want none/0
+  PASS  viewport: mapped at the destination size (200x120)
+  PASS  fractional scale: second object for a surface — got wp_fractional_scale_manager_v1/0, want wp_fractional_scale_manager_v1/0
+  PASS  fractional scale: destroy and recreate is fine — got none/0, want none/0
+  PASS  fractional scale: preferred_scale (120 of 120) before the first configure
+  PASS  presentation: bind — got none/0, want none/0
+  PASS  presentation: clock_id is CLOCK_MONOTONIC on bind — clock_id 1
+  PASS  presentation: feedback on a superseded commit — got none/0, want none/0
+  PASS  presentation: a commit superseded before it was shown is discarded — first 1 event(s), second 0
+  PASS  presentation: feedback whose surface is destroyed — got none/0, want none/0
+  PASS  presentation: a destroyed surface's feedback is discarded — 1 event(s)
+  PASS  presentation: synchronized subsurface cache replaced — got none/0, want none/0
+  PASS  presentation: a cached update replaced before its parent's commit is discarded — replaced 1 event(s), applied 0
+  PASS  surface: destroyed before its wl_subsurface — got [destroyed]/4, want [destroyed]/4
+  PASS  surface: destroyed before its xdg_toplevel — got [destroyed]/4, want [destroyed]/4
+  PASS  surface: parent destroyed before the child's wl_subsurface is fine — got none/0, want none/0
+  PASS  surface: role object first, then surface, then re-link is fine — got none/0, want none/0
+  PASS  subsurface: [INFO] compositor.wm: unmap id=8 reason=destroyed
+error in client communication (pid 748123)
+xdg_positioner#3: error 0: set_size: width and height must be positive
+error in client communication (pid 748123)
+xdg_positioner#3: error 0: set_anchor_rect: negative width or height
+error in client communication (pid 748123)
+xdg_positioner#3: error 0: invalid anchor
+error in client communication (pid 748123)
+xdg_positioner#3: error 0: invalid gravity
+[INFO] compositor.wm: map id=9 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+xdg_wm_base#10: error 5: get_popup with an incomplete xdg_positioner
+[INFO] compositor.wm: unmap id=9 reason=destroyed
+error in client communication (pid 748123)
+xdg_wm_base#10: error 3: popup parent is not an xdg_toplevel or xdg_popup
+[INFO] compositor.wm: map id=10 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+xdg_surface#27: error 3: buffer attached before the first configure was acked
+[INFO] compositor.wm: unmap id=10 reason=destroyed
+[INFO] compositor.wm: map id=11 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+xdg_surface#27: error 4: ack_configure with a serial never sent
+[INFO] compositor.wm: unmap id=11 reason=destroyed
+[INFO] compositor.wm: map id=12 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=12 reason=destroyed
+[INFO] compositor.wm: map id=13 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+xdg_popup#31: error 0: grab requested on a mapped popup
+[INFO] compositor.wm: unmap id=13 reason=destroyed
+[INFO] compositor.wm: map id=14 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+xdg_wm_base#10: error 3: grabbing popup whose parent popup took no grab
+[INFO] compositor.wm: unmap id=14 reason=destroyed
+[INFO] compositor.wm: map id=15 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+xdg_wm_base#10: error 2: xdg_popup destroyed while it has child popups
+[INFO] compositor.wm: unmap id=15 reason=destroyed
+[INFO] compositor.wm: map id=16 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+[destroyed object]: error 6: xdg_surface destroyed before its role object
+[INFO] compositor.wm: unmap id=16 reason=destroyed
+[INFO] compositor.wm: map id=17 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+[INFO] compositor.wm: unmap id=17 reason=destroyed
+[destroyed object]: error 4: wl_surface destroyed before its role object
+[INFO] compositor.wm: map id=18 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=18 reason=destroyed
+error in client communication (pid 748123)
+[destroyed object]: error 1: xdg_wm_base destroyed with xdg_surfaces alive
+error in client communication (pid 748123)
+zxdg_toplevel_decoration_v1#28: error 1: xdg_toplevel already has a decoration object
+error in client communication (pid 748123)
+zxdg_toplevel_decoration_v1#27: error 3: invalid decoration mode 3
+[INFO] compositor.wm: map id=21 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+zxdg_toplevel_decoration_v1#29: error 2: xdg_toplevel destroyed before its decoration object
+[INFO] compositor.wm: unmap id=21 reason=destroyed
+[INFO] compositor.wm: map id=22 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=22 reason=destroyed
+[INFO] compositor.wm: map id=23 app_id= x=900 y=518 w=120 h=80
+[INFO] compositor.wm: unmap id=23 reason=destroyed
+[INFO] compositor.wm: map id=24 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=24 reason=destroyed
+[INFO] compositor.wm: map id=25 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+[INFO] compositor.wm: unmap id=25 reason=destroyed
+zxdg_toplevel_decoration_v1#29: error 0: xdg_toplevel has a buffer attached or committed
+error in client communication (pid 748123)
+zxdg_toplevel_decoration_v1#27: error 0: buffer attached before the first decoration configure
+[INFO] compositor.wm: map id=27 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=27 reason=destroyed
+error in client communication (pid 748123)
+zwlr_layer_shell_v1#12: error 0: wl_surface@3 already has another role
+error in client communication (pid 748123)
+zwlr_layer_shell_v1#12: error 0: wl_surface@3 already has another role
+error in client communication (pid 748123)
+zwlr_layer_shell_v1#12: error 2: wl_surface@3 has a buffer attached or committed
+error in client communication (pid 748123)
+zwlr_layer_shell_v1#12: error 2: wl_surface@3 has a buffer attached or committed
+error in client communication (pid 748123)
+zwlr_layer_shell_v1#12: error 1: invalid layer 4
+error in client communication (pid 748123)
+zwlr_layer_surface_v1#25: error 1: invalid layer 7
+error in client communication (pid 748123)
+zwlr_layer_surface_v1#25: error 2: invalid anchor 16
+error in client communication (pid 748123)
+zwlr_layer_surface_v1#25: error 3: invalid keyboard interactivity 3
+error in client communication (pid 748123)
+zwlr_layer_surface_v1#25: error 3: invalid keyboard interactivity 2
+[INFO] compositor.layer: layer map surface=103 layer=top namespace=conformance x=910 y=0 w=100 h=40
+[INFO] compositor.layer: layer unmap surface=103 reason=destroyed
+error in client communication (pid 748123)
+zwlr_layer_surface_v1#25: error 1: width or height is 0 without both opposite anchors
+error in client communication (pid 748123)
+zwlr_layer_surface_v1#25: error 1: width or height is 0 without both opposite anchors
+content committed before get_subsurface or re-link is fine — got none/0, want none/0
+  PASS  subsurface: that content is drawn once linked under a mapped parent
+  PASS  positioner: set_size 0 — got xdg_positioner/0, want xdg_positioner/0
+  PASS  positioner: set_anchor_rect with a negative width — got xdg_positioner/0, want xdg_positioner/0
+  PASS  positioner: set_anchor out of range — got xdg_positioner/0, want xdg_positioner/0
+  PASS  positioner: set_gravity out of range — got xdg_positioner/0, want xdg_positioner/0
+  PASS  popup: get_popup with an incomplete positioner — got xdg_wm_base/5, want xdg_wm_base/5
+  PASS  popup: parent is the popup's own xdg_surface — got xdg_wm_base/3, want xdg_wm_base/3
+  PASS  popup: buffer before the first ack — got xdg_surface/3, want xdg_surface/3
+  PASS  popup: ack of a serial never sent — got xdg_surface/4, want xdg_surface/4
+  PASS  popup: maps and is destroyed cleanly — got none/0, want none/0
+  PASS  popup: grab after map — got xdg_popup/0, want xdg_popup/0
+  PASS  popup: grabbing child of a popup that took no grab — got xdg_wm_base/3, want xdg_wm_base/3
+  PASS  popup: destroying a popup that has a child popup — got xdg_wm_base/2, want xdg_wm_base/2
+  PASS  popup: xdg_surface destroyed before its xdg_popup — got [destroyed]/6, want [destroyed]/6
+  PASS  popup: wl_surface destroyed before its xdg_popup — got [destroyed]/4, want [destroyed]/4
+  PASS  popup: a denied grab (stale serial) is popup_done, not an error — got none/0, want none/0
+  PASS  wm_base: destroyed with an xdg_surface alive — got [destroyed]/1, want [destroyed]/1
+  PASS  wm_base: destroyed after its xdg_surfaces is fine — got none/0, want none/0
+  PASS  decoration: second decoration object for one toplevel — got zxdg_toplevel_decoration_v1/1, want zxdg_toplevel_decoration_v1/1
+  PASS  decoration: set_mode with an invalid mode — got zxdg_toplevel_decoration_v1/3, want zxdg_toplevel_decoration_v1/3
+  PASS  decoration: xdg_toplevel destroyed before its decoration — got zxdg_toplevel_decoration_v1/2, want zxdg_toplevel_decoration_v1/2
+  PASS  decoration: v2 object on a mapped toplevel, mode changes, destroy order ok — got none/0, want none/0
+  PASS  decoration: configure carries the policy's mode — got none/0, want none/0
+  PASS  decoration: server-side, then client-side on request
+  PASS  decoration: destroyed with a server-side configure in flight — got none/0, want none/0
+  PASS  decoration: no frame after destroy, even for an older configure
+  PASS  decoration v1: created on a toplevel that has a buffer — got zxdg_toplevel_decoration_v1/0, want zxdg_toplevel_decoration_v1/0
+  PASS  decoration v1: buffer attached before the decoration configure — got zxdg_toplevel_decoration_v1/0, want zxdg_toplevel_decoration_v1/0
+  PASS  decoration v2: created on a toplevel that has a buffer is fine — got none/0, want none/0
+  PASS  layer: surface with another role (xdg_toplevel) — got zwlr_layer_shell_v1/0, want zwlr_layer_shell_v1/0
+  PASS  layer: second layer surface for one wl_surface — got zwlr_layer_shell_v1/0, want zwlr_layer_shell_v1/0
+  PASS  layer: surface has a buffer attached — got zwlr_layer_shell_v1/2, want zwlr_layer_shell_v1/2
+  PASS  layer: surface has a buffer committed — got zwlr_layer_shell_v1/2, want zwlr_layer_shell_v1/2
+  PASS  layer: invalid layer — got zwlr_layer_shell_v1/1, want zwlr_layer_shell_v1/1
+  PASS  layer: set_layer with an invalid layer — got zwlr_layer_surface_v1/1, want zwlr_layer_surface_v1/1
+  PASS  layer: invalid anchor — got zwlr_layer_surface_v1/2, want zwlr_layer_surface_v1/2
+  PASS  layer: invalid keyboard interactivity — got zwlr_layer_surface_v1/3, want zwlr_layer_surface_v1/3
+  PASS  layer v3: on_demand did not exist yet — got zwlr_layer_surface_v1/3, want zwlr_layer_surface_v1/3
+  PASS  layer: on_demand on v4+ is fine — got none/0, want none/0
+  PASS  layer: width 0 without left and right anchors — got zwlr_layer_surface_v1/1, want zwlr_layer_surface_v1/1
+  PASS  layer: height 0 without top and bottom anchorserror in client communication (pid 748123)
+zwlr_layer_surface_v1#25: error 4: exclusive edge 5 is not a single edge
+error in client communication (pid 748123)
+zwlr_layer_surface_v1#25: error 4: exclusive edge is not one of the anchored edges
+error in client communication (pid 748123)
+zwlr_layer_surface_v1#25: error 0: buffer attached before a configure was acked
+error in client communication (pid 748123)
+zwlr_layer_surface_v1#25: error 0: ack_configure with a serial never sent
+error in client communication (pid 748123)
+[destroyed object]: error 4: wl_surface destroyed before its role object
+[INFO] compositor.layer: layer map surface=112 layer=top namespace=conformance x=910 y=0 w=100 h=40
+[INFO] compositor.wm: map id=29 app_id= x=860 y=485 w=200 h=150
+error in client communication (pid 748123)
+xdg_wm_base#10: error 3: layer_surface.get_popup on a popup that has a parent or made its initial commit
+[INFO] compositor.layer: layer unmap surface=112 reason=destroyed
+[INFO] compositor.wm: unmap id=29 reason=destroyed
+error in client communication (pid 748123)
+xdg_wm_base#10: error 3: popup committed without a parent
+[INFO] compositor.layer: layer map surface=116 layer=top namespace=conformance x=910 y=0 w=100 h=40
+[INFO] compositor.layer: layer unmap surface=116 reason=null-buffer
+[INFO] compositor.layer: layer map surface=116 layer=top namespace=conformance x=910 y=0 w=100 h=40
+[INFO] compositor.layer: layer unmap surface=116 reason=destroyed
+[INFO] compositor.layer: layer map surface=118 layer=top namespace=conformance x=910 y=0 w=100 h=40
+[INFO] compositor.layer: layer unmap surface=118 reason=destroyed
+error in client communication (pid 748123)
+wl_data_device#3: error 1: wl_data_source@25 has already been used
+error in client communication (pid 748123)
+wl_data_source#25: error 1: drag-and-drop source used as selection
+error in client communication (pid 748123)
+wl_data_source#3: error 0: set_actions called twice
+error in client communication (pid 748123)
+wl_data_source#3: error 0: invalid action mask 8
+error in client communication (pid 748123)
+wl_data_source#25: error 0: set_actions after start_drag/set_selection
+[INFO] compositor.wm: map id=30 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+wl_data_offer#4278190080: error 0: offer is not drag-and-drop
+[INFO] compositor.wm: unmap id=30 reason=destroyed
+[INFO] compositor.wm: map id=31 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+wl_data_offer#4278190080: error 3: offer is not drag-and-drop
+[INFO] compositor.wm: unmap id=31 reason=destroyed
+[INFO] compositor.wm: map id=32 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: map id=33 app_id= x=892 y=497 w=200 h=150
+[INFO] compositor.wm: unmap id=33 reason=destroyed
+[INFO] compositor.wm: unmap id=32 reason=destroyed
+[INFO] compositor.wm: map id=34 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=34 reason=destroyed
+[INFO] compositor.wm: map id=35 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: map id=36 app_id= x=892 y=497 w=200 h=150
+[INFO] compositor.wm: unmap id=36 reason=destroyed
+[INFO] compositor.wm: unmap id=35 reason=destroyed
+[INFO] compositor.wm: map id=37 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+wl_data_device#3: error 0: wl_surface@25 already has another role
+[INFO] compositor.wm: unmap id=37 reason=destroyed
+[INFO] compositor.wm: map id=38 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+wl_data_device#3: error 1: wl_data_source@30 has already been used
+[INFO] compositor.wm: unmap id=38 reason=destroyed
+[INFO] compositor.wm: map id=39 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+wl_data_source#30: error 0: set_actions after start_drag/set_selection
+[INFO] compositor.wm: unmap id=39 reason=destroyed
+[INFO] compositor.wm: map id=40 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+wl_data_offer#4278190080: error 1: invalid action mask 8
+[INFO] compositor.wm: unmap id=40 reason=destroyed
+[INFO] compositor.wm: map id=41 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+wl_data_offer#4278190080: error 2: invalid preferred action 3 for actions 3
+[INFO] compositor.wm: unmap id=41 reason=destroyed
+[WARN] compositor.surface: shm staging returned no buffer — the texture cannot be registered and the surface will not be drawn. Reported once.
+[INFO] compositor.wm: map id=42 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+wl_data_offer#4278190080: error 0: premature finish
+[INFO] compositor.wm: unmap id=42 reason=destroyed
+[INFO] compositor.wm: map id=43 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: map id=44 app_id= x=892 y=497 w=200 h=150
+ — got zwlr_layer_surface_v1/1, want zwlr_layer_surface_v1/1
+  PASS  layer: exclusive edge that is not a single edge — got zwlr_layer_surface_v1/4, want zwlr_layer_surface_v1/4
+  PASS  layer: exclusive edge not anchored, at commit — got zwlr_layer_surface_v1/4, want zwlr_layer_surface_v1/4
+  PASS  layer: exclusive edge disambiguating a corner is fine — got none/0, want none/0
+  PASS  layer: buffer attached before the first configure was acked — got zwlr_layer_surface_v1/0, want zwlr_layer_surface_v1/0
+  PASS  layer: ack_configure with a serial never sent — got zwlr_layer_surface_v1/0, want zwlr_layer_surface_v1/0
+  PASS  layer: wl_surface destroyed before its layer surface — got [destroyed]/4, want [destroyed]/4
+  PASS  layer: get_popup on a popup that made its initial commit — got xdg_wm_base/3, want xdg_wm_base/3
+  PASS  layer: popup without a parent committed before get_popup — got xdg_wm_base/3, want xdg_wm_base/3
+  PASS  layer: panel maps, a popup of it maps, null buffer unmaps, remaps; teardown in order — got none/0, want none/0
+  PASS  layer: disconnect with a mapped panel and its popup alive — got none/0, want none/0
+  PASS  data device: set_selection with a source already used — got wl_data_device/1, want wl_data_device/1
+  PASS  data device: a drag-and-drop source used as the selection — got wl_data_source/1, want wl_data_source/1
+  PASS  data source: set_actions twice — got wl_data_source/0, want wl_data_source/0
+  PASS  data source: set_actions with an undefined bit — got wl_data_source/0, want wl_data_source/0
+  PASS  data source: set_actions after set_selection — got wl_data_source/0, want wl_data_source/0
+  PASS  data offer: finish on a selection offer — got wl_data_offer/0, want wl_data_offer/0
+  PASS  data offer: set_actions on a selection offer — got wl_data_offer/3, want wl_data_offer/3
+  PASS  clipboard: the selection reaches a client before its keyboard enter — a offered its own selection=1, b events: data_offer@0 selection@3 enter@5 mimes=2
+  PASS  clipboard: receive passes the fd to the owner, data arrives intact — read "lumen-clip-conformance"
+  PASS  clipboard: receive of a type the source did not offer is not forwarded — read ""
+  PASS  clipboard: an offer goes inert when its client loses the keyboard — read ""
+  PASS  clipboard: set_selection quoting a serial never sent is refused and cancelled — stale source cancelled=1, owner kept the selection=1
+  PASS  clipboard: a new owner cancels the old source — old source cancelled=1, new offer mimes=1
+  PASS  clipboard: destroying the selection's source delivers selection(NULL) — last event selection:nil
+  PASS  clipboard: a configure serial is refused; a button-press serial is accepted — configure serial 90 refused=1, press serial 95 accepted=1
+  PASS  primary: the selection reaches a client before its keyboard enter — pselection@3 enter@4
+  PASS  primary: receive passes the fd, data arrives intact — read "lumen-primary-conformance"
+  PASS  primary: a reused source is refused and cancelled, not a protocol error — cancelled=1
+  PASS  primary: destroying the source delivers selection(NULL) — last event pselection:nil
+  PASS  dnd: start_drag with an icon that has another role — got wl_data_device/0, want wl_data_device/0
+  PASS  dnd: start_drag with a source already used — got wl_data_device/1, want wl_data_device/1
+  PASS  dnd: source set_actions after start_drag — got wl_data_source/0, want wl_data_source/0
+  PASS  dnd: offer set_actions with an undefined bit — got wl_data_offer/1, want wl_data_offer/1
+  PASS  dnd: offer set_actions with two preferred actions — got wl_data_offer/2, want wl_data_offer/2
+  PASS  dnd: offer finish before the drop — got wl_data_offer/0, want wl_data_offer/0
+  PASS  dnd: the origin client gets wl_pointer.leave when its drag starts — origin events: ptr-enter ptr-press ptr-leave source_actions:3 enter leave target:nil target:text/plain action:2 drop_performed send finished
+  PASS  dnd: target gets enter, motion, drop, leave; offer source_actions and ac[INFO] compositor.wm: unmap id=43 reason=destroyed
+[INFO] compositor.wm: unmap id=44 reason=destroyed
+error in client communication (pid 748123)
+xdg_toplevel_drag_manager_v1#24: error 0: wl_data_source@3 already used for a toplevel drag
+error in client communication (pid 748123)
+wl_data_source#25: error 1: toplevel-drag source used as selection
+[INFO] compositor.wm: map id=45 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+xdg_toplevel_drag_v1#27: error 0: xdg_toplevel_drag_v1@27 already has a toplevel attached
+[INFO] compositor.wm: unmap id=45 reason=destroyed
+[INFO] compositor.wm: map id=46 app_id= x=860 y=465 w=200 h=150
+error in client communication (pid 748123)
+[destroyed object]: error 1: xdg_toplevel_drag_v1@29 destroyed before the drag ended
+[INFO] compositor.wm: unmap id=46 reason=destroyed
+[INFO] compositor.wm: map id=47 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=47 reason=destroyed
+[INFO] compositor.wm: map id=48 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: map id=49 app_id= x=892 y=497 w=200 h=150
+[INFO] compositor.wm: unmap id=48 reason=destroyed
+[INFO] compositor.wm: unmap id=49 reason=destroyed
+[INFO] compositor.wm: map id=50 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: map id=51 app_id= x=892 y=497 w=200 h=150
+[INFO] compositor.wm: unmap id=50 reason=destroyed
+[INFO] compositor.wm: unmap id=51 reason=destroyed
+[INFO] compositor.wm: map id=52 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: map id=53 app_id= x=870 y=478 w=120 h=90
+[INFO] compositor.wm: unmap id=52 reason=destroyed
+[INFO] compositor.wm: unmap id=53 reason=destroyed
+[INFO] compositor.wm: map id=54 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=54 reason=null-buffer
+[INFO] compositor.wm: map id=54 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=54 reason=destroyed
+[INFO] compositor.wm: map id=55 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=55 reason=destroyed
+error in client communication (pid 748123)
+xdg_activation_token_v1#3: error 0: xdg_activation_token_v1 already committed
+[INFO] compositor.wm: map id=56 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=56 reason=destroyed
+[INFO] compositor.wm: map id=57 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=57 reason=destroyed
+[INFO] compositor.wm: map id=58 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=58 reason=destroyed
+[INFO] compositor.wm: map id=59 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=59 reason=destroyed
+[INFO] compositor.wm: map id=60 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=60 reason=destroyed
+[INFO] compositor.wm: map id=61 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: map id=62 app_id= x=892 y=497 w=200 h=150
+[INFO] compositor.wm: map id=63 app_id= x=924 y=529 w=200 h=150
+tion — target events: source_actions:3 enter offer-action:2 motion drop leave ptr-enter
+  PASS  dnd: source gets target, action move, drop_performed, send, finished — source events: ptr-enter ptr-press ptr-leave source_actions:3 enter leave target:nil target:text/plain action:2 drop_performed send finished
+  PASS  dnd: the dropped offer's receive reads the source's data — read "lumen-dnd-conformance"
+  PASS  dnd: no client gets the release of a drag's button — origin ptr-enter ptr-press ptr-leave source_actions:3 enter leave target:nil target:text/plain action:2 drop_performed send finished | target source_actions:3 enter offer-action:2 motion drop leave ptr-enter
+  PASS  dnd: start_drag quoting a serial that is not the held press is cancelled — origin events: ptr-enter ptr-press cancelled ptr-release
+  PASS  dnd: a release over a target that accepted nothing cancels (leave, no drop) — target ptr-leave source_actions:3 enter offer-action:2 leave ptr-enter | source ptr-press ptr-leave source_actions:3 enter leave target:nil target:nil action:2 target:nil cancelled
+  PASS  dnd: Escape cancels (leave, cancelled); the pointer returns at release — target ptr-leave source_actions:3 enter offer-action:2 leave ptr-enter | source ptr-enter ptr-press ptr-leave source_actions:3 enter leave target:nil target:text/plain action:2 target:nil cancelled
+  PASS  dnd: the source's client exiting mid-drag ends it; the target is left — target ptr-leave source_actions:3 enter offer-action:2 leave ptr-enter, drag active after=0
+  PASS  toplevel-drag: get_xdg_toplevel_drag twice for one source — got xdg_toplevel_drag_manager_v1/0, want xdg_toplevel_drag_manager_v1/0
+  PASS  toplevel-drag: a source marked for a toplevel drag is no selection — got wl_data_source/1, want wl_data_source/1
+  PASS  toplevel-drag: attach while a toplevel is attached — got xdg_toplevel_drag_v1/0, want xdg_toplevel_drag_v1/0
+  PASS  toplevel-drag: destroy before the drag ended — got [destroyed]/1, want [destroyed]/1
+  PASS  toplevel-drag: a drag object destroyed before any drag clears the mark — drag active=1 source ptr-enter ptr-press ptr-leave source_actions:3 enter leave target:nil cancelled ptr-enter
+  PASS  toplevel-drag: the attached window follows the pointer and stops at release — 0=892,497 1=926,518 2=938,513 4=1320,600 5=1320,600
+  PASS  toplevel-drag: the attached window is no drag target; another window is — enters before attach=1 target source_actions:3 enter offer-action:2 leave | a target:text/plain action:2 target:nil action:0 cancelled ptr-enter
+  PASS  toplevel-drag: destroy after the drag ended succeeds — source target:text/plain action:2 target:nil action:0 cancelled ptr-enter
+  PASS  toplevel-drag: a drop ends the move; destroy after dnd_drop_performed works — 0=892,497 1=845,589 source ptr-enter ptr-press ptr-leave source_actions:3 enter leave target:nil target:text/plain action:2 drop_performed ptr-enter
+  PASS  toplevel-drag: a window attached unmapped maps at the hotspot plus the offset — mapped=870,478 120x90 moved=895,489 ended=895,489
+  PASS  toplevel-drag: an unmap auto-detaches; a remap needs a new attach — 0=860,465 1=890,477 remap=860,465 after-move=860,465 reattached=866,469
+  PASS  toplevel-drag: destroying the source mid-attach ends the move, no crash — 0=860,465 1=870,475 after=870,475
+  PASS  activation: xdg_activation_token_v1.commit twice — got xdg_activation_token_v1/0, want xdg_activation_token_v1/0
+  PASS  activation: an unknown token is ignored, not an error — got none/0, want none/0
+  PASS  activation: requests after commit are ignored; the token outlives its object — got none/0, want none/0
+  PASS  activation: a token whose requesting surface was destroyed is still usable — got none/0, want none/0
+  PASS  activation: activating a popup's surface is ignored — got none/0, want none/0
+  PASS  activation: a token from the focused client's click focuses the target — token=32 chars, focus=61 want 61
+  PASS  activation: a spent token does not mark the focused window — 
+  PASS  ac[INFO] compositor.wm: map id=64 app_id= x=964 y=559 w=120 h=90
+[INFO] compositor.wm: map id=65 app_id= x=996 y=591 w=120 h=90
+[INFO] compositor.wm: map id=66 app_id= x=1028 y=623 w=120 h=90
+[INFO] compositor.wm: unmap id=61 reason=destroyed
+[INFO] compositor.wm: unmap id=64 reason=destroyed
+[INFO] compositor.wm: unmap id=65 reason=destroyed
+[INFO] compositor.wm: unmap id=66 reason=destroyed
+[INFO] compositor.wm: unmap id=62 reason=destroyed
+[INFO] compositor.wm: unmap id=63 reason=destroyed
+[INFO] compositor.wm: map id=67 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=67 reason=destroyed
+[INFO] compositor.wm: map id=68 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=68 reason=destroyed
+error in client communication (pid 748123)
+zwlr_output_power_v1#25: error 1: set_mode: 2 is not a power mode (0 off, 1 on)
+[INFO] compositor.wm: map id=69 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.lock: session lock: unlocked -> awaiting_surfaces
+error in client communication (pid 748123)
+ext_session_lock_v1#29: error 2: wl_surface@3 already has another role
+[INFO] compositor.wm: unmap id=69 reason=destroyed
+[WARN] compositor.lock: session lock: awaiting_surfaces -> abandoned
+[WARN] compositor.lock: session lock abandoned (the locker exited) — staying locked until a new locker takes over or logind unlocks
+[INFO] compositor.lock: logind Unlock: unlocking the session
+[INFO] compositor.lock: session lock: abandoned -> unlocked
+[INFO] compositor.lock: session lock: unlocked -> awaiting_surfaces
+[INFO] compositor.lock: lock surface create surface=162 output=0 1920x1080
+error in client communication (pid 748123)
+ext_session_lock_v1#3: error 3: a lock surface for this output exists already
+[WARN] compositor.lock: session lock: awaiting_surfaces -> abandoned
+[WARN] compositor.lock: session lock abandoned (the locker exited) — staying locked until a new locker takes over or logind unlocks
+[INFO] compositor.lock: logind Unlock: unlocking the session
+[INFO] compositor.lock: session lock: abandoned -> unlocked
+[INFO] compositor.lock: session lock: unlocked -> awaiting_surfaces
+error in client communication (pid 748123)
+ext_session_lock_v1#3: error 4: wl_surface@25 has a buffer attached or committed
+[WARN] compositor.lock: session lock: awaiting_surfaces -> abandoned
+[WARN] compositor.lock: session lock abandoned (the locker exited) — staying locked until a new locker takes over or logind unlocks
+[INFO] compositor.lock: logind Unlock: unlocking the session
+[INFO] compositor.lock: session lock: abandoned -> unlocked
+[INFO] compositor.lock: session lock: unlocked -> awaiting_surfaces
+error in client communication (pid 748123)
+[destroyed object]: error 1: unlock_and_destroy before locked: use destroy
+[WARN] compositor.lock: session lock: awaiting_surfaces -> abandoned
+[WARN] compositor.lock: session lock abandoned (the locker exited) — staying locked until a new locker takes over or logind unlocks
+[INFO] compositor.lock: logind Unlock: unlocking the session
+[INFO] compositor.lock: session lock: abandoned -> unlocked
+[INFO] compositor.lock: session lock: unlocked -> awaiting_surfaces
+[INFO] compositor.lock: lock surface create surface=165 output=0 1920x1080
+error in client communication (pid 748123)
+ext_session_lock_surface_v1#27: error 0: lock surface committed before the first ack_configure
+[WARN] compositor.lock: session lock: awaiting_surfaces -> abandoned
+[WARN] compositor.lock: session lock abandoned (the locker exited) — staying locked until a new locker takes over or logind unlocks
+[INFO] compositor.lock: logind Unlock: unlocking the session
+[INFO] compositor.lock: session lock: abandoned -> unlocked
+[INFO] compositor.lock: session lock: unlocked -> awaiting_surfaces
+[INFO] compositor.lock: lock surface create surface=166 output=0 1920x1080
+error in client communication (pid 748123)
+ext_session_lock_surface_v1#27: error 1: lock surface committed without a buffer
+[WARN] compositor.lock: session lock: awaiting_surfaces -> abandoned
+[WARN] compositor.lock: session lock abandoned (the locker exited) — staying locked until a new locker takes over or logind unlocks
+[INFO] compositor.lock: logind Unlock: unlocking the session
+[INFO] compositor.lock: session lock: abandoned -> unlocked
+[INFO] compositor.lock: session lock: unlocked -> awaiting_surfaces
+[INFO] compositor.lock: lock surface create surface=167 output=0 1920x1080
+error in client communication (pid 748123)
+ext_session_lock_surface_v1#27: error 2: lock surface 10x10 does not match the acked configure
+[WARN] compositor.lock: session lock: awaiting_surfaces -> abandoned
+[WARN] compositor.lock: session lock abandoned (the locker exited) — staying locked until a new locker takes over or logind unlocks
+[INFO] compositor.lock: logind Unlock: unlocking the session
+[INFO] compositor.lock: session lock: abandoned -> unlocked
+[INFO] compositor.lock: session lock: unlocked -> awaiting_surfaces
+[INFO] compositor.lock: lock surface create surface=168 output=0 1920x1080
+error in client communication (pid 748123)
+ext_session_lock_surface_v1#27: error 3: ack_configure serial 1295 was not sent, or is already acked or older than the last acked
+[WARN] compositor.lock: session lock: awaiting_surfaces -> abandoned
+[WARN] compositor.lock: session lock abandoned (the locker exited) — staying locked until a new locker takes over or logind unlocks
+[INFO] compositor.lock: logind Unlock: unlocking the session
+[INFO] compositor.lock: session lock: abandoned -> unlocked
+[INFO] compositor.lock: session lock: unlocked -> awaiting_surfaces
+[INFO] compositor.lock: lock surface create surface=169 output=0 1920x1080
+error in client communication (pid 748123)
+ext_session_lock_surface_v1#27: error 3: ack_configure serial 296 was not sent, or is already acked or older than the last acked
+[WARN] compositor.lock: session lock: awaiting_surfaces -> abandoned
+[WARN] compositor.lock: session lock abandoned (the locker exited) — staying locked until a new locker takes over or logind unlocks
+[INFO] compositor.lock: logind Unlock: unlocking the session
+[INFO] compositor.lock: session lock: abandoned -> unlocked
+[INFO] compositor.lock: session lock: unlocked -> awaiting_surfaces
+[INFO] compositor.lock: lock surface create surface=170 output=0 1920x1080
+[INFO] compositor.lock: lock surface map surface=170 output=0
+[INFO] compositor.lock: session lock: awaiting_surfaces -> locking
+[INFO] compositor.lock: session lock: locking -> unlocked
+[INFO] compositor.lock: session lock: unlocked -> awaiting_surfaces
+[INFO] compositor.lock: session lock: finished sent
+error in client communication (pid 748123)
+[destroyed object]: error 1: unlock_and_destroy before locked: use destroy
+[WARN] compositor.lock: session lock: awaiting_surfaces -> abandoned
+[WARN] compositor.lock: session lock abandoned (the locker exited) — staying locked until a new locker takes over or logind unlocks
+[INFO] compositor.lock: session lock: abandoned -> locked
+[INFO] compositor.lock: lock surface create surface=171 output=0 1920x1080
+[INFO] compositor.lock: lock surface map surface=171 output=0
+[INFO] compositor.lock: logind Unlock: unlocking the session
+[INFO] compositor.lock: session lock: finished sent
+[INFO] compositor.lock: session lock: locked -> unlocked
+tivation: after a click in another window the target is marked, not focused — focus=63 want 63, demands_attention=1
+  PASS  activation: a token with a serial never delivered marks, does not focus — 
+  PASS  activation: focusing the marked window clears demands_attention — 
+  PASS  activation: presented before map, a good token gives the new window the keyboard — focus=64 want 64
+  PASS  activation: presented before map, an unknown token is no reason to withhold the keyboard from a new window — focus=65 want 65
+  PASS  activation: presented before map after the user moved on, the new window opens marked, without the keyboard, just below the focused one — focus=63 want 63, marked=1, stacking 4 below 5
+  PASS  hoarded objects: another client's activation token, data source, data device and wl_output still work — hoarder alive, other client error 0, token 'fe0b527a', wl_output.done 1
+  PASS  liveness: destroying the xdg_wm_base a ping went out on drops that ping — outstanding after destroy 0
+  PASS  idle: notifications, then input — got none/0, want none/0
+  PASS  idle: a 0 ms notification is idled at once, resumed by input, idled again — idled,resumed,idled
+  PASS  idle: a 60 s notification sends nothing (and input does not resume it) — (none)
+  PASS  idle: get_input_idle_notification (v2) behaves the same without inhibitors — idled,resumed,idled
+  PASS  idle: a notification outlives its destroyed notifier — idled,resumed,idled
+  PASS  idle inhibitor: surface destroyed before the inhibitor — got none/0, want none/0
+  PASS  idle inhibitor: manager destroyed first, inhibitors live on — got none/0, want none/0
+  PASS  output power: set_mode outside {off, on} — got zwlr_output_power_v1/1, want zwlr_output_power_v1/1
+  PASS  output power: the mode on creation — got none/0, want none/0
+  PASS  output power: exactly one event on creation — mode on, or failed without KMS — failed
+  PASS  session lock: ext_session_lock_manager_v1 is advertised (with a wl_output) — 
+  PASS  session lock: get_lock_surface on a surface with another role — got ext_session_lock_v1/2, want ext_session_lock_v1/2
+  PASS  session lock: a second lock surface for one output — got ext_session_lock_v1/3, want ext_session_lock_v1/3
+  PASS  session lock: get_lock_surface on a surface with a buffer attached — got ext_session_lock_v1/4, want ext_session_lock_v1/4
+  PASS  session lock: unlock_and_destroy before locked — got [destroyed]/1, want [destroyed]/1
+  PASS  session lock: a locker dying of a protocol error before locked leaves the session abandoned (fails closed) — abandoned
+  PASS  session lock: logind Unlock ends an abandoned lock — unlocked
+  PASS  session lock: lock surface committed before the first ack — got ext_session_lock_surface_v1/0, want ext_session_lock_surface_v1/0
+  PASS  session lock: lock surface committed with a null buffer — got ext_session_lock_surface_v1/1, want ext_session_lock_surface_v1/1
+  PASS  session lock: lock surface not the acked size — got ext_session_lock_surface_v1/2, want ext_session_lock_surface_v1/2
+  PASS  session lock: ack_configure of a serial never sent — got ext_session_lock_surface_v1/3, want ext_session_lock_surface_v1/3
+  PASS  session lock: ack_configure of a serial already acked — got ext_session_lock_surface_v1/3, want ext_session_lock_surface_v1/3
+  FAIL  session lock: destroy after locked — got none/0, want [destroyed]/0
+  FAIL  session lock: configure at the output's logical size, then locked — configure 1920x1080, locked 0
+  FAIL  session lock: the locker died while locked — abandoned, still locked — unlocked
+  FAIL  session lock: a new locker replaces an abandoned lock, then unlocks — got [destroyed]/1, want none/0
+  FAIL  session lock: an abandoned lock's replacement is locked at once — locked 0
+  PASS  session lock: a second locker while one holds the lock gets finished — finished 1
+  FAIL  session lock: unlock_and_destroy unlocks — abandoned
+  PASS  session lock: logind Unlock finishes a live locker; destroy is then allowed — [INFO] compositor.wm: map id=70 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.lock: session lock: unlocked -> awaiting_surfaces
+[INFO] compositor.lock: lock surface create surface=173 output=0 1920x1080
+[INFO] compositor.lock: lock surface map surface=173 output=0
+[INFO] compositor.lock: session lock: awaiting_surfaces -> locking
+[INFO] compositor.lock: session lock: locking -> locked
+[INFO] compositor.lock: session lock: locked -> unlocked
+[INFO] compositor.wm: unmap id=70 reason=destroyed
+error in client communication (pid 748123)
+zwp_text_input_v3#3: error 0: available actions hold none, a duplicate, or a value that is not an action
+error in client communication (pid 748123)
+zwp_text_input_v3#3: error 0: available actions hold none, a duplicate, or a value that is not an action
+error in client communication (pid 748123)
+zwp_text_input_v3#3: error 0: available actions hold none, a duplicate, or a value that is not an action
+[INFO] compositor.ime: input method bound
+error in client communication (pid 748123)
+[INFO] compositor.ime: input method gone
+zwp_input_method_v2#3: error 0: wl_surface@25 already has another role
+[INFO] compositor.ime: input method bound
+error in client communication (pid 748123)
+[INFO] compositor.ime: input method gone
+zwp_input_method_v2#3: error 0: wl_surface@25 already has another role
+[INFO] compositor.ime: input method bound
+[INFO] compositor.ime: input method gone
+[INFO] compositor.ime: input method bound
+error in client communication (pid 748123)
+[INFO] compositor.ime: input method gone
+[destroyed object]: error 4: wl_surface destroyed before its role object
+[INFO] compositor.ime: input method bound
+[INFO] compositor.ime: input method unavailable: the seat has one already
+[INFO] compositor.ime: input method gone
+error in client communication (pid 748123)
+zwp_virtual_keyboard_v1#3: error 0: key before a keymap was set
+error in client communication (pid 748123)
+zwp_virtual_keyboard_v1#3: error 0: modifiers before a keymap was set
+error in client communication (pid 748123)
+zwp_virtual_keyboard_v1#3: error 1: keymap format 5 is not a wl_keyboard.keymap_format
+xkbcommon: ERROR: [XKB-769] (input string):1:14: syntax error, unexpected identifier
+xkbcommon: ERROR: [XKB-822] Failed to parse input xkb string
+[WARN] compositor.ime: virtual keyboard keymap refused: it cannot be read or does not compile
+error in client communication (pid 748123)
+zwp_virtual_keyboard_v1#3: error 0: key before a keymap was set
+[INFO] compositor.wm: map id=72 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.ime: input method bound
+[INFO] compositor.ime: input method gone
+[INFO] compositor.wm: unmap id=72 reason=destroyed
+error in client communication (pid 748123)
+wp_fifo_manager_v1#25: error 0: the surface already has a wp_fifo_v1
+error in client communication (pid 748123)
+wp_fifo_v1#27: error 0: set_barrier after the wl_surface was destroyed
+error in client communication (pid 748123)
+wp_fifo_v1#27: error 0: wait_barrier after the wl_surface was destroyed
+[INFO] compositor.wm: map id=73 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=73 reason=destroyed
+error in client communication (pid 748123)
+wp_commit_timing_manager_v1#25: error 0: the surface already has a wp_commit_timer_v1
+error in client communication (pid 748123)
+wp_commit_timer_v1#27: error 0: tv_nsec is not below one second
+got none/0, want none/0
+  PASS  session lock: locked, then finished by logind — locked 1, finished 1
+  PASS  session lock: the focused window loses the keyboard at the lock request, the lock surface gets it, the window gets it back at unlock — app enters 1→2, leaves 1, lock enters 1
+  PASS  ime: zwp_text_input_manager_v3 v2, zwp_input_method_manager_v2 and zwp_virtual_keyboard_manager_v1 are advertised — text input v2
+  PASS  text input: available actions holding none — got zwp_text_input_v3/0, want zwp_text_input_v3/0
+  PASS  text input: an action twice — got zwp_text_input_v3/0, want zwp_text_input_v3/0
+  PASS  text input: a value that is not an action — got zwp_text_input_v3/0, want zwp_text_input_v3/0
+  PASS  text input: submit, and an empty list, are fine — got none/0, want none/0
+  PASS  input method: popup surface on a surface with another role — got zwp_input_method_v2/0, want zwp_input_method_v2/0
+  PASS  input method: a second popup object for one surface — got zwp_input_method_v2/0, want zwp_input_method_v2/0
+  PASS  input method: the popup object goes, its surface may take a new one — got none/0, want none/0
+  PASS  input method: wl_surface destroyed before its popup object — got [destroyed]/4, want [destroyed]/4
+  PASS  input method: a second one on the seat is unavailable (and inert) — got none/0, want none/0
+  PASS  input method: unavailable is the second one's only event, not the first's — first 0, second 1
+  PASS  virtual keyboard: key before a keymap — got zwp_virtual_keyboard_v1/0, want zwp_virtual_keyboard_v1/0
+  PASS  virtual keyboard: modifiers before a keymap — got zwp_virtual_keyboard_v1/0, want zwp_virtual_keyboard_v1/0
+  PASS  virtual keyboard: a keymap format that is not one — got zwp_virtual_keyboard_v1/1, want zwp_virtual_keyboard_v1/1
+  PASS  virtual keyboard: a keymap that does not compile leaves it without one — got zwp_virtual_keyboard_v1/0, want zwp_virtual_keyboard_v1/0
+  PASS  virtual keyboard: no_keymap format, then keys — got none/0, want none/0
+  PASS  ime: no text-input focus while no input method is bound — enters 0
+  PASS  ime: the focused window's text input is entered once an input method binds — enters 1
+  PASS  ime: enable → activate, surrounding text, content type, done — activates 1, dones 1, surrounding 'abc'
+  PASS  ime: the grab gets the seat keymap, repeat info and the modifiers — keymaps 1, repeat 1, mods 1
+  PASS  ime: a key press while active goes to the grab, not the window — grab keys 1, window keys 0
+  PASS  ime: preedit reaches the text input with done(its commit count) — preedit 'α', serial 1
+  PASS  ime: a stale commit is dropped (its commit string never arrives) — commit ''
+  PASS  ime: commit_string reaches the text input — commit 'α'
+  PASS  ime: the popup is told the cursor rectangle once the window commits (v2) — before -1, rect 0,-18 2x18
+  PASS  ime: the input method's virtual keyboard types into the window, not the grab — window key 48, grab keys 1
+  PASS  ime: the seat's keymap through a virtual keyboard switches nothing; another layout is sent to the window before its key — keymaps 1 then 2
+  PASS  ime: disable deactivates; the held key's release still goes to the grab — deactivates 1, grab keys 2
+  PASS  ime: inactive, keys reach the window again (the seat's keymap restored first) — window keys +1, keymaps 3
+  PASS  ime: the input method's client goes — its text input is left — leaves 1
+  PASS  commit-path globals are advertised at version 1 — 
+  PASS  fifo: second wp_fifo_v1 for a surface — got wp_fifo_manager_v1/0, want wp_fifo_manager_v1/0
+  PASS  fifo: set_barrier after the surface is gone — got wp_fifo_v1/0, want wp_fifo_v1/0
+  PASS  fifo: wait_barrier after the surface is gone — got wp_fifo_v1/0, want wp_fifo_v1/0
+  PASS  fifo: a FIFO stream of a mapped window never stalls (not on screen here) — got none/0, want none/0
+  PASS  commit-timing: second timer for a surface — got wp_commit_timing_manager_v1/0, want wp_commit_timing_manager_v1/0
+  PASS  commit-timing: error in client communication (pid 748123)
+wp_commit_timer_v1#27: error 1: a timestamp is already set for this commit
+error in client communication (pid 748123)
+wp_commit_timer_v1#27: error 2: set_timestamp after the wl_surface was destroyed
+error in client communication (pid 748123)
+wp_tearing_control_manager_v1#25: error 0: the surface already has a wp_tearing_control_v1
+error in client communication (pid 748123)
+wp_content_type_manager_v1#25: error 0: the surface already has a wp_content_type_v1
+error in client communication (pid 748123)
+wp_alpha_modifier_v1#25: error 0: the surface already has a wp_alpha_modifier_surface_v1
+error in client communication (pid 748123)
+wp_alpha_modifier_surface_v1#27: error 0: set_multiplier after the wl_surface was destroyed
+[INFO] compositor.wm: map id=74 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=74 reason=destroyed
+error in client communication (pid 748123)
+ext_background_effect_manager_v1#25: error 0: the surface already has an ext_background_effect_surface_v1
+error in client communication (pid 748123)
+ext_background_effect_surface_v1#27: error 0: set_blur_region after the wl_surface was destroyed
+[INFO] compositor.wm: map id=75 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=75 reason=destroyed
+[INFO] compositor.wm: map id=76 app_id= x=860 y=465 w=200 h=150
+[INFO] compositor.wm: unmap id=76 reason=destroyed
+tv_nsec of a whole second — got wp_commit_timer_v1/0, want wp_commit_timer_v1/0
+  PASS  commit-timing: two timestamps for one commit — got wp_commit_timer_v1/1, want wp_commit_timer_v1/1
+  PASS  commit-timing: a timestamp per commit is fine — got none/0, want none/0
+  PASS  commit-timing: set_timestamp after the surface is gone — got wp_commit_timer_v1/2, want wp_commit_timer_v1/2
+  PASS  tearing-control: second object for a surface — got wp_tearing_control_manager_v1/0, want wp_tearing_control_manager_v1/0
+  PASS  tearing-control: an inert object takes requests — got none/0, want none/0
+  PASS  content-type: second object for a surface — got wp_content_type_manager_v1/0, want wp_content_type_manager_v1/0
+  PASS  alpha-modifier: second object for a surface — got wp_alpha_modifier_v1/0, want wp_alpha_modifier_v1/0
+  PASS  alpha-modifier: set_multiplier after the surface is gone — got wp_alpha_modifier_surface_v1/0, want wp_alpha_modifier_surface_v1/0
+  PASS  single-pixel + viewport + alpha + content type reach the scene — green 1 200x150 1 alpha/2 1 video 1
+  PASS  background-effect: second object for a surface — got ext_background_effect_manager_v1/0, want ext_background_effect_manager_v1/0
+  PASS  background-effect: set_blur_region after the surface is gone — got ext_background_effect_surface_v1/0, want ext_background_effect_surface_v1/0
+  PASS  background-effect: capabilities on bind, the region reaches the scene only where the backend blurs — capabilities 1, node rects 4, after destroy 0
+  PASS  color-management: version 3 offers the perceptual intent and, where the backend draws them, parametric descriptions — features 0, tfs 0, primaries 0 (backend draws no colour management)
+  PASS  color-management: version 1 gets srgb, not its version 2 successor — tfs 0
+  PASS  color-management: the output's description is sRGB, and preferred — ready 1, events 6, tf 14, preferred identity 1 / 1
+  PASS  client churn: out-of-order disconnects leave no client slot behind (0 live)
+242 cases, 6 failed
+
+        Start 112: test_ext_workspace
+107/160 Test #112: test_ext_workspace ....................   Passed    0.67 sec
+        Start 113: test_foreign_toplevel_management
+108/160 Test #113: test_foreign_toplevel_management ......   Passed    4.78 sec
+        Start 114: test_zlm_panel
+109/160 Test #114: test_zlm_panel ........................   Passed    1.07 sec
+        Start 115: test_tiling
+110/160 Test #115: test_tiling ...........................   Passed    0.51 sec
+        Start 116: test_window_animations
+111/160 Test #116: test_window_animations ................   Passed    0.20 sec
+        Start 117: test_window_protocols
+112/160 Test #117: test_window_protocols .................   Passed    1.12 sec
+        Start 118: test_wayland_client
+113/160 Test #118: test_wayland_client ...................   Passed    3.05 sec
+        Start 119: test_wayland_client_nolayer
+114/160 Test #119: test_wayland_client_nolayer ...........   Passed    0.08 sec
+        Start 120: test_client_swapchain
+115/160 Test #120: test_client_swapchain .................   Passed    8.24 sec
+        Start 121: test_app_window
+116/160 Test #121: test_app_window .......................   Passed   14.85 sec
+        Start 122: test_ui_host
+117/160 Test #122: test_ui_host ..........................   Passed   14.64 sec
+        Start 123: test_panel_hover_repro
+118/160 Test #123: test_panel_hover_repro ................   Passed    4.57 sec
+        Start 124: test_panel_buildui_hover_repro
+119/160 Test #124: test_panel_buildui_hover_repro ........   Passed    5.45 sec
+        Start 125: test_pointer_protocols
+120/160 Test #125: test_pointer_protocols ................   Passed    1.58 sec
+        Start 126: test_capture_protocols
+121/160 Test #126: test_capture_protocols ................   Passed    0.54 sec
+        Start 127: test_output_contract
+122/160 Test #127: test_output_contract ..................   Passed    0.20 sec
+        Start 128: test_multi_output_contract
+123/160 Test #128: test_multi_output_contract ............   Passed    0.18 sec
+        Start 129: test_render_scale
+124/160 Test #129: test_render_scale .....................   Passed    0.18 sec
+        Start 130: test_hotplug_contract
+125/160 Test #130: test_hotplug_contract .................   Passed    0.41 sec
+        Start 131: test_output_management_contract
+126/160 Test #131: test_output_management_contract .......   Passed    0.32 sec
+        Start 132: test_kms_device
+127/160 Test #132: test_kms_device .......................   Passed    0.01 sec
+        Start 133: test_crtc_alloc
+128/160 Test #133: test_crtc_alloc .......................   Passed    0.01 sec
+        Start 134: test_cvt
+129/160 Test #134: test_cvt ..............................   Passed    0.01 sec
+        Start 135: test_uevent_parse
+130/160 Test #135: test_uevent_parse .....................   Passed    0.01 sec
+        Start 136: test_drm_fdinfo
+131/160 Test #136: test_drm_fdinfo .......................   Passed    0.01 sec
+        Start 137: test_card_select
+132/160 Test #137: test_card_select ......................   Passed    0.00 sec
+        Start 138: test_output_scan_diff
+133/160 Test #138: test_output_scan_diff .................   Passed    0.01 sec
+        Start 139: test_output_policy
+134/160 Test #139: test_output_policy ....................   Passed    0.01 sec
+        Start 140: test_window_migration
+135/160 Test #140: test_window_migration .................   Passed    0.01 sec
+        Start 141: test_output_management
+136/160 Test #141: test_output_management ................   Passed    0.01 sec
+        Start 142: test_output_config_store
+137/160 Test #142: test_output_config_store ..............   Passed    0.01 sec
+        Start 143: test_backdrop_blur
+138/160 Test #143: test_backdrop_blur ....................   Passed    0.29 sec
+        Start 144: test_backdrop_blur_vk_validation
+139/160 Test #144: test_backdrop_blur_vk_validation ......   Passed    0.20 sec
+        Start 145: test_color_management
+140/160 Test #145: test_color_management .................   Passed    1.96 sec
+        Start 146: test_color_management_vk_validation
+141/160 Test #146: test_color_management_vk_validation ...   Passed    0.08 sec
+        Start 147: test_dmabuf_composite
+142/160 Test #147: test_dmabuf_composite .................   Passed    1.39 sec
+        Start 148: test_ui_theme
+143/160 Test #148: test_ui_theme .........................   Passed    0.07 sec
+        Start 149: test_ui_reconcile
+144/160 Test #149: test_ui_reconcile .....................   Passed    0.01 sec
+        Start 150: test_ui_multi_root
+145/160 Test #150: test_ui_multi_root ....................   Passed    0.05 sec
+        Start 151: test_ui_components
+146/160 Test #151: test_ui_components ....................   Passed    0.15 sec
+        Start 152: test_ui_inputs
+147/160 Test #152: test_ui_inputs ........................   Passed    0.05 sec
+        Start 153: test_settings_ui
+148/160 Test #153: test_settings_ui ......................   Passed    0.09 sec
+        Start 154: test_ui_demo
+149/160 Test #154: test_ui_demo ..........................   Passed    0.23 sec
+        Start 155: test_layout_flex
+150/160 Test #155: test_layout_flex ......................   Passed    0.04 sec
+        Start 156: test_layout_grid
+151/160 Test #156: test_layout_grid ......................   Passed    0.01 sec
+        Start 157: test_clipboard_payload
+152/160 Test #157: test_clipboard_payload ................   Passed    0.01 sec
+        Start 158: test_ui_chrome
+153/160 Test #158: test_ui_chrome ........................   Passed    0.01 sec
+        Start 159: test_kms_vkms
+154/160 Test #159: test_kms_vkms .........................   Passed    0.01 sec
+        Start 160: test_kms_vulkan_scanout
+155/160 Test #160: test_kms_vulkan_scanout ...............   Passed    0.01 sec
+        Start 161: test_present_mode
+156/160 Test #161: test_present_mode .....................   Passed    0.01 sec
+        Start 162: test_overflow_caps
+157/160 Test #162: test_overflow_caps ....................   Passed    0.17 sec
+        Start 163: test_gpu_pools
+158/160 Test #163: test_gpu_pools ........................   Passed    0.06 sec
+        Start 164: test_memory_pressure_cascade
+159/160 Test #164: test_memory_pressure_cascade ..........   Passed    0.04 sec
+        Start 165: test_seatless_virtual_start
+160/160 Test #165: test_seatless_virtual_start ...........   Passed    0.04 sec
+
+99% tests passed, 1 tests failed out of 160
+
+Total Test time (real) = 100.92 sec
+
+The following tests FAILED:
+	111 - test_protocol_conformance (Failed)
+Errors while running CTest

@@ -1,0 +1,71 @@
+bench_composite: 1920x1080 (7.9 MiB/frame), 60 frames per case
+  shm ingest, swizzle to RGBA (Vulkan path)     1.400 ms
+  shm ingest, native memcpy (CPU path)          0.876 ms
+  composite, opaque fullscreen, 1 thread        1.518 ms
+  composite, opaque fullscreen, 4 threads       1.545 ms
+  composite, channel swap, 1 thread             6.248 ms
+  composite, channel swap, 4 threads            6.071 ms
+  -- GL backend (Mesa Intel(R) HD Graphics 5500 (BDW GT2)) --
+  fence: EGL_ANDROID_native_fence_sync (no CPU stall)
+  composite, dmabuf client (no upload)         0.219 ms  (render thread)
+  composite, shm client (full upload)          4.586 ms  (render thread)
+  -- Vulkan backend (Intel(R) HD Graphics 5500 (BDW GT2)) --
+  composite, 2 targets same size               3.468 ms  (call 0.058 ms, cpu 0.1 ms, 0 faults)
+  composite, 2 targets same size (2/3)         1.591 ms  (call 0.056 ms, cpu 0.1 ms, 0 faults)
+  composite, 2 targets alternating sizes       2.499 ms  (call 0.055 ms, cpu 0.1 ms, 0 faults)
+  -- Vulkan shm upload (1920x1080, no VK_EXT_host_image_copy) --
+  upload, staging ring + queue copy            2.360 ms  (cpu 1.04 ms)
+  -- Vulkan damage (1920x1080, 3 slots, buffer age) --
+  whole target (composite), full damage        4.213 ms  (cpu 0.07 ms, region 2073600 px)
+  frame, full damage                           4.221 ms  (cpu 0.07 ms, region 2073600 px)
+  frame, cursor 64x64 moving                   0.172 ms  (cpu 0.06 ms, region 6205 px)
+  frame, one terminal line                     0.225 ms  (cpu 0.06 ms, region 50976 px)
+  -- stacked CSD windows (6 draws) --
+  draws culled 2, pixels drawn 2620176 (1.26 x output), blended 1675536
+  UI: build + visibility pass   1.223 us, visibility pass   0.450 us
+  CPU composite, 1 thread                     20.710 ms
+  hash cpu 96acd5f6a33a45e7
+  Vulkan composite, fence waited               4.526 ms  (cpu 0.1 ms)
+  hash vk  c6b650310e6b24d3
+  -- 3 cascaded opaque windows (4 draws) --
+  draws culled 0, pixels drawn 2404985 (1.16 x output), blended 0
+  UI: build + visibility pass   0.771 us, visibility pass   0.326 us
+  CPU composite, 1 thread                     27.235 ms
+  hash cpu ff780a35b6a3bf73
+  Vulkan composite, fence waited               5.496 ms  (cpu 0.1 ms)
+  hash vk  3956b0ebc3d56673
+  -- 6 cascaded opaque windows (7 draws) --
+  draws culled 0, pixels drawn 2960912 (1.43 x output), blended 0
+  UI: build + visibility pass   1.675 us, visibility pass   0.969 us
+  CPU composite, 1 thread                     27.864 ms
+  hash cpu 25c437ba4b054933
+  Vulkan composite, fence waited               8.146 ms  (cpu 0.1 ms)
+  hash vk  9d43a680e3e594b3
+  -- 4 cascaded CSD windows (5 draws) --
+  draws culled 0, pixels drawn 2807518 (1.35 x output), blended 1257078
+  UI: build + visibility pass   1.508 us, visibility pass   0.888 us
+  CPU composite, 1 thread                     31.042 ms
+  hash cpu 91bc791fbfa25a13
+  Vulkan composite, fence waited               8.140 ms  (cpu 0.1 ms)
+  hash vk  c3344d022dec5893
+  -- maximised window under a panel (6 draws) --
+  draws culled 4, pixels drawn 2073600 (1.00 x output), blended 0
+  UI: build + visibility pass   0.787 us, visibility pass   0.169 us
+  CPU composite, 1 thread                      2.738 ms
+  hash cpu bfcc047adeb2a383
+  Vulkan composite, fence waited               7.419 ms  (cpu 0.1 ms)
+  hash vk  bfcc047adeb2a383
+  -- two tiled halves (3 draws) --
+  draws culled 1, pixels drawn 2073600 (1.00 x output), blended 0
+  UI: build + visibility pass   0.456 us, visibility pass   0.119 us
+  CPU composite, 1 thread                      2.844 ms
+  hash cpu 4ce3d290ccb2a383
+  Vulkan composite, fence waited               5.335 ms  (cpu 0.1 ms)
+  hash vk  4ce3d290ccb2a383
+  -- fullscreen window + small opaque menu (3 draws) --
+  draws culled 1, pixels drawn 2193600 (1.06 x output), blended 0
+  UI: build + visibility pass   0.426 us, visibility pass   0.092 us
+  CPU composite, 1 thread                      1.642 ms
+  hash cpu a1fc544522850b83
+  Vulkan composite, fence waited               4.161 ms  (cpu 0.1 ms)
+  hash vk  a1fc544522850b83
