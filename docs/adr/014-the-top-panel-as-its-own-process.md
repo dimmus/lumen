@@ -837,7 +837,7 @@ to the normal service. As built:
   false closes the calendar/menu/tooltip popups, destroys every strip, disarms the wall
   clock, and quits 0; at bind-time false, `run()` skips the UI host and the strips
   entirely and drains the already-queued exit (no GPU context, no sources held); with
-  `enable = false` the tick/bus sources go inert (`needs_tick`/`check`/`poll_fd` gate on
+  `enable = false` the tick/bus sources go inert (`needs_tick`/`prepare`/`check` gate on
   it) so nothing busy-loops or holds the seat while exiting; `on_synced` holds no zones
   and the exit skips `hold_zones`. `enable = true` after a false in the same snapshot is
   the normal path again.
