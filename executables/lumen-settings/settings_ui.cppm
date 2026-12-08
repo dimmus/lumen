@@ -349,6 +349,15 @@ public:
         forced_user_file_ = !user_file_disabled_;
     }
 
+    /// Hook invoked after `[panel] enable` is written to config.toml to drive the live
+    /// `lumen-panel.service` (`main()` wires `settings::set_panel_service`; tests leave it
+    /// null or install a recorder so unit tests never touch the host user's panel service).
+    using panel_service_fn = void (*)(bool enable, void* user);
+    void set_panel_service_handler(panel_service_fn fn, void* user = nullptr) {
+        panel_service_fn_ = fn;
+        panel_service_user_ = user;
+    }
+
 private:
     void load_strings();
     /// Re-reads the configuration the rows show after a write: the located layers, or
@@ -403,6 +412,8 @@ private:
     string_field strings_[k_max_string_rows]{};
     /// Catalog row index each `strings_` slot edits, `k_no_row` for the unused ones.
     unsigned string_rows_[k_max_string_rows]{};
+    panel_service_fn panel_service_fn_ = nullptr;
+    void* panel_service_user_ = nullptr;
 };
 
 /// The session `describe` renders (UI affinity; main sets it before the run).
@@ -669,6 +680,7 @@ constexpr std::string_view k_descriptions[][2] = {
     {"show-weekday", "Show the weekday in the clock"},
     {"first-day", "Set the calendar week start"},
     {"week-numbers", "Show week numbers in the calendar"},
+    {"enable", "Run the top panel service (turn off to free its memory)"},
 };
 
 /// One string key's placeholder: the example an empty field shows (its section, its
@@ -1264,8 +1276,14 @@ void session::repaint() {
 }
 
 void session::set_bool(unsigned row, bool v) {
-    if (write_key(row, lx::config::edit_value::boolean(v)))
+    if (write_key(row, lx::config::edit_value::boolean(v))) {
+        const std::vector<row_ref>& rows = catalog();
+        if (panel_service_fn_ && row < rows.size() && rows[row].desc &&
+            std::strcmp(rows[row].desc->section, "panel") == 0 &&
+            std::strcmp(rows[row].desc->key, "enable") == 0)
+            panel_service_fn_(v, panel_service_user_);
         return written();
+    }
     if (void* f = field_of(row))
         *static_cast<bool*>(f) = v;
     repaint();

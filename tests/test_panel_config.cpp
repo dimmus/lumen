@@ -48,6 +48,10 @@ bool panel_section_has(const cfg::config_snapshot& c, const char* name) {
 // ── The descriptors ──
 
 void test_schema() {
+    const cfg::key_desc* enable = find_key("enable");
+    check(enable && enable->kind == cfg::value_kind::boolean &&
+              enable->owner == cfg::key_owner::shell && enable->reload == cfg::reload_class::live,
+          "enable is a live shell boolean");
     for (const char* item : k_items) {
         const cfg::key_desc* k = find_key(item);
         check(k && k->kind == cfg::value_kind::boolean && k->owner == cfg::key_owner::shell &&
@@ -60,9 +64,10 @@ void test_schema() {
 
 void test_defaults() {
     const cfg::config_snapshot d = cfg::default_config();
-    check(d.panel.blur == false && d.panel.apps && d.panel.workspaces && d.panel.tasks &&
-              d.panel.clock && d.panel.tray && d.panel.bell && d.panel.logout,
-          "the defaults: blur off, every item on");
+    check(d.panel.enable && d.panel.blur == false && d.panel.apps && d.panel.workspaces &&
+              d.panel.tasks && d.panel.clock && d.panel.tray && d.panel.bell && d.panel.logout,
+          "the defaults: enable on, blur off, every item on");
+    check(panel_section_has(d, "enable"), "enable default formats as true");
     for (const char* item : k_items)
         check(panel_section_has(d, item), "the default formats as true");
 }
@@ -74,13 +79,20 @@ void test_false_parses() {
     cfg::diagnostics d{};
     cfg::config_text t{};
     (void)t.add_layer("/home/u/.config/lumen/config.toml",
-                      "[panel]\napps = false\nworkspaces = false\ntasks = false\nclock = false\n"
-                      "tray = false\nbell = false\nlogout = false\n");
+                      "[panel]\nenable = false\napps = false\nworkspaces = false\ntasks = false\n"
+                      "clock = false\ntray = false\nbell = false\nlogout = false\n");
     check(cfg::parse_config(t, c, d, nullptr) && d.empty(),
-          "all seven false: the file parses with no diagnostic");
-    check(!c.panel.apps && !c.panel.workspaces && !c.panel.tasks && !c.panel.clock &&
-              !c.panel.tray && !c.panel.bell && !c.panel.logout,
-          "all seven false land in the snapshot");
+          "enable and all seven false: the file parses with no diagnostic");
+    check(!c.panel.enable && !c.panel.apps && !c.panel.workspaces && !c.panel.tasks &&
+              !c.panel.clock && !c.panel.tray && !c.panel.bell && !c.panel.logout,
+          "enable and all seven false land in the snapshot");
+    {
+        const cfg::key_desc* enable = find_key("enable");
+        char text[64]{};
+        if (enable)
+            cfg::format_value(*enable, c, text, sizeof(text));
+        check(enable && std::strcmp(text, "false") == 0, "enable = false formats back as false");
+    }
     for (const char* item : k_items) {
         const cfg::key_desc* k = find_key(item);
         char text[64];
@@ -130,15 +142,17 @@ void test_section_exactly() {
         if (std::strcmp(k.section, "panel") != 0)
             continue;
         ++panel_keys;
-        const bool known = std::strcmp(k.key, "blur") == 0 || std::strcmp(k.key, "apps") == 0 ||
+        const bool known = std::strcmp(k.key, "enable") == 0 || std::strcmp(k.key, "blur") == 0 ||
+                           std::strcmp(k.key, "apps") == 0 ||
                            std::strcmp(k.key, "workspaces") == 0 ||
                            std::strcmp(k.key, "tasks") == 0 || std::strcmp(k.key, "clock") == 0 ||
                            std::strcmp(k.key, "tray") == 0 || std::strcmp(k.key, "bell") == 0 ||
                            std::strcmp(k.key, "logout") == 0;
         all_known = all_known && known;
     }
-    check(panel_keys == 8 && all_known,
-          "the section holds exactly blur plus the seven items (the capture indicator is no key)");
+    check(panel_keys == 9 && all_known,
+          "the section holds exactly enable, blur, and the seven items (the capture indicator is "
+          "no key)");
 }
 
 // ── The documented file ──
@@ -157,10 +171,11 @@ void test_documented_file() {
     check(cfg::parse_config(t, c, d, nullptr) && d.empty(),
           "the documented file parses with no diagnostic");
     const cfg::config_snapshot def = cfg::default_config();
-    check(c.panel.blur == def.panel.blur && c.panel.apps == def.panel.apps &&
-              c.panel.workspaces == def.panel.workspaces && c.panel.tasks == def.panel.tasks &&
-              c.panel.clock == def.panel.clock && c.panel.tray == def.panel.tray &&
-              c.panel.bell == def.panel.bell && c.panel.logout == def.panel.logout,
+    check(c.panel.enable == def.panel.enable && c.panel.blur == def.panel.blur &&
+              c.panel.apps == def.panel.apps && c.panel.workspaces == def.panel.workspaces &&
+              c.panel.tasks == def.panel.tasks && c.panel.clock == def.panel.clock &&
+              c.panel.tray == def.panel.tray && c.panel.bell == def.panel.bell &&
+              c.panel.logout == def.panel.logout,
           "its [panel] section is exactly the defaults");
 }
 

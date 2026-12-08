@@ -104,6 +104,7 @@ public:
 
 private:
     friend struct blur_seam;
+    friend struct config_reader;
     friend struct globals;
     friend struct invoke_seam;
     friend struct settings_seam;
@@ -349,6 +350,10 @@ private:
     /// The manager's capabilities said blur (sent once, at bind; may arrive after the
     /// strips exist — they follow it either way, `rebuild_strips_for_blur`).
     bool blur_offered_ = false;
+    /// config.toml `[panel] enable` (live): false skips strip creation and exits cleanly
+    /// (exit 0 through `loop_.quit(0)` — systemd's Restart=on-failure leaves a clean exit
+    /// stopped, freeing the panel's memory until re-enabled).
+    bool panel_enabled_ = true;
     /// config.toml `[panel] blur` (the compositor's live config; a flip re-creates).
     bool panel_blur_ = false;
     /// hold_exclusive_zones was sent (once; repeat requests enter the same PID again).
@@ -364,6 +369,8 @@ private:
     bool workspaces_pending_ = false;
     /// A strip has an armed repaint whose frame has not run (needs one more wake).
     [[nodiscard]] bool strips_frame_due() {
+        if (!panel_enabled_)
+            return false;
         for (auto& o : outputs_)
             if (o.strip_created && o.strip.frame_due())
                 return true;
@@ -371,6 +378,8 @@ private:
     }
     /// True when any strip/table/workspace/calendar/menu/invoke work awaits after_tick().
     [[nodiscard]] bool needs_tick() {
+        if (!panel_enabled_)
+            return false;
         if (workspaces_.bound() && workspaces_.view().take_changed())
             workspaces_pending_ = true;
         return tick_pending_ || workspaces_pending_ ||
@@ -440,12 +449,36 @@ struct globals final {
     }
 };
 
-/// The config-read seam (tests/test_panel_shell_link.cpp): read_config_fd lives in this
-/// file's anonymous namespace, so the pin drives it through this struct — the
-/// production reader, not a copy.
+/// The config-read and live-apply seam (tests/test_panel_shell_link.cpp; panel_app is its
+/// friend): read_config_fd lives in this file's anonymous namespace, and on_config /
+/// apply_config are private members — the pins drive the production reader and apply path
+/// through this struct, not copies.
 struct config_reader final {
     /// read_config_fd's verdict: 0, or the failing errno.
     [[nodiscard]] static int read(int fd, std::string& out, std::size_t size);
+    /// Production `on_config` (reads the memfd, splits layers, parses, calls `apply_config`).
+    /// Takes ownership of `fd` (closes it), as the wire listener does.
+    static void deliver(panel_app& app, int fd, unsigned size, unsigned generation) {
+        app.on_config(fd, size, generation);
+    }
+    /// Production `apply_config` on a parsed snapshot directly.
+    static void apply(panel_app& app, const lx::config::config_snapshot& c) { app.apply_config(c); }
+    /// `[panel] enable` as last applied (`true` by default).
+    [[nodiscard]] static bool enabled(const panel_app& app) { return app.panel_enabled_; }
+    /// Number of currently created strips across all outputs.
+    [[nodiscard]] static unsigned strip_count(const panel_app& app) {
+        unsigned n = 0;
+        for (const auto& o : app.outputs_)
+            if (o.strip_created)
+                ++n;
+        return n;
+    }
+    /// Runs `app`'s event loop with a safety deadline (`timeout_ms`, quitting with code `2`)
+    /// and an optional one-shot callback at `step_ms` (when `step_ms >= 0`): proves
+    /// `apply_config(enable=false)` quits cleanly with exit 0 both before `run()` and while
+    /// running, while `enable=true` does not quit.
+    template <typename F>
+    [[nodiscard]] static int run_bounded(panel_app& app, int timeout_ms, int step_ms, F&& step);
 };
 
 /// The bell invoke's seam (tests/test_panel_bell.cpp): request_history_invoke's token
@@ -586,6 +619,27 @@ struct tick_source final : public lx::runtime::event_source {
     panel_app& app;
 };
 
+template <typename F>
+int config_reader::run_bounded(panel_app& app, int timeout_ms, int step_ms, F&& step) {
+    tick_source tick{app};
+    app.loop_.add_source(&tick);
+    lx::runtime::event_loop& loop = app.loop_;
+    lx::runtime::timer_source limit{0, lx::runtime::task{[&] { loop.quit(2); }}, false};
+    limit.schedule_at(loop.now() + static_cast<long long>(timeout_ms) * 1'000'000);
+    loop.add_source(&limit);
+    lx::runtime::timer_source trigger{0, lx::runtime::task{[&] { step(); }}, false};
+    if (step_ms >= 0) {
+        trigger.schedule_at(loop.now() + static_cast<long long>(step_ms) * 1'000'000);
+        loop.add_source(&trigger);
+    }
+    const int code = loop.run();
+    if (step_ms >= 0)
+        loop.remove_source(&trigger);
+    loop.remove_source(&limit);
+    loop.remove_source(&tick);
+    return code;
+}
+
 /// The clock's wall boundary (a timerfd on CLOCK_REALTIME, armed at the next boundary).
 struct clock_source final : public lx::runtime::event_source {
     explicit clock_source(panel_app& a, int fd) : app{a}, fd{fd} {}
@@ -640,7 +694,7 @@ struct tooltip_source final : public lx::runtime::event_source {
 struct bus_source final : public lx::runtime::event_source {
     explicit bus_source(panel_app& a, lx::shell::user_bus& b) : app{a}, bus{b} {}
     bool prepare(lx::runtime::clock_time& timeout) override {
-        if (!bus.is_open()) {
+        if (!app.panel_enabled_ || !bus.is_open()) {
             timeout = -1;
             return false;
         }
@@ -660,7 +714,7 @@ struct bus_source final : public lx::runtime::event_source {
         // it (the prepare()'s 0-timeout alone spun the loop at ~830k wake/s:
         // the panel burned one core at idle, M4's 10 s window measured ~10 s
         // of CPU on the notebook).
-        return ready_ || (bus.is_open() && bus.timeout_ms() == 0);
+        return app.panel_enabled_ && (ready_ || (bus.is_open() && bus.timeout_ms() == 0));
     }
     bool dispatch() override {
         ready_ = false;
@@ -1009,6 +1063,8 @@ const char* lx::panel::panel_app::connector_of(unsigned output_slot) const {
 }
 
 void lx::panel::panel_app::create_strip(unsigned output_slot) {
+    if (!panel_enabled_)
+        return;
     if (output_slot >= std::size(outputs_))
         return;
     // The host takes no surface before its start: an output whose first wl_output.done
@@ -1212,6 +1268,8 @@ void lx::panel::panel_app::on_config(int fd, unsigned size, unsigned generation)
     }
     apply_config(*parsed);
     file_config_ = std::move(parsed);
+    if (!panel_enabled_)
+        return;
     // The report: one notice per generation with problems (as the shell shows one).
     if (!diag.items().empty()) {
         const lx::config::diagnostic& first = diag.items().front();
@@ -1242,6 +1300,26 @@ void lx::panel::panel_app::on_config_done(unsigned generation, bool applied, uns
 }
 
 void lx::panel::panel_app::apply_config(const lx::config::config_snapshot& c) {
+    // [panel] enable (ADR-014 4.2 addendum): false skips strip creation and exits cleanly
+    // (exit 0 through the event loop — systemd's Restart=on-failure leaves a clean exit
+    // dead, freeing the panel's memory until re-enabled).
+    panel_enabled_ = c.panel.enable;
+    if (!panel_enabled_) {
+        calendar_.close();
+        menu_.close();
+        close_tooltip();
+        for (unsigned i = 0; i < std::size(outputs_); ++i)
+            destroy_strip(i);
+        if (clock_fd_ >= 0) {
+            itimerspec disarm{};
+            (void)::timerfd_settime(clock_fd_, 0, &disarm, nullptr);
+        }
+        tick_pending_ = false;
+        workspaces_pending_ = false;
+        log_app.info("panel disabled by configuration; exiting");
+        loop_.quit(0);
+        return;
+    }
     // [panel]: the item keys, live (§4.2). The capture indicator and the notice are not
     // user items. The bell landed with phase 3; the tray's cells serve §5.1's moved
     // tray_service (its [panel].tray key was always in the schema).
@@ -1281,6 +1359,8 @@ void lx::panel::panel_app::show_notice_all(const char* text) {
 }
 
 void lx::panel::panel_app::on_synced() {
+    if (!panel_enabled_)
+        return;
     hold_zones();
     // The strips drew nothing so far (the barrier): their first describe happens on the
     // next frame (the repaint request arms it).
@@ -1317,6 +1397,8 @@ void lx::panel::panel_app::request_logout() {
 }
 
 void lx::panel::panel_app::after_tick() {
+    if (!panel_enabled_)
+        return;
     const unsigned table_changes = toplevels_.table().drain_changes();
     if (table_changes != table_none)
         for (auto& o : outputs_)
@@ -2211,6 +2293,14 @@ int lx::panel::panel_app::run(panel_config config) {
         log_app.error(connected.get_error());
         return fail("cannot connect to the Wayland display");
     }
+    // [panel] enable = false already arrived in the bind's config push: skip starting
+    // the GPU/UI host and creating any strip; drain the already-queued clean exit (0).
+    if (!panel_enabled_) {
+        const int code = loop_.run();
+        ::close(sfd);
+        teardown();
+        return code;
+    }
     // The UI host context on the same connection: the strip is an lx.ui tree on a layer
     // surface (ADR-010 Phase 5 P5-6). The theme loads at start and reloads when it changes.
     lx::ui::host::context_options ho{};
@@ -2272,8 +2362,16 @@ int lx::panel::panel_app::run(panel_config config) {
     for (unsigned slot = 0; slot < client_.output_capacity(); ++slot)
         if (client_.output_at(slot))
             create_strip(slot);
-    // Run until a signal, the session's end, or a closed strip ends it.
+    // Run until a signal, the session's end, a disabled config, or a closed strip ends it.
     const int code = loop_.run();
+    if (bus_open_ && bus_tick_) {
+        loop_.remove_source(bus_tick_);
+        bus_tick_ = nullptr;
+    }
+    loop_.remove_source(&tooltip_tick);
+    loop_.remove_source(&clock_tick);
+    loop_.remove_source(&signals);
+    loop_.remove_source(&tick);
     ::close(sfd);
     teardown();
     return code;

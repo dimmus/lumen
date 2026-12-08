@@ -175,11 +175,14 @@ struct background_settings {
     char spec[512] = "lumen";
 };
 
-/// The panel's strip (ext-background-effect-v1 for the blur; ADR-014 4.2 for the items):
-/// translucent over a blur of what is behind it, where the compositor offers blur. Off:
-/// opaque, as always. An item switch of false removes the item from every strip at the
-/// next frame; the privacy indicator (screen capture) is not an item the user switches.
+/// The panel's strip (ext-background-effect-v1 for the blur; ADR-014 4.2 + addendum for
+/// `enable` and the items): `enable = false` disables `lumen-panel` (it creates no strips
+/// and exits cleanly, freeing its memory). `blur`: translucent over a blur of what is
+/// behind it, where the compositor offers blur; off is opaque. An item switch of false
+/// removes the item from every strip at the next frame; the privacy indicator (screen
+/// capture) is not an item the user switches.
 struct panel_settings {
+    bool enable = true;
     bool blur = false;
     bool apps = true;
     bool workspaces = true;
@@ -461,8 +464,8 @@ const key_desc k_keys[] = {
      k_switcher_scopes, count_of(k_switcher_scopes), 0, LX_FIELD(switcher.scope)},
     {"switcher", "include-minimized", value_kind::boolean, k_s, reload_class::next_open, 0, 0,
      nullptr, 0, 0, LX_FIELD(switcher.include_minimized)},
-    {"switcher", "open-delay", value_kind::integer, k_s, reload_class::next_open, 0, 2000,
-     nullptr, 0, 0, LX_FIELD(switcher.open_delay)},
+    {"switcher", "open-delay", value_kind::integer, k_s, reload_class::next_open, 0, 2000, nullptr,
+     0, 0, LX_FIELD(switcher.open_delay)},
     // [idle]
     {"idle", "policy", value_kind::enumeration, k_s, k_live, 0, 0, k_idle_policies,
      count_of(k_idle_policies), 0, LX_FIELD(idle.policy)},
@@ -477,8 +480,12 @@ const key_desc k_keys[] = {
     // [background]
     {"background", "spec", value_kind::string, k_s, k_live, 0, 0, nullptr, 0, 512,
      LX_FIELD(background.spec)},
-    // [panel] — the items of the strip (ADR-014 4.2): booleans, default on, live; false
-    // removes the item at the next frame. The capture indicator is deliberately not here.
+    // [panel] — the panel service switch (ADR-014 4.2 addendum) and the strip's items
+    // (ADR-014 4.2): booleans, default on (blur off), live; `enable = false` makes
+    // lumen-panel create no strips and exit cleanly. The capture indicator is deliberately
+    // not here.
+    {"panel", "enable", value_kind::boolean, k_s, k_live, 0, 0, nullptr, 0, 0,
+     LX_FIELD(panel.enable)},
     {"panel", "blur", value_kind::boolean, k_s, k_live, 0, 0, nullptr, 0, 0, LX_FIELD(panel.blur)},
     {"panel", "apps", value_kind::boolean, k_s, k_live, 0, 0, nullptr, 0, 0, LX_FIELD(panel.apps)},
     {"panel", "workspaces", value_kind::boolean, k_s, k_live, 0, 0, nullptr, 0, 0,
@@ -498,8 +505,8 @@ const key_desc k_keys[] = {
      LX_FIELD(notifications.timeout)},
     {"notifications", "timeout-low", value_kind::integer, k_s, k_live, 1, 3600, nullptr, 0, 0,
      LX_FIELD(notifications.timeout_low)},
-    {"notifications", "critical-timeout", value_kind::integer, k_s, k_live, 0, 3600, nullptr, 0,
-     0, LX_FIELD(notifications.critical_timeout)},
+    {"notifications", "critical-timeout", value_kind::integer, k_s, k_live, 0, 3600, nullptr, 0, 0,
+     LX_FIELD(notifications.critical_timeout)},
     {"notifications", "max-visible", value_kind::integer, k_s, k_live, 1, 10, nullptr, 0, 0,
      LX_FIELD(notifications.max_visible)},
     {"notifications", "dnd-while-sharing", value_kind::boolean, k_s, k_live, 0, 0, nullptr, 0, 0,
@@ -507,8 +514,7 @@ const key_desc k_keys[] = {
     {"notifications", "history", value_kind::integer, k_s, k_live, 0, 500, nullptr, 0, 0,
      LX_FIELD(notifications.history)},
     // [general]
-    {"ui", "theme", value_kind::string, k_c, k_live, 0, 0, nullptr, 0, 96,
-     LX_FIELD(ui.theme)},
+    {"ui", "theme", value_kind::string, k_c, k_live, 0, 0, nullptr, 0, 96, LX_FIELD(ui.theme)},
     {"ui", "appearance", value_kind::enumeration, k_c, k_live, 0, 0, k_ui_appearances,
      count_of(k_ui_appearances), 0, LX_FIELD(ui.appearance)},
     {"ui", "density", value_kind::enumeration, k_c, k_live, 0, 0, k_ui_densities,
