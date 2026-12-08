@@ -1382,6 +1382,23 @@ current when an item closes.
   `.zcode/memories/lumen-adr014-phase4-service-flip.md`): the strip lives in lumen-panel
   and the `shell.panel` log category is gone — scripts grep these docs as the contract
   future greps are written from. Fix shape: fold into the doc-drift family's next pass.
+- [ ] **The `346a8a7` render-wake past-deadline re-entry arm: a UI-thread stall longer
+  than the 2 ms slack spins the render thread in a re-tick loop until the next aim
+  store** (found 2026-12-08 in the t2-closeout review as the MINOR the t2 review's own
+  `346a8a7` fix introduced; owner-adjudicated — the close-out card pre-scoped "at most
+  one fix commit IF the at-tip seat run exposes the arm", and it did not:
+  `budget-summaries=0` in all 8 brokered drag rounds
+  (drag-smoke-tip-r2.txt:43,79,115,151,187,223,259,295), so no code change shipped;
+  medium; source: `.zcode/memories/lumen-t2-render-wake-and-micro-closeout.md`): with a
+  stale aim the deadline-bounded wait (`compositor_impl.cpp:9937-9952`) falls straight
+  through, the loop clears `render_pending` (:9952) and calls `tick_render()`
+  unconditionally (:9957), and nothing re-arms `render_wake_aim_ns_` mid-stall (the
+  slack is `hot_path_budget{}.max_tick_ui_us * 1'000`, :1069-1071; the UI re-arms only
+  in `rearm_frame_timer`, :3489) — bounded and self-healing when `tick_ui` returns,
+  invisible to ctest (only a seat latency run can observe it). Fix shape: the
+  aim-cleared fix — an over-budget UI tick (the hot-path budget tracker's summary)
+  clears `render_wake_aim_ns_` so a past-deadline wait cannot re-enter; re-enable
+  trigger: a tip seat run whose round reads `budget-summaries` > 0.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 
