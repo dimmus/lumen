@@ -10,6 +10,7 @@
 
 import std;
 import lx.foundation;
+import lx.trace;
 import lx.runtime;
 import lx.gfx;
 import lx.scene;
@@ -712,6 +713,177 @@ LUMEN_TEST(clock_tick_scopes_dispatch_and_repaint) {
            "an idle describe dispatches nothing");
 
     g_test_strip = nullptr;
+}
+
+namespace {
+
+/// Captures `panel.strip` debug `draw entries=…` lines while it lives. The sink is
+/// process-wide, so it is scoped to one test and restored on exit.
+struct strip_draw_log_capture {
+    std::vector<std::string> draws;
+    lx::trace::level saved_min = lx::trace::level::info;
+
+    strip_draw_log_capture() {
+        auto& log = lx::trace::logger::global();
+        saved_min = log.min_level();
+        log.set_min_level(lx::trace::level::debug);
+        log.set_sink(&on_line, this);
+    }
+    ~strip_draw_log_capture() {
+        auto& log = lx::trace::logger::global();
+        log.set_sink(nullptr);
+        log.set_min_level(saved_min);
+    }
+    strip_draw_log_capture(const strip_draw_log_capture&) = delete;
+    strip_draw_log_capture& operator=(const strip_draw_log_capture&) = delete;
+
+    static void on_line(lx::trace::level lvl, const char* category, const char* message,
+                        void* user) {
+        if (lvl != lx::trace::level::debug || !category || !message)
+            return;
+        if (std::strcmp(category, "panel.strip") != 0)
+            return;
+        const std::string_view msg{message};
+        if (msg.starts_with("draw entries="))
+            static_cast<strip_draw_log_capture*>(user)->draws.emplace_back(msg);
+    }
+};
+
+} // namespace
+
+LUMEN_TEST(line_owed_survives_callback_throttle) {
+    // Pin be240ae (`line_owed_` latch in `panel_strip::after_dispatch()`):
+    // (a) A content change while the frame callback is pending (`frame_due=false`) arms
+    //     `line_owed_` without logging; when the surface's own loop advances `frames`
+    //     outside `after_dispatch`, the next idle `after_dispatch` retroactively emits
+    //     `draw entries=… focused=<new>` once and clears the latch (second idle pass: 0).
+    // (b) A throttled content change followed by `frame_due` flipping true falls through
+    //     via `owed_due`, runs the frame, emits `draw entries=…`, and clears the latch.
+    // (c) Engine-painted task hover while throttled never arms `line_owed_` and emits 0
+    //     draw lines.
+    lx::panel::panel_strip::test_frame_state tf{};
+    strip_fixture fx;
+    static void* active_handle = nullptr;
+    void* const a = reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x8008));
+    void* const b = reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x8010));
+    active_handle = a;
+    fx.src.focused_slot = [](void* u) {
+        return static_cast<lx::panel::toplevel_table*>(u)->slot_of(active_handle);
+    };
+    fx.attach(lx::panel::strip_items{});
+
+    tf.frame_due = true;
+    tf.frames = 0;
+    tf.last_damage_rects = 1;
+    tf.damage_full = false;
+    tf.ran = 0;
+    fx.strip.set_test_frame_state(&tf);
+
+    strip_draw_log_capture cap;
+
+    // Baseline frame: populates `frame_` with focused=0 and commits frame 1.
+    fx.strip.table_changed(lx::panel::table_facts);
+    fx.strip.after_dispatch();
+    CHECKF(tf.ran == 1 && tf.frames == 1, "baseline frame ran once (ran=%u frames=%llu)", tf.ran,
+           static_cast<unsigned long long>(tf.frames));
+    CHECKF(cap.draws.size() == 1 &&
+               cap.draws[0].find("draw entries=2 hidden=0 focused=0 ") != std::string::npos,
+           "baseline frame emitted focused=0 draw line (got %zu)", cap.draws.size());
+    CHECKF(!fx.strip.line_owed_for_test(), "baseline frame leaves line_owed_ clear");
+
+    // (a) Content change while frame callback is pending (app-smoke E2 silent-window shape).
+    cap.draws.clear();
+    tf.ran = 0;
+    tf.frame_due = false;
+    active_handle = b;
+    fx.strip.table_changed(lx::panel::table_facts);
+    fx.strip.after_dispatch();
+    const bool armed_a = fx.strip.line_owed_for_test();
+    CHECKF(tf.ran == 0 && tf.frames == 1,
+           "throttled after_dispatch does not run a frame (ran=%u frames=%llu)", tf.ran,
+           static_cast<unsigned long long>(tf.frames));
+    CHECKF(cap.draws.empty(), "throttled after_dispatch emits no draw line while pending");
+
+    // Surface's own frame loop answers the pending callback outside after_dispatch.
+    ++tf.frames;
+    fx.strip.after_dispatch();
+    CHECKF(cap.draws.size() == 1 &&
+               cap.draws[0].find("draw entries=2 hidden=0 focused=1 ") != std::string::npos,
+           "idle after_dispatch retroactively emits 'draw entries=2 hidden=0 focused=1 ' after "
+           "throttled frame commits (got %zu lines, armed=%d)",
+           cap.draws.size(), armed_a ? 1 : 0);
+    CHECKF(armed_a, "throttled content change armed line_owed_");
+    CHECKF(!fx.strip.line_owed_for_test(), "retroactive emit clears line_owed_");
+    CHECKF(tf.ran == 0, "retroactive emit does not run a second frame");
+
+    // Second idle pass emits nothing.
+    fx.strip.after_dispatch();
+    CHECKF(cap.draws.size() == 1, "second idle after_dispatch emits 0 draw lines (got %zu)",
+           cap.draws.size());
+    CHECKF(!fx.strip.line_owed_for_test(), "line_owed_ stays clear on second idle pass");
+
+    // (b) Throttled content change followed by frame_due flipping true falls through via owed_due.
+    cap.draws.clear();
+    tf.ran = 0;
+    tf.frame_due = false;
+    active_handle = a;
+    fx.strip.table_changed(lx::panel::table_facts);
+    fx.strip.after_dispatch();
+    CHECKF(tf.ran == 0 && cap.draws.empty(),
+           "second throttled change holds frame and emits 0 lines");
+    CHECKF(fx.strip.line_owed_for_test(), "second throttled change arms line_owed_");
+
+    tf.frame_due = true;
+    fx.strip.after_dispatch();
+    CHECKF(tf.ran == 1 && tf.frames == 3,
+           "frame_due flip falls through via owed_due and runs frame (ran=%u frames=%llu)", tf.ran,
+           static_cast<unsigned long long>(tf.frames));
+    CHECKF(cap.draws.size() == 1 &&
+               cap.draws[0].find("draw entries=2 hidden=0 focused=0 ") != std::string::npos,
+           "owed_due fall-through emits 'draw entries=2 hidden=0 focused=0 ' (got %zu)",
+           cap.draws.size());
+    CHECKF(!fx.strip.line_owed_for_test(), "owed_due frame clears line_owed_");
+
+    fx.strip.after_dispatch();
+    CHECKF(cap.draws.size() == 1 && tf.ran == 1,
+           "idle pass after owed_due emits nothing and runs nothing");
+
+    // (c) Engine-painted task hover while throttled never arms line_owed_ and emits 0 draw lines.
+    cap.draws.clear();
+    tf.ran = 0;
+    tf.frame_due = false;
+    const lx::panel::panel_layout& l = fx.strip.committed();
+    CHECKF(l.count == 2, "two task cells laid out");
+    const double cy = l.cell_y + l.cell_h * 0.5;
+    const double c0x = l.cells[0].x + l.cells[0].w * 0.5;
+    const double c1x = l.cells[1].x + l.cells[1].w * 0.5;
+    const double gapx = l.cells[0].x + l.cells[0].w + 1.0;
+
+    fx.strip.pointer_motion(c0x, cy);
+    fx.strip.after_dispatch();
+    fx.strip.pointer_motion(c1x, cy);
+    fx.strip.after_dispatch();
+    fx.strip.pointer_motion(gapx, cy);
+    fx.strip.after_dispatch();
+    fx.strip.pointer_leave();
+    fx.strip.after_dispatch();
+    CHECKF(!fx.strip.line_owed_for_test(), "engine-painted task hover never arms line_owed_");
+    CHECKF(cap.draws.empty() && tf.ran == 0,
+           "engine-painted task hover emits 0 draw lines (got %zu, ran=%u)", cap.draws.size(),
+           tf.ran);
+
+    // Even if the engine paints the hover on the surface's own frame or frame_due flips true,
+    // an un-armed strip stays silent.
+    ++tf.frames;
+    fx.strip.after_dispatch();
+    tf.frame_due = true;
+    fx.strip.after_dispatch();
+    CHECKF(!fx.strip.line_owed_for_test(), "line_owed_ stays clear after engine hover frames");
+    CHECKF(cap.draws.empty() && tf.ran == 0,
+           "un-armed idle passes after hover emit 0 draw lines (got %zu, ran=%u)", cap.draws.size(),
+           tf.ran);
+
+    fx.strip.set_test_frame_state(nullptr);
 }
 
 int main(int argc, char** argv) {

@@ -1142,6 +1142,9 @@ void lx::panel::panel_strip::destroy() {
     ui_ = nullptr;
     test_ui_ = nullptr;
     test_width_ = 0;
+    test_frame_ = nullptr;
+    line_owed_ = false;
+    line_owed_frames_ = 0;
     items_ = nullptr;
 }
 
@@ -1584,14 +1587,25 @@ void lx::panel::panel_strip::log_draw_line() {
     for (unsigned i = 0; i < next_.count; ++i)
         if (next_.cells[i].flags & cell_focused)
             focused = static_cast<int>(i);
+    const std::uint32_t damage_rects = surface_.valid()
+                                           ? surface_.stats().last_damage_rects
+                                           : (test_frame_ ? test_frame_->last_damage_rects : 0u);
+    const bool damage_full =
+        surface_.valid() ? surface_.last_damage().full : (test_frame_ && test_frame_->damage_full);
     log_strip.debug("draw entries={} hidden={} focused={} damage={}{} ", next_.count, next_.hidden,
-                    focused, surface_.stats().last_damage_rects,
-                    (arranged_ || surface_.last_damage().full) ? "(full)" : "");
+                    focused, damage_rects, (arranged_ || damage_full) ? "(full)" : "");
 }
 
 void lx::panel::panel_strip::after_dispatch() {
     if (closed_)
         return;
+    const bool has_surface = (ui_ != nullptr && surface_.valid()) || test_frame_ != nullptr;
+    const auto current_frames = [&]() -> std::uint64_t {
+        return surface_.valid() ? surface_.stats().frames : test_frame_->frames;
+    };
+    const auto is_frame_due = [&]() -> bool {
+        return surface_.valid() ? surface_.frame_due() : test_frame_->frame_due;
+    };
     // A repaint armed while the surface's frame callback was pending (the frame gate
     // below held) is answered by the surface's own loop when the callback lands —
     // outside this dirty path, with `dirty_` already consumed. Its `draw entries=…`
@@ -1602,14 +1616,14 @@ void lx::panel::panel_strip::after_dispatch() {
     // the session smokes parse — the app-smoke E2 A/B pinned the silent window (base
     // PASS, every tree carrying ee7a6bf FAIL).
     bool owed_due = false;
-    if (line_owed_ && surface_.valid()) {
-        if (surface_.stats().frames != line_owed_frames_) {
+    if (line_owed_ && has_surface) {
+        if (current_frames() != line_owed_frames_) {
             if (log_strip.enabled(lx::trace::level::debug))
                 log_draw_line();
             arranged_ = false;
             line_owed_ = false;
         } else {
-            owed_due = surface_.frame_due();
+            owed_due = is_frame_due();
         }
     }
     if (!dirty_ && !arranged_ && !owed_due)
@@ -1626,7 +1640,7 @@ void lx::panel::panel_strip::after_dispatch() {
     else if (n > 0)
         request_repaint(std::span{cells, n});
     dirty_ = false;
-    if (!ui_ || !surface_.valid()) {
+    if (!has_surface) {
         // Headless (the fixtures): no frame loop to log the answer — the plan is the
         // output, and the arrangement latch clears with it.
         arranged_ = false;
@@ -1634,30 +1648,37 @@ void lx::panel::panel_strip::after_dispatch() {
     }
     // The surface's frame loop: a frame when its frame callback allows one and the ledger
     // has work (our repaint, the engine's hover damage, a configure).
-    if (surface_.frame_due()) {
-        surface_.run_frame();
-        // The `configure w=… h=…` line the session scripts wait for before starting the
-        // first client (run-desktop.sh: the strip reserved): logged when a configure's size
-        // settled — the first, and any later one that changes it.
-        if (surface_.configured()) {
-            const auto settled = surface_.logical_size();
-            if (settled.width != configure_logged_w_ || settled.height != configure_logged_h_) {
-                configure_logged_w_ = settled.width;
-                configure_logged_h_ = settled.height;
-                log_strip.info("configure w={} h={}", settled.width, settled.height);
+    if (is_frame_due()) {
+        if (surface_.valid()) {
+            surface_.run_frame();
+            // The `configure w=… h=…` line the session scripts wait for before starting the
+            // first client (run-desktop.sh: the strip reserved): logged when a configure's size
+            // settled — the first, and any later one that changes it.
+            if (surface_.configured()) {
+                const auto settled = surface_.logical_size();
+                if (settled.width != configure_logged_w_ || settled.height != configure_logged_h_) {
+                    configure_logged_w_ = settled.width;
+                    configure_logged_h_ = settled.height;
+                    log_strip.info("configure w={} h={}", settled.width, settled.height);
+                }
             }
+        } else {
+            ++test_frame_->frames;
+            ++test_frame_->ran;
+            test_frame_->frame_due = false;
         }
-        if (log_strip.enabled(lx::trace::level::debug) && surface_.stats().frames > 0)
+        const std::uint64_t frames = current_frames();
+        if (log_strip.enabled(lx::trace::level::debug) && frames > 0)
             log_draw_line();
         arranged_ = false;
         line_owed_ = false;
-        if (surface_.stats().frames == 1)
+        if (frames == 1)
             log_strip.info("panel drawn {}×{}", width(), k_panel_height);
     } else if (arranged_ || n > 0) {
         // The frame callback is pending: the ledger answers one flip later, in the
         // surface's own loop. The line moves to the latch above — nothing else would
         // log it (`dirty_` is consumed here and the content path latches nothing else).
         line_owed_ = true;
-        line_owed_frames_ = surface_.stats().frames;
+        line_owed_frames_ = current_frames();
     }
 }

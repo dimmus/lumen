@@ -252,9 +252,23 @@ public:
     [[nodiscard]] const lx::ui::ui_context& surface_context() {
         return surface_.valid() ? surface_.ui() : *test_ui_;
     }
+    /// Headless frame-loop state for unit tests (nullptr in production): lets a test
+    /// exercise `after_dispatch()`'s frame gate and `line_owed_` latch without a Wayland
+    /// surface.
+    struct test_frame_state {
+        bool frame_due = false;
+        std::uint64_t frames = 0;
+        std::uint32_t last_damage_rects = 0;
+        bool damage_full = false;
+        unsigned ran = 0;
+    };
     /// Headless attachment for unit tests: binds `ui` and `width` without a Wayland surface.
     void attach_headless_for_test(const lx::ui::ui_context& ui, item_registry& items,
                                   strip_items want, sources src, int width);
+    /// Attaches or detaches the headless test frame-loop state (nullptr in production).
+    void set_test_frame_state(test_frame_state* state) { test_frame_ = state; }
+    /// Whether the throttled-repaint draw-line latch is armed (unit-test observation).
+    [[nodiscard]] bool line_owed_for_test() const { return line_owed_; }
     [[nodiscard]] lx::ui::child describe_for_test() { return build_ui(); }
     /// The strip has been configured and drawn once.
     [[nodiscard]] bool first_frame_committed() const {
@@ -358,6 +372,7 @@ private:
     lx::ui::host::context* ui_ = nullptr;
     const lx::ui::ui_context* test_ui_ = nullptr;
     int test_width_ = 0;
+    test_frame_state* test_frame_ = nullptr;
     item_registry* items_ = nullptr;
     strip_items want_{};
     sources src_{};
