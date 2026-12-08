@@ -486,8 +486,12 @@ let benchNote = needBench ? "" : "ui-bench not required by the diff and run_benc
 const failRows = (out: string): string[] =>
   out.split("\n").filter((l) => /^FAIL\s+\S+/.test(l)).map((l) => ( /^FAIL\s+(\S+)/.exec(l) ?? [l, l] )[1] ?? l);
 if (finalTests.exitCode === 0 && needSmokes) {
-  const drag = await world.run("bash", ["-c", `cd '${wt}' && exec ./scripts/drag-smoke.sh --join-seat-session`], { timeoutMs: 420_000, output: { tail: 16_384 } });
-  const app = await world.run("bash", ["-c", `cd '${wt}' && exec ./scripts/app-smoke.sh --join-seat-session`], { timeoutMs: 900_000, output: { tail: 16_384 } });
+  // The worktree only gets the tests-enabled build; the smokes default to
+  // build/release and would could-not-run (exit 2) on missing binaries. Point
+  // them at the tests-enabled tree like the bench below — those binaries are
+  // fresh from the gate, and the smoke's own staleness check still applies.
+  const drag = await world.run("bash", ["-c", `cd '${wt}' && LUMEN_BUILD_DIR=build/test exec ./scripts/drag-smoke.sh --join-seat-session`], { timeoutMs: 420_000, output: { tail: 16_384 } });
+  const app = await world.run("bash", ["-c", `cd '${wt}' && LUMEN_BUILD_DIR=build/test exec ./scripts/app-smoke.sh --join-seat-session`], { timeoutMs: 900_000, output: { tail: 16_384 } });
   const appOut = app.stderr + app.stdout;
   const appFails = failRows(appOut);
   verified.push(
