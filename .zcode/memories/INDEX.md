@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (107 records, generated 2026-12-08)
+# Memory index by module (108 records, generated 2026-12-08)
 
 ## (general)
 
@@ -150,6 +150,7 @@
 
 ## lx.gfx
 
+- **t3 vk single pass identity** (2026-12-08) — t3: vk single-pass identity composite pixel-exact but +37% GPU vs two-pass on hasvk (5.00 vs 3.66 ms same-set) — encode share is ALU not traffic; find_texture cache landed; NOT_READY, t4 skips  [topics: vulkan, composite, encode, f16, damage, bench-ab, color]
 - **panel hover m2 stall** (2026-12-04) — M2 stall: two complementary wire-silent legs — the missing tick wake (fixed, panel-hover-tick-fix d721a3d) and explicit-sync release starvation; probe A (cpu lumen-panel) decides on the seat.  [topics: hover, panel, syncobj, frame-loop]
 - **invariant gap tests** (2026-11-24) — 4 invariants-GAP tests (f936cda..976b3a1): GPU-pool row closed on hasvk; 3 rows narrowed; 2 overflow departures found; ctest 142→146; start() takes the seat, 3rd start()/process fails  [topics: invariants, overflow, memory-pressure, present-mode]
 - **vulkan capture green** (2026-11-15) — Vulkan capture parity: SIGUSR1 read-back 3.33 ms, window capture + capture-dmabuf in lx.gfx behind void*; Z7 root-caused to fence-fd reuse; app-smoke 176/0/1 with all backend rows PASS  [topics: vulkan, capture]
@@ -353,6 +354,7 @@
 
 - **t2 render wake and micro closeout** (2026-12-08) — t2 closeout: drag 8/8 in band (reversal collapses position artifact), GL flag = unheld host mode, arm unexposed, 159/160, READY c34a291, 160/161, review noise 4/4/0+0, fix set fe4b94e TODO-only.  [topics: drag-smoke, ui-bench, interleaved-ab, evidence-currency, landing, render-wake, review-noise, evidence-attribution]
 - **t2 render wake and micro** (2026-12-08) — t2 render-wake+micro (b56293a..1c51bbd, 15 commits): pairing counter, bounded wake, O(1) needs_tick, blob reuse, 2 memos; drag 11.9→11.6 ms; noise 5/5/0; BLOCKED: seat evidence ≤5c47be2, GL hover flag  [topics: render-wake, pairing-counter, memoization, damage-blob, frame-pacing, drag-smoke, ui-bench, review-noise, evidence-currency]
+- **t3 vk single pass identity** (2026-12-08) — t3: vk single-pass identity composite pixel-exact but +37% GPU vs two-pass on hasvk (5.00 vs 3.66 ms same-set) — encode share is ALU not traffic; find_texture cache landed; NOT_READY, t4 skips  [topics: vulkan, composite, encode, f16, damage, bench-ab, color]
 - **adr014 optin tray bell smokes closeout** (2026-12-06) — ADR-014 regate 2026-12-06: optin re-takes PASS + M2 240/240×6 inside letter → READY at e0e94cd; pins bitten (:852/:877); freshness rule = pins before re-take; landing owed; noise 5/5/0  [topics: adr014, tray, regate, evidence-freshness, m2, counterfactual, review-noise, provenance, landing]
 - **adr014 optin tray bell smokes land** (2026-12-06) — ADR-014 land 2026-12-06: e0e94cd → main true-merge dde8d6f (product diff vs tip empty), merged-tree re-gate 161/161 ×4, seat validity by source identity; pushed main+branch; noise 3/3/0  [topics: adr014, tray, landing, merge, evidence-freshness, provenance, review-noise]
 - **adr014 optin tray bell smokes** (2026-12-06) — ADR-014 §5.1 2026-12-06: optin-tray-check.sh 25-row PASS + M2 inside letter; gate BLOCKED on freshness (3rd strike) → regated READY at e0e94cd, landed merge dde8d6f, pushed; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, opt-in, seat-smoke, broker, evidence-freshness, review-noise, m2; LONG (129 lines — split candidate)]

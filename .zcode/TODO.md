@@ -6,6 +6,20 @@ current when an item closes.
 
 ## Now
 
+- [ ] **The Vulkan single-pass identity composite needs an owner decision, not a second
+  implementation round** (found 2026-12-08 with t3-vk-single-pass-identity; the analysis's
+  encode-share premise is falsified on hasvk):
+  the implementation is pixel-exact and gated right (`single_pass_eligible`,
+  composite_single.frag, commits afc67a4/3f43583 on `zcode/task/t3-vk-single-pass-identity`),
+  but the interleaved A/B on the notebook (evidence/2026-12-08-t3-vk-single-pass-identity/)
+  measured the single pass at 5.00 ms GPU against 3.66 ms for the two-pass path on the same
+  opaque draw set — the 2.2 ms encode share is encode ALU + target write, not intermediate
+  round-trip traffic, and BDW GT2's eDRAM-backed intermediate made the traffic nearly free.
+  The redesign that actually removes the encode computation is an sRGB view of the 8-bit
+  scanout image (hardware linear blend + encode-on-store), which fails bit-exact identity at
+  the ulp level (and does not exist at 10 bits) — keeping the feature means an owner call on
+  relaxing the identity bar to a measured tolerance; dropping it means reverting
+  afc67a4/3f43583 and keeping only the find_texture cache (649b744).
 - [x] **The phase-4 switchover inherits two fix-round stragglers: `scripts/monitor-smoke.sh`
   asserts the deleted "panel requested on output Virtual-N" line (its verdict row FAILs
   every run), and `policy_bridge::request_logout` has no caller left in the shell** (found
