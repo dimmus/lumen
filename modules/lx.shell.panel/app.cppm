@@ -694,7 +694,7 @@ struct tooltip_source final : public lx::runtime::event_source {
 struct bus_source final : public lx::runtime::event_source {
     explicit bus_source(panel_app& a, lx::shell::user_bus& b) : app{a}, bus{b} {}
     bool prepare(lx::runtime::clock_time& timeout) override {
-        if (!bus.is_open()) {
+        if (!app.panel_enabled_ || !bus.is_open()) {
             timeout = -1;
             return false;
         }
@@ -723,9 +723,7 @@ struct bus_source final : public lx::runtime::event_source {
         app.poke_tick();
         return true;
     }
-    [[nodiscard]] int poll_fd() const override {
-        return app.panel_enabled_ && bus.is_open() ? bus.fd() : -1;
-    }
+    [[nodiscard]] int poll_fd() const override { return bus.is_open() ? bus.fd() : -1; }
     void on_readable() override { ready_ = true; }
     panel_app& app;
     lx::shell::user_bus& bus;
