@@ -36,6 +36,7 @@
 import std;
 import lx.foundation;
 import lx.compositor;
+import lx.config;
 import lx.runtime;
 import lx.shell.panel;
 import lx.shell.shared;
@@ -709,6 +710,87 @@ LUMEN_TEST(panel_config_read_reads_an_eof_offset_memfd) {
     std::string beyond;
     LUMEN_CHECK(lx::panel::config_reader::read(fd, beyond, report.size() + 8) == EIO);
     ::close(fd);
+}
+
+LUMEN_TEST(panel_config_enable_false_exits_cleanly_from_report) {
+    // Pin (b): `[panel] enable = false` delivered in a compositor config memfd (offset left
+    // at EOF, matching build_config_report) flows through on_config -> read_config_fd ->
+    // parse_config -> apply_config and schedules a clean exit 0 on the event loop with zero
+    // strips created; `enable = true` leaves the loop running until the bounded deadline.
+    const auto make_memfd = [](std::string_view report) {
+        const int fd = ::memfd_create("lumen-panel-enable-pin", 0);
+        LUMEN_CHECK(fd >= 0);
+        if (fd < 0)
+            return -1;
+        std::size_t written = 0;
+        while (written < report.size()) {
+            const ssize_t n = ::write(fd, report.data() + written, report.size() - written);
+            if (n <= 0)
+                break;
+            written += static_cast<std::size_t>(n);
+        }
+        LUMEN_CHECK(written == report.size());
+        return fd;
+    };
+
+    {
+        constexpr std::string_view off = "[panel]\nenable = false\n";
+        const int fd = make_memfd(off);
+        LUMEN_CHECK(fd >= 0);
+        lx::panel::panel_app app;
+        lx::panel::config_reader::deliver(app, fd, static_cast<unsigned>(off.size()), 1);
+        LUMEN_CHECK(!lx::panel::config_reader::enabled(app));
+        LUMEN_CHECK(lx::panel::config_reader::strip_count(app) == 0);
+        const int code = lx::panel::config_reader::run_bounded(app, 200, -1, [] {});
+        LUMEN_CHECK(code == 0);
+    }
+    {
+        constexpr std::string_view on = "[panel]\nenable = true\n";
+        const int fd = make_memfd(on);
+        LUMEN_CHECK(fd >= 0);
+        lx::panel::panel_app app;
+        lx::panel::config_reader::deliver(app, fd, static_cast<unsigned>(on.size()), 1);
+        LUMEN_CHECK(lx::panel::config_reader::enabled(app));
+        // No clean exit queued: the bounded deadline (code 2) terminates the test run.
+        const int code = lx::panel::config_reader::run_bounded(app, 30, -1, [] {});
+        LUMEN_CHECK(code == 2);
+    }
+}
+
+LUMEN_TEST(panel_live_enable_transition_exits_cleanly_on_false) {
+    // Pin (c): on an actively running event loop, apply_config(enable=true) does not exit
+    // the loop, while a live transition to apply_config(enable=false) triggers clean exit 0
+    // through loop_.quit(0) promptly (well before the safety deadline).
+    lx::panel::panel_app app;
+    lx::config::config_snapshot enabled_cfg = lx::config::default_config();
+    enabled_cfg.panel.enable = true;
+    enabled_cfg.panel.clock = false;
+
+    bool applied_true = false;
+    const int stay_code = lx::panel::config_reader::run_bounded(app, 40, 5, [&] {
+        lx::panel::config_reader::apply(app, enabled_cfg);
+        applied_true = true;
+    });
+    LUMEN_CHECK(applied_true);
+    LUMEN_CHECK(lx::panel::config_reader::enabled(app));
+    LUMEN_CHECK(stay_code == 2); // loop kept running until the 40 ms deadline
+
+    lx::config::config_snapshot disabled_cfg = lx::config::default_config();
+    disabled_cfg.panel.enable = false;
+    bool applied_false = false;
+    const auto t0 = std::chrono::steady_clock::now();
+    const int exit_code = lx::panel::config_reader::run_bounded(app, 500, 5, [&] {
+        lx::panel::config_reader::apply(app, disabled_cfg);
+        applied_false = true;
+    });
+    const auto elapsed_ms =
+        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0)
+            .count();
+    LUMEN_CHECK(applied_false);
+    LUMEN_CHECK(!lx::panel::config_reader::enabled(app));
+    LUMEN_CHECK(lx::panel::config_reader::strip_count(app) == 0);
+    LUMEN_CHECK(exit_code == 0);
+    LUMEN_CHECK(elapsed_ms < 250);
 }
 
 int main(int argc, char** argv) {
