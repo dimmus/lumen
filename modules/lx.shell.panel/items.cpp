@@ -803,13 +803,10 @@ void lx::panel::panel_strip::pointer_motion(double x, double y) {
     pointer_y_ = y;
     // Hover is judged against what is on screen; the CELLS' hover painting is the
     // engine's — the cells are interactive nodes, and their state changes damage their
-    // ink bounds and answer on the surface's own frame. The strip records the cell under
-    // the pointer (the click semantics read it) but wakes the process only when a
-    // transition changes something its builds render: the clock's text colour.
-    const int hit = panel_hit(committed_, x, y);
-    hovered_ = hit >= 0 ? committed_.cells[hit].index : ~0u;
-    logout_hovered_ = panel_hit_logout(committed_, x, y);
-    apps_hovered_ = panel_hit_apps(committed_, x, y);
+    // ink bounds and answer on the surface's own frame. Click and scroll semantics
+    // hit-test committed_ directly from pointer_x_/pointer_y_, so motion wakes the
+    // process only when a transition changes something its builds render: the clock's
+    // text colour.
     const bool on_clock = committed_.clock_w > 0 && x >= committed_.clock_x &&
                           x < committed_.clock_x + committed_.clock_w && y >= committed_.cell_y &&
                           y < committed_.cell_y + committed_.cell_h;

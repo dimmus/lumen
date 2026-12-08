@@ -403,12 +403,9 @@ private:
     bool capturing_ = false;
     double pointer_x_ = -1.0;
     double pointer_y_ = -1.0;
-    unsigned hovered_ = ~0u;
     unsigned pressed_ = ~0u;
-    bool logout_hovered_ = false;
     bool logout_pressed_ = false;
     unsigned logout_pressed_serial_ = 0;
-    bool apps_hovered_ = false;
     bool apps_shown_ = false;
     bool apps_open_ = false;
     bool apps_pressed_ = false;
