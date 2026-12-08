@@ -3368,6 +3368,11 @@ void lx::gfx::vulkan_compositor::plan_frame(const render_target& target,
 
 void lx::gfx::vulkan_compositor::finish_frame(const render_target& target, bool single_pass) {
     targets_[target_index_].written = true;
+    // One intermediate per target: any intermediate still claiming this target's pixels
+    // is now stale, whether this frame wrote the target via single-pass or two-pass.
+    for (linear_target& t : linear_targets_)
+        if (t.content == target.vk_image())
+            t.content = nullptr;
     // A single-pass frame's content lives only in the target: the intermediate holds
     // nothing of it, so nothing continues from it — it stays invalidated (as `plan_frame`
     // left it) and the next frame's pass covers the whole target.
@@ -3375,10 +3380,6 @@ void lx::gfx::vulkan_compositor::finish_frame(const render_target& target, bool 
         return;
     if (!frame_chained_ || !linear_)
         return;
-    // One intermediate per target: an older one naming it (a handle reused) is stale.
-    for (linear_target& t : linear_targets_)
-        if (t.content == target.vk_image())
-            t.content = nullptr;
     linear_->content = target.vk_image();
 }
 
