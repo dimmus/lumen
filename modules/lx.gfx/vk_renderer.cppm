@@ -782,6 +782,21 @@ private:
 
     texture_slot textures_[k_max_textures]{};
 
+    /// Direct-mapped accelerator over the `textures_` scan, which `composite_frame` runs
+    /// per draw: `texture_cache_slot(id)` indexes one (id, slot) pair. A hit — the same id,
+    /// still held by that slot — answers without the scan; anything else falls back to the
+    /// scan, which re-seeds the entry, so a collision or a stale entry costs a scan, never
+    /// a wrong answer. Maintained where the slots are (`alloc_texture`, `destroy_texture`).
+    struct texture_cache_entry {
+        unsigned id = 0;
+        std::uint16_t slot = 0;
+    };
+    static constexpr unsigned k_texture_cache = 512; // power of two, ≥ 2 × k_max_textures
+    [[nodiscard]] static unsigned texture_cache_slot(unsigned id) {
+        return (id * 2654435761u) >> 23u & (k_texture_cache - 1u);
+    }
+    mutable texture_cache_entry texture_cache_[k_texture_cache]{};
+
     struct readback_slot {
         void* buffer = nullptr;
         void* memory = nullptr;
@@ -1620,9 +1635,15 @@ lx::gfx::vulkan_compositor::~vulkan_compositor() { shutdown(); }
 int lx::gfx::vulkan_compositor::find_texture(unsigned id) const {
     if (id == 0)
         return -1;
+    const texture_cache_entry& entry = texture_cache_[texture_cache_slot(id)];
+    if (entry.id == id && entry.slot < k_max_textures && textures_[entry.slot].used &&
+        textures_[entry.slot].id == id)
+        return static_cast<int>(entry.slot);
     for (unsigned i = 0; i < k_max_textures; ++i) {
-        if (textures_[i].used && textures_[i].id == id)
+        if (textures_[i].used && textures_[i].id == id) {
+            texture_cache_[texture_cache_slot(id)] = {id, static_cast<std::uint16_t>(i)};
             return static_cast<int>(i);
+        }
     }
     return -1;
 }
@@ -1636,12 +1657,14 @@ int lx::gfx::vulkan_compositor::alloc_texture(unsigned id) {
         textures_[i] = {};
         textures_[i].id = id;
         textures_[i].used = true;
+        texture_cache_[texture_cache_slot(id)] = {id, static_cast<std::uint16_t>(i)};
         return static_cast<int>(i);
     }
     return -1;
 }
 
 void lx::gfx::vulkan_compositor::destroy_texture(texture_slot& slot) {
+    const unsigned id = slot.id;
 #ifdef LUMEN_HAS_VULKAN
     auto dev = static_cast<VkDevice>(ctx_.device);
     if (dev) {
@@ -1663,6 +1686,13 @@ void lx::gfx::vulkan_compositor::destroy_texture(texture_slot& slot) {
     }
 #endif
     slot = {};
+    // Ids are unique among used slots (`alloc_texture` refuses duplicates): a cache entry
+    // naming this id pointed at this slot and is gone with it.
+    if (id != 0) {
+        texture_cache_entry& entry = texture_cache_[texture_cache_slot(id)];
+        if (entry.id == id)
+            entry = {};
+    }
 }
 
 void lx::gfx::vulkan_compositor::wait_all_slots_idle() {

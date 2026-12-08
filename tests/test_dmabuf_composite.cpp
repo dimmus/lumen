@@ -1072,6 +1072,73 @@ LUMEN_TEST(solid_draw_reaches_composited_output_without_a_texture) {
     LUMEN_CHECK(right[1] > 176u && right[1] < 200u);
 }
 
+// The texture lookup is a direct-mapped cache over the `textures_` scan (`texture_cache_`),
+// maintained where the slots are. It must answer what the scan would through any churn:
+// forgets, re-uploads at the same id, two ids colliding in one cache bucket, and a draw
+// after each step — a wrong answer samples a stale slot, a miss skips the draw, and either
+// shows in the pixels.
+LUMEN_TEST(texture_lookup_survives_forget_and_reupload) {
+    gpu_fixture gpu{};
+    if (!setup_gpu(gpu))
+        return;
+    // Two ids that land in the same cache bucket (the compositor's `texture_cache_slot`).
+    constexpr unsigned k_hash = 2654435761u, k_mask = 511u;
+    const auto bucket = [](unsigned id) { return (id * k_hash) >> 23u & k_mask; };
+    constexpr unsigned id_a = 0x4000'00A0u;
+    unsigned id_b = id_a + 1u;
+    while (bucket(id_b) != bucket(id_a))
+        ++id_b;
+    LUMEN_CHECK(bucket(id_b) == bucket(id_a) && id_b != id_a);
+
+    const auto fill = [](std::vector<unsigned char>& px, unsigned char r, unsigned char g,
+                         unsigned char b) {
+        px.assign(k_width * k_height * 4u, 0u);
+        for (unsigned i = 0; i < k_width * k_height; ++i) {
+            px[i * 4u + 0] = r;
+            px[i * 4u + 1] = g;
+            px[i * 4u + 2] = b;
+            px[i * 4u + 3] = 255u;
+        }
+    };
+    std::vector<unsigned char> red, blue, green, magenta;
+    fill(red, 255u, 0u, 0u);
+    fill(blue, 0u, 0u, 255u);
+    fill(green, 0u, 255u, 0u);
+    fill(magenta, 255u, 0u, 255u);
+
+    lx::gfx::blit_command cmd{};
+    cmd.dst = {0, 0, static_cast<int>(k_width), static_cast<int>(k_height)};
+    cmd.blend = lx::blend_mode::opaque;
+    const auto draw = [&](unsigned id, const std::vector<unsigned char>& expect) {
+        cmd.texture_id = id;
+        auto stats =
+            composite_owned(gpu.compositor, gpu.target, lx::color::rgb(0.f, 0.f, 0.f), &cmd, 1);
+        LUMEN_CHECK(static_cast<bool>(stats));
+        LUMEN_CHECK(stats && stats.value().draws_submitted == 1 &&
+                    stats.value().draws_skipped == 0);
+        unsigned char px[k_width * k_height * 4u]{};
+        LUMEN_CHECK(static_cast<bool>(gpu.compositor.read_back(gpu.target, px, sizeof(px))));
+        const unsigned char* mid = px + (k_height / 2u * k_width + k_width / 2u) * 4u;
+        LUMEN_CHECK(mid[0] == expect[0] && mid[1] == expect[1] && mid[2] == expect[2]);
+    };
+
+    LUMEN_CHECK(gpu.compositor.upload_rgba(id_a, k_width, k_height, red.data()).has_value());
+    LUMEN_CHECK(gpu.compositor.upload_rgba(id_b, k_width, k_height, blue.data()).has_value());
+    draw(id_a, red);  // seeds the cache with a
+    draw(id_b, blue); // same bucket: replaces it with b
+    draw(id_a, red);  // stale entry: the scan answers and re-seeds
+    gpu.compositor.forget_texture(id_a);
+    // A third texture takes the forgotten slot (the first free one) without being drawn:
+    // a cache that kept a's entry now points at c's slot, and the draw below would sample
+    // c's magenta. Maintenance at destroy must have dropped the entry.
+    constexpr unsigned id_c = 0x4000'00C0u;
+    LUMEN_CHECK(gpu.compositor.upload_rgba(id_c, k_width, k_height, magenta.data()).has_value());
+    LUMEN_CHECK(gpu.compositor.upload_rgba(id_a, k_width, k_height, green.data()).has_value());
+    draw(id_a, green); // a fresh slot for the id: the scan answers, never the stale entry
+    draw(id_b, blue);  // b survives the forget and the re-upload
+    draw(id_a, green); // and the healed cache entry
+}
+
 // ── Outputs of different sizes ──────────────────────────────────────────────────────
 //
 // One compositor draws every output. Each size keeps its own linear intermediate: drawing
