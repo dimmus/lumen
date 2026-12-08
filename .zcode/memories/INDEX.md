@@ -215,7 +215,7 @@
 
 ## lx.shell.panel
 
-- **panel t1 closeout** (2026-12-08) — t1 E2 regression fixed (be240ae draw-line latch, seat 2/2 PASS vs tip 2/2 FAIL); 0f8fc4d 'PASS ×3' was one pass; LUMEN_SMOKE_SCALE=1 or injections land at half coords; overwrite strike 2.  [topics: app-smoke, frame-callback, injection, evidence-attribution, t1]
+- **panel t1 closeout** (2026-12-08) — t1 E2 fixed (be240ae latch, seat 2/2 PASS vs tip 2/2 FAIL); 0f8fc4d 'PASS ×3' = one pass; LUMEN_SMOKE_SCALE=1 or half coords; overwrite strike 2; close: NOT_READY, noise 6/6/0+1, latch unpinned.  [topics: app-smoke, frame-callback, injection, evidence-attribution, t1, review-noise]
 - **adr014 phase4 mgates landing closeout** (2026-12-07) — Phase-4 mgates records pass 2026-12-07: review 5/5/0 all low fixed; M1 row quoted the superseded set → corrected 12.15–12.18 MB idle +0/+0.2/+0 (fix b71f5eb); b71f5eb landing owed.  [topics: review-noise, m-gates, pixel-parity, landing, ticket-loss]
 - **adr014 phase4 mgates landing** (2026-12-07) — Phase-4 M1–M6 notebook PASS (M2 p50 0.48–0.49 ms, M6 AE 0 vs baseline); one-config A/B vs recorded numbers; M6 cross-day clock-pin + DND controls; landing 33e35e0; review 5/5/0; VM legs owed.  [topics: m-gates, seat, pixel-parity, landing]
 - **adr014 phase4 redesign regate closeout** (2026-12-07) — Detail for lumen-adr014-phase4-redesign-regate: per-commit chronology, 23-row cause table, evidence walk, findings 1–9 dispositions, provenance caveats  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, ctest]
@@ -310,7 +310,7 @@
 
 ## scripts
 
-- **panel t1 closeout** (2026-12-08) — t1 E2 regression fixed (be240ae draw-line latch, seat 2/2 PASS vs tip 2/2 FAIL); 0f8fc4d 'PASS ×3' was one pass; LUMEN_SMOKE_SCALE=1 or injections land at half coords; overwrite strike 2.  [topics: app-smoke, frame-callback, injection, evidence-attribution, t1]
+- **panel t1 closeout** (2026-12-08) — t1 E2 fixed (be240ae latch, seat 2/2 PASS vs tip 2/2 FAIL); 0f8fc4d 'PASS ×3' = one pass; LUMEN_SMOKE_SCALE=1 or half coords; overwrite strike 2; close: NOT_READY, noise 6/6/0+1, latch unpinned.  [topics: app-smoke, frame-callback, injection, evidence-attribution, t1, review-noise]
 - **adr014 phase4 mgates landing** (2026-12-07) — Phase-4 M1–M6 notebook PASS (M2 p50 0.48–0.49 ms, M6 AE 0 vs baseline); one-config A/B vs recorded numbers; M6 cross-day clock-pin + DND controls; landing 33e35e0; review 5/5/0; VM legs owed.  [topics: m-gates, seat, pixel-parity, landing]
 - **adr014 phase4 redesign regate closeout** (2026-12-07) — Detail for lumen-adr014-phase4-redesign-regate: per-commit chronology, 23-row cause table, evidence walk, findings 1–9 dispositions, provenance caveats  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, ctest]
 - **adr014 phase4 redesign regate** (2026-12-07) — ADR-014 phase-4 regate 2026-12-07: 7397f89=9553021+48da2b5; 23-row smoke FAIL was a stale shell binary (SHELL_PID bug); :notify_view restored; smoke PASS 175/0; ctest 165/160; READY; noise 9/9/0  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, gate, ctest]

@@ -174,6 +174,22 @@ current when an item closes.
   coordinates — a cascade that mimics a code regression) and strike 2 of the
   artifact-overwrite family with its rule proposal.
 
+- [ ] **Smoke/bench round logs echo no git stamp — the artifacts-echo-their-tree
+  provenance rule is only partially implemented** (found 2026-12-08 in the
+  t1-closeout review; pre-existing — the rule was proposed by the
+  t1-strip-damage-scoping and t2-render-wake reviews, never implemented; low; source:
+  `.zcode/memories/lumen-panel-t1-closeout.md`, worktree
+  evidence/2026-12-08-t1-closeout/run-ab.sh): app-smoke/drag-smoke/m-gates round logs
+  carry their `seat-lock: acquired` tickets but no `git=` anywhere (grep over
+  evidence/2026-12-08-t1-closeout/*.log hits only ui-bench's result JSON, which
+  self-stamps `"git": "be240ae"`); the tree→build→run chain lives in untracked
+  side-cars (machine-context.txt; run-ab.sh:12-13 hardcodes BASE_BUILD/TASK_BUILD).
+  The chain was verified sound this run (worktree clean at `be240ae`, rebuild "no
+  work to do", the merge touched no compositor/gfx/scene files) — the proof just is
+  not in the artifacts. Fix shape: the smoke wrappers and m-gates/ab drivers echo
+  `git=<tip-sha>` after acquiring the seat ticket (or a smoke_harness fixture row
+  pins it) — the same guarded-echo shape as the broker-ticket fix `0937f3a`.
+
 - [ ] **The M2 gate letter needs the owner's re-baseline — the 0.05-0.15 ms hover
   target is falsified, not missed** (found 2026-12-07/08 with t1-strip-damage-scoping;
   high; source: `.zcode/memories/lumen-panel-strip-damage-scoping.md`,
