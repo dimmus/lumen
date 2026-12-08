@@ -120,7 +120,8 @@ lock-on-blank = true    # lock before blanking (with a lock-command)
 spec = "lumen"          # lumen | #RRGGBB | gradient:#RRGGBB:#RRGGBB[:DEG] |
                         # image:PATH[:fill|fit|center|stretch|tile] | none
 
-[panel]                 # lumen-shell
+[panel]                 # lumen-panel
+enable = true           # false disables the panel service (lumen-panel exits cleanly and frees its memory)
 blur = false            # translucent over a blur of what is behind it (where the compositor
                         # offers blur: GL ES 3 or Vulkan, not the CPU path)
 # The strip's items (ADR-014 4.2): false removes the item from every strip at the next
