@@ -10,6 +10,7 @@
 
 import std;
 import lx.foundation;
+import lx.trace;
 import lx.runtime;
 import lx.gfx;
 import lx.scene;
@@ -526,15 +527,18 @@ LUMEN_TEST(item_live_toggle) {
 }
 
 LUMEN_TEST(panel_strip_hover_pokes_tick) {
-    // ADR-014 phase 2 M2's fix: a hover TRANSITION dirties the strip, but dirty_ alone
-    // never wakes the process — after_dispatch runs only from the tick source, and the
-    // tick source dispatches only when poked (its needs_tick reads tick_pending_ and
-    // friends, never the strip's dirty_). The pin: pointer_motion/pointer_leave call the
-    // request_tick sink exactly on their dirty transitions, a motion that transitions
-    // nothing pokes nothing, a null sink (the headless fixtures' default) stays a no-op,
-    // and the poke allocates nothing.
+    // t1 strip damage-scoping: the CELLS' hover and press painting is the engine's — the
+    // cells are interactive control nodes, so their state changes damage their ink bounds
+    // and answer on the surface's own frame; the strip's builds read none of it. A
+    // transition that changes nothing the builds read wakes nothing; the clock's hover and
+    // press do (its build renders the text colour from them) and poke the tick sink
+    // exactly there — the original pin's intent (ADR-014 phase 2's M2 fix: dirty_ alone
+    // never wakes the process; the poke is the wake). A motion that transitions nothing
+    // pokes nothing, a null sink (the headless fixtures' default) stays a no-op, and the
+    // poke allocates nothing.
     strip_fixture fx;
     fx.src.request_tick = [](void*) { ++g_pokes; };
+    fx.src.clock_popup = [](const lx::rect2i&, unsigned, void*) {};
     fx.src.fill_workspaces = [](lx::panel::panel_ws_input& out, void*) {
         // Two cells: the indicator hides below two (the layout's own rule).
         out.count = 2;
@@ -566,52 +570,320 @@ LUMEN_TEST(panel_strip_hover_pokes_tick) {
     CHECKF(g_pokes == 0, "attaching pokes nothing");
 
     fx.strip.pointer_motion(c0x, cy);
-    CHECKF(g_pokes == 1, "hover onto an entry is a transition: one poke");
+    CHECKF(g_pokes == 0, "hover onto an entry wakes nothing: the engine paints the cell");
     fx.strip.pointer_motion(c0x + 1.0, cy);
-    CHECKF(g_pokes == 1, "motion within a cell transitions nothing: no poke");
+    CHECKF(g_pokes == 0, "motion within a cell transitions nothing: no poke");
 
-    // Two transitions (entry→entry, entry→gap) and their pokes cost no allocation.
+    // Entry→entry, entry→gap and the ws/apps/logout transitions cost no poke and no
+    // allocation: the strip's state records them, its builds read none of them.
     const unsigned long long before = g_allocations.load(std::memory_order_relaxed);
     fx.strip.pointer_motion(c1x, cy);
     fx.strip.pointer_motion(gapx, cy);
-    CHECKF(g_pokes == 3, "entry→entry and entry→gap: one poke each");
+    fx.strip.pointer_motion(ws0x, cy);
+    fx.strip.pointer_motion(appsx, cy);
+    fx.strip.pointer_motion(logoutx, cy);
+    CHECKF(g_pokes == 0, "entry, gap, workspace, Apps and logout hover transitions wake nothing");
 #if LUMEN_TEST_ALLOC_COUNTING
     CHECKF(g_allocations.load(std::memory_order_relaxed) == before,
-           "a hover transition and its poke must allocate 0 times (got %llu)",
+           "engine-painted hover transitions must allocate 0 times (got %llu)",
            g_allocations.load(std::memory_order_relaxed) - before);
 #else
     (void)before;
 #endif
 
-    fx.strip.pointer_motion(ws0x, cy);
-    CHECKF(g_pokes == 4,
-           "entering a workspace cell (no entry under the pointer): the ws site pokes");
-    fx.strip.pointer_motion(appsx, cy);
-    CHECKF(g_pokes == 5, "entering the Apps button: the apps site pokes");
-    fx.strip.pointer_motion(logoutx, cy);
-    CHECKF(g_pokes == 7, "apps→logout: the apps exit and the logout enter each poke");
     fx.strip.pointer_motion(clockx, cy);
-    CHECKF(g_pokes == 9, "logout→clock: the logout exit and the clock enter each poke");
+    CHECKF(g_pokes == 1, "entering the clock: its build reads the hover — one poke");
     fx.strip.pointer_motion(clockx + 1.0, cy);
-    CHECKF(g_pokes == 9, "motion within the clock transitions nothing: no poke");
+    CHECKF(g_pokes == 1, "motion within the clock transitions nothing: no poke");
+    fx.strip.pointer_button(0x110, true, 9);
+    CHECKF(g_pokes == 2, "a clock press: the build reads the pressed flag — one poke");
+    fx.strip.pointer_button(0x110, false, 0);
+    CHECKF(g_pokes == 3, "the clock's release: the pressed flag clears — one poke");
     fx.strip.pointer_leave();
-    CHECKF(g_pokes == 10, "leave with the clock hovered: pointer_leave's own dirty site pokes; "
-                          "the tail pointer_motion finds every hover already settled");
+    CHECKF(g_pokes == 4, "leave with the clock hovered: the clock's hover loss pokes");
 
     fx.strip.pointer_motion(c0x, cy);
-    CHECKF(g_pokes == 11, "hover onto an entry again");
-    fx.strip.pointer_button(0x110, true); // the press's dirty is the button path, not this pin
-    CHECKF(g_pokes == 11, "the press itself pokes nothing");
+    CHECKF(g_pokes == 4, "hover onto an entry again wakes nothing");
+    fx.strip.pointer_button(0x110, true, 10);
+    CHECKF(g_pokes == 5,
+           "a press wakes the click's frame (its async consequences time against it)");
     fx.strip.pointer_leave();
-    CHECKF(g_pokes == 13, "leave with a press held: the press-state site pokes once and the "
-                          "tail pointer_motion pokes the hover loss");
+    CHECKF(g_pokes == 5,
+           "leave with a press held: the reset is engine-painted, no poke of its own");
 
     // The null sink (the headless fixtures' default): a transition stays a plain no-op
     // and the strip works unchanged.
     fx.src.request_tick = nullptr;
     fx.attach(lx::panel::strip_items{});
     fx.strip.pointer_motion(c1x, cy);
-    CHECKF(g_pokes == 13, "a null sink pokes nothing; attach_headless_for_test works unchanged");
+    CHECKF(g_pokes == 5, "a null sink pokes nothing; attach_headless_for_test works unchanged");
+}
+
+LUMEN_TEST(clock_tick_scopes_dispatch_and_repaint) {
+    // t1 strip damage-scoping, the minute tick (ADR-014 §4.1): the clock's minute passed —
+    // exactly the clock reducer dispatches (its subtree re-describes; the reconciler
+    // reuses every other node) and the frame damages only the clock's cell. The strip this
+    // replaces dispatched all nine reducers (the snapshot revision moved for every item)
+    // and asked the ledger for the whole strip.
+    strip_fixture fx;
+    static unsigned clock_minute = 30;
+    static unsigned clock_rev = 7;
+    fx.src.fill_clock = [](lx::panel::panel_clock& out, void*) {
+        *std::format_to_n(out.text, sizeof(out.text) - 1, "Mon, 03 Dec  10:{:02}", clock_minute)
+             .out = '\0';
+        out.width = 96;
+        out.rev = clock_rev;
+    };
+    fx.attach(lx::panel::strip_items{}); // every item on
+
+    // Every item's reducer is live; the warm-up frames left them all caught up.
+    lx::panel::item_id ids[lx::panel::k_item_count] = {
+        lx::panel::item_id::apps,   lx::panel::item_id::workspaces, lx::panel::item_id::tasks,
+        lx::panel::item_id::clock,  lx::panel::item_id::logout,     lx::panel::item_id::capture,
+        lx::panel::item_id::notice, lx::panel::item_id::tray,       lx::panel::item_id::bell,
+    };
+    unsigned rebuilds0[lx::panel::k_item_count];
+    for (unsigned i = 0; i < lx::panel::k_item_count; ++i) {
+        CHECKF(fx.reg.node(ids[i]) != nullptr, "every item's reducer remembered");
+        rebuilds0[i] = fx.reg.node(ids[i])->rebuilds();
+    }
+    const lx::panel::panel_layout& l = fx.strip.committed();
+    CHECKF(l.clock_w > 0, "the clock's cell is laid out");
+    const lx::rect2i cell{l.clock_x, l.cell_y, l.clock_w, l.cell_h};
+
+    // The seat's first after_dispatch answers the first layout with a whole-strip frame
+    // (`frame_` starts empty); the fixture plays that once so the tick below is measured
+    // the way the seat measures it — against the layout the last frame showed.
+    fx.strip.clock_changed(); // the same content: the baseline refresh
+    fx.strip.after_dispatch();
+
+    // The minute tick: the clock's text and revision move, the strip is told, and
+    // after_dispatch lays the strip out and asks the ledger for the clock's cell alone
+    // (the headless run stops at the plan; the surface steps are the seat's).
+    ++clock_minute;
+    ++clock_rev;
+    fx.strip.clock_changed();
+    fx.strip.after_dispatch();
+    const std::span<const lx::rect2i> ledger = fx.strip.paint_ledger();
+    CHECKF(ledger.size() >= 1, "the tick asked for a repaint");
+    for (unsigned i = 0; i < ledger.size(); ++i)
+        CHECKF(ledger[i].x == cell.x && ledger[i].y == cell.y && ledger[i].width == cell.width &&
+                   ledger[i].height == cell.height,
+               "the tick's ledger rect %u is the clock's cell %i,%i %ux%u (got %i,%i %ux%u)", i,
+               cell.x, cell.y, static_cast<unsigned>(cell.width),
+               static_cast<unsigned>(cell.height), ledger[i].x, ledger[i].y,
+               static_cast<unsigned>(ledger[i].width), static_cast<unsigned>(ledger[i].height));
+
+    // The frame: the describe dispatches the stale reducers, the reconciler reuses the
+    // rest, the engine damages the re-rendered clock's text.
+    g_test_strip = &fx.strip;
+    fx.root.set_describer(&describe_test_strip);
+    CHECKF(fx.root.tick(*fx.list), "the minute-tick frame succeeds");
+
+    // Exactly the clock reducer dispatched: one more rebuild for the clock, none for the
+    // other eight (the idle items' subtrees were reused untouched).
+    for (unsigned i = 0; i < lx::panel::k_item_count; ++i) {
+        const unsigned now = fx.reg.node(ids[i])->rebuilds();
+        if (ids[i] == lx::panel::item_id::clock)
+            CHECKF(now == rebuilds0[i] + 1, "the clock dispatched once (got %u → %u)", rebuilds0[i],
+                   now);
+        else
+            CHECKF(now == rebuilds0[i], "item %u stayed idle on a clock tick (got %u → %u)", i,
+                   rebuilds0[i], now);
+    }
+
+    // The tick's damage is the clock's cell alone: non-empty (the text re-rendered), and
+    // every rect inside the cell — never the whole strip.
+    const lx::ui::damage_ledger& damage = fx.root.frame_damage();
+    CHECKF(damage.count() > 0, "the tick damaged the clock's cell");
+    for (unsigned i = 0; i < damage.count(); ++i) {
+        const lx::rect2i& r = damage.rects()[i];
+        CHECKF(r.x >= cell.x && r.y >= cell.y && r.x + r.width <= cell.x + cell.width &&
+                   r.y + r.height <= cell.y + cell.height,
+               "damage rect %i,%i %ux%u leaves the clock's cell %i,%i %ux%u", r.x, r.y,
+               static_cast<unsigned>(r.width), static_cast<unsigned>(r.height), cell.x, cell.y,
+               static_cast<unsigned>(cell.width), static_cast<unsigned>(cell.height));
+    }
+
+    // A describe with nothing changed dispatches nothing: an idle frame costs no rebuild.
+    const unsigned clock_rebuilds = fx.reg.node(lx::panel::item_id::clock)->rebuilds();
+    lx::ui::invalidate_layout(*fx.root.tree());
+    CHECKF(fx.root.tick(*fx.list), "a describe with nothing changed succeeds");
+    CHECKF(fx.reg.node(lx::panel::item_id::clock)->rebuilds() == clock_rebuilds,
+           "an idle describe dispatches nothing");
+
+    g_test_strip = nullptr;
+}
+
+namespace {
+
+/// Captures `panel.strip` debug `draw entries=…` lines while it lives. The sink is
+/// process-wide, so it is scoped to one test and restored on exit.
+struct strip_draw_log_capture {
+    std::vector<std::string> draws;
+    lx::trace::level saved_min = lx::trace::level::info;
+
+    strip_draw_log_capture() {
+        auto& log = lx::trace::logger::global();
+        saved_min = log.min_level();
+        log.set_min_level(lx::trace::level::debug);
+        log.set_sink(&on_line, this);
+    }
+    ~strip_draw_log_capture() {
+        auto& log = lx::trace::logger::global();
+        log.set_sink(nullptr);
+        log.set_min_level(saved_min);
+    }
+    strip_draw_log_capture(const strip_draw_log_capture&) = delete;
+    strip_draw_log_capture& operator=(const strip_draw_log_capture&) = delete;
+
+    static void on_line(lx::trace::level lvl, const char* category, const char* message,
+                        void* user) {
+        if (lvl != lx::trace::level::debug || !category || !message)
+            return;
+        if (std::strcmp(category, "panel.strip") != 0)
+            return;
+        const std::string_view msg{message};
+        if (msg.starts_with("draw entries="))
+            static_cast<strip_draw_log_capture*>(user)->draws.emplace_back(msg);
+    }
+};
+
+} // namespace
+
+LUMEN_TEST(line_owed_survives_callback_throttle) {
+    // Pin be240ae (`line_owed_` latch in `panel_strip::after_dispatch()`):
+    // (a) A content change while the frame callback is pending (`frame_due=false`) arms
+    //     `line_owed_` without logging; when the surface's own loop advances `frames`
+    //     outside `after_dispatch`, the next idle `after_dispatch` retroactively emits
+    //     `draw entries=… focused=<new>` once and clears the latch (second idle pass: 0).
+    // (b) A throttled content change followed by `frame_due` flipping true falls through
+    //     via `owed_due`, runs the frame, emits `draw entries=…`, and clears the latch.
+    // (c) Engine-painted task hover while throttled never arms `line_owed_` and emits 0
+    //     draw lines.
+    lx::panel::panel_strip::test_frame_state tf{};
+    strip_fixture fx;
+    static void* active_handle = nullptr;
+    void* const a = reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x8008));
+    void* const b = reinterpret_cast<void*>(static_cast<std::uintptr_t>(0x8010));
+    active_handle = a;
+    fx.src.focused_slot = [](void* u) {
+        return static_cast<lx::panel::toplevel_table*>(u)->slot_of(active_handle);
+    };
+    fx.attach(lx::panel::strip_items{});
+
+    tf.frame_due = true;
+    tf.frames = 0;
+    tf.last_damage_rects = 1;
+    tf.damage_full = false;
+    tf.ran = 0;
+    fx.strip.set_test_frame_state(&tf);
+
+    strip_draw_log_capture cap;
+
+    // Baseline frame: populates `frame_` with focused=0 and commits frame 1.
+    fx.strip.table_changed(lx::panel::table_facts);
+    fx.strip.after_dispatch();
+    CHECKF(tf.ran == 1 && tf.frames == 1, "baseline frame ran once (ran=%u frames=%llu)", tf.ran,
+           static_cast<unsigned long long>(tf.frames));
+    CHECKF(cap.draws.size() == 1 &&
+               cap.draws[0].find("draw entries=2 hidden=0 focused=0 ") != std::string::npos,
+           "baseline frame emitted focused=0 draw line (got %zu)", cap.draws.size());
+    CHECKF(!fx.strip.line_owed_for_test(), "baseline frame leaves line_owed_ clear");
+
+    // (a) Content change while frame callback is pending (app-smoke E2 silent-window shape).
+    cap.draws.clear();
+    tf.ran = 0;
+    tf.frame_due = false;
+    active_handle = b;
+    fx.strip.table_changed(lx::panel::table_facts);
+    fx.strip.after_dispatch();
+    const bool armed_a = fx.strip.line_owed_for_test();
+    CHECKF(tf.ran == 0 && tf.frames == 1,
+           "throttled after_dispatch does not run a frame (ran=%u frames=%llu)", tf.ran,
+           static_cast<unsigned long long>(tf.frames));
+    CHECKF(cap.draws.empty(), "throttled after_dispatch emits no draw line while pending");
+
+    // Surface's own frame loop answers the pending callback outside after_dispatch.
+    ++tf.frames;
+    fx.strip.after_dispatch();
+    CHECKF(cap.draws.size() == 1 &&
+               cap.draws[0].find("draw entries=2 hidden=0 focused=1 ") != std::string::npos,
+           "idle after_dispatch retroactively emits 'draw entries=2 hidden=0 focused=1 ' after "
+           "throttled frame commits (got %zu lines, armed=%d)",
+           cap.draws.size(), armed_a ? 1 : 0);
+    CHECKF(armed_a, "throttled content change armed line_owed_");
+    CHECKF(!fx.strip.line_owed_for_test(), "retroactive emit clears line_owed_");
+    CHECKF(tf.ran == 0, "retroactive emit does not run a second frame");
+
+    // Second idle pass emits nothing.
+    fx.strip.after_dispatch();
+    CHECKF(cap.draws.size() == 1, "second idle after_dispatch emits 0 draw lines (got %zu)",
+           cap.draws.size());
+    CHECKF(!fx.strip.line_owed_for_test(), "line_owed_ stays clear on second idle pass");
+
+    // (b) Throttled content change followed by frame_due flipping true falls through via owed_due.
+    cap.draws.clear();
+    tf.ran = 0;
+    tf.frame_due = false;
+    active_handle = a;
+    fx.strip.table_changed(lx::panel::table_facts);
+    fx.strip.after_dispatch();
+    CHECKF(tf.ran == 0 && cap.draws.empty(),
+           "second throttled change holds frame and emits 0 lines");
+    CHECKF(fx.strip.line_owed_for_test(), "second throttled change arms line_owed_");
+
+    tf.frame_due = true;
+    fx.strip.after_dispatch();
+    CHECKF(tf.ran == 1 && tf.frames == 3,
+           "frame_due flip falls through via owed_due and runs frame (ran=%u frames=%llu)", tf.ran,
+           static_cast<unsigned long long>(tf.frames));
+    CHECKF(cap.draws.size() == 1 &&
+               cap.draws[0].find("draw entries=2 hidden=0 focused=0 ") != std::string::npos,
+           "owed_due fall-through emits 'draw entries=2 hidden=0 focused=0 ' (got %zu)",
+           cap.draws.size());
+    CHECKF(!fx.strip.line_owed_for_test(), "owed_due frame clears line_owed_");
+
+    fx.strip.after_dispatch();
+    CHECKF(cap.draws.size() == 1 && tf.ran == 1,
+           "idle pass after owed_due emits nothing and runs nothing");
+
+    // (c) Engine-painted task hover while throttled never arms line_owed_ and emits 0 draw lines.
+    cap.draws.clear();
+    tf.ran = 0;
+    tf.frame_due = false;
+    const lx::panel::panel_layout& l = fx.strip.committed();
+    CHECKF(l.count == 2, "two task cells laid out");
+    const double cy = l.cell_y + l.cell_h * 0.5;
+    const double c0x = l.cells[0].x + l.cells[0].w * 0.5;
+    const double c1x = l.cells[1].x + l.cells[1].w * 0.5;
+    const double gapx = l.cells[0].x + l.cells[0].w + 1.0;
+
+    fx.strip.pointer_motion(c0x, cy);
+    fx.strip.after_dispatch();
+    fx.strip.pointer_motion(c1x, cy);
+    fx.strip.after_dispatch();
+    fx.strip.pointer_motion(gapx, cy);
+    fx.strip.after_dispatch();
+    fx.strip.pointer_leave();
+    fx.strip.after_dispatch();
+    CHECKF(!fx.strip.line_owed_for_test(), "engine-painted task hover never arms line_owed_");
+    CHECKF(cap.draws.empty() && tf.ran == 0,
+           "engine-painted task hover emits 0 draw lines (got %zu, ran=%u)", cap.draws.size(),
+           tf.ran);
+
+    // Even if the engine paints the hover on the surface's own frame or frame_due flips true,
+    // an un-armed strip stays silent.
+    ++tf.frames;
+    fx.strip.after_dispatch();
+    tf.frame_due = true;
+    fx.strip.after_dispatch();
+    CHECKF(!fx.strip.line_owed_for_test(), "line_owed_ stays clear after engine hover frames");
+    CHECKF(cap.draws.empty() && tf.ran == 0,
+           "un-armed idle passes after hover emit 0 draw lines (got %zu, ran=%u)", cap.draws.size(),
+           tf.ran);
+
+    fx.strip.set_test_frame_state(nullptr);
 }
 
 int main(int argc, char** argv) {

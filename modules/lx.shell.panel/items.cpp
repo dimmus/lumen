@@ -773,57 +773,40 @@ void lx::panel::panel_strip::pointer_enter(double x, double y) {
 }
 
 void lx::panel::panel_strip::pointer_leave() {
-    if (pressed_ != ~0u || logout_pressed_ || apps_pressed_) {
-        dirty_ = true;
-        poke_tick();
-    }
     pressed_ = ~0u;
     logout_pressed_ = false;
     logout_pressed_serial_ = 0;
     apps_pressed_ = false;
     notice_pressed_ = false;
-    if (ws_pressed_ >= 0 || clock_hovered_ || clock_pressed_ || bell_pressed_ || tray_pressed_) {
-        dirty_ = true;
-        poke_tick();
-    }
     ws_pressed_ = -1;
-    clock_hovered_ = false;
-    clock_pressed_ = false;
-    clock_pressed_serial_ = 0;
     bell_pressed_ = false;
     bell_pressed_button_ = 0;
     bell_pressed_serial_ = 0;
     tray_pressed_ = 0;
     tray_pressed_button_ = 0;
     tray_pressed_serial_ = 0;
+    // The clock's hover and press are the strip's to repaint (its build reads them);
+    // every other cell's leave states are the engine's (its own pointer_leave damages
+    // what it un-hovers), so they reset without waking the process.
+    if (clock_hovered_ || clock_pressed_) {
+        dirty_ = true;
+        poke_tick();
+    }
+    clock_hovered_ = false;
+    clock_pressed_ = false;
+    clock_pressed_serial_ = 0;
     pointer_motion(-1.0, -1.0);
 }
 
 void lx::panel::panel_strip::pointer_motion(double x, double y) {
     pointer_x_ = x;
     pointer_y_ = y;
-    // Hover is judged against what is on screen; a redraw only when it moves to another
-    // cell, never per motion event. (The hover painting itself is the engine's: the cells
-    // are interactive nodes and the engine paints their states.)
-    const int hit = panel_hit(committed_, x, y);
-    const unsigned under = hit >= 0 ? committed_.cells[hit].index : ~0u;
-    if (under != hovered_) {
-        hovered_ = under;
-        dirty_ = true;
-        poke_tick();
-    }
-    const bool on_logout = panel_hit_logout(committed_, x, y);
-    if (on_logout != logout_hovered_) {
-        logout_hovered_ = on_logout;
-        dirty_ = true;
-        poke_tick();
-    }
-    const bool on_apps = panel_hit_apps(committed_, x, y);
-    if (on_apps != apps_hovered_) {
-        apps_hovered_ = on_apps;
-        dirty_ = true;
-        poke_tick();
-    }
+    // Hover is judged against what is on screen; the CELLS' hover painting is the
+    // engine's — the cells are interactive nodes, and their state changes damage their
+    // ink bounds and answer on the surface's own frame. Click and scroll semantics
+    // hit-test committed_ directly from pointer_x_/pointer_y_, so motion wakes the
+    // process only when a transition changes something its builds render: the clock's
+    // text colour.
     const bool on_clock = committed_.clock_w > 0 && x >= committed_.clock_x &&
                           x < committed_.clock_x + committed_.clock_w && y >= committed_.cell_y &&
                           y < committed_.cell_y + committed_.cell_h;
@@ -832,14 +815,13 @@ void lx::panel::panel_strip::pointer_motion(double x, double y) {
         dirty_ = true;
         poke_tick();
     }
-    // The tray: hover redraws, and the process hears which item (its tooltip timer).
+    // The tray: the process hears which item the pointer is on (its tooltip timer); the
+    // cell's own hover painting is the engine's.
     {
         const int on_tray = panel_hit_tray(committed_, x, y);
         const unsigned key = on_tray >= 0 ? committed_.tray[on_tray].key : 0u;
         if (key != tray_hovered_) {
             tray_hovered_ = key;
-            dirty_ = true;
-            poke_tick();
             if (src_.tray_hover) {
                 const lx::rect2i cell =
                     on_tray >= 0 ? lx::rect2i{committed_.tray[on_tray].x, committed_.cell_y,
@@ -848,15 +830,6 @@ void lx::panel::panel_strip::pointer_motion(double x, double y) {
                 src_.tray_hover(key, cell, src_.user);
             }
         }
-    }
-    // Workspace cells hover (a redraw only when the cell under the pointer changes).
-    if (committed_.ws_count > 0) {
-        const int on_ws = panel_hit_workspace(committed_, x, y);
-        for (unsigned i = 0; i < committed_.ws_count; ++i)
-            if (((committed_.ws[i].flags & ws_cell_hover) != 0) != (static_cast<int>(i) == on_ws)) {
-                dirty_ = true;
-                poke_tick();
-            }
     }
 }
 
@@ -877,7 +850,13 @@ void lx::panel::panel_strip::pointer_scroll(int steps) {
 void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned serial) {
     const double px = pointer_x_, py = pointer_y_;
     // The tray takes every button: press and release on the same cell is a click, handed
-    // to the process with the press's serial (the activation token's press, §3.4).
+    // to the process with the press's serial (the activation token's press, §3.4). The
+    // cells' pressed painting is the engine's; the dirty+poke on every press and release
+    // below is the click's wake, not the paint: the strip's own damage keeps the
+    // surface's frame-callback chain primed, and the click's async consequences (this
+    // click's redraw, an activation's) time against the compositor's flip cadence. The
+    // app-smoke E2 A/B pinned it: without the wake the focused-highlight redraw starved
+    // behind that cadence — base drew at once, the scoped tree seconds late.
     {
         const int on_tray = panel_hit_tray(committed_, px, py);
         if (down && on_tray >= 0) {
@@ -885,12 +864,14 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
             tray_pressed_button_ = button;
             tray_pressed_serial_ = serial;
             dirty_ = true;
+            poke_tick();
             return;
         }
         if (!down && tray_pressed_) {
             const unsigned key = tray_pressed_;
             tray_pressed_ = 0;
             dirty_ = true;
+            poke_tick();
             if (button == tray_pressed_button_ && on_tray >= 0 &&
                 committed_.tray[on_tray].key == key && src_.tray_click) {
                 const lx::rect2i cell{committed_.tray[on_tray].x, committed_.cell_y,
@@ -903,6 +884,8 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
         }
     }
     // The clock: press and release on it opens the calendar (its cell is the anchor).
+    // Its build renders the pressed flag (the text colour), so both transitions dirty —
+    // and poke: a bare press is no loop event of its own.
     {
         const bool on_clock = committed_.clock_w > 0 && px >= committed_.clock_x &&
                               px < committed_.clock_x + committed_.clock_w &&
@@ -911,11 +894,13 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
             clock_pressed_ = true;
             clock_pressed_serial_ = serial;
             dirty_ = true;
+            poke_tick();
             return;
         }
         if (!down && clock_pressed_) {
             clock_pressed_ = false;
             dirty_ = true;
+            poke_tick();
             if (on_clock && src_.clock_popup) {
                 const lx::rect2i cell{committed_.clock_x, committed_.cell_y, committed_.clock_w,
                                       committed_.cell_h};
@@ -934,11 +919,13 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
             bell_pressed_button_ = button;
             bell_pressed_serial_ = serial;
             dirty_ = true;
+            poke_tick();
             return;
         }
         if (!down && bell_pressed_) {
             bell_pressed_ = false;
             dirty_ = true;
+            poke_tick();
             if (on_bell && button == bell_pressed_button_ && src_.bell_click) {
                 const lx::rect2i cell{committed_.bell_x, committed_.cell_y, committed_.bell_w,
                                       committed_.cell_h};
@@ -956,11 +943,13 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
         logout_pressed_ = true;
         logout_pressed_serial_ = serial;
         dirty_ = true;
+        poke_tick();
         return;
     }
     if (!down && logout_pressed_) {
         logout_pressed_ = false;
         dirty_ = true;
+        poke_tick();
         if (on_logout && action_fn_)
             action_fn_(strip_action::logout, 0, action_user_);
         logout_pressed_serial_ = 0;
@@ -971,11 +960,13 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
     if (down && on_apps) {
         apps_pressed_ = true;
         dirty_ = true;
+        poke_tick();
         return;
     }
     if (!down && apps_pressed_) {
         apps_pressed_ = false;
         dirty_ = true;
+        poke_tick();
         if (on_apps && action_fn_)
             action_fn_(strip_action::apps, 0, action_user_);
         return;
@@ -985,12 +976,14 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
     if (down && on_ws >= 0) {
         ws_pressed_ = on_ws;
         dirty_ = true;
+        poke_tick();
         return;
     }
     if (!down && ws_pressed_ >= 0) {
         const int was = ws_pressed_;
         ws_pressed_ = -1;
         dirty_ = true;
+        poke_tick();
         if (on_ws == was && action_fn_ && static_cast<unsigned>(was) < ws_input_.count)
             action_fn_(strip_action::workspace, ws_input_.items[was].id, action_user_);
         return;
@@ -999,10 +992,14 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
     const bool on_notice = panel_hit_notice(committed_, px, py);
     if (down && on_notice) {
         notice_pressed_ = true;
+        dirty_ = true;
+        poke_tick();
         return;
     }
     if (!down && notice_pressed_) {
         notice_pressed_ = false;
+        dirty_ = true;
+        poke_tick();
         if (on_notice)
             set_notice(nullptr);
         return;
@@ -1012,11 +1009,13 @@ void lx::panel::panel_strip::pointer_button(unsigned button, bool down, unsigned
     if (down) {
         pressed_ = under;
         dirty_ = true;
+        poke_tick();
         return;
     }
     const unsigned pressed = pressed_;
     pressed_ = ~0u;
     dirty_ = true;
+    poke_tick();
     if (pressed == ~0u || pressed != under || !src_.toplevels)
         return;
     if (log_strip.enabled(lx::trace::level::debug)) {
@@ -1140,6 +1139,9 @@ void lx::panel::panel_strip::destroy() {
     ui_ = nullptr;
     test_ui_ = nullptr;
     test_width_ = 0;
+    test_frame_ = nullptr;
+    line_owed_ = false;
+    line_owed_frames_ = 0;
     items_ = nullptr;
 }
 
@@ -1210,6 +1212,9 @@ void lx::panel::panel_strip::workspaces_changed() {
 
 void lx::panel::panel_strip::theme_changed() {
     dirty_ = true;
+    // Every item's build resolves its colours from the active theme: all nine re-render.
+    for (unsigned& rev : item_rev_)
+        ++rev;
     request_repaint();
 }
 
@@ -1250,9 +1255,19 @@ void lx::panel::panel_strip::relayout() {
         src_.fill_clock(clock, src_.user);
     clock.flags |=
         (clock_hovered_ ? bell_flag_hover : 0u) | (clock_pressed_ ? bell_flag_pressed : 0u);
-    // The width is the strip's: the text is laid out at this surface's scale.
-    if (clock.width <= 0 && clock.text[0])
-        clock.width = panel_text_width(clock.text, surface_scale());
+    // The width is the strip's: the text is laid out at this surface's scale. Shaping
+    // runs once per text or scale change — a relayout whose clock text is unchanged
+    // reuses the measured width instead of shaping again.
+    if (clock.width <= 0 && clock.text[0]) {
+        const float scale = surface_scale();
+        if (std::strcmp(clock.text, clock_measured_) != 0 || clock_measured_scale_ != scale) {
+            clock_width_measured_ = panel_text_width(clock.text, scale);
+            *std::format_to_n(clock_measured_, sizeof(clock_measured_) - 1, "{}", clock.text).out =
+                '\0';
+            clock_measured_scale_ = scale;
+        }
+        clock.width = clock_width_measured_;
+    }
     *std::format_to_n(clock_text_, sizeof(clock_text_) - 1, "{}", clock.text).out = '\0';
     task_view view{};
     panel_bell bell{};
@@ -1280,7 +1295,82 @@ void lx::panel::panel_strip::relayout() {
                  panel_notice{notice_[0] != '\0', notice_rev_}, capturing_, &ws_input_,
                  want_.tray ? &tray_input_ : nullptr, tray_pressed_, bell, bell_pressed_, clock);
     copy_layout(committed_, next_);
-    ++snapshot_rev_;
+}
+
+unsigned lx::panel::panel_strip::refresh_layout(lx::rect2i* out, unsigned cap) {
+    relayout();
+    // What this snapshot changes against the last frame: one rect per changed cell,
+    // button or indicator — the whole strip when the arrangement moved (a size, a count,
+    // any position or width) or the rects would not fit.
+    const unsigned n = panel_diff(frame_, next_, out, cap);
+    // Sticks until the frame that answers it is logged: a change seen while a frame
+    // callback is outstanding belongs to that frame.
+    arranged_ = arranged_ ||
+                (next_.width > 0 && (frame_.width == 0 || (n == 1 && out[0].width == next_.width &&
+                                                           out[0].height == next_.height)));
+    copy_layout(frame_, next_);
+    return n;
+}
+
+bool lx::panel::panel_strip::item_stale(const item_id id) const {
+    // Exactly the slice the item's build renders: its cells' geometry and the facts the
+    // build reads. The engine-painted hover and press states (cell_hover, cell_pressed,
+    // their ws/logout/apps/bell/tray kin) are deliberately absent — the cells are
+    // interactive nodes and the engine damages and paints their states itself; the
+    // clock's hover and press ARE here (its build renders the text colour from them).
+    const panel_layout& a = described_;
+    const panel_layout& b = next_;
+    switch (id) {
+    case item_id::apps:
+        return a.apps_w != b.apps_w || a.apps_x != b.apps_x ||
+               (a.apps_flags & apps_open) != (b.apps_flags & apps_open);
+    case item_id::workspaces:
+        if (a.ws_count != b.ws_count)
+            return true;
+        for (unsigned i = 0; i < b.ws_count; ++i)
+            if (a.ws[i].x != b.ws[i].x || a.ws[i].w != b.ws[i].w || a.ws[i].rev != b.ws[i].rev ||
+                (a.ws[i].flags & (ws_cell_active | ws_cell_occupied | ws_cell_urgent)) !=
+                    (b.ws[i].flags & (ws_cell_active | ws_cell_occupied | ws_cell_urgent)))
+                return true;
+        return false;
+    case item_id::tasks: {
+        if (a.count != b.count || a.hidden != b.hidden || a.more_x != b.more_x)
+            return true;
+        constexpr unsigned mask =
+            cell_focused | cell_attention | cell_not_responding | cell_minimized;
+        for (unsigned i = 0; i < b.count; ++i)
+            if (a.cells[i].index != b.cells[i].index || a.cells[i].x != b.cells[i].x ||
+                a.cells[i].w != b.cells[i].w || a.cells[i].label_rev != b.cells[i].label_rev ||
+                a.cells[i].icon_rev != b.cells[i].icon_rev ||
+                (a.cells[i].flags & mask) != (b.cells[i].flags & mask))
+                return true;
+        return false;
+    }
+    case item_id::clock:
+        return a.clock_w != b.clock_w || a.clock_x != b.clock_x || a.clock_rev != b.clock_rev ||
+               (a.clock_flags & (bell_flag_hover | bell_flag_pressed)) !=
+                   (b.clock_flags & (bell_flag_hover | bell_flag_pressed)) ||
+               std::strcmp(clock_text_, described_clock_text_) != 0;
+    case item_id::logout:
+        return a.logout_w != b.logout_w || a.logout_x != b.logout_x;
+    case item_id::capture:
+        return a.capture_w != b.capture_w || a.capture_x != b.capture_x;
+    case item_id::notice:
+        return a.notice_w != b.notice_w || a.notice_x != b.notice_x || a.notice_rev != b.notice_rev;
+    case item_id::bell:
+        return a.bell_w != b.bell_w || a.bell_x != b.bell_x || a.bell_unread != b.bell_unread ||
+               (a.bell_flags & bell_flag_dnd) != (b.bell_flags & bell_flag_dnd);
+    case item_id::tray:
+        if (a.tray_count != b.tray_count)
+            return true;
+        for (unsigned i = 0; i < b.tray_count; ++i)
+            if (a.tray[i].key != b.tray[i].key || a.tray[i].rev != b.tray[i].rev ||
+                a.tray[i].x != b.tray[i].x || a.tray[i].w != b.tray[i].w)
+                return true;
+        return false;
+    default:
+        return false;
+    }
 }
 
 lx::gfx::atlas_tile_id lx::panel::panel_strip::icon_tile_of(unsigned slot, unsigned rev,
@@ -1326,13 +1416,24 @@ void lx::panel::panel_strip::poke_tick() {
 }
 
 void lx::panel::panel_strip::request_repaint() {
+    const lx::rect2i whole{0, 0, width(), k_panel_height};
+    request_repaint(std::span{&whole, 1});
+}
+
+void lx::panel::panel_strip::request_repaint(const std::span<const lx::rect2i> cells) {
+    // The repaint ledger records what this strip asked for (the pin's view); the surface's
+    // ledger is the consumer. The frame re-describes (`set_describer` re-arms the
+    // describe — the stale items' reducers dispatch inside it) and paints exactly `cells`:
+    // a clock minute repaints the clock's cell, not the strip.
+    paint_ledger_n_ = 0;
+    for (const lx::rect2i& r : cells)
+        if (paint_ledger_n_ < std::size(paint_ledger_))
+            paint_ledger_[paint_ledger_n_++] = r;
     if (!surface_.valid())
         return;
-    // The whole strip: the layout is a function of the session's state, so a state change
-    // re-describes. `set_describer` re-arms the describe (the ledger's paint request alone
-    // repaints the old tree), and the repaint makes the frame worth drawing.
     surface_.root().set_describer(&strip_describe);
-    surface_.root().add_repaint({0, 0, width(), k_panel_height});
+    for (const lx::rect2i& r : cells)
+        surface_.root().add_repaint(r);
 }
 
 lx::ui::child lx::panel::panel_strip::build_ui() {
@@ -1394,36 +1495,45 @@ lx::ui::child lx::panel::panel_strip::build_ui() {
         }
     }
 
-    // The items' reducers: their states catch up with the snapshot, the builds re-describe
-    // the subtrees that changed. An idle frame dispatches nothing.
-    const unsigned rev = snapshot_rev_;
+    // The items' reducers: exactly the stale ones dispatch — the items whose described
+    // content this snapshot changes (a clock minute dispatches the clock alone; an idle
+    // frame dispatches nothing). Their rebuilds re-describe those subtrees; the
+    // reconciler reuses every unchanged node, so the engine damages only what changed.
+    for (unsigned i = 0; i < k_item_count; ++i)
+        if (item_stale(static_cast<item_id>(i)))
+            ++item_rev_[i];
     if (auto* n = static_cast<apps_reducer*>(items_->node(item_id::apps));
-        n && n->state().rev != rev)
-        n->dispatch({rev});
+        n && n->state().rev != item_rev_[unsigned(item_id::apps)])
+        n->dispatch({item_rev_[unsigned(item_id::apps)]});
     if (auto* n = static_cast<ws_reducer*>(items_->node(item_id::workspaces));
-        n && n->state().rev != rev)
-        n->dispatch({rev});
+        n && n->state().rev != item_rev_[unsigned(item_id::workspaces)])
+        n->dispatch({item_rev_[unsigned(item_id::workspaces)]});
     if (auto* n = static_cast<tasks_reducer*>(items_->node(item_id::tasks));
-        n && n->state().rev != rev)
-        n->dispatch({rev});
+        n && n->state().rev != item_rev_[unsigned(item_id::tasks)])
+        n->dispatch({item_rev_[unsigned(item_id::tasks)]});
     if (auto* n = static_cast<clock_reducer*>(items_->node(item_id::clock));
-        n && n->state().rev != rev)
-        n->dispatch({rev});
+        n && n->state().rev != item_rev_[unsigned(item_id::clock)])
+        n->dispatch({item_rev_[unsigned(item_id::clock)]});
     if (auto* n = static_cast<logout_reducer*>(items_->node(item_id::logout));
-        n && n->state().rev != rev)
-        n->dispatch({rev});
+        n && n->state().rev != item_rev_[unsigned(item_id::logout)])
+        n->dispatch({item_rev_[unsigned(item_id::logout)]});
     if (auto* n = static_cast<capture_reducer*>(items_->node(item_id::capture));
-        n && n->state().rev != rev)
-        n->dispatch({rev});
+        n && n->state().rev != item_rev_[unsigned(item_id::capture)])
+        n->dispatch({item_rev_[unsigned(item_id::capture)]});
     if (auto* n = static_cast<notice_reducer*>(items_->node(item_id::notice));
-        n && n->state().rev != rev)
-        n->dispatch({rev});
+        n && n->state().rev != item_rev_[unsigned(item_id::notice)])
+        n->dispatch({item_rev_[unsigned(item_id::notice)]});
     if (auto* n = static_cast<bell_reducer*>(items_->node(item_id::bell));
-        n && n->state().rev != rev)
-        n->dispatch({rev});
+        n && n->state().rev != item_rev_[unsigned(item_id::bell)])
+        n->dispatch({item_rev_[unsigned(item_id::bell)]});
     if (auto* n = static_cast<tray_reducer*>(items_->node(item_id::tray));
-        n && n->state().rev != rev)
-        n->dispatch({rev});
+        n && n->state().rev != item_rev_[unsigned(item_id::tray)])
+        n->dispatch({item_rev_[unsigned(item_id::tray)]});
+
+    // The frame's builds render this snapshot: the staleness base moves with it.
+    copy_layout(described_, next_);
+    *std::format_to_n(described_clock_text_, sizeof(described_clock_text_) - 1, "{}", clock_text_)
+         .out = '\0';
 
     // The root: the strip's background over everything, the items' subtrees placed on it.
     // Each item is a reducer subtree (§3.2); the builds emit its cells from the snapshot.
@@ -1439,79 +1549,133 @@ lx::ui::child lx::panel::panel_strip::build_ui() {
     lx::ui::child items[k_item_count];
     unsigned n = 0;
     items[n++] = lx::ui::reducer<apps_item_state, item_refresh>(
-        apps_item_state{rev}, &item_refresh_state<apps_item_state>, &build_apps, 0x7000'0001u);
+        apps_item_state{item_rev_[unsigned(item_id::apps)]}, &item_refresh_state<apps_item_state>,
+        &build_apps, 0x7000'0001u);
     items[n++] = lx::ui::reducer<workspaces_item_state, item_refresh>(
-        workspaces_item_state{rev}, &item_refresh_state<workspaces_item_state>, &build_workspaces,
-        0x7000'0002u);
+        workspaces_item_state{item_rev_[unsigned(item_id::workspaces)]},
+        &item_refresh_state<workspaces_item_state>, &build_workspaces, 0x7000'0002u);
     items[n++] = lx::ui::reducer<tasks_item_state, item_refresh>(
-        tasks_item_state{rev}, &item_refresh_state<tasks_item_state>, &build_tasks, 0x7000'0003u);
+        tasks_item_state{item_rev_[unsigned(item_id::tasks)]},
+        &item_refresh_state<tasks_item_state>, &build_tasks, 0x7000'0003u);
     items[n++] = lx::ui::reducer<clock_item_state, item_refresh>(
-        clock_item_state{rev}, &item_refresh_state<clock_item_state>, &build_clock, 0x7000'0004u);
+        clock_item_state{item_rev_[unsigned(item_id::clock)]},
+        &item_refresh_state<clock_item_state>, &build_clock, 0x7000'0004u);
     items[n++] = lx::ui::reducer<logout_item_state, item_refresh>(
-        logout_item_state{rev}, &item_refresh_state<logout_item_state>, &build_logout,
-        0x7000'0005u);
+        logout_item_state{item_rev_[unsigned(item_id::logout)]},
+        &item_refresh_state<logout_item_state>, &build_logout, 0x7000'0005u);
     items[n++] = lx::ui::reducer<capture_item_state, item_refresh>(
-        capture_item_state{rev}, &item_refresh_state<capture_item_state>, &build_capture,
-        0x7000'0006u);
+        capture_item_state{item_rev_[unsigned(item_id::capture)]},
+        &item_refresh_state<capture_item_state>, &build_capture, 0x7000'0006u);
     items[n++] = lx::ui::reducer<notice_item_state, item_refresh>(
-        notice_item_state{rev}, &item_refresh_state<notice_item_state>, &build_notice,
-        0x7000'0007u);
+        notice_item_state{item_rev_[unsigned(item_id::notice)]},
+        &item_refresh_state<notice_item_state>, &build_notice, 0x7000'0007u);
     items[n++] = lx::ui::reducer<bell_item_state, item_refresh>(
-        bell_item_state{rev}, &item_refresh_state<bell_item_state>, &build_bell, 0x7000'0008u);
+        bell_item_state{item_rev_[unsigned(item_id::bell)]}, &item_refresh_state<bell_item_state>,
+        &build_bell, 0x7000'0008u);
     items[n++] = lx::ui::reducer<tray_item_state, item_refresh>(
-        tray_item_state{rev}, &item_refresh_state<tray_item_state>, &build_tray, 0x7000'0009u);
+        tray_item_state{item_rev_[unsigned(item_id::tray)]}, &item_refresh_state<tray_item_state>,
+        &build_tray, 0x7000'0009u);
     return lx::ui::with_children(lx::ui::describe<strip_root_node, strip_root_props>(root, 0x7000u),
                                  {items, n});
 }
 
+void lx::panel::panel_strip::log_draw_line() {
+    int focused = -1;
+    for (unsigned i = 0; i < next_.count; ++i)
+        if (next_.cells[i].flags & cell_focused)
+            focused = static_cast<int>(i);
+    const std::uint32_t damage_rects = surface_.valid()
+                                           ? surface_.stats().last_damage_rects
+                                           : (test_frame_ ? test_frame_->last_damage_rects : 0u);
+    const bool damage_full =
+        surface_.valid() ? surface_.last_damage().full : (test_frame_ && test_frame_->damage_full);
+    log_strip.debug("draw entries={} hidden={} focused={} damage={}{} ", next_.count, next_.hidden,
+                    focused, damage_rects, (arranged_ || damage_full) ? "(full)" : "");
+}
+
 void lx::panel::panel_strip::after_dispatch() {
-    if (!ui_ || !surface_.valid() || closed_)
+    if (closed_)
         return;
-    if (!dirty_ && !arranged_)
+    const bool has_surface = (ui_ != nullptr && surface_.valid()) || test_frame_ != nullptr;
+    const auto current_frames = [&]() -> std::uint64_t {
+        return surface_.valid() ? surface_.stats().frames : test_frame_->frames;
+    };
+    const auto is_frame_due = [&]() -> bool {
+        return surface_.valid() ? surface_.frame_due() : test_frame_->frame_due;
+    };
+    // A repaint armed while the surface's frame callback was pending (the frame gate
+    // below held) is answered by the surface's own loop when the callback lands —
+    // outside this dirty path, with `dirty_` already consumed. Its `draw entries=…`
+    // line sticks with the latch until that frame is logged: a frame past the armed
+    // count committed (whoever ran it — the ledger's damage paints with it), or the
+    // surface is due now and this pass runs it (the tick source dispatches before the
+    // frame sources). Without it the strip paints the redraw and nothing logs the line
+    // the session smokes parse — the app-smoke E2 A/B pinned the silent window (base
+    // PASS, every tree carrying ee7a6bf FAIL).
+    bool owed_due = false;
+    if (line_owed_ && has_surface) {
+        if (current_frames() != line_owed_frames_) {
+            if (log_strip.enabled(lx::trace::level::debug))
+                log_draw_line();
+            arranged_ = false;
+            line_owed_ = false;
+        } else {
+            owed_due = is_frame_due();
+        }
+    }
+    if (!dirty_ && !arranged_ && !owed_due)
         return;
-    relayout();
-    // An arrangement change (a size, an entry count, any position or width) repaints the
-    // whole strip, as the in-shell panel damaged it — the freed cell, the moved ones and
-    // the dirty cells in one pass.
-    lx::rect2i arranged[1];
-    const unsigned na = panel_diff(frame_, next_, arranged, 1);
-    // Sticks until the frame that answers it is logged: a change seen while a frame
-    // callback is outstanding belongs to that frame.
-    arranged_ = arranged_ || (next_.width > 0 &&
-                              (frame_.width == 0 || (na == 1 && arranged[0].width == next_.width &&
-                                                     arranged[0].height == next_.height)));
-    copy_layout(frame_, next_);
-    if (dirty_ || arranged_)
+    // What this snapshot changes: the changed cells, or the whole strip on an
+    // arrangement (a size, an entry count, any position or width) — the arrangement
+    // repaints everything in one pass (the freed cell, the moved ones and the dirty
+    // cells together), a content change repaints its cells alone. The headless fixtures
+    // run this far for the layout and the plan; the surface steps below are the seat's.
+    lx::rect2i cells[8];
+    const unsigned n = refresh_layout(cells, std::size(cells));
+    if (arranged_)
         request_repaint();
+    else if (n > 0)
+        request_repaint(std::span{cells, n});
     dirty_ = false;
+    if (!has_surface) {
+        // Headless (the fixtures): no frame loop to log the answer — the plan is the
+        // output, and the arrangement latch clears with it.
+        arranged_ = false;
+        return;
+    }
     // The surface's frame loop: a frame when its frame callback allows one and the ledger
     // has work (our repaint, the engine's hover damage, a configure).
-    if (surface_.frame_due()) {
-        surface_.run_frame();
-        // The `configure w=… h=…` line the session scripts wait for before starting the
-        // first client (run-desktop.sh: the strip reserved): logged when a configure's size
-        // settled — the first, and any later one that changes it.
-        if (surface_.configured()) {
-            const auto settled = surface_.logical_size();
-            if (settled.width != configure_logged_w_ || settled.height != configure_logged_h_) {
-                configure_logged_w_ = settled.width;
-                configure_logged_h_ = settled.height;
-                log_strip.info("configure w={} h={}", settled.width, settled.height);
+    if (is_frame_due()) {
+        if (surface_.valid()) {
+            surface_.run_frame();
+            // The `configure w=… h=…` line the session scripts wait for before starting the
+            // first client (run-desktop.sh: the strip reserved): logged when a configure's size
+            // settled — the first, and any later one that changes it.
+            if (surface_.configured()) {
+                const auto settled = surface_.logical_size();
+                if (settled.width != configure_logged_w_ || settled.height != configure_logged_h_) {
+                    configure_logged_w_ = settled.width;
+                    configure_logged_h_ = settled.height;
+                    log_strip.info("configure w={} h={}", settled.width, settled.height);
+                }
             }
+        } else {
+            ++test_frame_->frames;
+            ++test_frame_->ran;
+            test_frame_->frame_due = false;
         }
-        if (log_strip.enabled(lx::trace::level::debug) && surface_.stats().frames > 0) {
-            // The `draw entries=…` line the smokes parse: what the last frame showed and
-            // what it damaged (the engine's damage rects; `(full)` the whole strip).
-            int focused = -1;
-            for (unsigned i = 0; i < next_.count; ++i)
-                if (next_.cells[i].flags & cell_focused)
-                    focused = static_cast<int>(i);
-            log_strip.debug("draw entries={} hidden={} focused={} damage={}{} ", next_.count,
-                            next_.hidden, focused, surface_.stats().last_damage_rects,
-                            (arranged_ || surface_.last_damage().full) ? "(full)" : "");
-        }
+        const std::uint64_t frames = current_frames();
+        if (log_strip.enabled(lx::trace::level::debug) && frames > 0)
+            log_draw_line();
         arranged_ = false;
-        if (surface_.stats().frames == 1)
+        line_owed_ = false;
+        if (frames == 1)
             log_strip.info("panel drawn {}×{}", width(), k_panel_height);
+    } else if (arranged_ || n > 0) {
+        // The frame callback is pending: the ledger answers one flip later, in the
+        // surface's own loop. The line moves to the latch above — nothing else would
+        // log it (`dirty_` is consumed here and the content path latches nothing else).
+        line_owed_ = true;
+        line_owed_frames_ = current_frames();
     }
 }

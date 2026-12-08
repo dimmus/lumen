@@ -34,10 +34,18 @@
 //   L2  the frame loop ran the motion       stats().hit_tests (input.cpp:289-297)
 //   L4  the engine's hover resolve          root().pointer().hovered() — identity checked
 //                                           against the painted task-cell nodes, entry-indexed
-//   L4b the strip's state machine agreed    the committed layout's cell_hover flag
-//                                           (pointer_motion → panel_hit, items.cpp:569-580)
-//   L5  the transition reached the tick     the tick source's dispatch count (the strip's
-//                                           request_tick sink is the only poker here)
+//   L4b the strip's state machine agreed    panel_hit over the committed geometry at the
+//                                           pointer — what the click semantics consume
+//                                           (t1 damage-scoping: the strip no longer
+//                                           relayouts on a hover, so the layout's
+//                                           cell_hover flag is stale by design and the
+//                                           engine's resolve IS the hover painter)
+//   L5  the strip woke for nothing          the tick source's dispatch count must NOT move
+//                                           on an engine-painted hover (t1 re-scope: the
+//                                           strip's builds read none of the task cells'
+//                                           hover state; a poke here means the scoping
+//                                           regressed). The clock's hover and press still
+//                                           poke — its build renders from them.
 //   L6  the engine repainted                stats().frames
 //   L7  the commit landed                   stats().commits
 //
@@ -565,7 +573,7 @@ struct link_snapshot {
     std::uint64_t commits = 0;
     std::uint64_t tick_runs = 0; ///< the tick source's dispatches (L5)
     std::uint64_t actions = 0;   ///< the strip's action sink calls (D4)
-    int strip_hover = -1;        ///< the committed cell_hover flag's index (L4b), -1 none
+    int strip_hover = -1;        ///< panel_hit over the committed geometry (L4b), -1 none
     int engine_hover = -1;       ///< hovered()'s painted cell index; -2: a non-cell node
     std::string hovered_type;    ///< what owns the hover ("" none)
     const void* hovered_addr = nullptr;
@@ -592,10 +600,12 @@ struct link_snapshot {
     if (tree)
         collect_rows(*tree, 0, rows);
     if (g_strip) {
-        const lx::panel::panel_layout& l = g_strip->committed();
-        for (unsigned i = 0; i < l.count; ++i)
-            if (l.cells[i].flags & lx::panel::cell_hover)
-                o.strip_hover = static_cast<int>(i);
+        // L4b, t1 strip damage-scoping: the strip no longer relayouts on a hover (the
+        // engine paints the cells' states), so the committed layout's cell_hover flag is
+        // stale by design between relayouts. The state machine's agreement is what its
+        // click semantics consume: panel_hit over the committed geometry at the pointer.
+        o.strip_hover = lx::panel::panel_hit(g_strip->committed(), static_cast<double>(o.pointer.x),
+                                             static_cast<double>(o.pointer.y));
     }
     // L4's identity is entry-indexed: the hovered node must be the painted TASK cell of
     // the entry the row names (first entry → task cell 0, second → 1). Indexing over ALL
@@ -713,15 +723,19 @@ struct link_snapshot {
         return "L4 engine node hover (wrong cell resolved)";
     }
     if (post.strip_hover != want_cell) {
-        why = std::format("the engine resolved cell {} but the strip's state machine (its "
-                          "committed cell_hover flag) holds {} — panel_hit and the engine's "
-                          "bounds disagree",
+        why = std::format("the engine resolved cell {} but the strip's state machine (panel_hit "
+                          "over its committed geometry) holds {} — the solver's boxes and the "
+                          "engine's bounds disagree",
                           want_cell, post.strip_hover);
         return "L4b strip state machine (panel_hit vs engine resolve)";
     }
-    if (post.tick_runs == pre.tick_runs) {
-        why = "the hover transition never poked the tick (request_tick sink silent)";
-        return "L5 strip tick (request_tick → tick source dispatch)";
+    if (post.tick_runs != pre.tick_runs) {
+        // t1 strip damage-scoping: an engine-painted hover wakes nothing — the strip's
+        // builds read none of the task cells' hover state, so its tick stays silent and
+        // the engine's own damage produces the frame. A poke here means the strip
+        // re-scoped sites regressed.
+        why = "the hover poked the strip's tick — engine-painted cells wake nothing (t1)";
+        return "L5 strip tick (re-scoped: engine-painted hovers wake nothing)";
     }
     if (post.frames == pre.frames) {
         why = "the tick ran and the strip went dirty, but the engine drew no frame";
