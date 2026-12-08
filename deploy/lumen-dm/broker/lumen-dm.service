@@ -1,9 +1,10 @@
-# Opt-in split VT broker. Enable only after verifying that VT2 is a working console.
+# The Lumen display manager: greetd with the Lumen split-VT handoff (ADR-015, amended
+# 2026-12-08). Before relying on it, verify that VT2 is a working recovery console.
 [Unit]
 Description=Lumen Display Manager (split VT)
 Documentation=man:greetd(1)
 After=systemd-user-sessions.service plymouth-quit-wait.service getty@tty1.service getty@tty7.service
-Conflicts=getty@tty1.service getty@tty7.service lumen-dm.service greetd.service
+Conflicts=getty@tty1.service getty@tty7.service greetd.service
 StartLimitIntervalSec=30s
 StartLimitBurst=3
 
@@ -12,7 +13,7 @@ Type=simple
 UMask=0077
 RuntimeDirectory=lumen-dm-handoff
 RuntimeDirectoryMode=0711
-ExecStart=/usr/libexec/lumen-greetd-split-vt --config /etc/lumen-dm/greetd-split-vt.toml
+ExecStart=/usr/libexec/lumen-greetd-split-vt --config /etc/lumen-dm/greetd.toml
 Restart=on-failure
 RestartSec=1s
 

@@ -517,7 +517,7 @@ const gateFailed = finalTests.exitCode !== 0 || countInvalid || smokeNote.includ
 const blockedOnHost = required.decisive_backend_blocked_on_host;
 // This workflow does not take over the boot VT or restart the host. Use git as well as
 // the classifier: the main checkout may predate the display-manager evidence class.
-const bootPaths = ["executables/lumen-dm", "deploy/lumen-dm", "deploy/systemd/lumen-dm.service.in"];
+const bootPaths = ["executables/lumen-dm", "deploy/lumen-dm"];
 const trackedBootDiff = await world.run("git", ["-C", wt, "diff", "--quiet", branchPoint, "--", ...bootPaths]);
 const untrackedBootDiff = await world.run("git", ["-C", wt, "ls-files", "--others", "--exclude-standard", "--", ...bootPaths]);
 const bootEvidenceMissing = required.classes.includes("display-manager") || trackedBootDiff.exitCode !== 0 ||

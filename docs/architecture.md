@@ -2322,13 +2322,15 @@ shell's connection, so a dead shell can neither hold keys nor lock the user in.
 ## 10. Session deployment (systemd)
 
 A login runs **`lumen-session`** — from the shell of a console login, from an external
-manager through `share/wayland-sessions/lumen.desktop`, or from the optional
-`lumen-dm.service`. The latter is a system unit enabled as `display-manager.service`.
-It runs greetd on VT1. The unprivileged `lumen-dm` greeter acquires its own local
-logind greeter session and draws directly to atomic DRM/KMS using Lumen's UI engine.
-It runs no Wayland server. After PAM accepts a login, the greeter releases the seat
-before greetd starts the Lumen session as the authenticated user. The greeter returns
-when that session ends ([ADR 015](adr/015-display-manager.md)).
+manager through `share/wayland-sessions/lumen.desktop`, or from `lumen-dm.service`, the
+display manager: a system unit enabled as `display-manager.service` that runs the
+patched split-VT greetd broker (ADR-015, amended 2026-12-08). The unprivileged
+`lumen-dm` greeter owns VT1 and acquires its own local logind greeter session, drawing
+directly to atomic DRM/KMS using Lumen's UI engine; it runs no Wayland server. After
+PAM accepts a login, the broker starts the Lumen session as the authenticated user on
+VT7 while the greeter is still visible, and the greeter releases the seat once the
+session's first presented flip is confirmed. The greeter returns when that session
+ends ([ADR 015](adr/015-display-manager.md)).
 
 With a systemd user manager, `lumen-session` imports the login's environment into the
 manager (recording what it changes), runs `systemctl --user --wait start
@@ -2352,8 +2354,10 @@ flowchart LR
 
 Unit files: `deploy/systemd/*.in`, configured at install time with the prefix's paths
 (`cmake --install build --prefix DIR` gives DIR's own tree; user units go to systemd's
-`systemduserunitdir` for `/usr`, else `<prefix>/lib/systemd/user`). The optional DM unit
-goes to systemd's system unit directory (`<prefix>/lib/systemd/system` for other prefixes).
+`systemduserunitdir` for `/usr`, else `<prefix>/lib/systemd/user`). The DM system unit
+(`lumen-dm.service`) and `/etc/lumen-dm/greetd.toml` come from the split-VT broker
+package (`deploy/lumen-dm/broker/`); the Lumen install stages only the `lumen-dm`
+sysusers fragment and runs the provision.
 
 | Unit | Role |
 |------|------|

@@ -1,8 +1,14 @@
-# lumen-dm install-time provisioning (ADR-015): the greeter account, unit registration
-# and graphical default — the steps the README used to demand by hand — happen in the
-# install itself. Everything the logic probes is a plain variable so the test harness
+# lumen-dm install-time provisioning (ADR-015, amended 2026-12-08): the greeter account,
+# unit registration and graphical default — the steps the README used to demand by hand —
+# happen in the install itself. The display manager is the split-VT broker package
+# (lumen-greetd-split-vt): it owns the canonical lumen-dm.service and
+# /etc/lumen-dm/greetd.toml, so this provision enables the manager only when that package
+# is installed and prints the exact makepkg step when it is not — the payloads are
+# verified by content, because a pre-amendment plain install leaves plain-shaped files
+# at the same paths. Everything the logic probes is a plain variable so the test harness
 # can drive it against fakes (tests/test_lumen_dm_install.py): the sysusers fragment,
-# the systemctl binary and the systemd-state/alias probes.
+# the systemctl binary, the systemd-state/alias probes and the broker binary/config/unit
+# paths.
 #
 # Skipped, with the manual steps printed, whenever this install is not the system's:
 # packaging trees (DESTDIR) provision on the target machine, not in the staging area.
@@ -26,12 +32,24 @@ endif()
 if(NOT LUMEN_DM_ALIAS)
     set(LUMEN_DM_ALIAS "/etc/systemd/system/display-manager.service")
 endif()
+# The broker package's payloads (deploy/lumen-dm/broker/PKGBUILD installs them to /usr).
+if(NOT LUMEN_DM_BROKER_BIN)
+    set(LUMEN_DM_BROKER_BIN "/usr/libexec/lumen-greetd-split-vt")
+endif()
+if(NOT LUMEN_DM_BROKER_CONFIG)
+    set(LUMEN_DM_BROKER_CONFIG "/etc/lumen-dm/greetd.toml")
+endif()
+# The broker package also installs the canonical unit; its ExecStart names the broker.
+if(NOT LUMEN_DM_BROKER_UNIT)
+    set(LUMEN_DM_BROKER_UNIT "/usr/lib/systemd/system/lumen-dm.service")
+endif()
 
 if(NOT LUMEN_DM_SYSTEMCTL OR NOT EXISTS "${LUMEN_DM_SYSTEMD_RUNNING}")
     message(WARNING
         "lumen-dm: booted systemd system manager not detected — finish by hand:\n"
         "  sudo systemd-sysusers ${LUMEN_DM_SYSUSERS_CONF}\n"
-        "  sudo systemctl daemon-reload && sudo systemctl enable lumen-dm.service")
+        "  install deploy/lumen-dm/broker (makepkg -si), then "
+        "sudo systemctl daemon-reload && sudo systemctl enable lumen-dm.service")
     return()
 endif()
 
@@ -45,6 +63,46 @@ if(_dm_result)
     message(WARNING
         "lumen-dm: systemd-sysusers failed (exit ${_dm_result}) ${_dm_stderr}\n"
         "create the greeter account by hand: sudo systemd-sysusers ${LUMEN_DM_SYSUSERS_CONF}")
+    return()
+endif()
+
+# The split-VT broker package gates everything else: without the patched greetd there
+# is no unit to enable — the plain same-VT manager was removed with the amendment.
+# The payloads are verified by content, not existence: a host migrating from a
+# pre-amendment plain install plus an old (pre-0.10.3-2) broker package has files at
+# both paths whose unit still ExecStarts stock greetd and whose config still runs the
+# same-VT session — enabling lumen-dm.service over those would report the split-VT
+# handoff while booting the removed plain manager.
+if(NOT EXISTS "${LUMEN_DM_BROKER_BIN}" OR NOT EXISTS "${LUMEN_DM_BROKER_CONFIG}"
+        OR NOT EXISTS "${LUMEN_DM_BROKER_UNIT}")
+    message(WARNING
+        "lumen-dm: the split-VT broker is missing (${LUMEN_DM_BROKER_BIN}, "
+        "${LUMEN_DM_BROKER_CONFIG} or ${LUMEN_DM_BROKER_UNIT} not found) — nothing to "
+        "enable yet. Build and "
+        "install it, then re-run this install or enable by hand:\n"
+        "  cd <lumen-source>/deploy/lumen-dm/broker && makepkg -si\n"
+        "  sudo systemctl daemon-reload && sudo systemctl enable lumen-dm.service")
+    return()
+endif()
+
+file(STRINGS "${LUMEN_DM_BROKER_UNIT}" _dm_unit_lines
+    REGEX "^[ \t]*ExecStart[ \t]*=[ \t]*[-@:+!]*([^ \t]*/)?lumen-greetd-split-vt([ \t]|$)")
+file(STRINGS "${LUMEN_DM_BROKER_CONFIG}" _dm_config_user_vt
+    REGEX "^[ \t]*user_vt[ \t]*=[ \t]*[1-9][0-9]*([ \t]*(#.*)?)?$")
+file(STRINGS "${LUMEN_DM_BROKER_CONFIG}" _dm_config_split_vt
+    REGEX "^[ \t]*command[ \t]*=[ \t]*[\"'][^\"']*--split-vt")
+if("${_dm_unit_lines}" STREQUAL ""
+        OR "${_dm_config_user_vt}" STREQUAL ""
+        OR "${_dm_config_split_vt}" STREQUAL "")
+    message(WARNING
+        "lumen-dm: the files at ${LUMEN_DM_BROKER_UNIT} and ${LUMEN_DM_BROKER_CONFIG} "
+        "are not the split-VT broker's (the unit's ExecStart must run "
+        "lumen-greetd-split-vt; the config must set user_vt and pass --split-vt) — "
+        "a pre-amendment plain install is in the way. Reinstall the broker package "
+        "over it (and merge any .pacnew config), then re-run this install or enable "
+        "by hand:\n"
+        "  cd <lumen-source>/deploy/lumen-dm/broker && makepkg -si\n"
+        "  sudo systemctl daemon-reload && sudo systemctl enable lumen-dm.service")
     return()
 endif()
 
@@ -104,6 +162,6 @@ if(NOT _dm_default MATCHES "^graphical\\.target$")
 endif()
 
 message(STATUS
-    "lumen-dm: enabled — the greeter takes VT1 on the next boot. Keep a working text "
-    "login (Ctrl+Alt+F2) as the recovery path; journalctl -b -u lumen-dm.service "
-    "diagnoses a failed start.")
+    "lumen-dm: enabled — the greeter takes VT1 on the next boot and the session runs on "
+    "VT7. Keep a working text login on VT2 (Ctrl+Alt+F2) as the recovery path; "
+    "journalctl -b -u lumen-dm.service diagnoses a failed start.")

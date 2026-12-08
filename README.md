@@ -61,58 +61,63 @@ from a Wayland session. The searchable catalog pairs live widget and layout exam
 with a list of what `lx.ui` supports natively, what it can compose, and what is still missing.
 Pass `--theme one-light` or `--theme one-dark` to preview a built-in theme.
 
-### Graphical login at boot (optional)
+### Graphical login at boot
 
-`lumen-dm` draws the login screen directly through Lumen's DRM/KMS and input stack.
-No Wayland compositor runs before login. It authenticates through the distro's
-`greetd` PAM stack, starts `lumen-session` as the authenticated user, and returns on
-logout. It does not configure automatic login. The Arch deployment uses `greetd`
-with `pam_systemd` and `pam_umask`, and `json-c` at build and run time. Keep the
-distro's PAM policy; do not use a shared or interactive account for the greeter.
+`lumen-dm` is Lumen's display manager. The login screen is drawn directly through
+Lumen's DRM/KMS and input stack — no Wayland compositor runs before login. It
+authenticates through greetd's PAM stack (`pam_systemd`, `pam_umask`; `json-c` at
+build and run time), starts `lumen-session` as the authenticated user, and returns
+on logout. It does not configure automatic login. Keep the distro's PAM policy; do
+not use a shared or interactive account for the greeter.
+
+The login is **flicker-free by design**. The greeter stays visible on **VT1** while
+the authenticated session starts invisibly on **VT7** — the compositor initializes
+as a paused session and takes the display only after logind reports it PREPARED
+with a graphics VT, and the greeter exits only after the kernel confirms the
+session's first presented flip. The plain same-VT greetd path this replaces showed
+~0.9 s of console text at every login (measured 2026-12-07: greeter PAM close
+.006 s → logind resets VT1 to text → compositor KMS-open .136 s → Vulkan .707 s →
+ready .801 s); the split-VT handoff never shows it. VT2 stays free as the recovery
+console.
 
 The `release` preset includes `lumen-dm`; use `-DLUMEN_BUILD_DM=OFF` for a
-console-only build. **greetd is an absolute dependency**: the installed unit's
-`ExecStart` is greetd itself and login runs through its PAM stack, so configure
-fails when it is missing. Installing it does not require Weston.
+console-only build. Installing Lumen does not require Weston.
+
+Install (Arch) — build and install the broker package first (the display
+manager's daemon: greetd patched with the split-VT handoff — stock greetd is not
+sufficient; as its dependency it pulls in `greetd`, whose PAM stack login runs
+through and configure checks for), then build and install Lumen; the install
+provisions when the broker is present:
 
 ```bash
-sudo pacman -S --needed greetd  # Arch; use your distro's package elsewhere
-cmake --preset release
-cmake --build --preset release
+(cd deploy/lumen-dm/broker && makepkg -si)  # patched greetd + lumen-dm.service + greetd.toml
+cmake --preset release && cmake --build --preset release
 sudo cmake --install build/release --prefix /usr
 ```
 
-Installing provisions the display manager itself — no manual systemd steps. The
-install creates the `lumen-dm` greeter account (`systemd-sysusers`), reloads
-systemd, enables `lumen-dm.service` as `display-manager.service`, and switches
-the default target to `graphical.target` when the machine would otherwise stay
-on console logins. Three cases stay out of the way on purpose: packaging
-installs (`DESTDIR`) provision nothing — apply the sysusers fragment and enable
-the unit on the target machine; a machine without a booted systemd system
-manager gets the manual steps printed; and if `display-manager.service`
-already belongs to another manager, the install refuses to take the alias and
-prints the exact switch commands instead of forcing it over an active manager.
+The install provisions the display manager itself — no manual systemd steps: it
+creates the `lumen-dm` greeter account (`systemd-sysusers`), reloads systemd,
+enables `lumen-dm.service` as `display-manager.service`, and switches the default
+target to `graphical.target` when the machine would otherwise stay on console
+logins. Three cases stay out of the way on purpose: packaging installs (`DESTDIR`)
+provision nothing — apply the sysusers fragment and enable the unit on the target
+machine; a machine without a booted systemd system manager gets the manual steps
+printed; and if `display-manager.service` already belongs to another manager, the
+install refuses to take the alias and prints the exact switch commands instead of
+forcing it over an active manager. The broker package needs a matching Lumen
+install under `/usr`, Linux 6.5 or later, logind, and POSIX ACL support under
+`/run`; keep VT7 free.
 
 Before rebooting into the greeter, verify that a text login on **VT2** works
 (Ctrl+Alt+F2) — that is the recovery path. On the next boot the greeter takes
-**VT1**. If recovery is needed, use the VT2 login (or boot with
-`systemd.unit=multi-user.target`), inspect `journalctl -b -u lumen-dm.service`,
-and run `sudo systemctl disable --now lumen-dm.service`. Re-enable your previous
-display manager or return to `multi-user.target` for console logins. The
-installed files and all parent directories must be trusted, root-owned, and not
-writable by ordinary users.
-
-### Split-VT login preview (Arch Linux)
-
-The experimental broker starts the authenticated Lumen session on VT7 while the
-greeter is still visible on VT1. Orderly logout prepares VT1 again before the
-desktop exits. The package in `deploy/lumen-dm/broker/` builds from pinned greetd
-source using `makepkg` and installs a separate `lumen-dm-split-vt.service`.
-It requires a matching Lumen build installed under `/usr`, Linux 6.5 or later,
-logind, and POSIX ACL support under `/run`. Keep VT7 free and confirm the VT2
-recovery console works before selecting the experimental service. The two
-services share the `display-manager.service` alias, so disable the current
-manager before enabling the preview. See ADR 015 for the rollout checks.
+**VT1** and your session runs on **VT7**. If recovery is needed, use the VT2 login
+(or boot with `systemd.unit=multi-user.target`), inspect
+`journalctl -b -u lumen-dm.service`, and run
+`sudo systemctl disable --now lumen-dm.service`. The installed files and all parent
+directories must be trusted, root-owned, and not writable by ordinary users.
+Supervised real-seat login/logout verification is still owed (ADR 015): the boot
+workaround (`fbcon=vc:2-63` — fbcon bound to VTs 2–63, kept off VT1, the greeter's
+VT) stands until it passes.
 
 ## Documentation
 
