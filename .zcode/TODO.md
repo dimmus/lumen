@@ -153,6 +153,27 @@ current when an item closes.
   briefly after arming. Probe artifacts:
   evidence/2026-12-07-t1-strip-damage-scoping/{tick-probe,tick-probe2}-task/.
 
+- [x] **The t1 tip regressed app-smoke E2 (panel entry click, highlight follows) — the
+  `draw entries=…` line the smokes parse starved behind the frame callback on the
+  content path** (found 2026-12-08 in the t1-closeout HEAD-stamped seat re-stamp; high;
+  source: `.zcode/memories/lumen-panel-t1-closeout.md`, worktree
+  evidence/2026-12-08-t1-closeout/e2-highlight-regression.md). **Closed 2026-12-08** on
+  `zcode/task/t1-closeout` (commit `be240ae`, in review): the content path now latches
+  like the arrangement path — a repaint armed while the surface's frame callback was
+  pending (the pass that consumes `dirty_` at the `frame_due` gate) sets `line_owed_`;
+  the answering frame's line logs whoever ran it (retroactively once a frame past the
+  armed count commits, or by running the due frame in `after_dispatch`, which dispatches
+  before the frame sources). Engine hover never arms the latch; the tick source is
+  unchanged (ee7a6bf's per-wake-cost finding stays honored). Seat A/B (`--only E`,
+  scale 1, brokered): base `b56293a` PASS 1/1, `f858022` FAIL 1/1, tip `660381e` FAIL
+  2/2, fix **PASS 2/2** with base's wire shape. Attribution corrected on the way in:
+  0f8fc4d's "PASS ×3" was one clean pass (final3) — final/final2 were recorded
+  intermediate failures, and the failure mode predates `ee7a6bf` (that commit removed
+  the term that papered over it). The same record carries the round's
+  `LUMEN_SMOKE_SCALE=1` trap (missing it lands every injection at half logical
+  coordinates — a cascade that mimics a code regression) and strike 2 of the
+  artifact-overwrite family with its rule proposal.
+
 - [ ] **The M2 gate letter needs the owner's re-baseline — the 0.05-0.15 ms hover
   target is falsified, not missed** (found 2026-12-07/08 with t1-strip-damage-scoping;
   high; source: `.zcode/memories/lumen-panel-strip-damage-scoping.md`,
