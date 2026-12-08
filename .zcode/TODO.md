@@ -1623,3 +1623,17 @@ shell-side tiling, area-filter cost at non-integer render scales — see
   "at most 2" letter; flagged, not hidden). The press-path poke row below was closed
   2026-12-08 with the t1 strip damage-scoping fix (commit 0f8fc4d on
   zcode/task/t1-strip-damage-scoping).
+- [ ] **`lumen-settings`' panel-service toggle proceeds to StartUnit/StopUnit even when the
+  preceding Varlink `io.lumen.Compositor.Reload` fails** (found 2026-12-08 in review of
+  the panel-service-switch landing, `executables/lumen-settings/ipc.cppm:243-285`: the
+  reload failure is warned but the unit action runs anyway; on RE-enable this spawns a
+  panel into the compositor's STALE accepted bytes — enable=false — which exits 0 cleanly
+  so `Restart=on-failure` keeps it stopped, and the later inotify debounce reload does
+  not restart it: the panel stays OFF while the UI shows "enabled" until the user
+  toggles again — the exact debounce race the reload exists to close; medium):
+  `sd_varlink_call` is synchronous and the compositor answers the Reload only after the
+  generation is applied (compositor_impl.cpp:5237-5265), so a failed reload means the
+  stale bytes WOULD have been served. Fix shape: abort (or defer to the inotify
+  debounce) the unit action when the reload call fails or replies not-applied on
+  re-enable. Recorded from the reviewer's verdict on the landed
+  panel-service-switch feature (review: sound, no blockers).
