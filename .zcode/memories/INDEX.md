@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (103 records, generated 2026-12-07)
+# Memory index by module (105 records, generated 2026-12-08)
 
 ## (general)
 
@@ -105,6 +105,7 @@
 
 ## lx.compositor
 
+- **t2 render wake and micro** (2026-12-08) — t2 render-wake+micro (b56293a..1c51bbd, 15 commits): pairing counter, bounded wake, O(1) needs_tick, blob reuse, 2 memos; drag 11.9→11.6 ms; noise 5/5/0; BLOCKED: seat evidence ≤5c47be2, GL hover flag  [topics: render-wake, pairing-counter, memoization, damage-blob, frame-pacing, drag-smoke, ui-bench, review-noise, evidence-currency]
 - **adr014 phase4 zone hold owner closeout** (2026-12-07) — phase4-zone-hold-owner closeout: 5 fuckups (weak 9b row→7e72ce4, mid-file return→0abd557, ADR drift→be8eb3f, bench base JSONs lost with scratch, LastTest.log overwrite); tickets+bench detail  [topics: adr014, phase-4, zone-hold, closeout, review-noise, evidence]
 - **adr014 phase4 zone hold owner** (2026-12-07) — ADR-014 owner flip 2026-12-07: 981ef1d..be8eb3f shell leaves the zone-hold owner set, panel hold_exclusive_zones owns, pid-0 trap killed, ctest 160/160, smokes PASS, READY; noise 5/5/0+2  [topics: adr014, phase-4, zone-hold, owner-set, panel, review-noise, gate, ctest, seat-smoke]
 - **adr014 m6 pixel parity** (2026-12-06) — M6 pixel parity PASS 2026-12-06 notebook: strip AE 0 (0) scales 1+2 on merged phase-3 tree dde8d6f (evidence-only, no commits); blur flip byte-restored; VM half owed; noise 6/5/1 + 2 preexisting  [topics: adr014, pixel-parity, m6, grim, screencopy, seat, scale, review-noise]
@@ -136,6 +137,7 @@
 
 ## lx.drm
 
+- **t2 render wake and micro** (2026-12-08) — t2 render-wake+micro (b56293a..1c51bbd, 15 commits): pairing counter, bounded wake, O(1) needs_tick, blob reuse, 2 memos; drag 11.9→11.6 ms; noise 5/5/0; BLOCKED: seat evidence ≤5c47be2, GL hover flag  [topics: render-wake, pairing-counter, memoization, damage-blob, frame-pacing, drag-smoke, ui-bench, review-noise, evidence-currency]
 - **kernel features branch** (2026-10-28) — PSI + fence deadlines + pidfd + fdinfo + CLOSEFB shipped b4550d3; EEVDF/RT scheduling REVERTED (cursor p95 25.5→35.2 ms); expect drm_timeline_ops::query caller updates on merge  [topics: kernel, psi]
 - **vulkan capture green rounds** (undated) — Close-out chronology split from [[lumen-vulkan-capture-green]] —  [LONG (232 lines — split candidate)]
 
@@ -150,6 +152,10 @@
 - **invariant gap tests** (2026-11-24) — 4 invariants-GAP tests (f936cda..976b3a1): GPU-pool row closed on hasvk; 3 rows narrowed; 2 overflow departures found; ctest 142→146; start() takes the seat, 3rd start()/process fails  [topics: invariants, overflow, memory-pressure, present-mode]
 - **vulkan capture green** (2026-11-15) — Vulkan capture parity: SIGUSR1 read-back 3.33 ms, window capture + capture-dmabuf in lx.gfx behind void*; Z7 root-caused to fence-fd reuse; app-smoke 176/0/1 with all backend rows PASS  [topics: vulkan, capture]
 - **vulkan capture green rounds** (undated) — Close-out chronology split from [[lumen-vulkan-capture-green]] —  [LONG (232 lines — split candidate)]
+
+## lx.health
+
+- **t2 render wake and micro** (2026-12-08) — t2 render-wake+micro (b56293a..1c51bbd, 15 commits): pairing counter, bounded wake, O(1) needs_tick, blob reuse, 2 memos; drag 11.9→11.6 ms; noise 5/5/0; BLOCKED: seat evidence ≤5c47be2, GL hover flag  [topics: render-wake, pairing-counter, memoization, damage-blob, frame-pacing, drag-smoke, ui-bench, review-noise, evidence-currency]
 
 ## lx.layout
 
@@ -172,6 +178,7 @@
 
 ## lx.scene
 
+- **t2 render wake and micro** (2026-12-08) — t2 render-wake+micro (b56293a..1c51bbd, 15 commits): pairing counter, bounded wake, O(1) needs_tick, blob reuse, 2 memos; drag 11.9→11.6 ms; noise 5/5/0; BLOCKED: seat evidence ≤5c47be2, GL hover flag  [topics: render-wake, pairing-counter, memoization, damage-blob, frame-pacing, drag-smoke, ui-bench, review-noise, evidence-currency]
 - **scene container warn and drop** (2026-11-25) — The warn warn_and_drop promises, landed 2026-11-25 (e8b2500): warn-once per episode, remove() re-arms; pinned + red-proven; 143/143 twice; A/B 6x vulkan clean; 2nd sub-us A/B mover.  [topics: overflow-caps, logging, bench-ab]
 - **invariant gap tests** (2026-11-24) — 4 invariants-GAP tests (f936cda..976b3a1): GPU-pool row closed on hasvk; 3 rows narrowed; 2 overflow departures found; ctest 142→146; start() takes the seat, 3rd start()/process fails  [topics: invariants, overflow, memory-pressure, present-mode]
 
@@ -212,6 +219,7 @@
 - **adr014 phase4 mgates landing** (2026-12-07) — Phase-4 M1–M6 notebook PASS (M2 p50 0.48–0.49 ms, M6 AE 0 vs baseline); one-config A/B vs recorded numbers; M6 cross-day clock-pin + DND controls; landing 33e35e0; review 5/5/0; VM legs owed.  [topics: m-gates, seat, pixel-parity, landing]
 - **adr014 phase4 redesign regate closeout** (2026-12-07) — Detail for lumen-adr014-phase4-redesign-regate: per-commit chronology, 23-row cause table, evidence walk, findings 1–9 dispositions, provenance caveats  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, ctest]
 - **adr014 phase4 redesign regate** (2026-12-07) — ADR-014 phase-4 regate 2026-12-07: 7397f89=9553021+48da2b5; 23-row smoke FAIL was a stale shell binary (SHELL_PID bug); :notify_view restored; smoke PASS 175/0; ctest 165/160; READY; noise 9/9/0  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, gate, ctest]
+- **panel strip damage scoping** (2026-12-07) — t1 strip damage-scoping (7c31ce0..f858022): sweep fulls 252→3, window CPU 243→118 ms, M2 0.45→0.43 (letter falsified); noise 8/8/0+3; never-firing unlogged-frame term removed (ee7a6bf)  [topics: panel, m-gates, damage, frame-callbacks, app-smoke, ccache, review-noise, evidence-attribution]
 - **adr014 m6 pixel parity** (2026-12-06) — M6 pixel parity PASS 2026-12-06 notebook: strip AE 0 (0) scales 1+2 on merged phase-3 tree dde8d6f (evidence-only, no commits); blur flip byte-restored; VM half owed; noise 6/5/1 + 2 preexisting  [topics: adr014, pixel-parity, m6, grim, screencopy, seat, scale, review-noise]
 - **adr014 optin tray bell smokes closeout** (2026-12-06) — ADR-014 regate 2026-12-06: optin re-takes PASS + M2 240/240×6 inside letter → READY at e0e94cd; pins bitten (:852/:877); freshness rule = pins before re-take; landing owed; noise 5/5/0  [topics: adr014, tray, regate, evidence-freshness, m2, counterfactual, review-noise, provenance, landing]
 - **adr014 optin tray bell smokes land** (2026-12-06) — ADR-014 land 2026-12-06: e0e94cd → main true-merge dde8d6f (product diff vs tip empty), merged-tree re-gate 161/161 ×4, seat validity by source identity; pushed main+branch; noise 3/3/0  [topics: adr014, tray, landing, merge, evidence-freshness, provenance, review-noise]
@@ -231,6 +239,10 @@
 - **panel p2 closeout** (2026-12-04) — ADR-014 p2 close-out 2026-12-04: fixes merged (4614e23/6f20701/76f780e), ctest 157/157, probe 13/13; discover() self-skip left open; NOT_READY landing gap on tip 7a6e81b — see closeout-rounds  [topics: adr014, panel, wayland-client, dbus-harness, seat-probe, review-noise]
 - **panel startup and shell link fix** (2026-12-04) — ADR-014 p2 panel fixes (4562cb8..adb1845) NOT_READY 2026-12-04: ctest 157/157, seat probe 11/11 PASS, blocked by pin bypass (ad930b1) + stale smokes; noise 10/10/0+3  [topics: adr014, panel, dbus, wayland-client, seat-probe, review-noise]
 - **panel core module** (2026-12-03) — ADR-014 phase 2 panel core: lx.shell.panel facade+8 partitions, 7d1cad4..8e1de0b READY 2026-12-03; ctest 156→159 green, smokes brokered PASS; noise 11/10/1+0; not merged at record time  [topics: adr014, panel, foreign-toplevel, dbus, review-noise]
+
+## lx.shell.panel:items
+
+- **panel strip damage scoping** (2026-12-07) — t1 strip damage-scoping (7c31ce0..f858022): sweep fulls 252→3, window CPU 243→118 ms, M2 0.45→0.43 (letter falsified); noise 8/8/0+3; never-firing unlogged-frame term removed (ee7a6bf)  [topics: panel, m-gates, damage, frame-callbacks, app-smoke, ccache, review-noise, evidence-attribution]
 
 ## lx.shell.shared
 
@@ -300,6 +312,7 @@
 - **adr014 phase4 mgates landing** (2026-12-07) — Phase-4 M1–M6 notebook PASS (M2 p50 0.48–0.49 ms, M6 AE 0 vs baseline); one-config A/B vs recorded numbers; M6 cross-day clock-pin + DND controls; landing 33e35e0; review 5/5/0; VM legs owed.  [topics: m-gates, seat, pixel-parity, landing]
 - **adr014 phase4 redesign regate closeout** (2026-12-07) — Detail for lumen-adr014-phase4-redesign-regate: per-commit chronology, 23-row cause table, evidence walk, findings 1–9 dispositions, provenance caveats  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, ctest]
 - **adr014 phase4 redesign regate** (2026-12-07) — ADR-014 phase-4 regate 2026-12-07: 7397f89=9553021+48da2b5; 23-row smoke FAIL was a stale shell binary (SHELL_PID bug); :notify_view restored; smoke PASS 175/0; ctest 165/160; READY; noise 9/9/0  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, gate, ctest]
+- **panel strip damage scoping** (2026-12-07) — t1 strip damage-scoping (7c31ce0..f858022): sweep fulls 252→3, window CPU 243→118 ms, M2 0.45→0.43 (letter falsified); noise 8/8/0+3; never-firing unlogged-frame term removed (ee7a6bf)  [topics: panel, m-gates, damage, frame-callbacks, app-smoke, ccache, review-noise, evidence-attribution]
 - **adr014 m6 pixel parity** (2026-12-06) — M6 pixel parity PASS 2026-12-06 notebook: strip AE 0 (0) scales 1+2 on merged phase-3 tree dde8d6f (evidence-only, no commits); blur flip byte-restored; VM half owed; noise 6/5/1 + 2 preexisting  [topics: adr014, pixel-parity, m6, grim, screencopy, seat, scale, review-noise]
 - **adr014 optin tray bell smokes closeout** (2026-12-06) — ADR-014 regate 2026-12-06: optin re-takes PASS + M2 240/240×6 inside letter → READY at e0e94cd; pins bitten (:852/:877); freshness rule = pins before re-take; landing owed; noise 5/5/0  [topics: adr014, tray, regate, evidence-freshness, m2, counterfactual, review-noise, provenance, landing]
 - **adr014 optin tray bell smokes land** (2026-12-06) — ADR-014 land 2026-12-06: e0e94cd → main true-merge dde8d6f (product diff vs tip empty), merged-tree re-gate 161/161 ×4, seat validity by source identity; pushed main+branch; noise 3/3/0  [topics: adr014, tray, landing, merge, evidence-freshness, provenance, review-noise]
@@ -333,6 +346,7 @@
 
 ## tests
 
+- **t2 render wake and micro** (2026-12-08) — t2 render-wake+micro (b56293a..1c51bbd, 15 commits): pairing counter, bounded wake, O(1) needs_tick, blob reuse, 2 memos; drag 11.9→11.6 ms; noise 5/5/0; BLOCKED: seat evidence ≤5c47be2, GL hover flag  [topics: render-wake, pairing-counter, memoization, damage-blob, frame-pacing, drag-smoke, ui-bench, review-noise, evidence-currency]
 - **adr014 optin tray bell smokes closeout** (2026-12-06) — ADR-014 regate 2026-12-06: optin re-takes PASS + M2 240/240×6 inside letter → READY at e0e94cd; pins bitten (:852/:877); freshness rule = pins before re-take; landing owed; noise 5/5/0  [topics: adr014, tray, regate, evidence-freshness, m2, counterfactual, review-noise, provenance, landing]
 - **adr014 optin tray bell smokes land** (2026-12-06) — ADR-014 land 2026-12-06: e0e94cd → main true-merge dde8d6f (product diff vs tip empty), merged-tree re-gate 161/161 ×4, seat validity by source identity; pushed main+branch; noise 3/3/0  [topics: adr014, tray, landing, merge, evidence-freshness, provenance, review-noise]
 - **adr014 optin tray bell smokes** (2026-12-06) — ADR-014 §5.1 2026-12-06: optin-tray-check.sh 25-row PASS + M2 inside letter; gate BLOCKED on freshness (3rd strike) → regated READY at e0e94cd, landed merge dde8d6f, pushed; noise 3/3/0  [topics: adr014, tray, sni, dbusmenu, opt-in, seat-smoke, broker, evidence-freshness, review-noise, m2; LONG (129 lines — split candidate)]

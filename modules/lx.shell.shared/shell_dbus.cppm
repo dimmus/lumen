@@ -5,6 +5,10 @@ module;
 // ADR-011 N1 as amended — the object comes up with the bus, once the shell's first own
 // surface has drawn). The members this partition carries are §5.3's launcher link:
 //   ToggleLauncher          — like the strip's Apps button and the Super tap;
+//   LaunchSettings (u)      — open the settings application (org.lumen.Settings.desktop,
+//                             through the launcher's launch path; ADR-013): the calendar's
+//                             Settings button; the argument is the caller's click serial
+//                             (the token's triggering input, advisory across the link);
 //   LauncherOpen (b)        — the launcher's open state, live readback + PropertiesChanged;
 //   LaunchFailed (sss)      — a launch failed while the launcher was closed: the panel
 //                             shows it transiently; LaunchNotice (s) carries the same
@@ -121,6 +125,9 @@ struct shell_notify_state {
 struct shell_dbus_host {
     /// ToggleLauncher: like the strip's Apps button.
     void (*toggle_launcher)(void* user) = nullptr;
+    /// LaunchSettings(serial): the settings application, the launcher's launch path (the
+    /// calendar's Settings button; `serial` the caller's click, advisory for the token).
+    void (*launch_settings)(unsigned serial, void* user) = nullptr;
     /// The LauncherOpen readback (live, no staleness).
     bool (*launcher_open)(void* user) = nullptr;
     /// The PointerOutput readback: writes the output last reported ("" none) into `out`

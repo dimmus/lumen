@@ -176,9 +176,14 @@ public:
 
     /// Creates the UI surface with the layer role on output slot `output_slot`
     /// (`display::output_at`; ~0u: the compositor picks) and sends its initial commit.
+    /// `background_effect` is ext_background_effect_manager_v1* when the strip is to be
+    /// translucent over a blur of what is behind it (config.toml `[panel] blur`, and the
+    /// compositor offers blur; null: opaque). Read at `create`: the buffers are picked
+    /// opaque-or-not and the blur effect asked for there — a change is a create again.
     [[nodiscard]] lx::result<void> create(lx::ui::host::context& ui, item_registry& items,
                                           strip_items want, sources src, action_fn fn, void* user,
-                                          unsigned output_slot = ~0u);
+                                          unsigned output_slot = ~0u,
+                                          void* background_effect = nullptr);
     void destroy();
 
     /// Applies the live [panel] keys (§4.2): a switch redraws at the next frame.
@@ -205,6 +210,10 @@ public:
     void workspaces_changed();
     /// The compositor closed the layer surface (its output went away): the process exits.
     [[nodiscard]] bool closed() const { return closed_; }
+    /// Whether the strip is translucent over a blur of what is behind it: the buffers and
+    /// the blur effect were picked for that at `create` — a change is a create again (the
+    /// process re-creates its strips when `[panel] blur` or the compositor's offer flips).
+    [[nodiscard]] bool blurred() const { return blurred_; }
     // ── the frame snapshot the item builds read (UI affinity, inside a describe) ──
     [[nodiscard]] const panel_layout& committed() const { return committed_; }
     [[nodiscard]] const panel_ws_input& ws_input() const { return ws_input_; }
@@ -356,6 +365,12 @@ private:
     void* action_user_ = nullptr;
     lx::ui::host::surface surface_{};
     lx::ui::host::layer_role role_{};
+    /// ext_background_effect_surface_v1* while blurred.
+    void* effect_ = nullptr;
+    /// Translucent over a blur of what is behind it: the theme background draws at 72%
+    /// opacity over the blur, opaque otherwise. Picked at `create` — a change is a
+    /// create again (the buffers go with it).
+    bool blurred_ = false;
     /// One entry per task slot: the icon pixels' tile in the context's atlas.
     struct icon_slot {
         unsigned index = ~0u;
