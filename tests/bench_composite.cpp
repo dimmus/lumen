@@ -349,7 +349,11 @@ void bench_vk_damage(unsigned width, unsigned height, int iters, bool on_softwar
     cmds[3].dst = {w / 2, h / 2, 64, 64};
     std::printf("  -- Vulkan damage (%ux%u, 3 slots, buffer age) --\n", width, height);
 
-    enum class kind { full, full_opaque, cursor, line };
+    enum class kind { full, full_opaque, full_opaque_twopass, cursor, line };
+    // Same 2 opaque draws plus one invisible premultiplied draw: culled before recording,
+    // so the GPU draws the identical 2 quads through the two-pass intermediate path.
+    lx::gfx::blit_command probe_cmds[3]{cmds[0], cmds[1], cmds[2]};
+    probe_cmds[2].opacity = 0.f;
     const auto run = [&](const char* label, kind k, bool whole) {
         const lx::gfx::render_target* previous = nullptr;
         lx::gfx::damage_region age[3]{};
@@ -359,31 +363,35 @@ void bench_vk_damage(unsigned width, unsigned height, int iters, bool on_softwar
         gpu_times gpu{};
         // The opaque scenario drops the translucent window and the cursor: every draw
         // replaces its pixels, the frame the single-pass identity composite takes.
-        const unsigned n = k == kind::full_opaque ? 2u : 4u;
+        const lx::gfx::blit_command* draw_cmds =
+            k == kind::full_opaque_twopass ? probe_cmds : cmds;
+        const unsigned n = k == kind::full_opaque         ? 2u
+                           : k == kind::full_opaque_twopass ? 3u
+                                                            : 4u;
         const auto frame = [&](int i) {
             const unsigned back = static_cast<unsigned>(i) % 3u;
             lx::gfx::damage_region changed{};
-            if (k == kind::full || k == kind::full_opaque) {
+            if (k == kind::full || k == kind::full_opaque || k == kind::full_opaque_twopass) {
                 changed.set_full();
             } else if (k == kind::cursor) {
                 const lx::rect2i old = cmds[3].dst;
-                cmds[3].dst.x = w / 4 + (i * 7) % (w / 2);
-                cmds[3].dst.y = h / 4 + (i * 3) % (h / 2);
+                cmds[3].dst.x = w / 4 + ((i * 7) % (w / 2));
+                cmds[3].dst.y = h / 4 + ((i * 5) % (h / 2));
                 changed.add(old);
                 changed.add(cmds[3].dst);
             } else {
-                changed.add({cmds[1].dst.x + 8, cmds[1].dst.y + 40 + (i % 20) * 18,
-                             cmds[1].dst.width - 16, 18});
+                changed.add({0, (i * 18) % h, w, 18});
             }
-            changed.clip({0, 0, w, h});
+            for (auto& a : age)
+                a.add_region(changed);
             lx::gfx::damage_region region = changed;
             region.add_region(age[back]);
             region.clip({0, 0, w, h});
             area += region.area();
-            auto stats = whole
-                             ? comp.composite(targets[back], lx::color::rgb(0.f, 0.f, 0.f), cmds, n)
-                             : comp.composite_region(targets[back], lx::color::rgb(0.f, 0.f, 0.f),
-                                                     cmds, n, region, changed, previous);
+            auto stats = whole ? comp.composite(targets[back], lx::color::rgb(0.f, 0.f, 0.f),
+                                                draw_cmds, n)
+                               : comp.composite_region(targets[back], lx::color::rgb(0.f, 0.f, 0.f),
+                                                       draw_cmds, n, region, changed, previous);
             previous = &targets[back];
             if (stats && stats.value().out_fence_fd >= 0) {
                 pollfd pfd{stats.value().out_fence_fd, POLLIN, 0};
@@ -423,6 +431,8 @@ void bench_vk_damage(unsigned width, unsigned height, int iters, bool on_softwar
     run("frame, full damage", kind::full, false);
     run("whole target (composite), full damage, opaque", kind::full_opaque, true);
     run("frame, full damage, opaque", kind::full_opaque, false);
+    run("whole target, full damage, opaque (2-pass)", kind::full_opaque_twopass, true);
+    run("frame, full damage, opaque (2-pass)", kind::full_opaque_twopass, false);
     run("frame, cursor 64x64 moving", kind::cursor, false);
     run("frame, one terminal line", kind::line, false);
 

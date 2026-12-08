@@ -1,0 +1,62 @@
+bench_composite: 1920x1080 (7.9 MiB/frame), 60 frames per case
+  shm ingest, swizzle to RGBA (Vulkan path)     1.376 ms
+  shm ingest, native memcpy (CPU path)          0.842 ms
+  composite, opaque fullscreen, 1 thread        1.594 ms
+  composite, opaque fullscreen, 4 threads       1.597 ms
+  composite, channel swap, 1 thread             4.805 ms
+  composite, channel swap, 4 threads            5.014 ms
+  -- GL backend (Mesa Intel(R) HD Graphics 5500 (BDW GT2)) --
+  fence: EGL_ANDROID_native_fence_sync (no CPU stall)
+  composite, dmabuf client (no upload)         0.298 ms  (render thread)
+  composite, shm client (full upload)          4.465 ms  (render thread)
+  -- Vulkan backend (Intel(R) HD Graphics 5500 (BDW GT2)) --
+  composite, 2 targets same size               4.777 ms  (call 0.063 ms, cpu 0.1 ms, 0 faults)  gpu 4.584 ms (composite 4.584, encode 0.000; 30 frames)
+  composite, 2 targets same size (2/3)         2.223 ms  (call 0.064 ms, cpu 0.1 ms, 0 faults)  gpu 2.040 ms (composite 2.040, encode 0.000; 30 frames)
+  composite, 2 targets alternating sizes       3.440 ms  (call 0.063 ms, cpu 0.1 ms, 0 faults)  gpu 3.257 ms (composite 3.257, encode 0.000; 30 frames)
+  -- Vulkan shm upload (1920x1080, no VK_EXT_host_image_copy) --
+  upload, staging ring + queue copy            2.459 ms  (cpu 1.07 ms)
+  -- Vulkan damage (1920x1080, 3 slots, buffer age) --
+  whole target (composite), full damage        4.359 ms  (cpu 0.12 ms, region 2073600 px)  gpu 4.148 ms (composite 1.938, encode 2.210; 60 frames)
+  frame, full damage                           4.362 ms  (cpu 0.12 ms, region 2073600 px)  gpu 4.150 ms (composite 1.940, encode 2.209; 60 frames)
+  whole target (composite), full damage, opaque   5.196 ms  (cpu 0.10 ms, region 2073600 px)  gpu 4.999 ms (composite 4.999, encode 0.000; 60 frames)
+  frame, full damage, opaque                   5.200 ms  (cpu 0.10 ms, region 2073600 px)  gpu 5.004 ms (composite 5.004, encode 0.000; 60 frames)
+  whole target, full damage, opaque (2-pass)   3.873 ms  (cpu 0.11 ms, region 2073600 px)  gpu 3.667 ms (composite 1.455, encode 2.212; 60 frames)
+  frame, full damage, opaque (2-pass)          3.869 ms  (cpu 0.11 ms, region 2073600 px)  gpu 3.667 ms (composite 1.455, encode 2.212; 60 frames)
+  frame, cursor 64x64 moving                   0.338 ms  (cpu 0.09 ms, region 6715 px)  gpu 0.129 ms (composite 0.086, encode 0.042; 60 frames)
+  frame, one terminal line                     0.760 ms  (cpu 0.11 ms, region 103680 px)  gpu 0.512 ms (composite 0.161, encode 0.351; 60 frames)
+  find_texture memo (64 tex, 128 draws)        3.171 ms  (cpu 0.18 ms, 64 textures x 128 draws)  gpu 2.682 ms (composite 2.682, encode 0.000; 4 frames)
+  -- stacked CSD windows (6 draws) --
+  draws culled 2, pixels drawn 2620176 (1.26 x output), blended 1675536
+  UI: build + visibility pass   0.998 us, visibility pass   0.362 us
+  CPU composite, 1 thread                     16.821 ms
+  Vulkan composite, fence waited               4.685 ms  (cpu 0.1 ms)  gpu 4.462 ms (composite 2.146, encode 2.316; 15 frames)
+  -- 3 cascaded opaque windows (4 draws) --
+  draws culled 0, pixels drawn 2404985 (1.16 x output), blended 0
+  UI: build + visibility pass   0.771 us, visibility pass   0.323 us
+  CPU composite, 1 thread                     27.263 ms
+  Vulkan composite, fence waited               6.882 ms  (cpu 0.1 ms)  gpu 6.655 ms (composite 6.655, encode 0.000; 3 frames)
+  -- 6 cascaded opaque windows (7 draws) --
+  draws culled 0, pixels drawn 2960912 (1.43 x output), blended 0
+  UI: build + visibility pass   1.677 us, visibility pass   0.968 us
+  CPU composite, 1 thread                     24.864 ms
+  Vulkan composite, fence waited               7.236 ms  (cpu 0.1 ms)  gpu 7.000 ms (composite 7.000, encode 0.000; 3 frames)
+  -- 4 cascaded CSD windows (5 draws) --
+  draws culled 0, pixels drawn 2807518 (1.35 x output), blended 1257078
+  UI: build + visibility pass   1.220 us, visibility pass   0.708 us
+  CPU composite, 1 thread                     24.924 ms
+  Vulkan composite, fence waited               6.344 ms  (cpu 0.2 ms)  gpu 6.057 ms (composite 2.856, encode 3.201; 3 frames)
+  -- maximised window under a panel (6 draws) --
+  draws culled 4, pixels drawn 2073600 (1.00 x output), blended 0
+  UI: build + visibility pass   0.659 us, visibility pass   0.134 us
+  CPU composite, 1 thread                      2.584 ms
+  Vulkan composite, fence waited               4.756 ms  (cpu 0.1 ms)  gpu 4.544 ms (composite 4.544, encode 0.000; 3 frames)
+  -- two tiled halves (3 draws) --
+  draws culled 1, pixels drawn 2073600 (1.00 x output), blended 0
+  UI: build + visibility pass   0.378 us, visibility pass   0.104 us
+  CPU composite, 1 thread                      2.694 ms
+  Vulkan composite, fence waited               7.018 ms  (cpu 0.1 ms)  gpu 6.786 ms (composite 6.786, encode 0.000; 3 frames)
+  -- fullscreen window + small opaque menu (3 draws) --
+  draws culled 1, pixels drawn 2193600 (1.06 x output), blended 0
+  UI: build + visibility pass   0.349 us, visibility pass   0.076 us
+  CPU composite, 1 thread                      1.617 ms
+  Vulkan composite, fence waited               5.266 ms  (cpu 0.1 ms)  gpu 5.063 ms (composite 5.063, encode 0.000; 15 frames)
