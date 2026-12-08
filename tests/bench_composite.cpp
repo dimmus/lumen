@@ -425,6 +425,53 @@ void bench_vk_damage(unsigned width, unsigned height, int iters, bool on_softwar
     run("frame, full damage, opaque", kind::full_opaque, false);
     run("frame, cursor 64x64 moving", kind::cursor, false);
     run("frame, one terminal line", kind::line, false);
+
+    // Dedicated find_texture lookup row: 64 live textures, 128 small draws per frame.
+    {
+        unsigned char tiny[4u * 4u * 4u]{};
+        for (unsigned id = 5; id <= 64; ++id)
+            if (!comp.upload_rgba(id, 4, 4, tiny))
+                break;
+        std::vector<lx::gfx::blit_command> many(128);
+        for (unsigned i = 0; i < 128; ++i) {
+            many[i].texture_id = 1u + (i % 64u);
+            many[i].dst = {static_cast<int>((i % 16u) * 8u), static_cast<int>((i / 16u) * 8u), 4, 4};
+            many[i].blend = lx::blend_mode::opaque;
+        }
+        gpu_times gpu{};
+        auto step = [&](int i) {
+            const unsigned back = static_cast<unsigned>(i) % 3u;
+            auto stats = comp.composite(targets[back], lx::color::rgb(0.f, 0.f, 0.f), many.data(),
+                                        static_cast<unsigned>(many.size()));
+            if (stats && stats.value().out_fence_fd >= 0) {
+                pollfd pfd{stats.value().out_fence_fd, POLLIN, 0};
+                ::poll(&pfd, 1, 5000);
+                ::close(stats.value().out_fence_fd);
+            }
+        };
+        for (int i = 0; i < 3; ++i)
+            step(i);
+        if (g_gpu_timing)
+            gpu.take(comp);
+        gpu = {};
+        rusage r0{}, r1{};
+        ::getrusage(RUSAGE_SELF, &r0);
+        const auto t0 = std::chrono::steady_clock::now();
+        for (int i = 0; i < iters; ++i)
+            step(i);
+        const double wall = ms_since(t0) / iters;
+        ::getrusage(RUSAGE_SELF, &r1);
+        const auto cpu_us = [](const rusage& r) {
+            return static_cast<double>(r.ru_utime.tv_sec + r.ru_stime.tv_sec) * 1e6 +
+                   static_cast<double>(r.ru_utime.tv_usec + r.ru_stime.tv_usec);
+        };
+        if (g_gpu_timing)
+            gpu.take(comp);
+        std::printf("  %-42s %7.3f ms  (cpu %.2f ms, 64 textures x 128 draws)",
+                    "find_texture memo (64 tex, 128 draws)", wall,
+                    (cpu_us(r1) - cpu_us(r0)) / 1e3 / iters);
+        gpu.print();
+    }
     comp.shutdown();
 }
 
