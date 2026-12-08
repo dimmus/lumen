@@ -454,6 +454,16 @@ private:
     panel_layout frame_{};
     /// The last frame answered an arrangement change (a whole-strip repaint).
     bool arranged_ = false;
+    /// A repaint armed while the surface's frame callback was pending: the pass that
+    /// armed it could not run the frame (the frame gate held), so the surface's own
+    /// loop answers the ledger when the callback lands. The `draw entries=…` line
+    /// sticks with this until the answering frame is logged — after_dispatch pays it
+    /// (the session smokes parse the line; the app-smoke E2 silent window is the
+    /// pinned failure this closes).
+    bool line_owed_ = false;
+    /// `surface_stats::frames` when the owed repaint was armed; a frame past this one
+    /// answered it (uint64 to match the counter it is compared against).
+    std::uint64_t line_owed_frames_ = 0;
     /// The last paint request's rects (paint_ledger's backing, §3.5's fixed capacity).
     lx::rect2i paint_ledger_[8]{};
     unsigned paint_ledger_n_ = 0;

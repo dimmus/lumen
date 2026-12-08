@@ -1592,7 +1592,27 @@ void lx::panel::panel_strip::log_draw_line() {
 void lx::panel::panel_strip::after_dispatch() {
     if (closed_)
         return;
-    if (!dirty_ && !arranged_)
+    // A repaint armed while the surface's frame callback was pending (the frame gate
+    // below held) is answered by the surface's own loop when the callback lands —
+    // outside this dirty path, with `dirty_` already consumed. Its `draw entries=…`
+    // line sticks with the latch until that frame is logged: a frame past the armed
+    // count committed (whoever ran it — the ledger's damage paints with it), or the
+    // surface is due now and this pass runs it (the tick source dispatches before the
+    // frame sources). Without it the strip paints the redraw and nothing logs the line
+    // the session smokes parse — the app-smoke E2 A/B pinned the silent window (base
+    // PASS, every tree carrying ee7a6bf FAIL).
+    bool owed_due = false;
+    if (line_owed_ && surface_.valid()) {
+        if (surface_.stats().frames != line_owed_frames_) {
+            if (log_strip.enabled(lx::trace::level::debug))
+                log_draw_line();
+            arranged_ = false;
+            line_owed_ = false;
+        } else {
+            owed_due = surface_.frame_due();
+        }
+    }
+    if (!dirty_ && !arranged_ && !owed_due)
         return;
     // What this snapshot changes: the changed cells, or the whole strip on an
     // arrangement (a size, an entry count, any position or width) — the arrangement
@@ -1630,7 +1650,14 @@ void lx::panel::panel_strip::after_dispatch() {
         if (log_strip.enabled(lx::trace::level::debug) && surface_.stats().frames > 0)
             log_draw_line();
         arranged_ = false;
+        line_owed_ = false;
         if (surface_.stats().frames == 1)
             log_strip.info("panel drawn {}×{}", width(), k_panel_height);
+    } else if (arranged_ || n > 0) {
+        // The frame callback is pending: the ledger answers one flip later, in the
+        // surface's own loop. The line moves to the latch above — nothing else would
+        // log it (`dirty_` is consumed here and the content path latches nothing else).
+        line_owed_ = true;
+        line_owed_frames_ = surface_.stats().frames;
     }
 }
