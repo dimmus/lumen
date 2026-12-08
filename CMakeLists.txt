@@ -95,6 +95,7 @@ lumen_add_module_library(lx.gfx modules/lx.gfx
 lumen_compile_shaders(lx.gfx
     "${CMAKE_SOURCE_DIR}/modules/lx.gfx/shaders/composite.vert"
     "${CMAKE_SOURCE_DIR}/modules/lx.gfx/shaders/composite.frag"
+    "${CMAKE_SOURCE_DIR}/modules/lx.gfx/shaders/composite_single.frag"
     "${CMAKE_SOURCE_DIR}/modules/lx.gfx/shaders/composite_cm.frag"
     "${CMAKE_SOURCE_DIR}/modules/lx.gfx/shaders/encode.vert"
     "${CMAKE_SOURCE_DIR}/modules/lx.gfx/shaders/encode.frag"

@@ -19,6 +19,7 @@ import :dmabuf;
 import :renderer;
 import :color;
 import :atlas;
+import :primitives;
 
 namespace {
 
@@ -488,8 +489,10 @@ private:
     void plan_frame(const render_target& target, const damage_region* region,
                     const damage_region* changed, const render_target* previous, bool chained);
     /// After a successful submit: the target is written, and a chained frame's
-    /// intermediate holds it complete.
-    void finish_frame(const render_target& target);
+    /// intermediate holds it complete. `single_pass` (the frame composited straight into
+    /// the target) leaves the intermediate invalidated instead: it holds nothing of the
+    /// frame, so nothing continues from it.
+    void finish_frame(const render_target& target, bool single_pass = false);
     /// Begins the composite pass on `command_buffer` per the plan: cleared whole, or loaded.
     void begin_composite_pass(void* command_buffer, unsigned width, unsigned height,
                               lx::color clear);
@@ -509,9 +512,28 @@ private:
     /// format is unchanged. Recreated on a format change — switching an output between 8
     /// and 10 bits is rare, and caching one of each is not worth the bookkeeping.
     [[nodiscard]] lx::result<void> ensure_encode_pipeline(lx::pixel_format format);
+    /// Creates composite_single.frag's pipeline for a scanout format (blending off), on the
+    /// same discipline as the encode pipeline's. A failure marks `single_failed_`: eligible
+    /// frames keep the intermediate rather than failing.
+    [[nodiscard]] lx::result<void> ensure_single_pipeline(lx::pixel_format format);
     struct linear_target;
     void destroy_linear_target(linear_target& t);
     void destroy_encode_pipeline();
+    void destroy_single_pipeline();
+    /// Whether `composite_frame` may skip the linear intermediate and the encode pass for
+    /// this frame: the plan must repaint the whole target (`pass_full_ && encode_full_`),
+    /// the clear must survive the two-pass path's decode → F16 store → encode round trip
+    /// bit for bit (black, and its alpha F16-exact), and every draw must replace its pixels
+    /// untinted from an sRGB source — no destination read, no blur, no colour transform, no
+    /// lowered draw. The single pass would otherwise blend against encoded values where the
+    /// intermediate path blends in linear light (see composite_single.frag).
+    [[nodiscard]] bool single_pass_eligible(lx::color clear, const blit_command* cmds,
+                                            unsigned count) const;
+    /// Opens the single-pass composite on `target` itself: the whole target, cleared with
+    /// the raw (encoded) clear colour — the shader writes what the encode pass would have.
+    void begin_single_pass(void* command_buffer, const render_target& target, lx::color clear);
+    /// Ends it, leaving the target as the encode pass would (GENERAL, its writes visible).
+    void end_single_pass(void* command_buffer, const render_target& target);
 
     [[nodiscard]] int find_texture(unsigned id) const;
     /// The pipeline layout's sampler set must be bound for every draw, a solid one too (it
@@ -674,6 +696,10 @@ private:
     bool slot_timed_[k_frame_slots]{};
     /// Serial of the timed frame submitted in the slot whose times are not read yet; 0: none.
     std::uint64_t slot_serial_[k_frame_slots]{};
+    /// Whether the slot's submitted frame was a single-pass composite: its second timestamp
+    /// sits at the composite's end (no encode pass recorded), and `read_timing` reports its
+    /// encode time as 0 rather than the two writes' one-tick spacing.
+    bool slot_single_pass_[k_frame_slots]{};
     std::uint64_t gpu_serial_ = 0;
     composite_gpu_time gpu_done_[k_gpu_times]{};
     unsigned gpu_done_count_ = 0;
@@ -743,6 +769,14 @@ private:
     void* encode_set_layout_ = nullptr;
     lx::pixel_format encode_format_ = lx::pixel_format::xrgb8888;
     bool encode_ready_ = false;
+
+    /// composite_single.frag's pipeline for `single_format_` (the scanout format, blending
+    /// off): made on the first eligible frame, never on a host whose frames all keep the
+    /// intermediate. `single_failed_`: making it failed.
+    void* single_pipeline_ = nullptr;
+    lx::pixel_format single_format_ = lx::pixel_format::xrgb8888;
+    bool single_ready_ = false;
+    bool single_failed_ = false;
 
     lx::transfer_function output_transfer_ = lx::transfer_function::srgb;
 
@@ -847,8 +881,10 @@ struct quad_push {
     /// `solid` so `uv_dy`/`solid` keep the std430 offsets the shaders declare (a lowered
     /// rounded solid is never a shrunken surface draw, so the two never both apply).
     float radius = 0.f;
+    /// The output encode (encode.frag's `encode_push.transfer`): only composite_single.frag
+    /// reads it, in the pad slot the plain composite leaves undeclared. 1 (sRGB) by default.
+    int out_transfer = 1;
     /// Trailing pads: 16-byte total so `quad_push_cm`'s matrix rows stay 16-byte aligned.
-    float pad2 = 0.f;
     float pad3 = 0.f;
     float pad4 = 0.f;
 };
@@ -1072,6 +1108,9 @@ constexpr uint32_t k_composite_vert_spv[] =
 constexpr uint32_t k_composite_frag_spv[] =
 #include "shaders/composite.frag.spv.h"
     ;
+constexpr uint32_t k_composite_single_frag_spv[] =
+#include "shaders/composite_single.frag.spv.h"
+    ;
 constexpr uint32_t k_encode_vert_spv[] =
 #include "shaders/encode.vert.spv.h"
     ;
@@ -1151,18 +1190,21 @@ void begin_rendering(VkCommandBuffer cb, VkImageView view, VkRect2D area,
 /// attachment of `format` (dynamic rendering). Null on failure. `blur` makes the blur passes'
 /// pipeline instead (encode.vert's fullscreen triangle, blur.frag; pass `blend` false);
 /// `color` the colour-managed one (composite_cm.frag, `quad_push_cm`); `lowered` composite.frag
-/// with `k_lowered` set (coverage and rounded solid blits).
+/// with `k_lowered` set (coverage and rounded solid blits); `single` the single-pass identity
+/// composite (composite_single.frag, blending off: eligible frames' draws are all opaque).
 VkPipeline create_composite_pipeline(VkDevice dev, VkPipelineLayout pipeline_layout,
-                                     VkFormat format, VkPipelineCache cache,
-                                     bool blend = true, bool blur = false, bool color = false,
-                                     bool lowered = false) {
+                                     VkFormat format, VkPipelineCache cache, bool blend = true,
+                                     bool blur = false, bool color = false, bool lowered = false,
+                                     bool single = false) {
     VkShaderModule vert =
         blur ? create_shader(dev, k_encode_vert_spv, sizeof(k_encode_vert_spv))
              : create_shader(dev, k_composite_vert_spv, sizeof(k_composite_vert_spv));
     VkShaderModule frag =
         blur    ? create_shader(dev, k_blur_frag_spv, sizeof(k_blur_frag_spv))
         : color ? create_shader(dev, k_composite_cm_frag_spv, sizeof(k_composite_cm_frag_spv))
-                : create_shader(dev, k_composite_frag_spv, sizeof(k_composite_frag_spv));
+        : single
+            ? create_shader(dev, k_composite_single_frag_spv, sizeof(k_composite_single_frag_spv))
+            : create_shader(dev, k_composite_frag_spv, sizeof(k_composite_frag_spv));
     if (!vert || !frag) {
         if (vert)
             vkDestroyShaderModule(dev, vert, nullptr);
@@ -1641,6 +1683,8 @@ void lx::gfx::vulkan_compositor::wait_all_slots_idle() {
 
 void lx::gfx::vulkan_compositor::begin_timing(void* command_buffer) {
     const unsigned slot = submit_slot_;
+    // The slot's next frame decides again what its second timestamp means.
+    slot_single_pass_[slot] = false;
     slot_timed_[slot] = timing_ && query_pool_ != nullptr;
 #ifdef LUMEN_HAS_VULKAN
     if (!slot_timed_[slot])
@@ -1693,7 +1737,12 @@ void lx::gfx::vulkan_compositor::read_timing(unsigned slot) {
             gpu_done_[i - 1] = gpu_done_[i];
         --gpu_done_count_;
     }
-    gpu_done_[gpu_done_count_++] = {serial, ns(ticks[0], ticks[1]), ns(ticks[1], ticks[2])};
+    // A single-pass frame recorded no encode pass: its second timestamp sits at the
+    // composite's end, and the one-tick spacing between the two writes is not encode work.
+    const bool single = slot_single_pass_[slot];
+    slot_single_pass_[slot] = false;
+    gpu_done_[gpu_done_count_++] = {serial, ns(ticks[0], ticks[1]),
+                                    single ? 0 : ns(ticks[1], ticks[2])};
 #else
     (void)serial;
 #endif
@@ -2083,6 +2132,8 @@ void lx::gfx::vulkan_compositor::shutdown() {
         blur_failed_ = false;
 
         destroy_encode_pipeline();
+        destroy_single_pipeline();
+        single_failed_ = false;
         for (linear_target& t : linear_targets_) {
             destroy_linear_target(t);
             t.encode_set = nullptr; // freed with the pool below
@@ -2982,6 +3033,50 @@ lx::result<void> lx::gfx::vulkan_compositor::ensure_encode_pipeline(lx::pixel_fo
 #endif
 }
 
+lx::result<void> lx::gfx::vulkan_compositor::ensure_single_pipeline(lx::pixel_format format) {
+#if defined(LUMEN_HAS_VULKAN) && defined(LUMEN_HAS_SHADERS)
+    if (single_ready_ && single_format_ == format)
+        return {};
+
+    auto dev = static_cast<VkDevice>(ctx_.device);
+    if (!dev)
+        return lx::not_implemented("lx::gfx::vulkan_compositor::ensure_single_pipeline");
+
+    wait_all_slots_idle();
+    destroy_single_pipeline();
+    single_format_ = format;
+
+    // The compositor's own pipeline layout and descriptor set: the single pass samples the
+    // client textures like the composite pass does, and pushes a `quad_push`. No blending:
+    // every draw of an eligible frame replaces its pixels.
+    const VkFormat scanout_format = vk_scanout_format(format);
+    VkPipeline made = create_composite_pipeline(
+        dev, static_cast<VkPipelineLayout>(pipeline_layout_), scanout_format,
+        static_cast<VkPipelineCache>(pipeline_cache_), false, false, false, false, true);
+    if (!made)
+        return vk_error("single-pass composite pipeline creation failed");
+    single_pipeline_ = made;
+
+    single_ready_ = true;
+    return {};
+#else
+    (void)format;
+    return lx::not_implemented("lx::gfx::vulkan_compositor::ensure_single_pipeline");
+#endif
+}
+
+void lx::gfx::vulkan_compositor::destroy_single_pipeline() {
+#ifdef LUMEN_HAS_VULKAN
+    auto dev = static_cast<VkDevice>(ctx_.device);
+    if (!dev)
+        return;
+    if (single_pipeline_)
+        vkDestroyPipeline(dev, static_cast<VkPipeline>(single_pipeline_), nullptr);
+#endif
+    single_pipeline_ = nullptr;
+    single_ready_ = false;
+}
+
 void lx::gfx::vulkan_compositor::destroy_linear_target(linear_target& t) {
 #ifdef LUMEN_HAS_VULKAN
     auto dev = static_cast<VkDevice>(ctx_.device);
@@ -3241,8 +3336,13 @@ void lx::gfx::vulkan_compositor::plan_frame(const render_target& target,
     linear_->content = nullptr;
 }
 
-void lx::gfx::vulkan_compositor::finish_frame(const render_target& target) {
+void lx::gfx::vulkan_compositor::finish_frame(const render_target& target, bool single_pass) {
     targets_[target_index_].written = true;
+    // A single-pass frame's content lives only in the target: the intermediate holds
+    // nothing of it, so nothing continues from it — it stays invalidated (as `plan_frame`
+    // left it) and the next frame's pass covers the whole target.
+    if (single_pass)
+        return;
     if (!frame_chained_ || !linear_)
         return;
     // One intermediate per target: an older one naming it (a handle reused) is stale.
@@ -3427,6 +3527,100 @@ void lx::gfx::vulkan_compositor::record_encode_pass(void* command_buffer,
 #endif
 }
 
+void lx::gfx::vulkan_compositor::begin_single_pass(void* command_buffer,
+                                                   const render_target& target, lx::color clear) {
+#if defined(LUMEN_HAS_VULKAN) && defined(LUMEN_HAS_SHADERS)
+    auto cb = static_cast<VkCommandBuffer>(command_buffer);
+    // The single-pass shader writes encoded values (it folds the encode in): the clear is
+    // the raw colour, not the linear-light decode the intermediate's pass uses. The whole
+    // target is written, so what it held is not kept (UNDEFINED, as the encode pass's full
+    // run does).
+    VkClearValue clear_value{};
+    clear_value.color = {{clear.r, clear.g, clear.b, clear.a}};
+    auto image = static_cast<VkImage>(target.vk_image());
+    image_barrier(
+        cb, image, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+        VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,
+        VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT, VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+        VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT);
+    VkRect2D area{};
+    area.extent = {target.width(), target.height()};
+    begin_rendering(cb, static_cast<VkImageView>(target.vk_image_view()), area, &clear_value,
+                    false);
+
+    VkViewport viewport{};
+    viewport.width = static_cast<float>(target.width());
+    viewport.height = static_cast<float>(target.height());
+    viewport.maxDepth = 1.f;
+    vkCmdSetViewport(cb, 0, 1, &viewport);
+    VkRect2D scissor{};
+    scissor.extent = {target.width(), target.height()};
+    vkCmdSetScissor(cb, 0, 1, &scissor);
+#else
+    (void)command_buffer;
+    (void)target;
+    (void)clear;
+#endif
+}
+
+void lx::gfx::vulkan_compositor::end_single_pass(void* command_buffer,
+                                                 const render_target& target) {
+#if defined(LUMEN_HAS_VULKAN) && defined(LUMEN_HAS_SHADERS)
+    auto cb = static_cast<VkCommandBuffer>(command_buffer);
+    vkCmdEndRendering(cb);
+    // The encode pass's discipline: GENERAL afterwards — a capture's copy, a damage-limited
+    // frame's loaded encode, or the next single-pass frame waits on these stages.
+    image_barrier(
+        cb, static_cast<VkImage>(target.vk_image()), VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+        VK_IMAGE_LAYOUT_GENERAL, VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+        VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+        VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT,
+        VK_ACCESS_2_NONE);
+#else
+    (void)command_buffer;
+    (void)target;
+#endif
+}
+
+bool lx::gfx::vulkan_compositor::single_pass_eligible(lx::color clear, const blit_command* cmds,
+                                                      unsigned count) const {
+#if defined(LUMEN_HAS_VULKAN) && defined(LUMEN_HAS_SHADERS)
+    if (!pass_full_ || !encode_full_ || single_failed_ || !single_pipeline_)
+        return false;
+    // The clear is written as-is (the pass holds encoded values), so it must match the
+    // two-pass path's decode → F16 store → encode round trip bit for bit: black does, and
+    // the alpha has to survive the intermediate's F16 store exactly. The desktop's clear is
+    // black; anything else keeps the intermediate.
+    if (clear.r != 0.f || clear.g != 0.f || clear.b != 0.f ||
+        from_half(to_half(clear.a)) != clear.a)
+        return false;
+    for (unsigned i = 0; i < count && cmds; ++i) {
+        const blit_command& cmd = cmds[i];
+        // A destination read would blend against encoded values where the two-pass path
+        // blends against the linear-light intermediate — the sRGB-in-linear blending error
+        // this whole path exists to avoid. Every draw must replace its pixels: opaque only,
+        // no backdrop blur, no colour transform, and no lowered draw (coverage and rounded
+        // solids blend premultiplied). Culled draws are checked with the rest: simpler, and
+        // they change no pixel.
+        if (cmd.blur || cmd.color.active || cmd.blend != lx::blend_mode::opaque || cmd.coverage ||
+            (cmd.solid && cmd.corner_radius != 0))
+            return false;
+        // Untinted sRGB sources, the GL identity program's per-draw discipline: this
+        // shader is pixel-exact for any source, but the decode-encode cancel is what makes
+        // the single pass cheaper than the pair it replaces.
+        if (cmd.src_transfer != lx::transfer_function::srgb || cmd.tint.r != 1.f ||
+            cmd.tint.g != 1.f || cmd.tint.b != 1.f)
+            return false;
+    }
+    return true;
+#else
+    (void)clear;
+    (void)cmds;
+    (void)count;
+    return false;
+#endif
+}
+
 lx::result<lx::gfx::composite_stats> lx::gfx::vulkan_compositor::composite(
     render_target& target, lx::color clear, const blit_command* cmds, unsigned count) {
     damage_region all{};
@@ -3475,6 +3669,22 @@ lx::result<lx::gfx::composite_stats> lx::gfx::vulkan_compositor::composite_frame
 
     plan_frame(target, &region, &changed, previous, chained);
 
+    // A whole-target frame of plain opaque content composites straight into the encoded
+    // target: the single-pass pipeline writes exactly what the composite + encode pair
+    // would have (composite.frag's math, the F16 intermediate's store emulated, encode
+    // .frag's encode), and neither the intermediate nor the encode pass is recorded. A
+    // pipeline that cannot be made marks `single_failed_` and frames keep the intermediate.
+    bool single_pass = false;
+    if (!single_failed_) {
+        if (auto made = ensure_single_pipeline(target.format()); !made) {
+            log_vk.warn("single-pass composite pipeline creation failed: frames keep the "
+                        "linear intermediate");
+            single_failed_ = true;
+        } else {
+            single_pass = single_pass_eligible(clear, cmds, count);
+        }
+    }
+
     auto cb = static_cast<VkCommandBuffer>(command_buffers_[slot]);
     vkResetCommandBuffer(cb, 0);
 
@@ -3483,11 +3693,18 @@ lx::result<lx::gfx::composite_stats> lx::gfx::vulkan_compositor::composite_frame
     begin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
     vkBeginCommandBuffer(cb, &begin);
     begin_timing(cb);
+    slot_single_pass_[slot] = single_pass;
 
     record_acquires(cb);
-    begin_composite_pass(cb, target.width(), target.height(), clear);
-    vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, static_cast<VkPipeline>(pipeline_));
-    void* bound_pipeline = pipeline_;
+    if (single_pass) {
+        begin_single_pass(cb, target, clear);
+        vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS,
+                          static_cast<VkPipeline>(single_pipeline_));
+    } else {
+        begin_composite_pass(cb, target.width(), target.height(), clear);
+        vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, static_cast<VkPipeline>(pipeline_));
+    }
+    void* bound_pipeline = single_pass ? single_pipeline_ : pipeline_;
 
     const int max_x = static_cast<int>(target.width());
     const int max_y = static_cast<int>(target.height());
@@ -3582,17 +3799,22 @@ lx::result<lx::gfx::composite_stats> lx::gfx::vulkan_compositor::composite_frame
                 continue;
             }
             void* want_pipeline =
-                lowered ? lowered_pipeline_
-                : cm    ? (cmd.blend == lx::blend_mode::opaque ? cm_opaque_pipeline_ : cm_pipeline_)
-                        : (cmd.blend == lx::blend_mode::opaque ? opaque_pipeline_ : pipeline_);
+                single_pass ? single_pipeline_
+                : lowered   ? lowered_pipeline_
+                : cm ? (cmd.blend == lx::blend_mode::opaque ? cm_opaque_pipeline_ : cm_pipeline_)
+                     : (cmd.blend == lx::blend_mode::opaque ? opaque_pipeline_ : pipeline_);
             if (want_pipeline != bound_pipeline) {
                 vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS,
                                   static_cast<VkPipeline>(want_pipeline));
                 bound_pipeline = want_pipeline;
             }
-            const quad_push push = make_quad_push(
-                cmd, slot_ptr ? slot_ptr->width : 0u, slot_ptr ? slot_ptr->height : 0u,
-                target.width(), target.height(), transfer_slot(cmd.src_transfer));
+            quad_push push = make_quad_push(cmd, slot_ptr ? slot_ptr->width : 0u,
+                                            slot_ptr ? slot_ptr->height : 0u, target.width(),
+                                            target.height(), transfer_slot(cmd.src_transfer));
+            // The single-pass shader folds the encode in: it needs the output's transfer
+            // (the plain composite never reads the field).
+            if (single_pass)
+                push.out_transfer = transfer_slot(output_transfer_);
 
             if (cm) {
                 const quad_push_cm cpush = make_quad_push_cm(push, cmd.color, false);
@@ -3613,16 +3835,24 @@ lx::result<lx::gfx::composite_stats> lx::gfx::vulkan_compositor::composite_frame
         }
     }
 
-    end_composite_pass(cb);
-    write_timestamp(cb, 1);
-    record_encode_pass(cb, target);
-    write_timestamp(cb, 2);
+    // The single pass has no encode pass to time: both bottom-of-pipe timestamps are
+    // written at the end of the composite, and its `encode_us` reads 0.
+    if (single_pass) {
+        end_single_pass(cb, target);
+        write_timestamp(cb, 1);
+        write_timestamp(cb, 2);
+    } else {
+        end_composite_pass(cb);
+        write_timestamp(cb, 1);
+        record_encode_pass(cb, target);
+        write_timestamp(cb, 2);
+    }
     vkEndCommandBuffer(cb);
 
     if (auto submitted = submit_current_slot(true, &stats.out_fence_fd); !submitted)
         return submitted.get_error();
     stats.gpu_serial = slot_serial_[slot];
-    finish_frame(target);
+    finish_frame(target, single_pass);
     return stats;
 #else
     (void)target;

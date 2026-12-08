@@ -941,6 +941,103 @@ LUMEN_TEST(gpu_timing_reports_each_frames_passes) {
     LUMEN_CHECK(gpu.compositor.take_gpu_times(times, 4) == 0);
 }
 
+// A whole-target frame whose draws all replace their pixels untinted from sRGB sources
+// composites straight into the scanout buffer (composite_single.frag): the shader folds the
+// encode in and emulates the F16 intermediate's store, so its pixels must equal the
+// intermediate path's bit for bit — that equality is the single pass's whole licence. The
+// same frame with one invisible premultiplied draw added is not eligible and keeps the
+// intermediate (an invisible draw is culled before it changes any pixel), so the comparison
+// below is the two paths'. With GPU timing on, a single-pass frame reports no encode pass.
+LUMEN_TEST(single_pass_frames_match_the_intermediate_path) {
+    constexpr unsigned k_single_w = 128;
+    constexpr unsigned k_single_h = 96;
+    gpu_fixture gpu{};
+    if (!setup_gpu(gpu))
+        return;
+    constexpr unsigned texture_id = 0x4000'0060u;
+    if (!upload_split_texture(gpu, texture_id))
+        return;
+    lx::gfx::render_target single{};
+    lx::gfx::render_target kept{};
+    for (auto* t : {&single, &kept}) {
+        auto made = lx::gfx::render_target::create(gpu.device.context(), k_single_w, k_single_h);
+        if (!made) {
+            std::printf("SKIP: no render target: %s\n", made.get_error().message);
+            return;
+        }
+        *t = std::move(made).value();
+    }
+    const lx::color black = lx::color::rgb(0.f, 0.f, 0.f);
+    const auto read = [](lx::gfx::vulkan_compositor& c, const lx::gfx::render_target& t) {
+        std::vector<unsigned char> px(k_single_w * k_single_h * 4u);
+        if (!c.read_back(t, px.data(), static_cast<unsigned>(px.size())))
+            px.clear();
+        return px;
+    };
+
+    // The eligible frame: the texture magnified, the texture shrunk (the area filter), an
+    // opaque solid — all opaque, untinted, sRGB, over the desktop's black clear.
+    lx::gfx::blit_command cmds[3]{};
+    cmds[0].texture_id = texture_id;
+    cmds[0].dst = {0, 0, k_single_w / 2, k_single_h / 2};
+    cmds[0].scaled = true;
+    cmds[0].blend = lx::blend_mode::opaque;
+    cmds[1].texture_id = texture_id;
+    cmds[1].dst = {k_single_w / 2, k_single_h / 2, k_single_w / 4, k_single_h / 4};
+    cmds[1].scaled = true;
+    cmds[1].blend = lx::blend_mode::opaque;
+    cmds[2].solid = true;
+    cmds[2].solid_color = lx::color::rgb(0.3f, 0.6f, 0.9f, 1.f);
+    cmds[2].dst = {k_single_w / 2, 0, k_single_w / 2, k_single_h / 2};
+    cmds[2].blend = lx::blend_mode::opaque;
+
+    // One invisible premultiplied draw (culled before it changes a pixel) takes the frame
+    // out of the gate: the intermediate path renders it.
+    lx::gfx::blit_command probe[4]{};
+    for (unsigned i = 0; i < 3; ++i)
+        probe[i] = cmds[i];
+    probe[3].blend = lx::blend_mode::premultiplied;
+    probe[3].opacity = 0.f;
+    probe[3].dst = {0, 0, 4, 4};
+
+    LUMEN_CHECK(static_cast<bool>(composite_owned(gpu.compositor, single, black, cmds, 3)));
+    LUMEN_CHECK(static_cast<bool>(composite_owned(gpu.compositor, kept, black, probe, 4)));
+    const auto want = read(gpu.compositor, kept);
+    const auto got = read(gpu.compositor, single);
+    LUMEN_CHECK(!want.empty() && got == want);
+
+    // Timed: the single pass records no encode pass (encode_ns 0), the kept frame does.
+    if (!gpu.compositor.gpu_timing_supported()) {
+        std::printf("SKIP: queue family has no timestamps\n");
+        return;
+    }
+    gpu.compositor.set_gpu_timing(true);
+    lx::gfx::composite_gpu_time times[lx::gfx::vulkan_compositor::k_gpu_times]{};
+    LUMEN_CHECK(gpu.compositor.take_gpu_times(times, 4) == 0);
+    const auto timed = [&](lx::gfx::render_target& t, const lx::gfx::blit_command* c, unsigned n) {
+        auto stats = composite_owned(gpu.compositor, t, black, c, n);
+        LUMEN_CHECK(static_cast<bool>(stats));
+        if (!stats)
+            return false;
+        for (int tries = 0; tries < 1000; ++tries) {
+            if (gpu.compositor.take_gpu_times(times, 1) == 1)
+                return times[0].serial == stats.value().gpu_serial;
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        return false;
+    };
+    LUMEN_CHECK(timed(single, cmds, 3));
+    std::printf("    single pass: composite %.3f ms, encode %.3f ms\n", times[0].composite_ns / 1e6,
+                times[0].encode_ns / 1e6);
+    LUMEN_CHECK(times[0].composite_ns > 0 && times[0].encode_ns == 0);
+    LUMEN_CHECK(timed(kept, probe, 4));
+    std::printf("    intermediate: composite %.3f ms, encode %.3f ms\n",
+                times[0].composite_ns / 1e6, times[0].encode_ns / 1e6);
+    LUMEN_CHECK(times[0].composite_ns > 0 && times[0].encode_ns > 0);
+    gpu.compositor.set_gpu_timing(false);
+    LUMEN_CHECK(read(gpu.compositor, single) == got);
+}
+
 // ── solid draws (wp_single_pixel_buffer_v1) ────────────────────────────────
 
 // A solid draw needs no texture of its own: with nothing else in the frame it still binds a

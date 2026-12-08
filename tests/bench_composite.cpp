@@ -349,7 +349,7 @@ void bench_vk_damage(unsigned width, unsigned height, int iters, bool on_softwar
     cmds[3].dst = {w / 2, h / 2, 64, 64};
     std::printf("  -- Vulkan damage (%ux%u, 3 slots, buffer age) --\n", width, height);
 
-    enum class kind { full, cursor, line };
+    enum class kind { full, full_opaque, cursor, line };
     const auto run = [&](const char* label, kind k, bool whole) {
         const lx::gfx::render_target* previous = nullptr;
         lx::gfx::damage_region age[3]{};
@@ -357,10 +357,13 @@ void bench_vk_damage(unsigned width, unsigned height, int iters, bool on_softwar
             a.set_full();
         unsigned long long area = 0;
         gpu_times gpu{};
+        // The opaque scenario drops the translucent window and the cursor: every draw
+        // replaces its pixels, the frame the single-pass identity composite takes.
+        const unsigned n = k == kind::full_opaque ? 2u : 4u;
         const auto frame = [&](int i) {
             const unsigned back = static_cast<unsigned>(i) % 3u;
             lx::gfx::damage_region changed{};
-            if (k == kind::full) {
+            if (k == kind::full || k == kind::full_opaque) {
                 changed.set_full();
             } else if (k == kind::cursor) {
                 const lx::rect2i old = cmds[3].dst;
@@ -377,10 +380,10 @@ void bench_vk_damage(unsigned width, unsigned height, int iters, bool on_softwar
             region.add_region(age[back]);
             region.clip({0, 0, w, h});
             area += region.area();
-            auto stats = whole ? comp.composite(targets[back], lx::color::rgb(0.f, 0.f, 0.f),
-                                                cmds, 4)
-                               : comp.composite_region(targets[back], lx::color::rgb(0.f, 0.f, 0.f),
-                                                       cmds, 4, region, changed, previous);
+            auto stats = whole
+                             ? comp.composite(targets[back], lx::color::rgb(0.f, 0.f, 0.f), cmds, n)
+                             : comp.composite_region(targets[back], lx::color::rgb(0.f, 0.f, 0.f),
+                                                     cmds, n, region, changed, previous);
             previous = &targets[back];
             if (stats && stats.value().out_fence_fd >= 0) {
                 pollfd pfd{stats.value().out_fence_fd, POLLIN, 0};
@@ -418,6 +421,8 @@ void bench_vk_damage(unsigned width, unsigned height, int iters, bool on_softwar
     };
     run("whole target (composite), full damage", kind::full, true);
     run("frame, full damage", kind::full, false);
+    run("whole target (composite), full damage, opaque", kind::full_opaque, true);
+    run("frame, full damage, opaque", kind::full_opaque, false);
     run("frame, cursor 64x64 moving", kind::cursor, false);
     run("frame, one terminal line", kind::line, false);
     comp.shutdown();

@@ -343,6 +343,26 @@ the encode pass is 53 % of it, against 46 % on lavapipe), the moving cursor 0.09
 terminal line 0.20 ms. The wall-clock fence-waited row and the GPU row agree within 0.4 ms
 on every case — on a hardware device the fence is the frame.
 
+**The single-pass identity composite.** A whole-target frame — full damage, a first frame,
+or a chain-invalidated one whose region fills the target anyway — whose draws all replace
+their pixels untinted from sRGB sources (no blur, no colour transform, no premultiplied draw,
+so nothing reads its destination) skips the linear intermediate and the encode pass entirely:
+`vulkan_compositor::single_pass_eligible` gates it and composite_single.frag composites
+straight into the scanout buffer. The shader runs composite.frag's fragment math, emulates
+the F16 intermediate's store bit for bit (the hardware truncates to binary16 — round toward
+zero — which the shader reproduces; measured against the intermediate path), and folds
+encode.frag's encode in. Pixels are therefore the two-pass path's exactly —
+`single_pass_frames_match_the_intermediate_path` compares the two paths on the same frame —
+and a timed single-pass frame reports `encode_us=0` in the `gpu frame=` line, where a
+two-pass frame reports both. Frames that blend against their destination keep the
+intermediate: linear-light blending is deliberate, and an encoded destination is the sRGB
+blending error it exists to avoid — so a translucent stack (the mixed desktop, fading
+windows, glyph coverage) is excluded, as is any clear that does not round-trip the decode →
+F16 store → encode (black does; the desktop's does). A single-pass frame leaves the
+intermediate invalidated: the next damage-limited frame's composite covers the whole target
+once, then the chain resumes. The blur levels and the colour-managed paths are untouched —
+the encode pass still serves them.
+
 ### A real client, end to end: vkmark
 
 `scripts/vkmark-bench.sh --join-seat-session` (manual, not in ctest; about 3.5 minutes, and it
