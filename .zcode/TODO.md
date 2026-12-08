@@ -6,20 +6,25 @@ current when an item closes.
 
 ## Now
 
-- [ ] **The Vulkan single-pass identity composite needs an owner decision, not a second
-  implementation round** (found 2026-12-08 with t3-vk-single-pass-identity; the analysis's
-  encode-share premise is falsified on hasvk):
-  the implementation is pixel-exact and gated right (`single_pass_eligible`,
-  composite_single.frag, commits afc67a4/3f43583 on `zcode/task/t3-vk-single-pass-identity`),
-  but the interleaved A/B on the notebook (evidence/2026-12-08-t3-vk-single-pass-identity/)
-  measured the single pass at 5.00 ms GPU against 3.66 ms for the two-pass path on the same
-  opaque draw set — the 2.2 ms encode share is encode ALU + target write, not intermediate
-  round-trip traffic, and BDW GT2's eDRAM-backed intermediate made the traffic nearly free.
-  The redesign that actually removes the encode computation is an sRGB view of the 8-bit
-  scanout image (hardware linear blend + encode-on-store), which fails bit-exact identity at
-  the ulp level (and does not exist at 10 bits) — keeping the feature means an owner call on
-  relaxing the identity bar to a measured tolerance; dropping it means reverting
-  afc67a4/3f43583 and keeping only the find_texture cache (649b744).
+- [ ] **The Vulkan single-pass identity composite gated `NEEDS_REDESIGN` at `d777315` — needs an
+  owner decision, not a second implementation round** (found 2026-12-08 with
+  `t3-vk-single-pass-identity`, branch `zcode/task/t3-vk-single-pass-identity`, base `483759f`,
+  tip `d777315`, unmerged/unpushed, `t4` skips; source: `.zcode/memories/lumen-t3-vk-single-pass-identity.md`):
+  Unit 1 (`afc67a4`, `3f43583`, fix commits `4754c57`, `b668b88`, `55e080c`) is pixel-exact on
+  hasvk (runtime 1×1 F16 RTZ probe `r_bits=0x3800` fail-closed), but fails two design-level
+  bars: (1) hasvk `bench_composite` A/B (`evidence/2026-12-08-t3-vk-single-pass-identity/`)
+  regressed GPU +33–37% (`composite, 2 targets same size` 3.333→4.443 ms +33.3% 5/5 worse;
+  post-fix `probe-r1..r3.txt` 2-draw opaque 4.999–5.004 vs 3.655–3.667 ms +36.5%/+37%) because
+  BDW GT2's 2.2 ms encode share is encode ALU + target write, not eDRAM intermediate traffic;
+  (2) unconditional `ensure_single_pipeline()` on first `composite_frame()` before
+  `single_pass_eligible()` (`vk_renderer.cppm:3976-3984`) inflated ctest runtime 4–27×
+  (`test_dmabuf_composite` 1.38→30.34 s, `test_vk_capture` 0.25→6.68 s). Note:
+  `.zcode/skills/lumen-decisions/SKILL.md:43` already rules out `_SRGB` views for blended draws
+  (up to 4-level error vs FP16), so any future single-pass redesign is opaque-only under an
+  owner-approved tolerance + lazy pipeline creation. Dropping Unit 1 means splitting Unit 2
+  (`649b744` `find_texture` cache) cleanly and verifying it with a brokered (`seat-lock.sh`),
+  quiet-CPU-held (4-byte PM-QoS + `performance` governor) interleaved A/B against `483759f`
+  (draining `gpu.take` per iteration — `5813354` drained only 4/60 frames and had no base A/B).
 - [x] **The phase-4 switchover inherits two fix-round stragglers: `scripts/monitor-smoke.sh`
   asserts the deleted "panel requested on output Virtual-N" line (its verdict row FAILs
   every run), and `policy_bridge::request_logout` has no caller left in the shell** (found
