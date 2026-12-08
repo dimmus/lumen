@@ -232,6 +232,53 @@ current when an item closes.
   (`machine-context.txt`, `m2-decision-packet.md:94`); substantive code, ctest 160/161
   modulo `known_red` `test_protocol_conformance`, and tip-fresh brokered seat smokes all
   pass — re-stamp both records at `a44e4c2` and re-gate READY to merge + push.
+  **Update 2026-12-08 (resume run):** that landing attempt returned **NOT_READY** — the
+  fix round committed `e796a32`+`b3f401d` onto the pinned branch, moving the tip off
+  `a44e4c2` (classify 5→7 files + `harness-scripts`, panel binaries rebuilt 20:43-20:44,
+  >77 min after the 19:15-19:25 seat window), the provenance side-cars remain unwritten,
+  and app-smoke failed twice on T3 (attempt 2 clobbered attempt 1's logs); branch +
+  evidence delivered to the owner, unmerged/unpushed (source:
+  `.zcode/memories/lumen-panel-t1-closeout-land-resume.md`; rows below carry the
+  open findings).
+
+- [ ] **GAP 1 — the closeout-land machine-context side-car was never written and the
+  surviving one stamps a superseded tip** (found 2026-12-08 in the t1-closeout-land
+  resume run; pre-existing at the pinned `a44e4c2`, still open at tip `b3f401d`; low;
+  source: `.zcode/memories/lumen-panel-t1-closeout-land-resume.md`, worktree
+  `/home/dimmus/lumen-wt/t1-closeout-land`): `evidence/2026-12-08-t1-closeout-land/
+  machine-context.txt` does not exist (`ls` → No such file), while
+  `evidence/2026-12-08-t1-closeout/machine-context.txt:5` still reads
+  `tip_sha: c499a2e…` (18:20-18:30 window) — stale against both the 19:15-19:25
+  brokered seat window at `a44e4c2` and the post-fix tip `b3f401d`. This missing
+  reconstruction is one of the two docs run 1's gate BLOCKED on. Fix shape: after the
+  owner adjudicates the branch's fate, verification/steward writes the labeled
+  FAITHFUL RECONSTRUCTION at the named path (candidate tip, window from the smoke
+  tickets, binary freshness chain, uinput/session state, provenance) — never staged
+  or merged (`/evidence/` is gitignored, `.gitignore:13-14`).
+
+- [ ] **GAP 2 — m2-decision-packet.md still names `c499a2e` the final closeout tip;
+  the post-A/B chain omits `a44e4c2`/`e796a32`/`b3f401d`** (found 2026-12-08 in the
+  t1-closeout-land resume run; pre-existing; low; source:
+  `.zcode/memories/lumen-panel-t1-closeout-land-resume.md`):
+  `evidence/2026-12-08-t1-closeout/m2-decision-packet.md:94,104,110` stamp
+  "final closeout tip `c499a2e`" and the chain bullets list only
+  be240ae/f68edc4/c499a2e — the §Re-stamp composition argument does not cover HEAD
+  (zero `a44e4c2` mentions; `e796a32`/`b3f401d` landed after it was written). The
+  second of the two docs run 1's gate BLOCKED on. Fix shape: amend :94-118 to name the
+  true tip and trace the full post-A/B chain with one line each, preserving the
+  composition argument — only after the owner decides whether `e796a32`/`b3f401d`
+  stay or the branch resets to `a44e4c2`.
+
+- [ ] **The clock-tick/hover pins' RED-at-base provenance lives only in the old
+  t1-strip-damage-scoping worktree** (found 2026-12-08 in the t1-closeout-land resume
+  run; pre-existing; low; source: `.zcode/memories/lumen-panel-t1-closeout-land-resume.md`):
+  `/home/dimmus/lumen-wt/t1-strip-damage-scoping/evidence/2026-12-07-t1-strip-damage-scoping/pins-red-at-base.log`
+  (868 bytes, Dec 7 21:25) is the only RED-at-base evidence for
+  `clock_tick_scopes_dispatch_and_repaint` / `panel_strip_hover_pokes_tick`; the
+  t1-closeout-land worktree's evidence dirs contain no copy, so a gate packet citing
+  the pins' RED-at-base from this worktree would be unverifiable. Fix shape: copy the
+  log into `evidence/2026-12-08-t1-closeout-land/` (or have gate packets cite the
+  cross-worktree path verbatim and assert it exists).
 
 - [ ] **The hover-tick poke commit's security scan is open — no security claim exists for
   `d721a3d` either way** (found 2026-12-04 at the commit of `d721a3d` on

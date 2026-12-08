@@ -107,7 +107,8 @@ completes; after any post-review commit, update `machine-context.txt` and decisi
 tip stamps before gate; treat `ui-bench` exit 2 as environmental COULD-NOT-RUN unless a
 JSON exists. Related: [[lumen-panel-t1-closeout]], [[lumen-panel-strip-damage-scoping]],
 [[lumen-t2-render-wake-and-micro]], [[lumen-t2-render-wake-and-micro-closeout]],
-[[lumen-psi-warn-attribution]].
+[[lumen-psi-warn-attribution]]; the 2026-12-08 resume of this landing (fix round broke
+the pinned candidate, NOT_READY) continues in [[lumen-panel-t1-closeout-land-resume]].
 
 Rule proposal: (1) 2nd strike of `ui-bench` exit-2 regression mislabel — branch
 `.zcode/workflows/lumen-development-studio.dwf.ts:1008` on `bench.exitCode === 1`
