@@ -766,6 +766,10 @@ void fire_output_frame_callbacks(protocol_context& ctx, unsigned slot, unsigned 
 [[nodiscard]] bool frame_callbacks_pending(const protocol_context& ctx);
 /// The outputs the pending callbacks wait on (bit per pace output; ~0 when one waits on any).
 [[nodiscard]] std::uint32_t frame_callbacks_pending_outputs(const protocol_context& ctx);
+/// The wire's shown-mask memo is stale: a tick published new frames, a slot went away, a
+/// capture build marked visibility. Between calls frame pacing reads the memo, not the
+/// scene.
+void pace_state_changed(protocol_context& ctx);
 /// Throttled frame callbacks are queued (answered by `fire_visible_frame_callbacks` at
 /// the next site after their 995 ms, or the housekeeping tick while the clock is stopped).
 [[nodiscard]] bool frame_callbacks_throttled(const protocol_context& ctx);

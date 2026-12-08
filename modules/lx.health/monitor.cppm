@@ -120,6 +120,9 @@ struct health_inputs {
     unsigned last_tick_render_us = 0;
     unsigned long long ui_over_budget = 0;
     unsigned long long render_over_budget = 0;
+    /// Snapshot publishes vs ones render met (the pairing counter; health_report).
+    unsigned long long frames_published = 0;
+    unsigned long long frames_rendered = 0;
 
     std::inplace_vector<output_input, health_report::k_max_outputs> outputs{};
 

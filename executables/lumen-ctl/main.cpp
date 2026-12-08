@@ -366,6 +366,11 @@ void print_health(sd_json_variant* h, bool full) {
     std::printf("\n");
     if (full)
         print_gpu_memory(m, true);
+    const long long published = num(h, "frames_published");
+    const long long rendered = num(h, "frames_rendered");
+    const long long unpaired = published - rendered < 0 ? 0LL : published - rendered;
+    std::printf("  %-13s %lld published, %lld rendered (%lld without a composite of their own)\n",
+                "frames", published, rendered, unpaired);
     sd_json_variant* speed = field(h, "speed");
     for (std::size_t i = 0; i < count(speed); ++i) {
         sd_json_variant* s = sd_json_variant_by_index(speed, i);

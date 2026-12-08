@@ -867,6 +867,11 @@ void lx::compositor::fire_output_frame_callbacks(protocol_context& ctx, unsigned
     wire::fire_frames(frame_time_ms, true, slot, now_ns);
 }
 
+void lx::compositor::pace_state_changed(protocol_context& ctx) {
+    (void)ctx;
+    wire::pace_state_invalidated();
+}
+
 int lx::compositor::content_updates_poll_fd(protocol_context& ctx) {
     (void)ctx;
     return wire::cu_poll_fd();

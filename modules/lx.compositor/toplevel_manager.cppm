@@ -399,6 +399,34 @@ public:
     /// xdg unmap (null buffer) resets the surface to its pre-initial-commit state.
     static void reset_for_remap(toplevel_record& rec);
 
+    /// The state machine above plus the in-flight counter (`configure_inflight`): the
+    /// module goes through these, tests exercise the pure statics directly.
+    void sent(toplevel_record& rec, toplevel_configure c, lx::runtime::clock_time now_ns) {
+        const bool was = rec.inflight;
+        on_sent(rec, c, now_ns);
+        if (!was && rec.inflight)
+            ++configure_inflight_;
+    }
+    /// True when an ack was recorded (and applied by this record's next commit).
+    bool ack_applied(toplevel_record& rec, toplevel_configure& applied) {
+        const bool was = rec.inflight;
+        const bool got = consume_ack(rec, applied);
+        if (got && was && !rec.inflight)
+            --configure_inflight_;
+        return got;
+    }
+    void remapped(toplevel_record& rec) {
+        const bool was = rec.inflight;
+        reset_for_remap(rec);
+        if (was && !rec.inflight)
+            --configure_inflight_;
+    }
+
+    /// Any record has a configure in flight (a necessary condition for a tick to have
+    /// configure work: the watchdog resends and `needs_tick`'s waiting check both require
+    /// `inflight`). O(1).
+    [[nodiscard]] bool configure_inflight() const { return configure_inflight_ != 0; }
+
 private:
     [[nodiscard]] int slot_of(lx::toplevel_id id) const;
     [[nodiscard]] int order_of(unsigned slot) const;
@@ -414,6 +442,11 @@ private:
     unsigned used_count_ = 0;
     /// Slot indices of mapped toplevels, bottom→top.
     std::inplace_vector<std::uint16_t, k_max> order_{};
+    /// Records with a configure in flight (sent, un-acked — `inflight`). The watchdog and
+    /// `needs_tick`'s waiting check can only act on these; the counter lets a quiet desktop
+    /// answer both without scanning the table. Maintained where `inflight` flips
+    /// (on_sent, consume_ack, reset_for_remap, destroy).
+    unsigned configure_inflight_ = 0;
     unsigned long long next_id_ = 1;
 };
 
@@ -473,6 +506,8 @@ void lx::compositor::toplevel_manager::destroy(lx::toplevel_id id) {
     set_mapped(id, false);
     by_id_.erase(id.id());
     by_surface_.erase(records_[static_cast<unsigned>(slot)].surface.id());
+    if (records_[static_cast<unsigned>(slot)].inflight)
+        --configure_inflight_;
     records_[static_cast<unsigned>(slot)] = {};
     used_[static_cast<unsigned>(slot)] = false;
     --used_count_;

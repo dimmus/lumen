@@ -157,6 +157,33 @@ lx::gfx::damage_region two_rects() {
 
 } // namespace
 
+// The conversion memo: the same draw list's second ask (a screencast frame after the
+// composite, a composite retried for its missed damage) is the cached blits, and the next
+// publish's ask is served the new draws — never the previous frame's span. The publish
+// serial rides in the memo key: a slot's snapshot object is reused by the next publish,
+// and frame counters restart per clock, so neither alone identifies a draw list.
+LUMEN_TEST(surfaces_memoizes_one_draw_list_and_invalidates_on_the_next) {
+    textures tex{};
+    lx::gfx::cpu_compositor comp;
+    tex.register_cpu(comp);
+    lx::compositor::frame_painter painter;
+    desktop d{false};
+    const auto& snap = d.publish();
+    const auto first = painter.surfaces(snap);
+    const auto again = painter.surfaces(snap);
+    LUMEN_CHECK(again.data() == first.data() && again.size() == first.size());
+    const auto at120 = [](const lx::gfx::blit_command& b) {
+        return b.dst.x == 120 && b.dst.y == 90;
+    };
+    LUMEN_CHECK(!std::any_of(first.begin(), first.end(), at120));
+
+    d.window.set_transform({120, 90});
+    const auto& snap2 = d.publish();
+    const auto second = painter.surfaces(snap2);
+    LUMEN_CHECK(std::any_of(second.begin(), second.end(), at120));
+    d.release(snap2);
+}
+
 LUMEN_TEST(frame_without_primitives_takes_the_blit_path_byte_for_byte) {
     textures tex{};
     lx::gfx::cpu_compositor comp;

@@ -366,6 +366,11 @@ public:
     /// means nothing changed: the frame need not be composited at all.
     [[nodiscard]] const lx::gfx::damage_region& damage_rects() const { return damage_; }
     [[nodiscard]] unsigned frame_index() const { return frame_index_; }
+    /// The process-wide publish this snapshot came from: every `snapshot_buffer::publish`
+    /// stamps the next serial, so two snapshots are the same draw list only if both match.
+    /// (A frame index is per clock and a slot object is reused — neither identifies a
+    /// publish alone.)
+    [[nodiscard]] unsigned long long publish_serial() const { return publish_serial_; }
     [[nodiscard]] bool dropped() const { return dropped_; }
     /// What shows where no draw does: black, or the session lock's solid colour.
     [[nodiscard]] lx::color clear_color() const { return clear_; }
@@ -377,6 +382,7 @@ private:
     lx::color clear_ = lx::color::rgb(0.f, 0.f, 0.f);
     unsigned frame_index_ = 0;
     unsigned slot_ = 0;
+    unsigned long long publish_serial_ = 0;
     bool dropped_ = false;
 };
 
@@ -486,6 +492,10 @@ private:
     std::atomic<unsigned> publish_count_{0};
     std::atomic<unsigned> dropped_count_{0};
     std::atomic<unsigned> in_flight_{0};
+    /// Every publish in the process takes the next serial (see
+    /// `immutable_frame_snapshot::publish_serial`): a slot object is reused and a frame
+    /// index is per clock, so neither alone says "this draw list".
+    inline static std::atomic<unsigned long long> publish_serial_counter_{0};
 };
 
 } // namespace lx::scene
@@ -1535,6 +1545,8 @@ bool lx::scene::snapshot_buffer::publish(write_lease& lease, const lx::gfx::dama
     if (prev != slot && !consumed_[prev].load(std::memory_order_acquire))
         buffers_[slot].damage_.add_region(buffers_[prev].damage_);
     buffers_[slot].frame_index_ = frame_index;
+    buffers_[slot].publish_serial_ =
+        publish_serial_counter_.fetch_add(1, std::memory_order_relaxed) + 1;
     buffers_[slot].clear_ = clear;
     buffers_[slot].dropped_ = false;
     consumed_[slot].store(false, std::memory_order_release);

@@ -156,6 +156,21 @@ LUMEN_TEST(rss_is_read_from_proc) {
     LUMEN_CHECK(lx::health::read_rss_kib() > 0);
 }
 
+// The pairing counter (rendered-vs-published) is informational: `evaluate` carries the
+// numbers into the report unchanged and judges no level from them — a publish/render gap
+// is observable (`lumen-ctl status` frames line) without moving any part's level.
+LUMEN_TEST(frame_pairing_is_carried_into_the_report_without_judging_a_level) {
+    auto in = healthy();
+    in.frames_published = 120;
+    in.frames_rendered = 117;
+    const auto r = lx::health::evaluate(in);
+    LUMEN_CHECK(r.frames_published == 120);
+    LUMEN_CHECK(r.frames_rendered == 117);
+    LUMEN_CHECK(r.overall == level::ok);
+    LUMEN_CHECK(part(r, "render")->lvl == level::ok);
+    LUMEN_CHECK(r.speed[0].lvl == level::ok);
+}
+
 int main(int argc, char** argv) {
     return lumen_test::run_all(argc, argv);
 }

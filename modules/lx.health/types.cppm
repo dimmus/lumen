@@ -150,6 +150,13 @@ struct health_report {
     std::inplace_vector<process_status, k_max_processes> processes{};
     memory_status memory{};
     std::inplace_vector<speed_status, k_max_outputs> speed{};
+    /// Snapshot publishes the UI made vs ones a render tick took off the publish mask:
+    /// `frames_published - frames_rendered` counts publishes no render has met yet. A
+    /// render thread that missed its wake (or composites that outpace publishes) shows as
+    /// a growing gap while `frames_published` still climbs. Informational: no level is
+    /// judged from it.
+    unsigned long long frames_published = 0;
+    unsigned long long frames_rendered = 0;
     unsigned config_generation = 0;
     unsigned config_errors = 0;
     unsigned config_warnings = 0;

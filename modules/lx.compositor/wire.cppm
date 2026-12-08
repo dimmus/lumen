@@ -232,6 +232,11 @@ struct surface_obj {
     /// first showed that update (cleared after the next latch of its pace output).
     bool fifo_barrier = false;
     unsigned fifo_barrier_frame = 0;
+    /// The shown-mask memo (`surface_shown_mask`): the mask as of `shown_epoch`. Frame
+    /// pacing asks it several times per tick per surface (pending callbacks, fifo
+    /// barriers, content updates); the epoch is bumped wherever an answer could change.
+    unsigned long long shown_epoch = 0;
+    std::uint32_t shown_cached = 0;
     /// Applied add-on state (what the scene and the output policy use).
     std::uint32_t alpha_current = 0xFFFFFFFFu;
     unsigned char content_type_current = 0;
@@ -694,6 +699,11 @@ void fire_frames(unsigned frame_time_ms, bool throttle, unsigned slot, unsigned 
 /// The surface's pace output (ADR 008 M8, `pace_output` over its shown mask and node rect);
 /// -1 when it is shown nowhere.
 [[nodiscard]] int surface_pace_output(lx::surface_id surface);
+/// The shown-mask memo's epoch: bump wherever an answer could change — a tick's publish
+/// (published frames / lit mask) or a slot's teardown; a capture build cannot move it
+/// (its views sit at k_capture_view_base, outside the 16 output views the mask reads).
+/// Between bumps the masks are stable, so `surface_shown_mask` answers from the memo.
+void pace_state_invalidated();
 
 // ── wire_presentation.cpp (wp_presentation) ────────────────────────────────
 

@@ -297,6 +297,9 @@ LUMEN_TEST(health_is_answered_when_the_host_finishes_it) {
     in.logind_control = true;
     in.session_id = "1";
     in.display = lx::health::display_path::kms;
+    // The pairing counter rides the report: a publish/render gap is visible to lumen-ctl.
+    in.frames_published = 5;
+    in.frames_rendered = 3;
     lx::health::output_input o{};
     o.name.set("Virtual-1");
     o.flip_paced = true;
@@ -312,6 +315,8 @@ LUMEN_TEST(health_is_answered_when_the_host_finishes_it) {
     sd_json_variant* procs = sd_json_variant_by_key(h, "processes");
     LUMEN_CHECK(num(sd_json_variant_by_index(procs, 1), "binds") == 2);
     LUMEN_CHECK(sd_json_variant_elements(sd_json_variant_by_key(h, "speed")) == 1);
+    LUMEN_CHECK(num(h, "frames_published") == 5);
+    LUMEN_CHECK(num(h, "frames_rendered") == 3);
 
     // A late or repeated answer for the same token is dropped.
     f.server.finish_health(f.host.health_token, lx::health::evaluate(in));

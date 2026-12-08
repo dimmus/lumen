@@ -240,8 +240,20 @@ private:
     gfx::blit_command* blits_ = nullptr;
     unsigned blit_capacity_ = 0;
     unsigned blit_count_ = 0;
+    /// The draw list `blits_` was filled from — the `surfaces` memo. A snapshot the render
+    /// thread presents twice (a screencast frame after the composite, a composite retried
+    /// for its missed damage) re-asks for the same conversion; the publish serial keys it:
+    /// every publish in the process takes the next one, so a stale span can never be
+    /// served (a slot's snapshot object is reused, and a frame index is only per clock).
+    const scene::immutable_frame_snapshot* blits_snap_ = nullptr;
+    unsigned long long blits_serial_ = 0;
     gfx::blit_command* flat_ = nullptr;
     unsigned flat_capacity_ = 0;
+    /// The lowered list's memo, keyed as `blits_snap_` (with its `flattened` stats).
+    const scene::immutable_frame_snapshot* flat_snap_ = nullptr;
+    unsigned long long flat_serial_ = 0;
+    unsigned flat_count_ = 0;
+    frame_paint_stats flat_stats_{};
     bool drop_warned_ = false;
     unsigned long long stream_frames_ = 0;
     unsigned long long lowered_frames_ = 0;
@@ -300,6 +312,11 @@ bool lx::compositor::frame_painter::uses_atlas(const scene::immutable_frame_snap
 
 std::span<const lx::gfx::blit_command>
 lx::compositor::frame_painter::surfaces(const scene::immutable_frame_snapshot& snap) {
+    // The memo: the same draw list's second ask costs nothing (see blits_snap_).
+    if (&snap == blits_snap_ && snap.publish_serial() == blits_serial_)
+        return {blits_, blit_count_};
+    blits_snap_ = &snap;
+    blits_serial_ = snap.publish_serial();
     const auto& draws = snap.draws();
     const unsigned n = draws.size();
     gfx::blit_command* out = grow(blits_, blit_capacity_, n);
@@ -369,17 +386,26 @@ lx::compositor::frame_painter::flattened(const scene::immutable_frame_snapshot& 
     const std::span<const gfx::blit_command> plain = surfaces(snap);
     if (!has_primitives(snap))
         return plain;
+    // The lowered list's memo: the same draw list's second ask is the cached lowering.
+    if (&snap == flat_snap_ && snap.publish_serial() == flat_serial_) {
+        if (stats)
+            *stats = flat_stats_;
+        return {flat_, flat_count_};
+    }
     const gfx::ui_stream s = stream(snap);
     const unsigned need = static_cast<unsigned>(s.refs.size());
     gfx::blit_command* out = grow(flat_, flat_capacity_, need);
     gfx::ui_lower_stats lower{};
     const unsigned n = gfx::lower_to_blits(s, out, need, lower);
     note_drops(lower.dropped);
-    if (stats) {
-        stats->primitives = snap.draws().primitive_count();
-        stats->lowered = lower.lowered + lower.sprites;
-        stats->dropped = lower.dropped;
-    }
+    flat_snap_ = &snap;
+    flat_serial_ = snap.publish_serial();
+    flat_count_ = n;
+    flat_stats_.primitives = snap.draws().primitive_count();
+    flat_stats_.lowered = lower.lowered + lower.sprites;
+    flat_stats_.dropped = lower.dropped;
+    if (stats)
+        *stats = flat_stats_;
     return {out, n};
 }
 

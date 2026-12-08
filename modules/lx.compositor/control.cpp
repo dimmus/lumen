@@ -43,7 +43,8 @@ namespace {
 // The interface. sd-varlink validates every call's parameters against it (a bad call gets
 // org.varlink.service.InvalidParameter before any handler runs) and serves
 // org.varlink.service.GetInterfaceDescription from it.
-constexpr const char* k_idl = R"IDL(# The Lumen compositor's control interface: the running session's state and health, and
+constexpr const char* k_idl =
+    R"IDL(# The Lumen compositor's control interface: the running session's state and health, and
 # actions on it. Served on $XDG_RUNTIME_DIR/<display>.varlink to the session's own user.
 interface io.lumen.Compositor
 
@@ -102,6 +103,8 @@ type Health (
   processes: []Process,
   memory: Memory,
   speed: []Speed,
+  frames_published: int,
+  frames_rendered: int,
   config_generation: int,
   config_errors: int,
   config_warnings: int
@@ -363,6 +366,8 @@ void health_json(json& h, const lx::health::health_report& r) {
         speed.append(o);
     }
     h.set_array("speed", speed);
+    h.unum("frames_published", r.frames_published);
+    h.unum("frames_rendered", r.frames_rendered);
     h.num("config_generation", r.config_generation);
     h.num("config_errors", r.config_errors);
     h.num("config_warnings", r.config_warnings);

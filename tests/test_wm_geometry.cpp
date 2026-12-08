@@ -232,6 +232,41 @@ LUMEN_TEST(wm_ack_ok_duplicate_and_invalid) {
     LUMEN_CHECK(toplevel_manager::on_ack(rec, 3) == toplevel_manager::ack_result::duplicate);
 }
 
+// The inflight counter gates needs_tick's waiting scan: it must track the configure
+// state machine exactly at the four places inflight flips, or a quiet desktop's
+// short-circuit would answer needs_tick without the scan the walk would have answered.
+LUMEN_TEST(wm_configure_inflight_counter_tracks_the_state_machine) {
+    toplevel_manager m{};
+    LUMEN_CHECK(!m.configure_inflight());
+    auto* rec = make_record(m);
+    LUMEN_CHECK(!m.configure_inflight()); // created, nothing sent
+    m.sent(*rec, sized(1, 300, 200), 0);
+    LUMEN_CHECK(m.configure_inflight());
+    // A watchdog resend of the still-unanswered configure is one in flight, not two.
+    m.sent(*rec, sized(2, 310, 200), 200 * k_ms);
+    LUMEN_CHECK(m.configure_inflight());
+    // An older serial's ack does not clear the in-flight configure.
+    LUMEN_CHECK(toplevel_manager::on_ack(*rec, 1) == toplevel_manager::ack_result::ok);
+    LUMEN_CHECK(m.configure_inflight());
+    LUMEN_CHECK(toplevel_manager::on_ack(*rec, 2) == toplevel_manager::ack_result::ok);
+    toplevel_configure applied{};
+    LUMEN_CHECK(m.ack_applied(*rec, applied));
+    LUMEN_CHECK(applied.serial == 2);
+    LUMEN_CHECK(!m.configure_inflight());
+
+    // Unmap while unanswered: the remap reset drops the record's configure.
+    m.sent(*rec, sized(3, 320, 200), 1 * k_ms);
+    LUMEN_CHECK(m.configure_inflight());
+    m.remapped(*rec);
+    LUMEN_CHECK(!m.configure_inflight());
+
+    // Destroy while unanswered: the counter goes with the record.
+    m.sent(*rec, sized(4, 330, 200), 2 * k_ms);
+    LUMEN_CHECK(m.configure_inflight());
+    m.destroy(rec->id);
+    LUMEN_CHECK(!m.configure_inflight());
+}
+
 LUMEN_TEST(wm_ack_of_a_newer_serial_pops_every_older_one) {
     toplevel_record rec{};
     toplevel_manager::on_sent(rec, sized(1, 100, 100), 0);
