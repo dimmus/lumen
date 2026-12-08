@@ -1866,11 +1866,18 @@ void lx::drm::kms_pipeline::build_damage_blob(const kms_damage_region& region) {
     if (damage_blob_id_)
         drmModeDestroyPropertyBlob(fd, damage_blob_id_);
     damage_blob_id_ = blob;
-    damage_blob_region_count_ = n;
-    damage_blob_mode_w_ = mode_.width;
-    damage_blob_mode_h_ = mode_.height;
-    if (n > 0)
+    if (blob != 0) {
+        // The reuse key describes the blob now in damage_blob_id_.
+        damage_blob_region_count_ = n;
+        damage_blob_mode_w_ = mode_.width;
+        damage_blob_mode_h_ = mode_.height;
         std::memcpy(damage_blob_region_, region.rects, sizeof(region.rects[0]) * n);
+    } else {
+        // No blob (the create failed, or no clip survived): keep the key invalid (the
+        // gate needs n > 0 && n == count), so the next commit retries the create
+        // instead of early-returning on a key with no blob behind it.
+        damage_blob_region_count_ = 0;
+    }
 #else
     (void)region;
 #endif
