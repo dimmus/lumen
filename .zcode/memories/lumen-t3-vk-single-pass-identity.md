@@ -88,6 +88,12 @@ and `evidence/2026-12-08-t3-vk-single-pass-identity/` in the worktree.
   `performance` governor) interleaved A/B against `483759f` (draining `gpu.take` per iteration).
   Keeping any single-pass fast path requires an owner call relaxing bit-exact identity for
   opaque-only draws plus lazy `ensure_single_pipeline()` gated behind `single_pass_eligible()`.
+- **2026-12-08 Unit 2 executed & DISCARDed:** split onto `zcode/task/t3-unit2-find-texture`
+  (`8f1fdaf` dedicated damage-limited lookup bench row + `e2df6ce` = 649b744 patch-id-identical,
+  base `bdc02bc`); brokered 8+8+2-round interleaved hasvk A/B: lookup call −9.35% 6/8
+  OVERLAPPING (task spread 49.1%), reversal block −2.72% 2/3, sign flips +21.1%/+10.4%, GPU
+  flat, 7 vk hashes byte-identical → sub-noise, DISCARD per §1.2, NOT_READY for owner
+  confirmation — [[lumen-t3-unit2-find-texture-discard]].
 
 **Why:** on eDRAM-equipped iGPUs the encode pass is ALU, not intermediate traffic — pass-merging
 with bit-exact F16 emulation trades a fast linear pass for an ALU-heavy fused shader (+33–37%

@@ -25,6 +25,16 @@ current when an item closes.
   (`649b744` `find_texture` cache) cleanly and verifying it with a brokered (`seat-lock.sh`),
   quiet-CPU-held (4-byte PM-QoS + `performance` governor) interleaved A/B against `483759f`
   (draining `gpu.take` per iteration — `5813354` drained only 4/60 frames and had no base A/B).
+  **Update 2026-12-08 — Unit 2 done, adjudicated DISCARD (sub-noise):** split onto
+  `zcode/task/t3-unit2-find-texture` (base `bdc02bc`; `8f1fdaf` dedicated 192tex×512draw
+  damage-limited bench row + `e2df6ce` = patch-id-identical 649b744): brokered 8+8+2-round
+  interleaved hasvk A/B — lookup call −9.35% 6/8 OVERLAPPING (task spread 49.1%), reversal
+  block −2.72% 2/3 with sign flips (+21.1%/+10.4%), GPU flat +0.12%, 7 vk hashes
+  byte-identical → DISCARD per AGENTS.md §1.2; gate NOT_READY by design, branch +
+  `evidence/2026-12-08-t3-unit2-find-texture/` delivered for owner confirmation, never
+  merged/pushed (source: `.zcode/memories/lumen-t3-unit2-find-texture-discard.md`). The
+  owner decision this row waits on now covers both units: Unit 1 redesign (opaque-only +
+  lazy pipeline) and Unit 2 DISCARD confirmation.
 - [x] **The phase-4 switchover inherits two fix-round stragglers: `scripts/monitor-smoke.sh`
   asserts the deleted "panel requested on output Virtual-N" line (its verdict row FAILs
   every run), and `policy_bridge::request_logout` has no caller left in the shell** (found
