@@ -2667,8 +2667,9 @@ bool surface_visible(lx::surface_id surface, unsigned frame, unsigned slot) {
 }
 
 /// The shown-mask memo's epoch (`pace_state_invalidated` bumps it wherever an answer
-/// could change: a tick's publish, a slot's teardown, a capture build). Starts above the
-/// surface_obj default so a fresh surface computes rather than "hits".
+/// could change: a tick's publish or a slot's teardown — a capture build cannot, its
+/// views sit outside the 16 output views). Starts above the surface_obj default so a
+/// fresh surface computes rather than "hits".
 unsigned long long g_shown_epoch = 1;
 
 void pace_state_invalidated() {

@@ -700,7 +700,8 @@ void fire_frames(unsigned frame_time_ms, bool throttle, unsigned slot, unsigned 
 /// -1 when it is shown nowhere.
 [[nodiscard]] int surface_pace_output(lx::surface_id surface);
 /// The shown-mask memo's epoch: bump wherever an answer could change — a tick's publish
-/// (published frames / lit mask), a slot's teardown, a capture build's visibility marks.
+/// (published frames / lit mask) or a slot's teardown; a capture build cannot move it
+/// (its views sit at k_capture_view_base, outside the 16 output views the mask reads).
 /// Between bumps the masks are stable, so `surface_shown_mask` answers from the memo.
 void pace_state_invalidated();
 
