@@ -1070,7 +1070,7 @@ struct compositor_impl {
         lx::scheduler::hot_path_budget{}.max_tick_ui_us * 1'000;
     /// Health pairing counter: publishes the UI put on `render_mask_` vs bits a render tick
     /// exchanged out of it. The gap is publishes no render has met — a missed wake or
-    /// composites outpacing publishes (health.md, `frames_published`/`frames_rendered`).
+    /// composites outpacing publishes (surfaced in the health report under these names).
     std::atomic<unsigned long long> frames_published_{0};
     std::atomic<unsigned long long> frames_rendered_{0};
     /// UI → render: bumped after each resume UI posts (`resume_gen_`), work only a render
