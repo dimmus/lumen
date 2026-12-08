@@ -3072,8 +3072,11 @@ namespace {
                                                   VkQueue queue, VkCommandPool pool,
                                                   VkPipeline pipeline, VkPipelineLayout layout,
                                                   VkDescriptorSet set) {
-    if (!dev || !phys || !queue || !pool || !pipeline || !layout || !set)
+    if (!dev || !phys || !queue || !pool || !pipeline || !layout || !set) {
+        log_vk.debug("f16 probe: null handle (pool={} set={})", pool != VK_NULL_HANDLE,
+                     set != VK_NULL_HANDLE);
         return false;
+    }
 
     VkImage image = VK_NULL_HANDLE;
     VkDeviceMemory image_mem = VK_NULL_HANDLE;
@@ -3295,6 +3298,7 @@ namespace {
         vkUnmapMemory(dev, buf_mem);
     }
     cleanup();
+    log_vk.debug("f16 probe: r_bits={:#x} (want 0x3800)", r_bits);
     return r_bits == 0x3800u;
 }
 } // namespace
@@ -3316,16 +3320,27 @@ lx::result<void> lx::gfx::vulkan_compositor::ensure_single_pipeline(lx::pixel_fo
     // The single-pass shader emulates the F16 intermediate's store as truncation (round
     // toward zero). Probe once per pipeline creation: on a device whose attachment store
     // rounds to nearest-even, disable single-pass rather than silently diverging by 1 ULP.
-    const int solid_idx = find_texture(k_solid_texture_id);
-    VkDescriptorSet solid_set =
-        solid_idx >= 0
-            ? static_cast<VkDescriptorSet>(textures_[static_cast<unsigned>(solid_idx)].descriptor_set)
-            : VK_NULL_HANDLE;
+    VkDescriptorSet probe_set = VK_NULL_HANDLE;
+    for (const auto& t : textures_) {
+        if (t.descriptor_set) {
+            probe_set = static_cast<VkDescriptorSet>(t.descriptor_set);
+            break;
+        }
+    }
+    if (!probe_set) {
+        static const unsigned char k_white[4] = {255, 255, 255, 255};
+        if (upload_rgba(k_solid_texture_id, 1, 1, k_white)) {
+            const int solid_idx = find_texture(k_solid_texture_id);
+            if (solid_idx >= 0)
+                probe_set = static_cast<VkDescriptorSet>(
+                    textures_[static_cast<unsigned>(solid_idx)].descriptor_set);
+        }
+    }
     if (!probe_f16_attachment_truncates(
             dev, static_cast<VkPhysicalDevice>(ctx_.physical_device),
             static_cast<VkQueue>(ctx_.queue), static_cast<VkCommandPool>(ctx_.command_pool),
             static_cast<VkPipeline>(opaque_pipeline_),
-            static_cast<VkPipelineLayout>(pipeline_layout_), solid_set))
+            static_cast<VkPipelineLayout>(pipeline_layout_), probe_set))
         return vk_error("R16G16B16A16_SFLOAT attachment store does not truncate");
 
     // The compositor's own pipeline layout and descriptor set: the single pass samples the
