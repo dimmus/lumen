@@ -102,30 +102,23 @@ vec3 linear_to_hlg(vec3 v) {
 
 // The F16 intermediate's store, emulated: the attachment converts to R16G16B16A16_SFLOAT
 // by truncation — round toward zero (measured against the intermediate path: packHalf2x16's
-// round-to-nearest-even read one level bright). A float32's binary16 truncation keeps the
-// sign, rebiases the exponent (127 → 15) and keeps the mantissa's top ten bits; below
-// binary16's smallest normal it truncates into the subnormals, past binary16's largest
-// finite it saturates there. unpackHalf2x16 widens the bits back to float32 exactly.
-float f16_store(float v) {
-    const uint b = floatBitsToUint(v);
-    const uint sign = (b >> 16u) & 0x8000u;
-    const uint e8 = (b >> 23u) & 0xFFu;
-    const uint m23 = b & 0x7FFFFFu;
-    uint h;
-    if (e8 >= 113u && e8 <= 142u) {
-        h = sign | ((e8 - 112u) << 10u) | (m23 >> 13u);
-    } else if (e8 > 142u) {
-        h = sign | 0x7BFFu; // binary16's largest finite (colours stay far below it)
-    } else {
-        // Subnormal or zero: units of 2^-24, truncating the 24-bit significand.
-        const uint shift = 126u - e8;
-        h = shift < 24u ? sign | (((0x800000u | m23) >> shift) & 0x3FFu) : sign;
-    }
-    return unpackHalf2x16(h).x;
-}
-
+// round-to-nearest-even read one level bright on the same frames). Branch-free, one vec4
+// pass: a normal's binary16 bits are the float32's with the mantissa's low 13 bits dropped
+// and the exponent rebias 127 → 15, which a subtract of 112 << 23 and a 13-bit shift
+// produce exactly; below binary16's smallest normal the value truncates into the subnormals
+// (units of 2^-24); a composite of eligible draws is premultiplied linear in [0, 1], so no
+// value leaves the binary16 normals upward. unpackHalf2x16 widens the bits back exactly.
 vec4 f16_store(vec4 v) {
-    return vec4(f16_store(v.x), f16_store(v.y), f16_store(v.z), f16_store(v.w));
+    const uvec4 b = floatBitsToUint(v);
+    const uvec4 e8 = (b >> 23u) & 0xFFu;
+    const uvec4 m23 = b & 0x7FFFFFu;
+    const uvec4 normal = ((b - (112u << 23u)) >> 13u) & 0x7FFFu;
+    const uvec4 subnormal = ((0x800000u | m23) >> min(126u - e8, 31u)) & 0x3FFu;
+    // Component-wise select through an all-ones mask: a bvec converts to 0/1, not bits.
+    const uvec4 is_normal = uvec4(0u) - uvec4(greaterThanEqual(e8, uvec4(113u)));
+    const uvec4 h = (subnormal & ~is_normal) | (normal & is_normal);
+    return vec4(unpackHalf2x16(h.x).x, unpackHalf2x16(h.y).x, unpackHalf2x16(h.z).x,
+                unpackHalf2x16(h.w).x);
 }
 
 void main() {
