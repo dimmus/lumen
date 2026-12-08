@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (108 records, generated 2026-12-08)
+# Memory index by module (109 records, generated 2026-12-08)
 
 ## (general)
 
@@ -218,6 +218,7 @@
 
 ## lx.shell.panel
 
+- **panel t1 closeout land** (2026-12-08) — t1-closeout-land (4defc5c..a44e4c2): merged be240ae, RED-FIRST line_owed_ pin (c499a2e), drop dead hover fields (a44e4c2), 160/161 + seat PASS, noise 1/1/0+0; BLOCKED on 2 stale c499a2e docs.  [topics: app-smoke, drag-smoke, frame-callback, evidence-currency, provenance, ui-bench, review-noise, t1]
 - **panel t1 closeout** (2026-12-08) — t1 E2 fixed (be240ae latch, seat 2/2 PASS vs tip 2/2 FAIL); 0f8fc4d 'PASS ×3' = one pass; LUMEN_SMOKE_SCALE=1 or half coords; overwrite strike 2; close: NOT_READY, noise 6/6/0+1, latch unpinned.  [topics: app-smoke, frame-callback, injection, evidence-attribution, t1, review-noise]
 - **adr014 phase4 mgates landing closeout** (2026-12-07) — Phase-4 mgates records pass 2026-12-07: review 5/5/0 all low fixed; M1 row quoted the superseded set → corrected 12.15–12.18 MB idle +0/+0.2/+0 (fix b71f5eb); b71f5eb landing owed.  [topics: review-noise, m-gates, pixel-parity, landing, ticket-loss]
 - **adr014 phase4 mgates landing** (2026-12-07) — Phase-4 M1–M6 notebook PASS (M2 p50 0.48–0.49 ms, M6 AE 0 vs baseline); one-config A/B vs recorded numbers; M6 cross-day clock-pin + DND controls; landing 33e35e0; review 5/5/0; VM legs owed.  [topics: m-gates, seat, pixel-parity, landing]
@@ -313,6 +314,7 @@
 
 ## scripts
 
+- **panel t1 closeout land** (2026-12-08) — t1-closeout-land (4defc5c..a44e4c2): merged be240ae, RED-FIRST line_owed_ pin (c499a2e), drop dead hover fields (a44e4c2), 160/161 + seat PASS, noise 1/1/0+0; BLOCKED on 2 stale c499a2e docs.  [topics: app-smoke, drag-smoke, frame-callback, evidence-currency, provenance, ui-bench, review-noise, t1]
 - **panel t1 closeout** (2026-12-08) — t1 E2 fixed (be240ae latch, seat 2/2 PASS vs tip 2/2 FAIL); 0f8fc4d 'PASS ×3' = one pass; LUMEN_SMOKE_SCALE=1 or half coords; overwrite strike 2; close: NOT_READY, noise 6/6/0+1, latch unpinned.  [topics: app-smoke, frame-callback, injection, evidence-attribution, t1, review-noise]
 - **t2 render wake and micro closeout** (2026-12-08) — t2 closeout: drag 8/8 in band (reversal collapses position artifact), GL flag = unheld host mode, arm unexposed, 159/160, READY c34a291, 160/161, review noise 4/4/0+0, fix set fe4b94e TODO-only.  [topics: drag-smoke, ui-bench, interleaved-ab, evidence-currency, landing, render-wake, review-noise, evidence-attribution]
 - **adr014 phase4 mgates landing** (2026-12-07) — Phase-4 M1–M6 notebook PASS (M2 p50 0.48–0.49 ms, M6 AE 0 vs baseline); one-config A/B vs recorded numbers; M6 cross-day clock-pin + DND controls; landing 33e35e0; review 5/5/0; VM legs owed.  [topics: m-gates, seat, pixel-parity, landing]
@@ -352,6 +354,7 @@
 
 ## tests
 
+- **panel t1 closeout land** (2026-12-08) — t1-closeout-land (4defc5c..a44e4c2): merged be240ae, RED-FIRST line_owed_ pin (c499a2e), drop dead hover fields (a44e4c2), 160/161 + seat PASS, noise 1/1/0+0; BLOCKED on 2 stale c499a2e docs.  [topics: app-smoke, drag-smoke, frame-callback, evidence-currency, provenance, ui-bench, review-noise, t1]
 - **t2 render wake and micro closeout** (2026-12-08) — t2 closeout: drag 8/8 in band (reversal collapses position artifact), GL flag = unheld host mode, arm unexposed, 159/160, READY c34a291, 160/161, review noise 4/4/0+0, fix set fe4b94e TODO-only.  [topics: drag-smoke, ui-bench, interleaved-ab, evidence-currency, landing, render-wake, review-noise, evidence-attribution]
 - **t2 render wake and micro** (2026-12-08) — t2 render-wake+micro (b56293a..1c51bbd, 15 commits): pairing counter, bounded wake, O(1) needs_tick, blob reuse, 2 memos; drag 11.9→11.6 ms; noise 5/5/0; BLOCKED: seat evidence ≤5c47be2, GL hover flag  [topics: render-wake, pairing-counter, memoization, damage-blob, frame-pacing, drag-smoke, ui-bench, review-noise, evidence-currency]
 - **t3 vk single pass identity** (2026-12-08) — t3 vk single-pass identity (483759f..d777315): pixel-exact, +33–37% GPU on hasvk + 22–27x ctest startup; review 5/5/0+0 fixed; NEEDS_REDESIGN, unmerged, t4 skips; Unit 2 needs split A/B  [topics: vulkan, composite, encode, f16, damage, bench-ab, color, review-noise, evidence-provenance]

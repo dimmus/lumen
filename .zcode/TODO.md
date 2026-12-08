@@ -209,7 +209,7 @@ current when an item closes.
   `git=<tip-sha>` after acquiring the seat ticket (or a smoke_harness fixture row
   pins it) — the same guarded-echo shape as the broker-ticket fix `0937f3a`.
 
-- [ ] **The M2 gate letter needs the owner's re-baseline — the 0.05-0.15 ms hover
+- [x] **The M2 gate letter needs the owner's re-baseline — the 0.05-0.15 ms hover
   target is falsified, not missed** (found 2026-12-07/08 with t1-strip-damage-scoping;
   high; source: `.zcode/memories/lumen-panel-strip-damage-scoping.md`,
   evidence/2026-12-07-t1-strip-damage-scoping/mgates-analysis.txt): the metric as
@@ -221,6 +221,17 @@ current when an item closes.
   Fix shape (owner decision): re-baseline the M2 letter around strip-side commit count
   / full-strip requests (or retire the p50 target) so t1's gate can pass; until then
   t1 stays branch + evidence per the below-READY rule, never merged or pushed.
+  **Closed 2026-12-08 (owner chat `"t1 - close"`):** the falsified 0.05–0.15 ms
+  hover-p50 target is retired and t1 strip damage-scoping is adjudicated under the
+  six-criteria letter (hover damage cell rect `(130,4,444,24)` only 240/240; full-strip
+  252→3–4; sweep commits 506→256; M3 491.9–499.5 vs base 503.5–509.6 µs/frame at
+  `660381e`, no regression; M1 flat +0.43%/+0.5%; M2 p50 0.43–0.44 vs 0.45–0.46 ms).
+  Note on landing: `zcode/task/t1-closeout-land` (base `4defc5c`, tip `a44e4c2`, source
+  `.zcode/memories/lumen-panel-t1-closeout-land.md`) gated **BLOCKED** (unmerged/unpushed,
+  no merge SHA yet) solely on two stale provenance documents still stamped `c499a2e`
+  (`machine-context.txt`, `m2-decision-packet.md:94`); substantive code, ctest 160/161
+  modulo `known_red` `test_protocol_conformance`, and tip-fresh brokered seat smokes all
+  pass — re-stamp both records at `a44e4c2` and re-gate READY to merge + push.
 
 - [ ] **The hover-tick poke commit's security scan is open — no security claim exists for
   `d721a3d` either way** (found 2026-12-04 at the commit of `d721a3d` on
