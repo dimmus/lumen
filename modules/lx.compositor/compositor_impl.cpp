@@ -1064,8 +1064,10 @@ struct compositor_impl {
     /// notify lands (idle: no aim, the old indefinite wait).
     std::atomic<long long> render_wake_aim_ns_{0};
     /// A deadline-bounded wake gives up `render_wake_aim_ns_` + this much (the UI tick's
-    /// own budget: a healthy tick has notified by then).
-    static constexpr lx::runtime::clock_time k_render_wake_slack_ns = 2'000'000;
+    /// own budget: a healthy tick has notified by then) — the budget itself, not a
+    /// snapshot of its value.
+    static constexpr lx::runtime::clock_time k_render_wake_slack_ns =
+        lx::scheduler::hot_path_budget{}.max_tick_ui_us * 1'000;
     /// Health pairing counter: publishes the UI put on `render_mask_` vs bits a render tick
     /// exchanged out of it. The gap is publishes no render has met — a missed wake or
     /// composites outpacing publishes (health.md, `frames_published`/`frames_rendered`).
@@ -9929,20 +9931,18 @@ void compositor_impl::render_loop() {
             const auto wait_pred = [this] {
                 return render_pending || !running.load(std::memory_order_acquire);
             };
-            // Deadline-bounded wake: while the frame clock runs, a missed notify still
-            // wakes at the next tick's aim (+ the UI tick budget) and the predicate sees
-            // render_pending under the mutex — one period of cost, not a stuck frame. A
-            // stale or absent aim is the old indefinite wait (idle: nothing to miss).
+            // Deadline-bounded wake: while the frame clock runs, the wait is bounded by
+            // the next tick's aim (+ the UI tick budget) — a notify that lands behaves
+            // exactly as before, a missed one costs one period, not a stuck frame, and
+            // a deadline already past (render entered the wait late) falls straight
+            // through. The predicate still decides under the mutex; an absent aim is
+            // the old indefinite wait (idle: nothing to miss).
             const long long aim = render_wake_aim_ns_.load(std::memory_order_acquire);
             if (aim != 0) {
                 const lx::runtime::clock_time give_up_by = aim + k_render_wake_slack_ns;
-                if (give_up_by > now_ns())
-                    render_cv.wait_until(
-                        lock,
-                        std::chrono::steady_clock::time_point{std::chrono::nanoseconds{give_up_by}},
-                        wait_pred);
-                else
-                    render_cv.wait(lock, wait_pred);
+                render_cv.wait_until(
+                    lock, std::chrono::steady_clock::time_point{std::chrono::nanoseconds{give_up_by}},
+                    wait_pred);
             } else {
                 render_cv.wait(lock, wait_pred);
             }
