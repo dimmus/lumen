@@ -240,8 +240,18 @@ current when an item closes.
   evidence delivered to the owner, unmerged/unpushed (source:
   `.zcode/memories/lumen-panel-t1-closeout-land-resume.md`; rows below carry the
   open findings).
+  **Closed 2026-12-08 (owner rulings "t1 - close", "drop Unit 1", "drop t4"; lead
+  close-out):** the branch was reset to the pinned `a44e4c2` (the out-of-scope commits
+  are history + memory records, nothing merges), both provenance side-cars were written
+  (`machine-context.txt` as a REAL fresh window, not a reconstruction — see the GAP 1
+  row; packet §Tip-composition stamp — see GAP 2), a fresh full drag+app pair ran green
+  at the tip (drag PASS 10/10 ticket-20261208213417-1118683-19185; app PASS 175/0 with
+  E1–E6 PASS, ticket-20261208213443-1119748-12655; session 12 active, no VT switch
+  needed), the merged tree re-gated 160/161 (sole red the known_red
+  `test_protocol_conformance`), and `zcode/task/t1-closeout-land` merged into main as
+  `0eca013` and pushed with main.
 
-- [ ] **GAP 1 — the closeout-land machine-context side-car was never written and the
+- [x] **GAP 1 — the closeout-land machine-context side-car was never written and the
   surviving one stamps a superseded tip** (found 2026-12-08 in the t1-closeout-land
   resume run; pre-existing at the pinned `a44e4c2`, still open at tip `b3f401d`; low;
   source: `.zcode/memories/lumen-panel-t1-closeout-land-resume.md`, worktree
@@ -255,8 +265,15 @@ current when an item closes.
   FAITHFUL RECONSTRUCTION at the named path (candidate tip, window from the smoke
   tickets, binary freshness chain, uinput/session state, provenance) — never staged
   or merged (`/evidence/` is gitignored, `.gitignore:13-14`).
+  **Closed 2026-12-08:** written as a REAL window, better than the prescribed
+  reconstruction — after the reset to `a44e4c2` the 19:15-19:25 originals were found
+  overwritten (by the invalid 20:49/21:07 out-of-scope-build attempts), so a fresh full
+  drag+app pair ran at the tip (21:34-21:44, tickets 20261208213417-1118683-19185 /
+  20261208213443-1119748-12655, both PASS) and `machine-context.txt` records it with
+  the binary freshness chain, session/uinput state and the superseded-attempts ledger.
+  Untracked local evidence, never merged (8086418).
 
-- [ ] **GAP 2 — m2-decision-packet.md still names `c499a2e` the final closeout tip;
+- [x] **GAP 2 — m2-decision-packet.md still names `c499a2e` the final closeout tip;
   the post-A/B chain omits `a44e4c2`/`e796a32`/`b3f401d`** (found 2026-12-08 in the
   t1-closeout-land resume run; pre-existing; low; source:
   `.zcode/memories/lumen-panel-t1-closeout-land-resume.md`):
@@ -268,6 +285,11 @@ current when an item closes.
   true tip and trace the full post-A/B chain with one line each, preserving the
   composition argument — only after the owner decides whether `e796a32`/`b3f401d`
   stay or the branch resets to `a44e4c2`.
+  **Closed 2026-12-08:** the owner reset decision landed ("drop Unit 1"; branch reset
+  to `a44e4c2`), and a §Tip-composition stamp (final tip `a44e4c2`) was appended
+  tracing the full chain f858022→660381e→be240ae→f68edc4→c499a2e→a44e4c2 with one line
+  per post-A/B commit (E2 latch fix, merge, pin, dead-fields cleanup — emission-only +
+  test-only deltas) plus the recorded decision provenance.
 
 - [ ] **The clock-tick/hover pins' RED-at-base provenance lives only in the old
   t1-strip-damage-scoping worktree** (found 2026-12-08 in the t1-closeout-land resume

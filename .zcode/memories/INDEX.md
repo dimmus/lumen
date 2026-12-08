@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (110 records, generated 2026-12-08)
+# Memory index by module (111 records, generated 2026-12-08)
 
 ## (general)
 
@@ -14,6 +14,7 @@
 - **best in class bar** (undated) — User wants every Lumen design decision to be state of the art and best in class, with maximum efficiency, not the simplest thing that works
 - **host build run env** (undated) — How to build and run Lumen on this VM host (vmwgfx, lavapipe-only Vulkan, GL path, running \"as tty1\" from SSH, input injection without uinput)
 - **no degradation rule** (undated) — User rule for Lumen changes — no degradation, and no feature/functionality that does not push Lumen forward;
+- **panel t1 land** (undated) — ADR-014 t1 strip damage-scoping LANDED — a44e4c2 merged 0eca013 + pushed after fresh tip-exact seat pair and provenance side-cars;
 - **unit pair green closeout** (undated) — Close-out chronology split from [[lumen-unit-pair-green]] —  [LONG (270 lines — split candidate)]
 
 ## (harness/docs)
