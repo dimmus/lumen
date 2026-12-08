@@ -3063,6 +3063,243 @@ lx::result<void> lx::gfx::vulkan_compositor::ensure_encode_pipeline(lx::pixel_fo
 #endif
 }
 
+#if defined(LUMEN_HAS_VULKAN) && defined(LUMEN_HAS_SHADERS)
+namespace {
+/// Probes whether the device's R16G16B16A16_SFLOAT color-attachment store truncates
+/// (round toward zero), which `composite_single.frag`'s `f16_store` emulates.
+/// Draws 1x1 linear 0.5 + 0.75 * 2^-11 (truncates to 0x3800; RNE rounds to 0x3801).
+[[nodiscard]] bool probe_f16_attachment_truncates(VkDevice dev, VkPhysicalDevice phys,
+                                                  VkQueue queue, VkCommandPool pool,
+                                                  VkPipeline pipeline, VkPipelineLayout layout,
+                                                  VkDescriptorSet set) {
+    if (!dev || !phys || !queue || !pool || !pipeline || !layout || !set)
+        return false;
+
+    VkImage image = VK_NULL_HANDLE;
+    VkDeviceMemory image_mem = VK_NULL_HANDLE;
+    VkImageView view = VK_NULL_HANDLE;
+    VkBuffer buf = VK_NULL_HANDLE;
+    VkDeviceMemory buf_mem = VK_NULL_HANDLE;
+    VkCommandBuffer cb = VK_NULL_HANDLE;
+    VkFence fence = VK_NULL_HANDLE;
+
+    auto cleanup = [&]() {
+        if (fence)
+            vkDestroyFence(dev, fence, nullptr);
+        if (cb)
+            vkFreeCommandBuffers(dev, pool, 1, &cb);
+        if (buf)
+            vkDestroyBuffer(dev, buf, nullptr);
+        if (buf_mem)
+            vkFreeMemory(dev, buf_mem, nullptr);
+        if (view)
+            vkDestroyImageView(dev, view, nullptr);
+        if (image)
+            vkDestroyImage(dev, image, nullptr);
+        if (image_mem)
+            vkFreeMemory(dev, image_mem, nullptr);
+    };
+
+    VkImageCreateInfo img_ci{};
+    img_ci.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+    img_ci.imageType = VK_IMAGE_TYPE_2D;
+    img_ci.format = k_linear_format;
+    img_ci.extent = {1, 1, 1};
+    img_ci.mipLevels = 1;
+    img_ci.arrayLayers = 1;
+    img_ci.samples = VK_SAMPLE_COUNT_1_BIT;
+    img_ci.tiling = VK_IMAGE_TILING_OPTIMAL;
+    img_ci.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+    img_ci.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    if (vkCreateImage(dev, &img_ci, nullptr, &image) != VK_SUCCESS) {
+        cleanup();
+        return false;
+    }
+
+    VkMemoryRequirements img_reqs{};
+    vkGetImageMemoryRequirements(dev, image, &img_reqs);
+    const int img_type =
+        find_memory_type(phys, img_reqs.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+    if (img_type < 0) {
+        cleanup();
+        return false;
+    }
+    VkMemoryAllocateInfo img_ai{};
+    img_ai.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+    img_ai.allocationSize = img_reqs.size;
+    img_ai.memoryTypeIndex = static_cast<uint32_t>(img_type);
+    if (vkAllocateMemory(dev, &img_ai, nullptr, &image_mem) != VK_SUCCESS ||
+        vkBindImageMemory(dev, image, image_mem, 0) != VK_SUCCESS) {
+        cleanup();
+        return false;
+    }
+
+    VkImageViewCreateInfo view_ci{};
+    view_ci.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+    view_ci.image = image;
+    view_ci.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    view_ci.format = k_linear_format;
+    view_ci.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+    if (vkCreateImageView(dev, &view_ci, nullptr, &view) != VK_SUCCESS) {
+        cleanup();
+        return false;
+    }
+
+    VkBufferCreateInfo buf_ci{};
+    buf_ci.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+    buf_ci.size = 8;
+    buf_ci.usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+    if (vkCreateBuffer(dev, &buf_ci, nullptr, &buf) != VK_SUCCESS) {
+        cleanup();
+        return false;
+    }
+
+    VkMemoryRequirements buf_reqs{};
+    vkGetBufferMemoryRequirements(dev, buf, &buf_reqs);
+    const int buf_type =
+        find_memory_type(phys, buf_reqs.memoryTypeBits,
+                         VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                             VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+    if (buf_type < 0) {
+        cleanup();
+        return false;
+    }
+    VkMemoryAllocateInfo buf_ai{};
+    buf_ai.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+    buf_ai.allocationSize = buf_reqs.size;
+    buf_ai.memoryTypeIndex = static_cast<uint32_t>(buf_type);
+    if (vkAllocateMemory(dev, &buf_ai, nullptr, &buf_mem) != VK_SUCCESS ||
+        vkBindBufferMemory(dev, buf, buf_mem, 0) != VK_SUCCESS) {
+        cleanup();
+        return false;
+    }
+
+    VkCommandBufferAllocateInfo cb_ai{};
+    cb_ai.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+    cb_ai.commandPool = pool;
+    cb_ai.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+    cb_ai.commandBufferCount = 1;
+    if (vkAllocateCommandBuffers(dev, &cb_ai, &cb) != VK_SUCCESS) {
+        cleanup();
+        return false;
+    }
+
+    VkFenceCreateInfo fence_ci{};
+    fence_ci.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+    if (vkCreateFence(dev, &fence_ci, nullptr, &fence) != VK_SUCCESS) {
+        cleanup();
+        return false;
+    }
+
+    VkCommandBufferBeginInfo begin_info{};
+    begin_info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    begin_info.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+    if (vkBeginCommandBuffer(cb, &begin_info) != VK_SUCCESS) {
+        cleanup();
+        return false;
+    }
+
+    VkImageMemoryBarrier2 to_att{};
+    to_att.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
+    to_att.srcStageMask = VK_PIPELINE_STAGE_2_NONE;
+    to_att.srcAccessMask = VK_ACCESS_2_NONE;
+    to_att.dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+    to_att.dstAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
+    to_att.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    to_att.newLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    to_att.image = image;
+    to_att.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+    VkDependencyInfo dep1{};
+    dep1.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+    dep1.imageMemoryBarrierCount = 1;
+    dep1.pImageMemoryBarriers = &to_att;
+    vkCmdPipelineBarrier2(cb, &dep1);
+
+    VkRenderingAttachmentInfo att{};
+    att.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+    att.imageView = view;
+    att.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    att.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+    att.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    VkRenderingInfo ri{};
+    ri.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
+    ri.renderArea = {{0, 0}, {1, 1}};
+    ri.layerCount = 1;
+    ri.colorAttachmentCount = 1;
+    ri.pColorAttachments = &att;
+    vkCmdBeginRendering(cb, &ri);
+
+    VkViewport vp{0.f, 0.f, 1.f, 1.f, 0.f, 1.f};
+    VkRect2D sc{{0, 0}, {1, 1}};
+    vkCmdSetViewport(cb, 0, 1, &vp);
+    vkCmdSetScissor(cb, 0, 1, &sc);
+    vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
+    vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, layout, 0, 1, &set, 0, nullptr);
+
+    quad_push push{};
+    push.dst[2] = 1.f;
+    push.dst[3] = 1.f;
+    push.target[0] = 1.f;
+    push.target[1] = 1.f;
+    push.opacity = 1.f;
+    push.use_solid = 1.f;
+    push.transfer = transfer_slot(lx::transfer_function::linear);
+    // 0.5 + 0.75 * 2^-11: binary16 truncation → 0x3800, round-to-nearest-even → 0x3801.
+    push.solid[0] = 0.5003662109375f;
+    push.solid[3] = 1.f;
+    vkCmdPushConstants(cb, layout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0,
+                       sizeof(push), &push);
+    vkCmdDraw(cb, 6, 1, 0, 0);
+    vkCmdEndRendering(cb);
+
+    VkImageMemoryBarrier2 to_src{};
+    to_src.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
+    to_src.srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+    to_src.srcAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
+    to_src.dstStageMask = VK_PIPELINE_STAGE_2_COPY_BIT;
+    to_src.dstAccessMask = VK_ACCESS_2_TRANSFER_READ_BIT;
+    to_src.oldLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    to_src.newLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+    to_src.image = image;
+    to_src.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+    VkDependencyInfo dep2{};
+    dep2.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+    dep2.imageMemoryBarrierCount = 1;
+    dep2.pImageMemoryBarriers = &to_src;
+    vkCmdPipelineBarrier2(cb, &dep2);
+
+    VkBufferImageCopy region{};
+    region.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
+    region.imageExtent = {1, 1, 1};
+    vkCmdCopyImageToBuffer(cb, image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, buf, 1, &region);
+
+    if (vkEndCommandBuffer(cb) != VK_SUCCESS) {
+        cleanup();
+        return false;
+    }
+
+    VkSubmitInfo submit{};
+    submit.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+    submit.commandBufferCount = 1;
+    submit.pCommandBuffers = &cb;
+    if (vkQueueSubmit(queue, 1, &submit, fence) != VK_SUCCESS ||
+        vkWaitForFences(dev, 1, &fence, VK_TRUE, UINT64_MAX) != VK_SUCCESS) {
+        cleanup();
+        return false;
+    }
+
+    void* mapped = nullptr;
+    uint16_t r_bits = 0;
+    if (vkMapMemory(dev, buf_mem, 0, 8, 0, &mapped) == VK_SUCCESS && mapped) {
+        std::memcpy(&r_bits, mapped, sizeof(r_bits));
+        vkUnmapMemory(dev, buf_mem);
+    }
+    cleanup();
+    return r_bits == 0x3800u;
+}
+} // namespace
+#endif
+
 lx::result<void> lx::gfx::vulkan_compositor::ensure_single_pipeline(lx::pixel_format format) {
 #if defined(LUMEN_HAS_VULKAN) && defined(LUMEN_HAS_SHADERS)
     if (single_ready_ && single_format_ == format)
@@ -3075,6 +3312,21 @@ lx::result<void> lx::gfx::vulkan_compositor::ensure_single_pipeline(lx::pixel_fo
     wait_all_slots_idle();
     destroy_single_pipeline();
     single_format_ = format;
+
+    // The single-pass shader emulates the F16 intermediate's store as truncation (round
+    // toward zero). Probe once per pipeline creation: on a device whose attachment store
+    // rounds to nearest-even, disable single-pass rather than silently diverging by 1 ULP.
+    const int solid_idx = find_texture(k_solid_texture_id);
+    VkDescriptorSet solid_set =
+        solid_idx >= 0
+            ? static_cast<VkDescriptorSet>(textures_[static_cast<unsigned>(solid_idx)].descriptor_set)
+            : VK_NULL_HANDLE;
+    if (!probe_f16_attachment_truncates(
+            dev, static_cast<VkPhysicalDevice>(ctx_.physical_device),
+            static_cast<VkQueue>(ctx_.queue), static_cast<VkCommandPool>(ctx_.command_pool),
+            static_cast<VkPipeline>(opaque_pipeline_),
+            static_cast<VkPipelineLayout>(pipeline_layout_), solid_set))
+        return vk_error("R16G16B16A16_SFLOAT attachment store does not truncate");
 
     // The compositor's own pipeline layout and descriptor set: the single pass samples the
     // client textures like the composite pass does, and pushes a `quad_push`. No blending:
