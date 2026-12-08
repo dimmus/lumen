@@ -9941,7 +9941,8 @@ void compositor_impl::render_loop() {
             if (aim != 0) {
                 const lx::runtime::clock_time give_up_by = aim + k_render_wake_slack_ns;
                 render_cv.wait_until(
-                    lock, std::chrono::steady_clock::time_point{std::chrono::nanoseconds{give_up_by}},
+                    lock,
+                    std::chrono::steady_clock::time_point{std::chrono::nanoseconds{give_up_by}},
                     wait_pred);
             } else {
                 render_cv.wait(lock, wait_pred);
