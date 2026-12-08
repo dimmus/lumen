@@ -105,7 +105,7 @@
 
 ## lx.compositor
 
-- **t2 render wake and micro closeout** (2026-12-08) — t2 closeout: drag 8/8 PASS in band (reversal collapses position artifact), GL flag = unheld host mode, arm unexposed, 159/160, READY, merged c34a291, re-gated 160/161.  [topics: drag-smoke, ui-bench, interleaved-ab, evidence-currency, landing, render-wake]
+- **t2 render wake and micro closeout** (2026-12-08) — t2 closeout: drag 8/8 in band (reversal collapses position artifact), GL flag = unheld host mode, arm unexposed, 159/160, READY c34a291, 160/161, review noise 4/4/0+0, fix set fe4b94e TODO-only.  [topics: drag-smoke, ui-bench, interleaved-ab, evidence-currency, landing, render-wake, review-noise, evidence-attribution]
 - **t2 render wake and micro** (2026-12-08) — t2 render-wake+micro (b56293a..1c51bbd, 15 commits): pairing counter, bounded wake, O(1) needs_tick, blob reuse, 2 memos; drag 11.9→11.6 ms; noise 5/5/0; BLOCKED: seat evidence ≤5c47be2, GL hover flag  [topics: render-wake, pairing-counter, memoization, damage-blob, frame-pacing, drag-smoke, ui-bench, review-noise, evidence-currency]
 - **adr014 phase4 zone hold owner closeout** (2026-12-07) — phase4-zone-hold-owner closeout: 5 fuckups (weak 9b row→7e72ce4, mid-file return→0abd557, ADR drift→be8eb3f, bench base JSONs lost with scratch, LastTest.log overwrite); tickets+bench detail  [topics: adr014, phase-4, zone-hold, closeout, review-noise, evidence]
 - **adr014 phase4 zone hold owner** (2026-12-07) — ADR-014 owner flip 2026-12-07: 981ef1d..be8eb3f shell leaves the zone-hold owner set, panel hold_exclusive_zones owns, pid-0 trap killed, ctest 160/160, smokes PASS, READY; noise 5/5/0+2  [topics: adr014, phase-4, zone-hold, owner-set, panel, review-noise, gate, ctest, seat-smoke]
@@ -138,7 +138,7 @@
 
 ## lx.drm
 
-- **t2 render wake and micro closeout** (2026-12-08) — t2 closeout: drag 8/8 PASS in band (reversal collapses position artifact), GL flag = unheld host mode, arm unexposed, 159/160, READY, merged c34a291, re-gated 160/161.  [topics: drag-smoke, ui-bench, interleaved-ab, evidence-currency, landing, render-wake]
+- **t2 render wake and micro closeout** (2026-12-08) — t2 closeout: drag 8/8 in band (reversal collapses position artifact), GL flag = unheld host mode, arm unexposed, 159/160, READY c34a291, 160/161, review noise 4/4/0+0, fix set fe4b94e TODO-only.  [topics: drag-smoke, ui-bench, interleaved-ab, evidence-currency, landing, render-wake, review-noise, evidence-attribution]
 - **t2 render wake and micro** (2026-12-08) — t2 render-wake+micro (b56293a..1c51bbd, 15 commits): pairing counter, bounded wake, O(1) needs_tick, blob reuse, 2 memos; drag 11.9→11.6 ms; noise 5/5/0; BLOCKED: seat evidence ≤5c47be2, GL hover flag  [topics: render-wake, pairing-counter, memoization, damage-blob, frame-pacing, drag-smoke, ui-bench, review-noise, evidence-currency]
 - **kernel features branch** (2026-10-28) — PSI + fence deadlines + pidfd + fdinfo + CLOSEFB shipped b4550d3; EEVDF/RT scheduling REVERTED (cursor p95 25.5→35.2 ms); expect drm_timeline_ops::query caller updates on merge  [topics: kernel, psi]
 - **vulkan capture green rounds** (undated) — Close-out chronology split from [[lumen-vulkan-capture-green]] —  [LONG (232 lines — split candidate)]
@@ -313,7 +313,7 @@
 ## scripts
 
 - **panel t1 closeout** (2026-12-08) — t1 E2 fixed (be240ae latch, seat 2/2 PASS vs tip 2/2 FAIL); 0f8fc4d 'PASS ×3' = one pass; LUMEN_SMOKE_SCALE=1 or half coords; overwrite strike 2; close: NOT_READY, noise 6/6/0+1, latch unpinned.  [topics: app-smoke, frame-callback, injection, evidence-attribution, t1, review-noise]
-- **t2 render wake and micro closeout** (2026-12-08) — t2 closeout: drag 8/8 PASS in band (reversal collapses position artifact), GL flag = unheld host mode, arm unexposed, 159/160, READY, merged c34a291, re-gated 160/161.  [topics: drag-smoke, ui-bench, interleaved-ab, evidence-currency, landing, render-wake]
+- **t2 render wake and micro closeout** (2026-12-08) — t2 closeout: drag 8/8 in band (reversal collapses position artifact), GL flag = unheld host mode, arm unexposed, 159/160, READY c34a291, 160/161, review noise 4/4/0+0, fix set fe4b94e TODO-only.  [topics: drag-smoke, ui-bench, interleaved-ab, evidence-currency, landing, render-wake, review-noise, evidence-attribution]
 - **adr014 phase4 mgates landing** (2026-12-07) — Phase-4 M1–M6 notebook PASS (M2 p50 0.48–0.49 ms, M6 AE 0 vs baseline); one-config A/B vs recorded numbers; M6 cross-day clock-pin + DND controls; landing 33e35e0; review 5/5/0; VM legs owed.  [topics: m-gates, seat, pixel-parity, landing]
 - **adr014 phase4 redesign regate closeout** (2026-12-07) — Detail for lumen-adr014-phase4-redesign-regate: per-commit chronology, 23-row cause table, evidence walk, findings 1–9 dispositions, provenance caveats  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, ctest]
 - **adr014 phase4 redesign regate** (2026-12-07) — ADR-014 phase-4 regate 2026-12-07: 7397f89=9553021+48da2b5; 23-row smoke FAIL was a stale shell binary (SHELL_PID bug); :notify_view restored; smoke PASS 175/0; ctest 165/160; READY; noise 9/9/0  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, gate, ctest]
@@ -351,7 +351,7 @@
 
 ## tests
 
-- **t2 render wake and micro closeout** (2026-12-08) — t2 closeout: drag 8/8 PASS in band (reversal collapses position artifact), GL flag = unheld host mode, arm unexposed, 159/160, READY, merged c34a291, re-gated 160/161.  [topics: drag-smoke, ui-bench, interleaved-ab, evidence-currency, landing, render-wake]
+- **t2 render wake and micro closeout** (2026-12-08) — t2 closeout: drag 8/8 in band (reversal collapses position artifact), GL flag = unheld host mode, arm unexposed, 159/160, READY c34a291, 160/161, review noise 4/4/0+0, fix set fe4b94e TODO-only.  [topics: drag-smoke, ui-bench, interleaved-ab, evidence-currency, landing, render-wake, review-noise, evidence-attribution]
 - **t2 render wake and micro** (2026-12-08) — t2 render-wake+micro (b56293a..1c51bbd, 15 commits): pairing counter, bounded wake, O(1) needs_tick, blob reuse, 2 memos; drag 11.9→11.6 ms; noise 5/5/0; BLOCKED: seat evidence ≤5c47be2, GL hover flag  [topics: render-wake, pairing-counter, memoization, damage-blob, frame-pacing, drag-smoke, ui-bench, review-noise, evidence-currency]
 - **adr014 optin tray bell smokes closeout** (2026-12-06) — ADR-014 regate 2026-12-06: optin re-takes PASS + M2 240/240×6 inside letter → READY at e0e94cd; pins bitten (:852/:877); freshness rule = pins before re-take; landing owed; noise 5/5/0  [topics: adr014, tray, regate, evidence-freshness, m2, counterfactual, review-noise, provenance, landing]
 - **adr014 optin tray bell smokes land** (2026-12-06) — ADR-014 land 2026-12-06: e0e94cd → main true-merge dde8d6f (product diff vs tip empty), merged-tree re-gate 161/161 ×4, seat validity by source identity; pushed main+branch; noise 3/3/0  [topics: adr014, tray, landing, merge, evidence-freshness, provenance, review-noise]
