@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (111 records, generated 2026-12-08)
+# Memory index by module (112 records, generated 2026-12-08)
 
 ## (general)
 
@@ -99,6 +99,10 @@
 - **smoke bench harness green** (2026-11-14) — Harness task: injection autodetect by name, build-fresh kills mtime false-trips, host-aware geometry, quiet-CPU PM-QoS fail-closed, bench warm-up gate; overwrite loop ended by namespace split  [topics: smoke, bench, uinput]
 - **zcode agent harness** (2026-11-12) — 2026-11-12: DSH transformed to .zcode/ agents/skills/workflows; no Docker, no headless seat verification, worktree per task; plain release registers ~no unit tests — gate on build/test  [topics: zcode, workflows]
 
+## lumen-settings
+
+- **panel service switch** (2026-12-08) — Settings switch [panel] enable (default true, live) stops/starts lumen-panel cleanly (rc=0, 12.0 MiB RssAnon -> 0) via config push + Varlink Reload + sd-bus Start/StopUnit; merged e9149b2.  [topics: panel, config, settings, systemd, memory, adr-014]
+
 ## lx.app
 
 - **ui phase5** (2026-10-29) — ADR-010 Phase 5 (shell adoption + deletion) started 2026-10-29 by workflows on branch claude/ui-phase5;
@@ -133,6 +137,7 @@
 
 ## lx.config
 
+- **panel service switch** (2026-12-08) — Settings switch [panel] enable (default true, live) stops/starts lumen-panel cleanly (rc=0, 12.0 MiB RssAnon -> 0) via config push + Varlink Reload + sd-bus Start/StopUnit; merged e9149b2.  [topics: panel, config, settings, systemd, memory, adr-014]
 - **panel config keys** (2026-11-29) — ADR-014 4.2: seven [panel] booleans (default true, live) in lx.config+deploy, 7c0b7af..fcc6632 READY 2026-11-29; ctest 154→155, test_panel_config 35/0; noise 4/4/0+1; landing owed  [topics: adr014, config, panel, settings, review-noise]
 - **settings key capture seat** (2026-11-17) — ADR-013 key capture proven live (Super+Shift+y, splice gen 57→58, reserved Super+Escape refuses); trap: injected Super-chords trip the tap grab mid-chord — open TODO row  [topics: bindings, capture, adr-013]
 - **compositor theme env export** (2026-11-16) — Compositor always exports resolved LUMEN_THEME and re-exports on reload (env_reexports owe/drain/drop); seat debt closed 2026-11-17 (177/0/0); SIGSEGV split to its own TODO row  [topics: theme, environment, systemd; LONG (177 lines — split candidate)]
@@ -219,6 +224,7 @@
 
 ## lx.shell.panel
 
+- **panel service switch** (2026-12-08) — Settings switch [panel] enable (default true, live) stops/starts lumen-panel cleanly (rc=0, 12.0 MiB RssAnon -> 0) via config push + Varlink Reload + sd-bus Start/StopUnit; merged e9149b2.  [topics: panel, config, settings, systemd, memory, adr-014]
 - **panel t1 closeout land resume** (2026-12-08) — t1-closeout-land resume: fix round broke the pinned a44e4c2 candidate (e796a32+b3f401d, 7 files); ctest 160/161, counts 166/166, app-smoke T3 FAIL ×2; NOT_READY, noise 6/6/0+3.  [topics: gate, provenance, app-smoke, candidate-pin, t1, review-noise]
 - **panel t1 closeout land** (2026-12-08) — t1-closeout-land (4defc5c..a44e4c2): merged be240ae, RED-FIRST line_owed_ pin (c499a2e), drop dead hover fields (a44e4c2), 160/161 + seat PASS, noise 1/1/0+0; BLOCKED on 2 stale c499a2e docs.  [topics: app-smoke, drag-smoke, frame-callback, evidence-currency, provenance, ui-bench, review-noise, t1]
 - **panel t1 closeout** (2026-12-08) — t1 E2 fixed (be240ae latch, seat 2/2 PASS vs tip 2/2 FAIL); 0f8fc4d 'PASS ×3' = one pass; LUMEN_SMOKE_SCALE=1 or half coords; overwrite strike 2; close: NOT_READY, noise 6/6/0+1, latch unpinned.  [topics: app-smoke, frame-callback, injection, evidence-attribution, t1, review-noise]
