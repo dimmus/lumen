@@ -1071,6 +1071,99 @@ LUMEN_TEST(settings_startup_apply_renders_the_config_ui_section) {
     set_ui_density(density::standard);
 }
 
+LUMEN_TEST(settings_panel_enable_renders_writes_and_triggers_service_action) {
+    // ADR-014 4.2 addendum: `[panel] enable` renders automatically from the schema under
+    // Appearance -> Panel, writes through lx.config:edit on toggle, and invokes the live
+    // panel-service action only after a successful write (and never on unrelated booleans).
+    const auto& rows = settings::catalog();
+    const auto row_of = [&](const char* section, const char* key) {
+        for (unsigned i = 0; i < rows.size(); ++i)
+            if (rows[i].desc && std::strcmp(rows[i].desc->section, section) == 0 &&
+                std::strcmp(rows[i].desc->key, key) == 0)
+                return i;
+        return settings::session::k_no_row;
+    };
+    const unsigned enable_row = row_of("panel", "enable");
+    const unsigned blur_row = row_of("panel", "blur");
+    LUMEN_CHECK(enable_row != settings::session::k_no_row);
+    LUMEN_CHECK(blur_row != settings::session::k_no_row);
+    LUMEN_CHECK(rows[enable_row].owner == settings::pane_id::appearance);
+    LUMEN_CHECK(std::string_view(rows[enable_row].group) == "Panel");
+    LUMEN_CHECK(std::string_view(rows[enable_row].label) == "Enable");
+    LUMEN_CHECK(rows[enable_row].description && rows[enable_row].description[0]);
+
+    char dir[] = "/tmp/lumen-settings-panel-enable-XXXXXX";
+    LUMEN_CHECK(::mkdtemp(dir) != nullptr);
+    const std::string file = std::string(dir) + "/config.toml";
+    {
+        std::ofstream out{file};
+        out << "[panel]\nenable = true\n";
+    }
+
+    std::vector<bool> service_calls;
+    settings::session s{};
+    s.force_user_file(file.c_str());
+    s.set_panel_service_handler(
+        [](bool enable, void* user) { static_cast<std::vector<bool>*>(user)->push_back(enable); },
+        &service_calls);
+    settings::set_active_session(&s);
+    harness h{};
+    s.root = &h.root;
+
+    // The toggle renders in the Appearance pane and starts checked (default true).
+    LUMEN_CHECK(find_key(h.root.tree(), settings::k_row_control_base + enable_row) != nullptr);
+    const ui_node* enable_switch = find(h.root.tree(), lx::a11y::role::switch_control, "Enable");
+    LUMEN_CHECK(enable_switch != nullptr);
+    LUMEN_CHECK(s.config().panel.enable);
+
+    // Click OFF: writes `enable = false` through lx.config:edit and drives the service OFF.
+    // (pointer_move's return is hover-change, not hit success — the press asserts the hit.)
+    (void)h.root.pointer_move({enable_switch->bounds().x + 2, enable_switch->bounds().y + 2});
+    LUMEN_CHECK(h.root.pointer_button(mouse_button::left, true));
+    LUMEN_CHECK(h.root.pointer_button(mouse_button::left, false));
+    LUMEN_CHECK(s.state() == settings::session::save_state::written);
+    LUMEN_CHECK(!s.config().panel.enable);
+    LUMEN_CHECK(service_calls.size() == 1 && service_calls[0] == false);
+    {
+        std::ifstream in{file};
+        std::stringstream buf;
+        buf << in.rdbuf();
+        LUMEN_CHECK(buf.str().find("enable = false") != std::string::npos);
+    }
+
+    // Re-describe and click ON: writes `enable = true` and drives the service ON.
+    LUMEN_CHECK(h.tick());
+    enable_switch = find(h.root.tree(), lx::a11y::role::switch_control, "Enable");
+    LUMEN_CHECK(enable_switch != nullptr);
+    (void)h.root.pointer_move({enable_switch->bounds().x + 2, enable_switch->bounds().y + 2});
+    LUMEN_CHECK(h.root.pointer_button(mouse_button::left, true));
+    LUMEN_CHECK(h.root.pointer_button(mouse_button::left, false));
+    LUMEN_CHECK(s.state() == settings::session::save_state::written);
+    LUMEN_CHECK(s.config().panel.enable);
+    LUMEN_CHECK(service_calls.size() == 2 && service_calls[1] == true);
+    {
+        std::ifstream in{file};
+        std::stringstream buf;
+        buf << in.rdbuf();
+        LUMEN_CHECK(buf.str().find("enable = true") != std::string::npos);
+    }
+
+    // Unrelated boolean ([panel] blur): writes config, must NOT drive the panel service.
+    s.set_bool(blur_row, true);
+    LUMEN_CHECK(s.state() == settings::session::save_state::written);
+    LUMEN_CHECK(service_calls.size() == 2);
+
+    // Unwritable file: config write fails, service action must NOT fire.
+    LUMEN_CHECK(::chmod(dir, 0500) == 0);
+    s.set_bool(enable_row, false);
+    LUMEN_CHECK(s.state() == settings::session::save_state::memory_only);
+    LUMEN_CHECK(service_calls.size() == 2);
+    LUMEN_CHECK(::chmod(dir, 0700) == 0);
+
+    settings::set_active_session(nullptr);
+    std::filesystem::remove_all(dir);
+}
+
 int main(int argc, char** argv) {
     lx::runtime::set_current_affinity(lx::runtime::affinity::ui);
     const int status = lumen_test::run_all(argc, argv);

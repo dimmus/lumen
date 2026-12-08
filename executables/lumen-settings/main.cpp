@@ -162,6 +162,8 @@ int main(int argc, char* argv[]) {
     // land in it and in the user's config.toml (ADR-013 Phase C). Static storage, so a
     // captureless lambda reaches it.
     static settings::session the_session{true};
+    the_session.set_panel_service_handler(
+        [](bool enable, void*) { settings::set_panel_service(enable); });
     settings::set_active_session(&the_session);
 
     // The layers the session just read are this app's truth too: one [ui] apply before the

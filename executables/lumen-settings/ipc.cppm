@@ -7,7 +7,9 @@
 // showing with a "compositor unreachable" note — the app's file editing never depends on
 // this.
 module;
+#include <errno.h>
 #ifdef LUMEN_SETTINGS_HAS_VARLINK
+#include <systemd/sd-bus.h>
 #include <systemd/sd-varlink.h>
 #endif
 
@@ -16,6 +18,7 @@ export module lumen.settings_ui:ipc;
 import std;
 import lx.foundation;
 import lx.runtime;
+import lx.trace;
 
 export namespace settings {
 
@@ -38,6 +41,16 @@ struct health_snapshot {
 void start_ipc(const char* socket_path, std::function<void(const health_snapshot&)> deliver);
 void stop_ipc();
 
+/// Drives `lumen-panel.service` on the user systemd manager after `[panel] enable` is
+/// written to config.toml (ADR-014 4.2 addendum): reloads the compositor's config over
+/// Varlink first so the compositor's accepted bytes match the file (closing the debounce
+/// race on re-enable and pushing `enable = false` immediately on disable), then calls
+/// `org.freedesktop.systemd1.Manager.StartUnit` / `StopUnit` over sd-bus on the user bus
+/// (chosen over spawning `systemctl`: `lumen-settings-ui` already links libsystemd, avoids
+/// fork/exec/PATH, and matches `lx.session` and `lx.shell`). Runs on the IPC thread when
+/// active so the UI thread never blocks.
+void set_panel_service(bool enable);
+
 } // namespace settings
 
 // ── implementation ──────────────────────────────────────────────────────────────
@@ -48,10 +61,15 @@ using namespace settings;
 
 #ifdef LUMEN_SETTINGS_HAS_VARLINK
 
+constexpr lx::trace::category log_ipc{"settings.ipc"};
+
 /// The control socket's path (set once by start_ipc; the poll thread reads it).
 std::string g_socket; // NOLINT(cppcoreguidelines-avoid-non-const-global-variable)
 std::atomic<bool> g_running{false};
 std::thread g_thread;
+std::mutex g_panel_mu;
+std::condition_variable g_panel_cv;
+int g_panel_pending = -1; // -1 none, 0 stop, 1 start
 
 /// The poll thread formats with plain string plumbing (`frame_format` is UI-thread).
 template <typename... Args>
@@ -222,6 +240,56 @@ void fill_snapshot(health_snapshot& h) {
     h.note.clear();
 }
 
+void apply_panel_service_now(bool enable) {
+    // Reload the compositor synchronously first so its accepted config bytes carry the
+    // newly written `[panel] enable` before StartUnit spawns lumen-panel (avoiding the
+    // inotify debounce race where a starting panel would read stale `enable = false`), and
+    // so a non-systemd panel receives `enable = false` over zlm_panel_v1 without waiting.
+    if (!g_socket.empty()) {
+        connection_guard conn;
+        if (const int r = sd_varlink_connect_address(&conn.link, g_socket.c_str()); r >= 0) {
+            (void)sd_varlink_set_description(conn.link, "lumen-settings");
+            (void)sd_varlink_set_relative_timeout(conn.link, 2'000'000);
+            sd_json_variant* reply = nullptr;
+            std::string note;
+            if (!varlink_call(conn.link, "io.lumen.Compositor.Reload", &reply, note))
+                log_ipc.warn("panel service: compositor reload before {} failed: {}",
+                             enable ? "start" : "stop", note);
+        }
+    }
+
+    // Drive `lumen-panel.service` directly through org.freedesktop.systemd1.Manager over
+    // sd-bus on the user bus (chosen over spawning `systemctl`: libsystemd is already
+    // linked, no fork/exec or PATH lookup, same convention as lx.session and lx.shell).
+    sd_bus* bus = nullptr;
+    if (const int r = sd_bus_open_user(&bus); r < 0 || !bus) {
+        log_ipc.warn("panel service: cannot open user bus: {}",
+                     std::generic_category().message(r < 0 ? -r : ENOENT));
+        return;
+    }
+    struct bus_guard {
+        sd_bus* b;
+        ~bus_guard() { sd_bus_flush_close_unref(b); }
+    } guard{bus};
+    (void)sd_bus_set_method_call_timeout(bus, 2'000'000);
+
+    const char* method = enable ? "StartUnit" : "StopUnit";
+    sd_bus_error err = SD_BUS_ERROR_NULL;
+    sd_bus_message* reply = nullptr;
+    const int r = sd_bus_call_method(bus, "org.freedesktop.systemd1", "/org/freedesktop/systemd1",
+                                     "org.freedesktop.systemd1.Manager", method, &err, &reply, "ss",
+                                     "lumen-panel.service", "replace");
+    if (r < 0) {
+        log_ipc.warn("panel service: {} lumen-panel.service failed: {}", method,
+                     err.message ? err.message : std::generic_category().message(-r).c_str());
+    } else {
+        log_ipc.info("panel service: {} lumen-panel.service queued", method);
+    }
+    if (reply)
+        sd_bus_message_unref(reply);
+    sd_bus_error_free(&err);
+}
+
 #else // !LUMEN_SETTINGS_HAS_VARLINK
 
 void fill_snapshot(health_snapshot& h) {
@@ -249,20 +317,65 @@ void start_ipc(const char* socket_path, std::function<void(const health_snapshot
     if (!g_running.compare_exchange_strong(expected, true))
         return;
     g_thread = std::thread([deliver = std::move(deliver)] {
+        const auto drain_panel = [] {
+            for (;;) {
+                int req = -1;
+                {
+                    std::lock_guard lock{g_panel_mu};
+                    req = std::exchange(g_panel_pending, -1);
+                }
+                if (req < 0)
+                    break;
+                apply_panel_service_now(req != 0);
+            }
+        };
         while (g_running.load(std::memory_order_relaxed)) {
+            drain_panel();
             health_snapshot h;
             fill_snapshot(h);
             deliver(h);
-            for (int i = 0; i < 20 && g_running.load(std::memory_order_relaxed); ++i)
-                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+            std::unique_lock lock{g_panel_mu};
+            for (;;) {
+                if (g_panel_pending >= 0) {
+                    lock.unlock();
+                    drain_panel();
+                    lock.lock();
+                    continue;
+                }
+                if (!g_running.load(std::memory_order_relaxed))
+                    break;
+                if (g_panel_cv.wait_until(lock, deadline) == std::cv_status::timeout)
+                    break;
+            }
         }
+        drain_panel();
     });
 }
 
 void stop_ipc() {
-    g_running.store(false, std::memory_order_relaxed);
+    {
+        std::lock_guard lock{g_panel_mu};
+        g_running.store(false, std::memory_order_relaxed);
+    }
+    g_panel_cv.notify_all();
     if (g_thread.joinable())
         g_thread.join();
+}
+
+void set_panel_service(bool enable) {
+    bool queued = false;
+    {
+        std::lock_guard lock{g_panel_mu};
+        if (g_running.load(std::memory_order_relaxed)) {
+            g_panel_pending = enable ? 1 : 0;
+            queued = true;
+        }
+    }
+    if (queued)
+        g_panel_cv.notify_all();
+    else
+        apply_panel_service_now(enable);
 }
 #else
 void start_ipc(const char*, std::function<void(const health_snapshot&)> deliver) {
@@ -272,6 +385,7 @@ void start_ipc(const char*, std::function<void(const health_snapshot&)> deliver)
     deliver(h);
 }
 void stop_ipc() {}
+void set_panel_service(bool) {}
 #endif
 
 } // namespace settings
