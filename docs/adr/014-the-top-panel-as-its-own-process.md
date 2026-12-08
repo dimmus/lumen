@@ -812,3 +812,53 @@ is owed with them (above). Also still carried: the M2 click→activated round tr
 p50/p95 (:709). The gate row's remaining clause — "the owner has accepted the measured
 memory total" — is satisfied by the phase-4 directive's on-record acceptance, with the
 final-tree total above inside the accepted delta.
+
+**Addendum — the panel service switch: `[panel] enable` (2026-12-08, notebook iritur;
+branch `zcode/task/panel-service-switch`).**
+
+4.2's closing sentence — "These are the only new configuration surface" — is amended by
+owner request: one more `[panel]` key, `enable` (boolean, default `true`, live, shell
+owner), switches the panel *service* itself off, not an item in it. `enable = false`
+makes `lumen-panel` create no strips and exit cleanly (exit 0, through the event loop's
+`quit(0)`), so systemd's `Restart=on-failure` leaves it stopped and the process's memory
+(~12–15 MB RssAnon, the M1 numbers above) is genuinely freed until re-enable. The choice
+persists: at the next login the compositor's `Wants=` starts the service, the panel
+reads `enable = false` in the bind's config push (`zlm_panel_v1.config` → `on_config` →
+`apply_config`) and exits at once — the strip never maps. `enable = true` (live) returns
+to the normal service. As built:
+
+- **Schema** (`modules/lx.config/schema.cppm`): `panel.enable`, first key of the section
+  (the nine-key section is enable, blur, the seven items; the capture indicator stays
+  deliberately keyless). The compositor's `build_config_report` serializes the accepted
+  *bytes* of the file into the sealed memfd, so the key flows end-to-end with no
+  compositor change — config.toml → report → the panel's `read_config_fd` →
+  `apply_config`, the same channel every `[panel]` key rides.
+- **Panel** (`modules/lx.shell.panel/app.cppm`): `apply_config` gates on `enable` —
+  false closes the calendar/menu/tooltip popups, destroys every strip, disarms the wall
+  clock, and quits 0; at bind-time false, `run()` skips the UI host and the strips
+  entirely and drains the already-queued exit (no GPU context, no sources held); with
+  `enable = false` the tick/bus sources go inert (`needs_tick`/`check`/`poll_fd` gate on
+  it) so nothing busy-loops or holds the seat while exiting; `on_synced` holds no zones
+  and the exit skips `hold_zones`. `enable = true` after a false in the same snapshot is
+  the normal path again.
+- **Settings** (`executables/lumen-settings`): the key renders in Appearance → Panel
+  automatically from the schema (ADR-013's catalog rule, pinned in
+  `test_settings_ui.cpp`); the toggle writes through `lx.config:edit` and then drives the
+  live session: `settings::set_panel_service` (in `:ipc`) calls the compositor's
+  `io.lumen.Compositor.Reload` over Varlink (so the compositor's accepted bytes — and the
+  `enable=false` push to any running panel — are immediate, not debounced) and
+  `org.freedesktop.systemd1.Manager.StartUnit`/`StopUnit("lumen-panel.service",
+  "replace")` over sd-bus on the user bus (chosen over spawning `systemctl`: libsystemd
+  is already linked, no fork/exec/PATH, the `lx.session`/`lx.shell` convention). The call
+  runs on the IPC thread; the service action fires only after the write succeeded.
+- **Persistence** is the file's: the toggle IS the persisted config; the next login's
+  panel exits immediately on false, per the panel behavior above.
+
+Pins: `tests/test_panel_config.cpp` (the key's descriptor, default, false round-trip,
+section bounds), `tests/test_panel_shell_link.cpp` (`config_reader::deliver` /
+`run_bounded`: report-carrying memfd with `enable=false` → clean exit 0, zero strips;
+`enable=true` → loop keeps running; live transition on a running loop: true stays, false
+quits 0 promptly), `tests/test_settings_ui.cpp` (render + write + service-action
+firing only on the panel-enable row, only on a successful write). Seat evidence: the
+disabled-state probe (strip unmap in the compositor log, panel pid gone, RssAnon freed,
+restore re-starts) with the smoke ticket in the task's evidence directory.
