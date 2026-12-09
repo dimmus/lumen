@@ -698,11 +698,13 @@ lx::input::input_manager::input_manager(input_manager&& other) noexcept
       seat_{std::move(other.seat_)}, provider_{std::move(other.provider_)},
       device_count_{other.device_count_}, devices_{other.devices_},
       device_config_{other.device_config_}, device_report_{other.device_report_},
-      device_config_user_{other.device_config_user_}, suspended_{other.suspended_} {
+      device_config_user_{other.device_config_user_}, suspended_{other.suspended_},
+      tablets_{other.tablets_} {
     other.udev_ = nullptr;
     other.libinput_ = nullptr;
     other.device_count_ = 0;
     other.devices_.clear();
+    other.tablets_.clear();
 }
 
 lx::input::input_manager& lx::input::input_manager::operator=(input_manager&& other) noexcept {
@@ -722,10 +724,12 @@ lx::input::input_manager& lx::input::input_manager::operator=(input_manager&& ot
     device_report_ = other.device_report_;
     device_config_user_ = other.device_config_user_;
     suspended_ = other.suspended_;
+    tablets_ = other.tablets_;
     other.udev_ = nullptr;
     other.libinput_ = nullptr;
     other.device_count_ = 0;
     other.devices_.clear();
+    other.tablets_.clear();
     return *this;
 }
 
