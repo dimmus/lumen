@@ -908,6 +908,21 @@ bool relative_pointer_motion(protocol_context& ctx, unsigned long long time_us, 
 /// A touchpad gesture to the gesture objects of the client that had pointer focus when it
 /// began (latched until it ends). UI affinity.
 void pointer_gesture(protocol_context& ctx, const lx::input::gesture_event& event);
+// ── tablet-unstable-v2 (wire_tablet.cpp) ── the tablet event families from lx.input's
+//    capture to the clients' tablet objects. UI affinity. No-ops without the protocol's
+//    glue.
+/// A tablet device appeared (the sink's `tablet_added`): its descriptor reaches every
+/// bound tablet seat, objects and `done` included.
+void tablet_added(protocol_context& ctx, const lx::input::tablet_device_info& info);
+/// A tablet device is going (`inject_tablet_removed`; lx.input has no removal sink yet):
+/// `removed` on the device's objects, then teardown.
+void tablet_removed(protocol_context& ctx, const lx::input::tablet_device_info& info);
+/// A tablet tool event (axis, tip, proximity, button): proximity latches the pointer
+/// focus's surface and client, every batch ends in one `frame`.
+void tablet_tool(protocol_context& ctx, const lx::input::tablet_tool_event& event);
+/// A tablet pad event (button, ring, strip; key and dial are not representable): the
+/// first event latches the pad to the pointer focus.
+void tablet_pad(protocol_context& ctx, const lx::input::tablet_pad_event& event);
 
 /// wlr-output-management (wire_output_management.cpp, ADR 008 Part C). The heads as the
 /// compositor sees them now: every bound zwlr_output_manager_v1 is sent what changed since

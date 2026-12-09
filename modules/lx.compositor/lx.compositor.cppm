@@ -229,6 +229,21 @@ public:
     void inject_pointer_button(const lx::input::pointer_button_event& event);
     /// A touchpad gesture event (pointer-gestures), as libinput would deliver it.
     void inject_gesture(const lx::input::gesture_event& event);
+    /// A tablet device appeared (tablet-unstable-v2), as libinput's DEVICE_ADDED would
+    /// deliver it to lx.input's capture. UI affinity.
+    void inject_tablet_added(const lx::input::tablet_device_info& info);
+    /// A tablet tool event (axis, tip, proximity, button), as libinput would deliver it:
+    /// position events move the pointer like an absolute device, and the wire serves the
+    /// tool's proximity, motion, pressure and buttons to the focused client's objects.
+    /// UI affinity.
+    void inject_tablet_tool(const lx::input::tablet_tool_event& event);
+    /// A tablet pad event (button, ring, strip; key and dial are not representable on
+    /// tablet-v2), as libinput would deliver it. UI affinity.
+    void inject_tablet_pad(const lx::input::tablet_pad_event& event);
+    /// A tablet device is going away: `removed` on the device's objects before teardown.
+    /// lx.input has no removal sink yet (its DEVICE_REMOVED clears only its own state), so
+    /// this is the wire's removal path for tests; no frame follows (nobody wakes).
+    void inject_tablet_removed(const lx::input::tablet_device_info& info);
     /// logind's Session.Unlock, as the signal delivers it (`loginctl unlock-session`): for
     /// headless tests. UI affinity.
     void inject_logind_unlock();

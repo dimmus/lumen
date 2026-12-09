@@ -240,6 +240,11 @@ public:
     [[nodiscard]] void* pointer_focus() const { return pointer_focus_; }
     /// `wl_client*` owning the pointer-focus surface, or null.
     [[nodiscard]] void* pointer_focus_client() const { return pointer_focus_client_; }
+    /// The pointer's surface-local position on the focus — the position the last `enter` or
+    /// `motion` carried (0, 0 without a focus). What a tablet tool's motion event names:
+    /// the pen sits where the cursor sits on the surface it is latched to.
+    [[nodiscard]] double pointer_sx() const { return pointer_sx_; }
+    [[nodiscard]] double pointer_sy() const { return pointer_sy_; }
     /// True when `serial` is an `enter` this router sent for the current pointer focus —
     /// what wl_pointer.set_cursor and wp_cursor_shape_device_v1.set_shape must quote.
     [[nodiscard]] bool is_pointer_enter_serial(unsigned serial) const;

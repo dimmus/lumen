@@ -152,6 +152,9 @@ module;
 #ifdef LUMEN_PROTOCOL_POINTER_GESTURES_UNSTABLE_V1
 #include "pointer-gestures-unstable-v1-server-protocol.h"
 #endif
+#ifdef LUMEN_PROTOCOL_TABLET_UNSTABLE_V2
+#include "tablet-unstable-v2-server-protocol.h"
+#endif
 #ifdef LUMEN_PROTOCOL_EXT_FOREIGN_TOPLEVEL_LIST_V1
 #include "ext-foreign-toplevel-list-v1-server-protocol.h"
 #endif
@@ -728,6 +731,17 @@ void install_core(protocol_context& ctx) {
                                 .privileged = false,
                                 .interface_desc = &zwp_pointer_gestures_v1_interface},
                                &bind_pointer_gestures);
+#endif
+#ifdef LUMEN_PROTOCOL_TABLET_UNSTABLE_V2
+    // tablet-v2: drawing tablets, their tools and pads (lx.input's capture), to every
+    // client — sandboxed ones included: a drawing app in a sandbox uses the tablet like
+    // any other client.
+    if (ctx.input)
+        ctx.server->add_global({.interface_name = "zwp_tablet_manager_v2",
+                                .version = 1,
+                                .privileged = false,
+                                .interface_desc = &zwp_tablet_manager_v2_interface},
+                               &bind_tablet_manager);
 #endif
     // ── Screen capture (design-app-compat-capture Part D): session-wide, hidden from
     //    sandboxed clients (SC2) — they share their screen through the portal.

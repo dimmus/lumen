@@ -413,6 +413,9 @@ void surface_destroy_resource(struct wl_resource* resource) {
     // Its pointer constraints go inert first (an active one is told it ended), so the focus
     // change below re-evaluates without them.
     pointer_constraints_surface_destroyed(s);
+    // A tablet tool latched to it ends its proximity, a pad latched to it leaves (both
+    // before the resource is freed: the pad's leave names it).
+    tablet_surface_destroyed(s);
     // Drop input focus without a `leave`: the surface is going, and focus must not keep
     // pointing at it for the focus change the unmap below makes.
     if (s->ctx && s->ctx->input)
