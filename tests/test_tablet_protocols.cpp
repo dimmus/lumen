@@ -715,6 +715,13 @@ void tool_batch_case() {
     // degrees + clicks).
     auto axes = tool_event(lx::input::tablet_tool_event::kind::axis, 110);
     axes.x_changed = axes.y_changed = true;
+    {
+        lx::rect2i gg{};
+        window_id("tablet-app", &gg);
+        const lx::rect2i b = layout_bounds();
+        axes.x = (gg.x + gg.width * 0.5 - b.x) / static_cast<double>(b.width);
+        axes.y = (gg.y + gg.height * 0.5 - b.y) / static_cast<double>(b.height);
+    }
     axes.pressure_changed = axes.distance_changed = axes.tilt_x_changed = axes.tilt_y_changed =
         axes.rotation_changed = axes.slider_changed = axes.wheel_changed = true;
     axes.pressure = 0.5;
@@ -1037,6 +1044,11 @@ void destructor_case() {
                auto axes = tool_event(lx::input::tablet_tool_event::kind::axis, 110);
                axes.pressure_changed = true;
                axes.pressure = 0.4;
+               {
+                   const lx::rect2i b = layout_bounds();
+                   axes.x = (g.x + g.width * 0.5 - b.x) / static_cast<double>(b.width);
+                   axes.y = (g.y + g.height * 0.5 - b.y) / static_cast<double>(b.height);
+               }
                inject_tool(axes);
                settle(c);
                zwp_tablet_pad_ring_v2_destroy(log.ring_obj);
@@ -1187,6 +1199,11 @@ void second_client_case() {
     auto axes = tool_event(lx::input::tablet_tool_event::kind::axis, 170);
     axes.x_changed = axes.pressure_changed = true;
     axes.pressure = 0.7;
+    {
+        const lx::rect2i b = layout_bounds();
+        axes.x = (g.x + g.width * 0.5 - b.x) / static_cast<double>(b.width);
+        axes.y = (g.y + g.height * 0.5 - b.y) / static_cast<double>(b.height);
+    }
     inject_tool(axes);
     auto up = tool_event(lx::input::tablet_tool_event::kind::tip, 175);
     up.tip = lx::input::tablet_tool_event::tip_state::up;
