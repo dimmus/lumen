@@ -213,7 +213,7 @@ struct pad_group_obj {
     wl_client* client = nullptr;
     pad_obj* pad = nullptr; ///< the pad object of the device group this serves
     seat_obj* seat = nullptr;
-    unsigned index = 0;     ///< the device's group index
+    unsigned index = 0; ///< the device's group index
     unsigned mode_count = 1;
     /// The serial of the newest mode_switch this object was sent: a set_feedback quoting
     /// anything else is ignored (the XML's rule). The feedback string itself has no
