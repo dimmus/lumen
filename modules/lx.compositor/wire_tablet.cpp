@@ -9,12 +9,17 @@ module;
 // Wiring: lx.input delivers `tablet_added` once per device (its descriptor), then
 // `tablet_tool` / `tablet_pad` per event. Position events drive the pointer like an
 // absolute device's motion first (compositor_impl::on_input_tablet_tool), so the cursor
-// and the pointer focus follow the pen; proximity then latches the surface and the client
+// and the pointer focus follow the pen; proximity latches the surface and the client
 // the pointer focus names (`pointer_focus` / `pointer_focus_client`), the way a gesture
-// latches at begin (wire_gestures.cpp), and keeps it until proximity out. Surface-local
-// coordinates are the pointer's own on the latched surface (the router's — the position
-// wl_pointer.motion carried for the same hardware report). A client muted for not
-// answering pings gets nothing, like its wl_pointer.motion (wire_relative_pointer.cpp).
+// latches at begin (wire_gestures.cpp) — and the latch follows the pointer focus on every
+// tool event, so a pen that crosses onto another surface mid-stroke re-latches there
+// without waiting for a new hardware proximity: the old client is closed out (releases,
+// proximity_out, frame) and the new one gets the XML's re-entry burst (proximity_in, the
+// still-down tip and buttons, motion, frame).
+// Surface-local coordinates are the pointer's own on the latched surface (the router's —
+// the position wl_pointer.motion carried for the same hardware report). A client muted
+// for not answering pings gets nothing, like its wl_pointer.motion
+// (wire_relative_pointer.cpp).
 //
 // Device and tool objects are per seat: each zwp_tablet_seat_v2 carries its own tablet,
 // pad and tool objects (wlroots' per-seat-client lists), announced through that seat
@@ -28,12 +33,13 @@ module;
 // proximity out — or a pointer-focus switch while in proximity, which re-latches — tip-up
 // and button releases are sent for everything logically down, then `proximity_out`, all
 // inside one frame, per the XML's "button release events are sent before the proximity_out
-// event but within the same frame". Serials of proximity_in, down, button and the pad's
-// enter/leave/mode_switch come from the seat's counter; set_cursor quotes a proximity_in
-// serial of its client's tool, per the spec. Device removal sends `removed` on the
-// device's objects, which then go inert (wlroots does the same: a server-side destroy
-// would turn the client's own `destroy` requests — the XML's next step — into invalid
-// objects); their device back-pointers and the device record go. A client that
+// event but within the same frame"; the re-latch entry then re-announces the still-down
+// tip and buttons (the XML's re-entry rules). Serials of proximity_in, down, button and
+// the pad's enter/leave/mode_switch come from the seat's counter; set_cursor quotes a
+// proximity_in serial of its client's tool, per the spec. Device removal sends `removed`
+// on the device's objects, which then go inert (wlroots does the same: a server-side
+// destroy would turn the client's own `destroy` requests — the XML's next step — into
+// invalid objects); their device back-pointers and the device record go. A client that
 // disconnects mid-flight loses its objects with libwayland's client cleanup (each
 // destructor unlinks itself), and the latches keyed by its wl_client* are cleared from
 // the server's client-destroyed hook — no wl_resource* dangles.
@@ -666,9 +672,13 @@ void introduce_device(seat_obj* s, tablet_dev* dev) {
 
 // ── tool events ────────────────────────────────────────────────────────────
 
-/// Ends a tool's proximity: everything logically down released (the XML: before the
-/// proximity_out, same frame), then proximity_out, one `frame`, state cleared.
-void proximity_end(tool_state* t, unsigned time_ms) {
+/// Ends a tool's presence on its client: everything logically down released (the XML:
+/// before the proximity_out, same frame), then proximity_out, one `frame`, the latch
+/// cleared. `keep_down` (a pointer-focus switch, or the surface going: the tool stays in
+/// the tablet's physical proximity) keeps `tip_down` / `buttons_down` — the next latch's
+/// entry re-announces them per the XML's re-entry rules; a physical proximity out (or a
+/// device going) clears them with the latch.
+void proximity_end(tool_state* t, unsigned time_ms, bool keep_down) {
     if (!t->in_proximity)
         return;
     if (client_receives(t->client)) {
@@ -684,12 +694,63 @@ void proximity_end(tool_state* t, unsigned time_ms) {
             zwp_tablet_tool_v2_send_frame(o->resource, time_ms);
         }
     }
-    t->in_proximity = false;
-    t->tip_down = false;
-    t->buttons_down = 0;
     t->client = nullptr;
     t->surface = nullptr;
     t->proximity_serial = 0;
+    if (keep_down)
+        return;
+    t->in_proximity = false;
+    t->tip_down = false;
+    t->buttons_down = 0;
+}
+
+/// Latches the tool to `client`'s surface and sends the entry burst: the descriptor burst
+/// on every seat of the client that lacks the object, then proximity_in (a fresh serial,
+/// the tablet object of the event's own seat), the still-down tip and buttons — the XML's
+/// re-entry rules ("If the tool is already in contact with the tablet when entering the
+/// input region, the client ... will receive a wp_tablet.proximity_in event, followed by
+/// a wp_tablet.down event", buttons "after the proximity_in event but within the same
+/// frame") —, the current position, one frame. `with_motion` sends the motion (a
+/// proximity-in event whose report carried no position does not).
+void tool_enter(tool_state* t, wl_client* client, wl_resource* surface, unsigned time_ms,
+                bool with_motion) {
+    if (!g_ctx || !g_ctx->seat || !g_ctx->input)
+        return;
+    for (seat_obj* s = seats; s; s = s->next)
+        if (s->client == client && !tool_known_on(s, t))
+            introduce_tool(s, t);
+    tablet_dev* dev = event_device(false);
+    if (!tablet_object_of(client, dev))
+        return; // the descriptor never reached this client: no tablet to name
+    t->in_proximity = true;
+    t->client = client;
+    t->surface = surface;
+    t->proximity_serial = g_ctx->seat->next_serial();
+    for (tool_obj* o = tool_objects; o; o = o->next) {
+        if (o->client != client || !tool_matches(*o, *t))
+            continue;
+        wl_resource* tablet_res = tablet_object_on(o->seat, dev);
+        if (!tablet_res)
+            continue;
+        zwp_tablet_tool_v2_send_proximity_in(o->resource, t->proximity_serial, tablet_res, surface);
+        if (t->tip_down)
+            zwp_tablet_tool_v2_send_down(o->resource, g_ctx->seat->next_serial());
+        for (unsigned i = 0; i < t->buttons_down; ++i)
+            zwp_tablet_tool_v2_send_button(o->resource, g_ctx->seat->next_serial(),
+                                           t->button_codes[i],
+                                           ZWP_TABLET_TOOL_V2_BUTTON_STATE_PRESSED);
+        if (with_motion)
+            zwp_tablet_tool_v2_send_motion(o->resource,
+                                           wl_fixed_from_double(g_ctx->input->pointer_sx()),
+                                           wl_fixed_from_double(g_ctx->input->pointer_sy()));
+        zwp_tablet_tool_v2_send_frame(o->resource, time_ms);
+    }
+}
+
+/// The pointer focus right now, as the latch sees it (nulls when there is none).
+void pointer_focus_now(wl_client*& client, wl_resource*& surface) {
+    client = static_cast<wl_client*>(g_ctx->input->pointer_focus_client());
+    surface = static_cast<wl_resource*>(g_ctx->input->pointer_focus());
 }
 
 void tablet_tool_bridge(const lx::input::tablet_tool_event& e) {
@@ -703,47 +764,43 @@ void tablet_tool_bridge(const lx::input::tablet_tool_event& e) {
     if (e.type == tool_kind::proximity) {
         const bool into = e.proximity == lx::input::tablet_tool_event::proximity_state::in;
         if (!into) {
-            proximity_end(t, time_ms);
+            proximity_end(t, time_ms, false);
             return;
         }
         // Latch the pointer focus's surface and client, now (the caller moved the pointer
         // with this event first). A pointer-focus switch while already in proximity
-        // closes the old surface's frame first — the XML's surface-change rule.
-        wl_client* new_client = static_cast<wl_client*>(g_ctx->input->pointer_focus_client());
-        wl_resource* new_surface = static_cast<wl_resource*>(g_ctx->input->pointer_focus());
+        // closes the old surface's frame first — the XML's surface-change rule — keeping
+        // the tip and buttons logically down for the entry burst.
+        wl_client* new_client = nullptr;
+        wl_resource* new_surface = nullptr;
+        pointer_focus_now(new_client, new_surface);
+        if (t->in_proximity && (t->surface != new_surface || t->client != new_client))
+            proximity_end(t, time_ms, true);
         if (!new_client || !new_surface || !client_receives(new_client))
             return; // nowhere to serve it; the physical proximity stands, unsent
-        if (t->in_proximity && (t->surface != new_surface || t->client != new_client))
-            proximity_end(t, time_ms);
-        t->in_proximity = true;
-        t->client = new_client;
-        t->surface = new_surface;
-        t->proximity_serial = g_ctx->seat->next_serial();
-        for (seat_obj* s = seats; s; s = s->next)
-            if (s->client == t->client && !tool_known_on(s, t))
-                introduce_tool(s, t);
-        wl_resource* tablet_res = tablet_object_of(t->client, event_device(false));
-        if (!tablet_res)
-            return; // the descriptor never reached this client: no tablet to name
-        for (tool_obj* o = tool_objects; o; o = o->next) {
-            if (o->client != t->client || !tool_matches(*o, *t))
-                continue;
-            zwp_tablet_tool_v2_send_proximity_in(o->resource, t->proximity_serial, tablet_res,
-                                                 t->surface);
-            if (e.x_changed || e.y_changed)
-                zwp_tablet_tool_v2_send_motion(o->resource,
-                                               wl_fixed_from_double(g_ctx->input->pointer_sx()),
-                                               wl_fixed_from_double(g_ctx->input->pointer_sy()));
-            zwp_tablet_tool_v2_send_frame(o->resource, time_ms);
-        }
+        tool_enter(t, new_client, new_surface, time_ms, e.x_changed || e.y_changed);
         return;
     }
 
-    if (!t->in_proximity || !t->client || !client_receives(t->client))
-        return; // axis, tip and button events without proximity have nowhere to go
+    // Axis, tip and button: the latch follows the pointer focus on every event, not only
+    // on hardware proximity — a pen crossing onto another surface mid-stroke shows up in
+    // the event stream (the position is the pointer focus's), and this is where its
+    // re-entry burst goes out. Without a tool event there is no batch to append to.
+    if (t->in_proximity) {
+        wl_client* new_client = nullptr;
+        wl_resource* new_surface = nullptr;
+        pointer_focus_now(new_client, new_surface);
+        if (t->surface != new_surface || t->client != new_client) {
+            proximity_end(t, time_ms, true);
+            if (new_client && new_surface && client_receives(new_client))
+                tool_enter(t, new_client, new_surface, time_ms, true);
+        }
+    }
 
     switch (e.type) {
     case tool_kind::axis: {
+        if (!t->client || !client_receives(t->client))
+            break; // axis events carry no state worth keeping: nowhere to go, nothing kept
         for (tool_obj* o = tool_objects; o; o = o->next) {
             if (o->client != t->client || !tool_matches(*o, *t))
                 continue;
@@ -774,9 +831,15 @@ void tablet_tool_bridge(const lx::input::tablet_tool_event& e) {
         break;
     }
     case tool_kind::tip: {
+        if (!t->in_proximity)
+            break; // outside proximity the tool has no logical contact to track
         const bool down = e.tip == lx::input::tablet_tool_event::tip_state::down;
-        const unsigned serial = down ? g_ctx->seat->next_serial() : 0;
+        // The logical contact stands even when no client is listening: the next latch's
+        // entry burst announces it (the XML's re-entry rules).
         t->tip_down = down;
+        if (!t->client || !client_receives(t->client))
+            break;
+        const unsigned serial = down ? g_ctx->seat->next_serial() : 0;
         for (tool_obj* o = tool_objects; o; o = o->next) {
             if (o->client != t->client || !tool_matches(*o, *t))
                 continue;
@@ -789,7 +852,8 @@ void tablet_tool_bridge(const lx::input::tablet_tool_event& e) {
         break;
     }
     case tool_kind::button: {
-        const unsigned serial = g_ctx->seat->next_serial();
+        if (!t->in_proximity)
+            break;
         if (e.pressed) {
             if (t->buttons_down < tool_state::k_max_down)
                 t->button_codes[t->buttons_down++] = e.evdev_code;
@@ -801,6 +865,9 @@ void tablet_tool_bridge(const lx::input::tablet_tool_event& e) {
                     break;
                 }
         }
+        if (!t->client || !client_receives(t->client))
+            break; // the bookkeeping above stands; the next latch re-announces it
+        const unsigned serial = g_ctx->seat->next_serial();
         for (tool_obj* o = tool_objects; o; o = o->next) {
             if (o->client != t->client || !tool_matches(*o, *t))
                 continue;
@@ -984,7 +1051,7 @@ void tablet_removed_bridge(const lx::input::tablet_device_info& info) {
     // their proximity ends: whatever surface it held is on the device that is going away.
     const unsigned time_ms = static_cast<unsigned>(g_ctx->now_ns / 1'000'000ull);
     for (tool_state* t = tools; t; t = t->next)
-        proximity_end(t, time_ms);
+        proximity_end(t, time_ms, false);
     if (dev->pad_client && client_receives(dev->pad_client))
         for (pad_obj* p = pads; p; p = p->next)
             if (p->client == dev->pad_client && p->dev == dev && dev->pad_surface)
@@ -1145,15 +1212,17 @@ void tablet_client_destroyed(wl_client* client) {
 }
 
 /// A wl_surface is going (wire_surface.cpp's destructor, before its resource is freed): a
-/// tool latched to it ends its proximity and a pad latched to it leaves — the resource is
-/// still valid here, so the leave's surface argument marshals.
+/// tool latched to it ends its presence there — the tool stays in physical proximity, so
+/// the still-down tip and buttons are kept for the next latch's re-entry burst — and a
+/// pad latched to it leaves; the resource is still valid here, so the leave's surface
+/// argument marshals.
 void tablet_surface_destroyed(surface_obj* s) {
     if (!s || !s->resource || !g_ctx)
         return;
     const unsigned time_ms = static_cast<unsigned>(g_ctx->now_ns / 1'000'000ull);
     for (tool_state* t = tools; t; t = t->next)
         if (t->surface == s->resource)
-            proximity_end(t, time_ms);
+            proximity_end(t, time_ms, true);
     for (tablet_dev* d = devices; d; d = d->next) {
         if (d->pad_surface != s->resource || !d->pad_client)
             continue;
