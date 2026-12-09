@@ -12,10 +12,10 @@ module;
 // and the pointer focus follow the pen; proximity latches the surface and the client
 // the pointer focus names (`pointer_focus` / `pointer_focus_client`), the way a gesture
 // latches at begin (wire_gestures.cpp) — and the latch follows the pointer focus on every
-// tool event, so a pen that crosses onto another surface mid-stroke re-latches there
-// without waiting for a new hardware proximity: the old client is closed out (releases,
-// proximity_out, frame) and the new one gets the XML's re-entry burst (proximity_in, the
-// still-down tip and buttons, motion, frame).
+// tool event (the pad's on every pad event), so a pen that crosses onto another surface
+// mid-stroke re-latches there without waiting for a new hardware proximity: the old
+// client is closed out (releases, proximity_out, frame) and the new one gets the XML's
+// re-entry burst (proximity_in, the still-down tip and buttons, motion, frame).
 // Surface-local coordinates are the pointer's own on the latched surface (the router's —
 // the position wl_pointer.motion carried for the same hardware report). A client muted
 // for not answering pings gets nothing, like its wl_pointer.motion
@@ -116,10 +116,10 @@ struct tablet_dev {
         std::inplace_vector<unsigned, 4> strips{};
     };
     std::inplace_vector<group, 4> groups{};
-    /// The physical pad's focus, latched at its first event like a tool's at proximity:
-    /// the client and surface the pointer focus named then. Cleared at device removal,
-    /// surface destruction and client death. Per device, not per wire object: the pad is
-    /// one physical thing, however many clients watch it.
+    /// The physical pad's focus, following the pointer focus per pad event like a tool's
+    /// latch per tool event: leave to the old client, enter (+ mode_switches) to the new.
+    /// Cleared at device removal, surface destruction and client death. Per device, not
+    /// per wire object: the pad is one physical thing, however many clients watch it.
     wl_client* pad_client = nullptr;
     wl_resource* pad_surface = nullptr;
     tablet_dev* prev = nullptr;
@@ -885,6 +885,19 @@ void tablet_tool_bridge(const lx::input::tablet_tool_event& e) {
 
 // ── pad events ─────────────────────────────────────────────────────────────
 
+/// Ends the physical pad's focus: one `leave` per pad object of the latched client (the
+/// XML's focus notification), the latch cleared.
+void pad_leave(tablet_dev* dev) {
+    if (!dev->pad_client)
+        return;
+    if (client_receives(dev->pad_client))
+        for (pad_obj* p = pads; p; p = p->next)
+            if (p->client == dev->pad_client && p->dev == dev && dev->pad_surface)
+                zwp_tablet_pad_v2_send_leave(p->resource, next_serial(), dev->pad_surface);
+    dev->pad_client = nullptr;
+    dev->pad_surface = nullptr;
+}
+
 /// Latches the physical pad of `dev` to the pointer focus `client` (its first event on
 /// that surface) and sends enter + one mode_switch per group to the client's pad objects.
 void pad_enter(tablet_dev* dev, wl_client* client, unsigned time_ms) {
@@ -929,18 +942,21 @@ void tablet_pad_bridge(const lx::input::tablet_pad_event& e) {
         return;
     const unsigned time_ms = e.time_ms;
 
+    // The pad's focus is the pointer focus, re-read on every event (the XML's enter and
+    // leave are focus notifications, and a latch held from a surface the pointer has
+    // since left attributes the pad to a client that no longer has it): a latch on
+    // another surface ends with a leave to its client, then the current focus is entered.
+    wl_client* new_client = static_cast<wl_client*>(g_ctx->input->pointer_focus_client());
+    wl_resource* new_surface = static_cast<wl_resource*>(g_ctx->input->pointer_focus());
+    if (dev->pad_client && (dev->pad_surface != new_surface || dev->pad_client != new_client))
+        pad_leave(dev);
+    if (!new_client || !new_surface || !client_receives(new_client))
+        return; // no focus (or none that reads events): nothing to deliver to
+    if (!dev->pad_client)
+        pad_enter(dev, new_client, time_ms);
+    if (!dev->pad_client)
+        return; // enter found no tablet or no surface: the event goes nowhere
     wl_client* client = dev->pad_client;
-    if (!client) {
-        // Not latched: the pointer focus now names who gets it. No focus, nothing sent.
-        client = static_cast<wl_client*>(g_ctx->input->pointer_focus_client());
-        if (!client)
-            return;
-        pad_enter(dev, client, time_ms);
-        if (!dev->pad_client)
-            return; // enter found no tablet or no surface: the event goes nowhere
-    }
-    if (!client_receives(client))
-        return;
 
     switch (e.type) {
     case pad_kind::button:
@@ -1052,10 +1068,7 @@ void tablet_removed_bridge(const lx::input::tablet_device_info& info) {
     const unsigned time_ms = static_cast<unsigned>(g_ctx->now_ns / 1'000'000ull);
     for (tool_state* t = tools; t; t = t->next)
         proximity_end(t, time_ms, false);
-    if (dev->pad_client && client_receives(dev->pad_client))
-        for (pad_obj* p = pads; p; p = p->next)
-            if (p->client == dev->pad_client && p->dev == dev && dev->pad_surface)
-                zwp_tablet_pad_v2_send_leave(p->resource, next_serial(), dev->pad_surface);
+    pad_leave(dev);
     for (tablet_obj* o = tablets; o; o = o->next)
         if (o->dev == dev)
             zwp_tablet_v2_send_removed(o->resource);
@@ -1223,16 +1236,9 @@ void tablet_surface_destroyed(surface_obj* s) {
     for (tool_state* t = tools; t; t = t->next)
         if (t->surface == s->resource)
             proximity_end(t, time_ms, true);
-    for (tablet_dev* d = devices; d; d = d->next) {
-        if (d->pad_surface != s->resource || !d->pad_client)
-            continue;
-        if (client_receives(d->pad_client))
-            for (pad_obj* p = pads; p; p = p->next)
-                if (p->client == d->pad_client && p->dev == d)
-                    zwp_tablet_pad_v2_send_leave(p->resource, next_serial(), s->resource);
-        d->pad_client = nullptr;
-        d->pad_surface = nullptr;
-    }
+    for (tablet_dev* d = devices; d; d = d->next)
+        if (d->pad_surface == s->resource && d->pad_client)
+            pad_leave(d);
 }
 
 #else
