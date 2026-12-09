@@ -536,10 +536,11 @@ private:
     static constexpr unsigned k_absolute_tracks = 8;
     absolute_track absolute_[k_absolute_tracks]{};
     /// A tablet device's tracked state: which of its tools are in proximity and how many
-    /// pad buttons are down. Cleared when the device goes away — a re-added tablet must
-    /// not come back mid-drawing (see `absolute_`'s reset on removal). The descriptor
-    /// itself is not stored: it is delivered to the sink once, from libinput's own
-    /// device, and the consumer copies what it keeps.
+    /// pad buttons are down, cleared when the device goes away — a re-added tablet must
+    /// not come back mid-drawing (see `absolute_`'s reset on removal). The counters have
+    /// no reader yet: they are reserved until the compositor's cancel-drawing task lands
+    /// and consumes them. The descriptor itself is not stored: it is delivered to the
+    /// sink once, from libinput's own device, and the consumer copies what it keeps.
     struct tablet_entry {
         void* device = nullptr; // libinput_device*
         unsigned in_proximity = 0;
