@@ -34,8 +34,10 @@ tablet tasks' evidence instead of silently omitted: pad mode switching (mode gro
 toggle buttons come from libwacom device data, which a virtual device has none of —
 evdev-tablet-pad-leds.c), and tool wheel/slider (wheel is copied only to mouse/lens
 tools, slider to the airbrush — tool types this pen models no hardware code for; the
-strip, by contrast, IS producible and the pad carries it). libinput also reads the
-uinput pen's serial as 0 (non-unique): tool identity on the wire is the tool type.
+strip, by contrast, IS producible and the pad carries it). The pen's MSC_SERIAL carries
+the tool serial (0x1234 for the pen proximity, 0x5678 for the eraser swap), so libinput
+sees two unique tools rather than anonymous type-keyed ones — and the wire (which sends
+hardware_serial when a tool's serial is non-zero) delivers it to clients.
 """
 import argparse
 import fcntl
@@ -49,7 +51,8 @@ import time
 
 EV_SYN, EV_KEY, EV_ABS, EV_MSC = 0x00, 0x01, 0x03, 0x04
 SYN_REPORT = 0
-MSC_SERIAL = 4
+MSC_SERIAL = 0x00  # linux/input-event-codes.h: MSC_SERIAL 0x00 (MSC_SCAN is 0x04 —
+                   # events on that code are the key-map scans libinput ignores)
 ABS_X, ABS_Y = 0x00, 0x01
 ABS_RX = 0x03
 ABS_WHEEL = 0x08
