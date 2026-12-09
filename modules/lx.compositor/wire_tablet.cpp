@@ -188,7 +188,7 @@ tablet_obj* tablets = nullptr;
 struct tool_obj {
     wl_resource* resource = nullptr;
     wl_client* client = nullptr;
-    seat_obj* seat = nullptr; ///< the seat whose tool_added announced this
+    seat_obj* seat = nullptr;      ///< the seat whose tool_added announced this
     unsigned long long serial = 0; ///< the physical tool this object serves (0: type key)
     unsigned char type = 0;
     tool_obj* prev = nullptr;
