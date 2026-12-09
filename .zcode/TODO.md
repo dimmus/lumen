@@ -1519,6 +1519,25 @@ current when an item closes.
   aim-cleared fix — an over-budget UI tick (the hot-path budget tracker's summary)
   clears `render_wake_aim_ns_` so a past-deadline wait cannot re-enter; re-enable
   trigger: a tip seat run whose round reads `budget-summaries` > 0.
+- [ ] **The tablet-v2 review fixes have no committed discriminating tests** (found
+  2026-12-10 at the compositor-tablet-wire gate: the three landed fixes — per-seat
+  objects `579c265`, per-event tool re-latch `09c4b0b`, pad focus-follow `bfe9e19` —
+  are proven only by the reviewer's uncommitted probes; `tests/test_tablet_protocols.cpp`
+  (32 cases) covers second-client isolation but not a second `get_tablet_seat` on ONE
+  client (the fatal duplicate-object-id case), a pen crossing between surfaces
+  mid-proximity, or a pad following the pointer; low): add those three cases so the
+  fixes fail-when-removed; while there, pin the declared multi-seat edges (≥2 tablet
+  seats on one client: every seat gets each batch; re-bind mid-proximity: no fresh
+  proximity_in) or fix them to the wlroots shape. Source:
+  `.zcode/memories/lumen-compositor-tablet-wire.md`.
+- [ ] **zwp_tablet_manager_v2 has never been driven on a live seat by the committed
+  client** (found 2026-12-10 at the compositor-tablet-wire gate: the fresh ticketed
+  HEAD probe `ticket-20261210024705` exercises the lx.input sink only — its main never
+  starts lumen-compositor, and zwp_tablet shows 0 hits in all four seat smoke
+  compositor logs, so the wire on a real seat is covered only by the in-process suite;
+  low): one brokered `--join-seat-session` run of `lumen-probe tablet`
+  (tests/clients/lumen-probe-tablet.cpp) against a compositor with the t3 uinput
+  pen+pad rig closes the gap. Source: `.zcode/memories/lumen-compositor-tablet-wire.md`.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 
