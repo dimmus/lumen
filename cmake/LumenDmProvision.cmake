@@ -94,13 +94,25 @@ file(STRINGS "${LUMEN_DM_BROKER_CONFIG}" _dm_config_split_vt
 if("${_dm_unit_lines}" STREQUAL ""
         OR "${_dm_config_user_vt}" STREQUAL ""
         OR "${_dm_config_split_vt}" STREQUAL "")
+    # The 2026-12-09 notebook trap: the broker package's config arrived as a
+    # .pacnew beside the live plain one (pacman cannot overwrite an unowned
+    # file), so the broker ran the plain config and every login showed the
+    # console. When that file exists, name the exact merge command — a prose
+    # hint scrolled past once already.
+    set(_dm_pacnew_hint "")
+    if(EXISTS "${LUMEN_DM_BROKER_CONFIG}.pacnew")
+        set(_dm_pacnew_hint
+            "\n  the broker's config arrived as ${LUMEN_DM_BROKER_CONFIG}.pacnew — merge it now:\n"
+            "  sudo mv \"${LUMEN_DM_BROKER_CONFIG}.pacnew\" \"${LUMEN_DM_BROKER_CONFIG}\"")
+    endif()
     message(WARNING
         "lumen-dm: the files at ${LUMEN_DM_BROKER_UNIT} and ${LUMEN_DM_BROKER_CONFIG} "
         "are not the split-VT broker's (the unit's ExecStart must run "
         "lumen-greetd-split-vt; the config must set user_vt and pass --split-vt) — "
         "a pre-amendment plain install is in the way. Reinstall the broker package "
-        "over it (and merge any .pacnew config), then re-run this install or enable "
-        "by hand:\n"
+        "over it, then re-run this install or enable "
+        "by hand:"
+        "${_dm_pacnew_hint}\n"
         "  cd <lumen-source>/deploy/lumen-dm/broker && makepkg -si\n"
         "  sudo systemctl daemon-reload && sudo systemctl enable lumen-dm.service")
     return()

@@ -116,7 +116,7 @@ exit 0
 def provision_run(source, cmake, work, *, destdir=None, running=True,
                   alias=None, alias_target="gdm.service", default="multi-user.target",
                   broker_bin=True, broker_unit=True, broker_config=True,
-                  unit_text=None, config_text=None):
+                  unit_text=None, config_text=None, config_pacnew_text=None):
     """Run cmake/LumenDmProvision.cmake once against the fixture; return (proc, state)."""
     bin_dir = work / "bin"
     state = work / "state"
@@ -158,6 +158,8 @@ def provision_run(source, cmake, work, *, destdir=None, running=True,
         if config_text is None:
             config_text = (source / "deploy/lumen-dm/broker/greetd.toml").read_text()
         broker_config_path.write_text(config_text)
+        if config_pacnew_text is not None:
+            broker_config_path.with_name("greetd.toml.pacnew").write_text(config_pacnew_text)
     else:
         broker_config_path = state / "absent" / "etc" / "lumen-dm" / "greetd.toml"
 
@@ -254,6 +256,24 @@ def check_provision(source, cmake):
             assert "systemd-sysusers" in log and (state / "user-created").exists()
             assert "systemctl" not in log, f"{case}: enabled over stale plain payload"
             assert "makepkg" in proc.stderr and "pre-amendment" in proc.stderr
+
+        # The 2026-12-09 notebook trap: the broker's config arrived as .pacnew
+        # beside the live plain one (pacman cannot overwrite an unowned file), so
+        # the broker ran the plain config and every login showed the console.
+        # With the pacnew present the provision names the exact merge command;
+        # without one, only the generic reinstall step appears.
+        broker_cfg = (source / "deploy/lumen-dm/broker/greetd.toml").read_text()
+        proc, state = run(scratch / "stale-with-pacnew",
+                          config_text=plain_cfg, config_pacnew_text=broker_cfg)
+        assert proc.returncode == 0, proc.stderr
+        assert "greetd.toml.pacnew" in proc.stderr and "sudo mv" in proc.stderr, proc.stderr
+
+        proc, state = run(scratch / "stale-plain-live", config_text=plain_cfg)
+        assert proc.returncode == 0, proc.stderr
+        assert "makepkg" in proc.stderr
+        # The case directory name must not carry the word: it reaches the
+        # assertion through CMake's "Call Stack" line, not through the message.
+        assert "pacnew" not in proc.stderr, f"generic hint leaked a pacnew mention:\n{proc.stderr}"
 
         # Another manager owns the display-manager alias: refuse to clobber it.
         alias = scratch / "owned" / "etc-systemd" / "display-manager.service"

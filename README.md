@@ -95,6 +95,16 @@ cmake --preset release && cmake --build --preset release
 sudo cmake --install build/release --prefix /usr
 ```
 
+If an older, unowned `/etc/lumen-dm/greetd.toml` was already on the machine,
+`makepkg` cannot replace it and leaves the broker's config beside it as
+`greetd.toml.pacnew` — merge it before rebooting, or the manager runs the old
+same-VT config and the login handoff is not the flicker-free one (the install
+warning names the exact file when this happens):
+
+```bash
+[ -f /etc/lumen-dm/greetd.toml.pacnew ] && sudo mv /etc/lumen-dm/greetd.toml.pacnew /etc/lumen-dm/greetd.toml
+```
+
 The install provisions the display manager itself — no manual systemd steps: it
 creates the `lumen-dm` greeter account (`systemd-sysusers`), reloads systemd,
 enables `lumen-dm.service` as `display-manager.service`, and switches the default
