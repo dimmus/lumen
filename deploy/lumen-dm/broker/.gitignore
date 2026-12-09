@@ -1,0 +1,5 @@
+# makepkg working outputs — build the broker package here, never commit them.
+/src/
+/pkg/
+*.tar.gz
+*.pkg.tar.zst
