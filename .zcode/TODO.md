@@ -963,6 +963,17 @@ current when an item closes.
   on `seat0`) active — suspected seat-state sensitivity, unverified (matches the 2026-11-26
   live-compositor sighting and the non-virtual protocol tests row at :108). Next: re-run
   with the live desktop paused and investigate if it persists.
+  Sixth sighting 2026-12-09 (lx-input-tablet-capture review/gate; source:
+  `.zcode/memories/lumen-lx-input-tablet-capture.md`): 7/242 session-lock cases — one
+  more than sightings 1–5's 6 — failed identically at base `6e76072` (twice,
+  `ctest-baseline.log`/`ctest-baseline-rerun.log`) and tip `998e237`
+  (`ctest-fix-regate-r1.log`), captures in the worktree's
+  `evidence/2026-12-09-lx-input-tablet-capture/`; the named set: 'destroy after locked',
+  'configure at the output's logical size', 'the locker died while locked', 'a new locker
+  replaces an abandoned lock', 'an abandoned lock's replacement is locked at once',
+  'unlock_and_destroy unlocks', 'the focused window loses the keyboard at the lock
+  request'. Note for suite-count claims: this makes "ctest -LE bench green" literally
+  false on this host — claim "no new failures" instead.
 - [x] **Agent-level parallelism landed** (2026-11-19, this change): gated-change
   confirmations now dispatch under `Promise.all` (studio already did), and
   `lumen-studio` §Lead duties mandates parallel dispatch of independent role agents.

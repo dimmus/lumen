@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (113 records, generated 2026-12-08)
+# Memory index by module (114 records, generated 2026-12-09)
 
 ## (general)
 
@@ -28,6 +28,7 @@
 
 ## cmake
 
+- **lx input tablet capture** (2026-12-09) — lx.input tablet/pad capture e4874fd..998e237 NOT_READY: 3 sync null-default sinks, libinput has no TOOL DOWN/UP/MODE-SWITCH; uinput probe PASS but /tmp-held; gate: hygiene + stale rig; noise 5/5/0+1  [topics: tablet, libinput, uinput, event-sink, seat-smoke, not-ready, review-noise, evidence-provenance]
 - **panel executable tests deploy** (2026-12-04) — ADR-014 p2 lumen-panel bin+unit+tests (1641c20..c4ccfa3) NOT_READY 2026-12-04: ctest 159→162 green, smokes PASS, seat probe blank (set_global_handler after connect); noise 3/3/0+2  [topics: adr014, panel, dbus, systemd, wayland-client, seat-probe, review-noise]
 - **panel startup and shell link fix** (2026-12-04) — ADR-014 p2 panel fixes (4562cb8..adb1845) NOT_READY 2026-12-04: ctest 157/157, seat probe 11/11 PASS, blocked by pin bypass (ad930b1) + stale smokes; noise 10/10/0+3  [topics: adr014, panel, dbus, wayland-client, seat-probe, review-noise]
 - **panel core module** (2026-12-03) — ADR-014 phase 2 panel core: lx.shell.panel facade+8 partitions, 7d1cad4..8e1de0b READY 2026-12-03; ctest 156→159 green, smokes brokered PASS; noise 11/10/1+0; not merged at record time  [topics: adr014, panel, foreign-toplevel, dbus, review-noise]
@@ -166,6 +167,10 @@
 ## lx.health
 
 - **t2 render wake and micro** (2026-12-08) — t2 render-wake+micro (b56293a..1c51bbd, 15 commits): pairing counter, bounded wake, O(1) needs_tick, blob reuse, 2 memos; drag 11.9→11.6 ms; noise 5/5/0; BLOCKED: seat evidence ≤5c47be2, GL hover flag  [topics: render-wake, pairing-counter, memoization, damage-blob, frame-pacing, drag-smoke, ui-bench, review-noise, evidence-currency]
+
+## lx.input
+
+- **lx input tablet capture** (2026-12-09) — lx.input tablet/pad capture e4874fd..998e237 NOT_READY: 3 sync null-default sinks, libinput has no TOOL DOWN/UP/MODE-SWITCH; uinput probe PASS but /tmp-held; gate: hygiene + stale rig; noise 5/5/0+1  [topics: tablet, libinput, uinput, event-sink, seat-smoke, not-ready, review-noise, evidence-provenance]
 
 ## lx.layout
 
@@ -365,6 +370,7 @@
 
 ## tests
 
+- **lx input tablet capture** (2026-12-09) — lx.input tablet/pad capture e4874fd..998e237 NOT_READY: 3 sync null-default sinks, libinput has no TOOL DOWN/UP/MODE-SWITCH; uinput probe PASS but /tmp-held; gate: hygiene + stale rig; noise 5/5/0+1  [topics: tablet, libinput, uinput, event-sink, seat-smoke, not-ready, review-noise, evidence-provenance]
 - **panel t1 closeout land resume** (2026-12-08) — t1-closeout-land resume: fix round broke the pinned a44e4c2 candidate (e796a32+b3f401d, 7 files); ctest 160/161, counts 166/166, app-smoke T3 FAIL ×2; NOT_READY, noise 6/6/0+3.  [topics: gate, provenance, app-smoke, candidate-pin, t1, review-noise]
 - **panel t1 closeout land** (2026-12-08) — t1-closeout-land (4defc5c..a44e4c2): merged be240ae, RED-FIRST line_owed_ pin (c499a2e), drop dead hover fields (a44e4c2), 160/161 + seat PASS, noise 1/1/0+0; BLOCKED on 2 stale c499a2e docs.  [topics: app-smoke, drag-smoke, frame-callback, evidence-currency, provenance, ui-bench, review-noise, t1]
 - **t2 render wake and micro closeout** (2026-12-08) — t2 closeout: drag 8/8 in band (reversal collapses position artifact), GL flag = unheld host mode, arm unexposed, 159/160, READY c34a291, 160/161, review noise 4/4/0+0, fix set fe4b94e TODO-only.  [topics: drag-smoke, ui-bench, interleaved-ab, evidence-currency, landing, render-wake, review-noise, evidence-attribution]
