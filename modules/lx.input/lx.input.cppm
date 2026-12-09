@@ -694,11 +694,17 @@ void lx::input::input_manager::destroy() {
 }
 
 lx::input::input_manager::input_manager(input_manager&& other) noexcept
-    : udev_{other.udev_}, libinput_{other.libinput_}, sink_{other.sink_},
-      seat_{std::move(other.seat_)}, provider_{std::move(other.provider_)},
-      device_count_{other.device_count_}, devices_{other.devices_},
-      device_config_{other.device_config_}, device_report_{other.device_report_},
-      device_config_user_{other.device_config_user_}, suspended_{other.suspended_},
+    : udev_{other.udev_},
+      libinput_{other.libinput_},
+      sink_{other.sink_},
+      seat_{std::move(other.seat_)},
+      provider_{std::move(other.provider_)},
+      device_count_{other.device_count_},
+      devices_{other.devices_},
+      device_config_{other.device_config_},
+      device_report_{other.device_report_},
+      device_config_user_{other.device_config_user_},
+      suspended_{other.suspended_},
       tablets_{other.tablets_} {
     other.udev_ = nullptr;
     other.libinput_ = nullptr;
