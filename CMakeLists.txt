@@ -1276,6 +1276,13 @@ if(LUMEN_BUILD_TESTS)
     target_include_directories(test_input_keymap PRIVATE tests)
     add_test(NAME test_input_keymap COMMAND test_input_keymap)
 
+    add_executable(test_input_tablet tests/test_input_tablet.cpp)
+    target_link_libraries(test_input_tablet PRIVATE lx.input)
+    lumen_apply_module_properties(test_input_tablet)
+    lumen_link_platform(test_input_tablet)
+    target_include_directories(test_input_tablet PRIVATE tests)
+    add_test(NAME test_input_tablet COMMAND test_input_tablet)
+
     add_executable(test_repaint_schedule tests/test_repaint_schedule.cpp)
     target_link_libraries(test_repaint_schedule PRIVATE lx.scheduler)
     lumen_apply_module_properties(test_repaint_schedule)

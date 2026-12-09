@@ -209,6 +209,10 @@ function(lumen_link_platform target)
         if(LIBINPUT_libinput_VERSION VERSION_GREATER_EQUAL 1.28)
             target_compile_definitions(${target} PRIVATE LUMEN_HAS_LIBINPUT_3FG_DRAG=1)
         endif()
+        # Tablet pad dials (libinput 1.26+): the dial event and its accessors.
+        if(LIBINPUT_libinput_VERSION VERSION_GREATER_EQUAL 1.26)
+            target_compile_definitions(${target} PRIVATE LUMEN_HAS_LIBINPUT_PAD_DIAL=1)
+        endif()
     elseif(LIBINPUT_FOUND)
         message(STATUS "${target}: xkbcommon missing — input stubbed")
     endif()
@@ -252,7 +256,7 @@ endfunction()
 #   drm             libdrm                     LUMEN_HAS_DRM
 #   display_info    libdisplay-info            LUMEN_HAS_DISPLAY_INFO
 #   udev            libudev                    LUMEN_HAS_UDEV
-#   input           libinput + xkbcommon       LUMEN_HAS_INPUT (+ LUMEN_HAS_LIBINPUT_3FG_DRAG)
+#   input           libinput + xkbcommon       LUMEN_HAS_INPUT (+ LUMEN_HAS_LIBINPUT_3FG_DRAG, + LUMEN_HAS_LIBINPUT_PAD_DIAL)
 #   egl             EGL, GLESv2, GBM           LUMEN_HAS_EGL
 # Module libraries are shared: each DSO links the platform parts whose LUMEN_HAS_* its
 # sources test, and consumers load those dependencies through that DSO.
@@ -321,6 +325,9 @@ function(lumen_link_platform_parts target)
                 target_compile_definitions(${target} PRIVATE LUMEN_HAS_INPUT=1)
                 if(LIBINPUT_libinput_VERSION VERSION_GREATER_EQUAL 1.28)
                     target_compile_definitions(${target} PRIVATE LUMEN_HAS_LIBINPUT_3FG_DRAG=1)
+                endif()
+                if(LIBINPUT_libinput_VERSION VERSION_GREATER_EQUAL 1.26)
+                    target_compile_definitions(${target} PRIVATE LUMEN_HAS_LIBINPUT_PAD_DIAL=1)
                 endif()
             endif()
         elseif(part STREQUAL "egl")
