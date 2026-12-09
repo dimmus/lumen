@@ -67,6 +67,10 @@ BTN_0, BTN_3, BTN_5 = 0x100, 0x103, 0x105
 BUS_USB = 0x03
 
 RULE_PATH = "/etc/udev/rules.d/71-lumen-inject-tablet.rules"
+# The device names are fixed, not configurable (there is deliberately no --name-* flag):
+# this rule is a fixed-content root-written file whose ATTRS{name} matches exactly the
+# two names below — a custom device name could only end in the classification refusal a
+# few seconds later.
 RULE = """\
 # Managed by scripts/uinput-tablet.py while its holder runs: classify the two virtual
 # devices as a tablet and a tablet pad (udev's input_id would call the pen pair a
@@ -349,8 +353,6 @@ def main() -> int:
     ap.add_argument("--target", metavar="XxY",
                     help="where the sequence's pen points, in output pixels "
                          "(default the output centre)")
-    ap.add_argument("--name-pen", default="Lumen Inject Tablet")
-    ap.add_argument("--name-pad", default="Lumen Inject Pad")
     args = ap.parse_args()
     try:
         w, h = (int(v) for v in args.output.lower().split("x", 1))
@@ -376,7 +378,7 @@ def main() -> int:
     created = []
     try:
         pen_fd, pen_node = create(
-            args.name_pen, 0x6E75, 0x0FAB,
+            "Lumen Inject Tablet", 0x6E75, 0x0FAB,
             [BTN_TOOL_PEN, BTN_TOOL_RUBBER, BTN_TOUCH, BTN_STYLUS, BTN_STYLUS2],
             {ABS_X: (0, w - 1, res_x), ABS_Y: (0, h - 1, res_y),
              ABS_PRESSURE: (0, 2047, 0), ABS_DISTANCE: (0, 31, 0),
@@ -384,7 +386,7 @@ def main() -> int:
             serial=True)
         created.append(pen_fd)
         pad_fd, pad_node = create(
-            args.name_pad, 0x6E75, 0x0FAC,
+            "Lumen Inject Pad", 0x6E75, 0x0FAC,
             list(range(BTN_0, BTN_5 + 1)),
             {ABS_WHEEL: (0, 1023, 0), ABS_RX: (0, 1023, 0), ABS_MISC: (0, 255, 0)},
             serial=False)
