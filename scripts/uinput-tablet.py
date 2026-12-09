@@ -415,18 +415,29 @@ def main() -> int:
 
     rig = Rig(Dev(pen_fd), Dev(pad_fd), tx, ty)
     stop = {"go": True}
+    firing = {"busy": False}
 
     def quit(sig, frame):
         stop["go"] = False
 
     def fire(sig, frame):
+        # Python runs signal handlers between bytecodes, so a SIGUSR1 arriving while a
+        # sequence is still executing re-enters run_sequence and interleaves two
+        # sequences' event groups on one fd — the one-SYN_REPORT-per-group frame
+        # discipline (and the idempotent leading out-of-proximity report) would break.
+        # Re-fires during a sequence are dropped.
+        if firing["busy"]:
+            return
         # A sequence bug must not kill the holder (its exit is what removes the udev
         # rule and the devices) — report and keep serving.
+        firing["busy"] = True
         try:
             rig.run_sequence()
         except Exception as e:
             sys.stdout.write(f"sequence failed: {e!r}\n")
             sys.stdout.flush()
+        finally:
+            firing["busy"] = False
 
     signal.signal(signal.SIGTERM, quit)
     signal.signal(signal.SIGINT, quit)
