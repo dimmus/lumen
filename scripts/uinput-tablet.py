@@ -103,7 +103,11 @@ INPUT_EVENT = struct.Struct("qqHHi")  # timeval, type, code, value
 
 
 def create(name: str, vendor: int, product: int, keys, absaxes, serial: bool):
-    fd = os.open("/dev/uinput", os.O_RDWR | os.O_CLOEXEC)
+    try:
+        fd = os.open("/dev/uinput", os.O_RDWR | os.O_CLOEXEC)
+    except OSError as e:
+        sys.exit(f"uinput-tablet: cannot open /dev/uinput ({e}); the kernel needs the "
+                 f"uinput module (modprobe uinput)")
     for evtype in (EV_SYN, EV_KEY, EV_ABS, EV_MSC):
         fcntl.ioctl(fd, UI_SET_EVBIT, evtype)
     for key in keys:
