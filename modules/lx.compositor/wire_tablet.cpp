@@ -16,6 +16,13 @@ module;
 // wl_pointer.motion carried for the same hardware report). A client muted for not
 // answering pings gets nothing, like its wl_pointer.motion (wire_relative_pointer.cpp).
 //
+// Device and tool objects are per seat: each zwp_tablet_seat_v2 carries its own tablet,
+// pad and tool objects (wlroots' per-seat-client lists), announced through that seat
+// alone — a client's second get_tablet_seat binds fresh objects on the new seat and
+// never hears its first seat's ids again (they are server-allocated; libwayland-client
+// reserves each id exactly once). Destroying a tablet seat destroys the objects it
+// announced, like wlroots' seat-client teardown.
+//
 // Event order follows wlroots' tabletv2: descriptors terminate in `done` before anything
 // else goes out on the object; every tool event batch ends in exactly one `frame`; on
 // proximity out — or a pointer-focus switch while in proximity, which re-latches — tip-up
@@ -147,8 +154,11 @@ struct tool_state {
 
 tool_state* tools = nullptr;
 
-/// A zwp_tablet_seat_v2 (one per get_tablet_seat). The device objects its client sees
-/// hang off the tables below, each carrying the client and the device it belongs to.
+/// A zwp_tablet_seat_v2 (one per get_tablet_seat). The device and tool objects hang off
+/// the tables below, one set per seat (wlroots' per-seat-client lists): each seat's
+/// objects were announced through it alone, so a second seat of a client binds fresh
+/// objects on itself and never re-announces an id another seat already carries — the ids
+/// are server-allocated and libwayland-client reserves each exactly once.
 struct seat_obj {
     wl_resource* resource = nullptr;
     wl_client* client = nullptr;
@@ -162,6 +172,7 @@ struct tablet_obj {
     wl_resource* resource = nullptr;
     wl_client* client = nullptr;
     tablet_dev* dev = nullptr;
+    seat_obj* seat = nullptr; ///< the seat whose tablet_added announced this
     tablet_obj* prev = nullptr;
     tablet_obj* next = nullptr;
 };
@@ -171,6 +182,7 @@ tablet_obj* tablets = nullptr;
 struct tool_obj {
     wl_resource* resource = nullptr;
     wl_client* client = nullptr;
+    seat_obj* seat = nullptr; ///< the seat whose tool_added announced this
     unsigned long long serial = 0; ///< the physical tool this object serves (0: type key)
     unsigned char type = 0;
     tool_obj* prev = nullptr;
@@ -183,6 +195,7 @@ struct pad_obj {
     wl_resource* resource = nullptr;
     wl_client* client = nullptr;
     tablet_dev* dev = nullptr;
+    seat_obj* seat = nullptr; ///< the seat whose pad_added announced this
     pad_obj* prev = nullptr;
     pad_obj* next = nullptr;
 };
@@ -193,6 +206,7 @@ struct pad_group_obj {
     wl_resource* resource = nullptr;
     wl_client* client = nullptr;
     pad_obj* pad = nullptr; ///< the pad object of the device group this serves
+    seat_obj* seat = nullptr;
     unsigned index = 0;     ///< the device's group index
     unsigned mode_count = 1;
     /// The serial of the newest mode_switch this object was sent: a set_feedback quoting
@@ -209,6 +223,7 @@ struct pad_axis_obj {
     wl_resource* resource = nullptr;
     wl_client* client = nullptr;
     pad_obj* pad = nullptr; ///< the pad object this ring/strip was announced on
+    seat_obj* seat = nullptr;
     pad_group_obj* group = nullptr;
     bool is_ring = false; ///< else a strip
     unsigned index = 0;   ///< the ring/strip index on the device
@@ -375,8 +390,8 @@ const struct zwp_tablet_pad_strip_v2_interface pad_strip_impl = {
     return first_device(pad);
 }
 
-/// The tablet object of `client` for `dev` (null when it has none — proximity and pad
-/// enter name a tablet, and go nowhere without one).
+/// The tablet object of `client` for `dev`, on any of its seats (null when it has none —
+/// proximity and pad enter name a tablet, and go nowhere without one).
 [[nodiscard]] wl_resource* tablet_object_of(wl_client* client, tablet_dev* dev) {
     if (!dev)
         return nullptr;
@@ -386,77 +401,93 @@ const struct zwp_tablet_pad_strip_v2_interface pad_strip_impl = {
     return nullptr;
 }
 
-// ── descriptors ────────────────────────────────────────────────────────────
-
-/// Creates the tool objects `client` sees for `t`, one per seat it holds, descriptors and
-/// all (wlroots' order: seat tool_added first, then the object's static description,
-/// `done` last). Nothing on the event path: a bind or a first use.
-void introduce_tool(wl_client* client, tool_state* t, int version) {
-    for (seat_obj* s = seats; s; s = s->next) {
-        if (s->client != client)
-            continue;
-        auto* o = new (std::nothrow) tool_obj{};
-        wl_resource* res =
-            o ? wl_resource_create(client, &zwp_tablet_tool_v2_interface, version, 0) : nullptr;
-        if (!res) {
-            delete o;
-            wl_client_post_no_memory(client);
-            return;
-        }
-        o->resource = res;
-        o->client = client;
-        o->serial = t->serial;
-        o->type = t->type;
-        o->next = tool_objects;
-        if (tool_objects)
-            tool_objects->prev = o;
-        tool_objects = o;
-        wl_resource_set_implementation(res, &tool_impl, o, [](wl_resource* r) {
-            auto* p = static_cast<tool_obj*>(wl_resource_get_user_data(r));
-            if (!p)
-                return;
-            if (p->prev)
-                p->prev->next = p->next;
-            else
-                tool_objects = p->next;
-            if (p->next)
-                p->next->prev = p->prev;
-            delete p;
-        });
-        zwp_tablet_seat_v2_send_tool_added(s->resource, res);
-        zwp_tablet_tool_v2_send_type(res, wire_tool_type(t->type));
-        if (t->serial != 0)
-            zwp_tablet_tool_v2_send_hardware_serial(res, static_cast<uint32_t>(t->serial >> 32),
-                                                    static_cast<uint32_t>(t->serial));
-        if (t->tool_id != 0)
-            zwp_tablet_tool_v2_send_hardware_id_wacom(res, 0, t->tool_id);
-        if (t->has_tilt)
-            zwp_tablet_tool_v2_send_capability(res, ZWP_TABLET_TOOL_V2_CAPABILITY_TILT);
-        if (t->has_pressure)
-            zwp_tablet_tool_v2_send_capability(res, ZWP_TABLET_TOOL_V2_CAPABILITY_PRESSURE);
-        if (t->has_distance)
-            zwp_tablet_tool_v2_send_capability(res, ZWP_TABLET_TOOL_V2_CAPABILITY_DISTANCE);
-        if (t->has_rotation)
-            zwp_tablet_tool_v2_send_capability(res, ZWP_TABLET_TOOL_V2_CAPABILITY_ROTATION);
-        if (t->has_slider)
-            zwp_tablet_tool_v2_send_capability(res, ZWP_TABLET_TOOL_V2_CAPABILITY_SLIDER);
-        if (t->has_wheel)
-            zwp_tablet_tool_v2_send_capability(res, ZWP_TABLET_TOOL_V2_CAPABILITY_WHEEL);
-        zwp_tablet_tool_v2_send_done(res);
-    }
+/// The tablet object announced on seat `s` for `dev` — what that seat's own tool and pad
+/// objects name (each seat's object set is its own, so an event sent on seat `s`'s tool
+/// names seat `s`'s tablet).
+[[nodiscard]] wl_resource* tablet_object_on(seat_obj* s, tablet_dev* dev) {
+    if (!s || !dev)
+        return nullptr;
+    for (tablet_obj* o = tablets; o; o = o->next)
+        if (o->seat == s && o->dev == dev)
+            return o->resource;
+    return nullptr;
 }
 
-/// True when `client` already has a tool object for `t`.
-[[nodiscard]] bool tool_known_to(wl_client* client, const tool_state* t) {
+// ── descriptors ────────────────────────────────────────────────────────────
+
+/// Creates the tool object seat `s` sees for `t`, descriptors and all (wlroots' order:
+/// seat tool_added first, then the object's static description, `done` last). One object
+/// per seat, announced through that seat alone — another seat of the client keeps the
+/// object it already has. Nothing on the event path: a bind or a first use.
+void introduce_tool(seat_obj* s, tool_state* t) {
+    wl_client* client = s->client;
+    const int version = wl_resource_get_version(s->resource);
+    auto* o = new (std::nothrow) tool_obj{};
+    wl_resource* res =
+        o ? wl_resource_create(client, &zwp_tablet_tool_v2_interface, version, 0) : nullptr;
+    if (!res) {
+        delete o;
+        wl_client_post_no_memory(client);
+        return;
+    }
+    o->resource = res;
+    o->client = client;
+    o->seat = s;
+    o->serial = t->serial;
+    o->type = t->type;
+    o->next = tool_objects;
+    if (tool_objects)
+        tool_objects->prev = o;
+    tool_objects = o;
+    wl_resource_set_implementation(res, &tool_impl, o, [](wl_resource* r) {
+        auto* p = static_cast<tool_obj*>(wl_resource_get_user_data(r));
+        if (!p)
+            return;
+        wl_resource_set_user_data(r, nullptr);
+        if (p->prev)
+            p->prev->next = p->next;
+        else
+            tool_objects = p->next;
+        if (p->next)
+            p->next->prev = p->prev;
+        delete p;
+    });
+    zwp_tablet_seat_v2_send_tool_added(s->resource, res);
+    zwp_tablet_tool_v2_send_type(res, wire_tool_type(t->type));
+    if (t->serial != 0)
+        zwp_tablet_tool_v2_send_hardware_serial(res, static_cast<uint32_t>(t->serial >> 32),
+                                                static_cast<uint32_t>(t->serial));
+    if (t->tool_id != 0)
+        zwp_tablet_tool_v2_send_hardware_id_wacom(res, 0, t->tool_id);
+    if (t->has_tilt)
+        zwp_tablet_tool_v2_send_capability(res, ZWP_TABLET_TOOL_V2_CAPABILITY_TILT);
+    if (t->has_pressure)
+        zwp_tablet_tool_v2_send_capability(res, ZWP_TABLET_TOOL_V2_CAPABILITY_PRESSURE);
+    if (t->has_distance)
+        zwp_tablet_tool_v2_send_capability(res, ZWP_TABLET_TOOL_V2_CAPABILITY_DISTANCE);
+    if (t->has_rotation)
+        zwp_tablet_tool_v2_send_capability(res, ZWP_TABLET_TOOL_V2_CAPABILITY_ROTATION);
+    if (t->has_slider)
+        zwp_tablet_tool_v2_send_capability(res, ZWP_TABLET_TOOL_V2_CAPABILITY_SLIDER);
+    if (t->has_wheel)
+        zwp_tablet_tool_v2_send_capability(res, ZWP_TABLET_TOOL_V2_CAPABILITY_WHEEL);
+    zwp_tablet_tool_v2_send_done(res);
+}
+
+/// True when seat `s` already holds a tool object for `t`.
+[[nodiscard]] bool tool_known_on(seat_obj* s, const tool_state* t) {
     for (tool_obj* o = tool_objects; o; o = o->next)
-        if (o->client == client && tool_matches(*o, *t))
+        if (o->seat == s && tool_matches(*o, *t))
             return true;
     return false;
 }
 
-/// Creates the tablet and pad objects `client` sees for `dev`, descriptors and all, at
-/// `version` (the seat's). Called on bind and on plug.
-void introduce_device(wl_client* client, tablet_dev* dev, int version) {
+/// Creates the tablet and pad objects seat `s` sees for `dev`, descriptors and all (at
+/// the seat's version). Announced through `s` alone: a second seat of the client binds
+/// its own objects and the ids never repeat across seats. Called on bind and on plug.
+void introduce_device(seat_obj* s, tablet_dev* dev) {
+    wl_client* client = s->client;
+    const int version = wl_resource_get_version(s->resource);
     if (dev->tablet_cap) {
         auto* o = new (std::nothrow) tablet_obj{};
         wl_resource* res =
@@ -469,6 +500,7 @@ void introduce_device(wl_client* client, tablet_dev* dev, int version) {
         o->resource = res;
         o->client = client;
         o->dev = dev;
+        o->seat = s;
         o->next = tablets;
         if (tablets)
             tablets->prev = o;
@@ -477,6 +509,7 @@ void introduce_device(wl_client* client, tablet_dev* dev, int version) {
             auto* p = static_cast<tablet_obj*>(wl_resource_get_user_data(r));
             if (!p)
                 return;
+            wl_resource_set_user_data(r, nullptr);
             if (p->prev)
                 p->prev->next = p->next;
             else
@@ -485,9 +518,7 @@ void introduce_device(wl_client* client, tablet_dev* dev, int version) {
                 p->next->prev = p->prev;
             delete p;
         });
-        for (seat_obj* s = seats; s; s = s->next)
-            if (s->client == client)
-                zwp_tablet_seat_v2_send_tablet_added(s->resource, res);
+        zwp_tablet_seat_v2_send_tablet_added(s->resource, res);
         if (!dev->name.empty())
             zwp_tablet_v2_send_name(res, dev->name.c_str());
         if (dev->vid || dev->pid)
@@ -509,6 +540,7 @@ void introduce_device(wl_client* client, tablet_dev* dev, int version) {
     o->resource = res;
     o->client = client;
     o->dev = dev;
+    o->seat = s;
     o->next = pads;
     if (pads)
         pads->prev = o;
@@ -517,6 +549,7 @@ void introduce_device(wl_client* client, tablet_dev* dev, int version) {
         auto* p = static_cast<pad_obj*>(wl_resource_get_user_data(r));
         if (!p)
             return;
+        wl_resource_set_user_data(r, nullptr);
         if (p->prev)
             p->prev->next = p->next;
         else
@@ -525,9 +558,7 @@ void introduce_device(wl_client* client, tablet_dev* dev, int version) {
             p->next->prev = p->prev;
         delete p;
     });
-    for (seat_obj* s = seats; s; s = s->next)
-        if (s->client == client)
-            zwp_tablet_seat_v2_send_pad_added(s->resource, res);
+    zwp_tablet_seat_v2_send_pad_added(s->resource, res);
     for (unsigned gi = 0; gi < dev->groups.size(); ++gi) {
         const auto& g = dev->groups[gi];
         auto* go = new (std::nothrow) pad_group_obj{};
@@ -542,6 +573,7 @@ void introduce_device(wl_client* client, tablet_dev* dev, int version) {
         go->resource = gres;
         go->client = client;
         go->pad = o;
+        go->seat = s;
         go->index = gi;
         go->mode_count = g.mode_count;
         go->next = pad_groups;
@@ -552,6 +584,7 @@ void introduce_device(wl_client* client, tablet_dev* dev, int version) {
             auto* p = static_cast<pad_group_obj*>(wl_resource_get_user_data(r));
             if (!p)
                 return;
+            wl_resource_set_user_data(r, nullptr);
             if (p->prev)
                 p->prev->next = p->next;
             else
@@ -581,6 +614,7 @@ void introduce_device(wl_client* client, tablet_dev* dev, int version) {
             ao->resource = ares;
             ao->client = client;
             ao->pad = o;
+            ao->seat = s;
             ao->group = go;
             ao->is_ring = ring;
             ao->index = index;
@@ -596,6 +630,7 @@ void introduce_device(wl_client* client, tablet_dev* dev, int version) {
                                                    wl_resource_get_user_data(r));
                                                if (!p)
                                                    return;
+                                               wl_resource_set_user_data(r, nullptr);
                                                if (p->prev)
                                                    p->prev->next = p->next;
                                                else
@@ -684,13 +719,9 @@ void tablet_tool_bridge(const lx::input::tablet_tool_event& e) {
         t->client = new_client;
         t->surface = new_surface;
         t->proximity_serial = g_ctx->seat->next_serial();
-        if (!tool_known_to(t->client, t))
-            introduce_tool(t->client, t, [&] {
-                for (seat_obj* s = seats; s; s = s->next)
-                    if (s->client == t->client)
-                        return wl_resource_get_version(s->resource);
-                return 1;
-            }());
+        for (seat_obj* s = seats; s; s = s->next)
+            if (s->client == t->client && !tool_known_on(s, t))
+                introduce_tool(s, t);
         wl_resource* tablet_res = tablet_object_of(t->client, event_device(false));
         if (!tablet_res)
             return; // the descriptor never reached this client: no tablet to name
@@ -787,22 +818,25 @@ void tablet_tool_bridge(const lx::input::tablet_tool_event& e) {
 
 // ── pad events ─────────────────────────────────────────────────────────────
 
-/// Latches the physical pad of `dev` to the pointer focus (its first event after being
-/// focusless) and sends enter + one mode_switch per group to `client`'s pad objects.
+/// Latches the physical pad of `dev` to the pointer focus `client` (its first event on
+/// that surface) and sends enter + one mode_switch per group to the client's pad objects.
 void pad_enter(tablet_dev* dev, wl_client* client, unsigned time_ms) {
     if (!g_ctx || !g_ctx->input)
         return;
     wl_resource* surface = static_cast<wl_resource*>(g_ctx->input->pointer_focus());
     if (!surface)
         return;
-    wl_resource* tablet_res = tablet_object_of(client, dev->tablet_cap ? dev : first_device(false));
-    if (!tablet_res)
+    tablet_dev* named = dev->tablet_cap ? dev : first_device(false);
+    if (!tablet_object_of(client, named))
         return; // enter names the tablet the pad is attached to; none is known to the client
     dev->pad_client = client;
     dev->pad_surface = surface;
     const unsigned enter_serial = g_ctx->seat->next_serial();
     for (pad_obj* p = pads; p; p = p->next) {
         if (p->client != client || p->dev != dev)
+            continue;
+        wl_resource* tablet_res = tablet_object_on(p->seat, named);
+        if (!tablet_res)
             continue;
         zwp_tablet_pad_v2_send_enter(p->resource, enter_serial, tablet_res, surface);
         for (pad_group_obj* g = pad_groups; g; g = g->next) {
@@ -926,8 +960,10 @@ void tablet_added_bridge(const lx::input::tablet_device_info& info) {
         devices->prev = d;
     devices = d;
 
+    // One object set per seat: each seat of a client is announced its own tablet and pad
+    // (a two-seat client would otherwise carry one id twice across its seats).
     for (seat_obj* s = seats; s; s = s->next)
-        introduce_device(s->client, d, wl_resource_get_version(s->resource));
+        introduce_device(s, d);
 }
 
 void tablet_removed_bridge(const lx::input::tablet_device_info& info) {
@@ -1022,6 +1058,41 @@ void manager_get_tablet_seat(struct wl_client* client, struct wl_resource* resou
         auto* p = static_cast<seat_obj*>(wl_resource_get_user_data(r));
         if (!p)
             return;
+        wl_resource_set_user_data(r, nullptr);
+        // The device and tool objects announced through this seat were only reachable
+        // through it (their ids are server-allocated): they go with it, like wlroots'
+        // per-seat-client lists. Their destructors unlink them; a later re-bind makes
+        // fresh objects, never a re-announcement of these ids.
+        for (pad_axis_obj* a = pad_axes; a;) {
+            pad_axis_obj* next = a->next;
+            if (a->seat == p)
+                wl_resource_destroy(a->resource);
+            a = next;
+        }
+        for (pad_group_obj* g = pad_groups; g;) {
+            pad_group_obj* next = g->next;
+            if (g->seat == p)
+                wl_resource_destroy(g->resource);
+            g = next;
+        }
+        for (pad_obj* o = pads; o;) {
+            pad_obj* next = o->next;
+            if (o->seat == p)
+                wl_resource_destroy(o->resource);
+            o = next;
+        }
+        for (tablet_obj* o = tablets; o;) {
+            tablet_obj* next = o->next;
+            if (o->seat == p)
+                wl_resource_destroy(o->resource);
+            o = next;
+        }
+        for (tool_obj* o = tool_objects; o;) {
+            tool_obj* next = o->next;
+            if (o->seat == p)
+                wl_resource_destroy(o->resource);
+            o = next;
+        }
         if (p->prev)
             p->prev->next = p->next;
         else
@@ -1030,12 +1101,13 @@ void manager_get_tablet_seat(struct wl_client* client, struct wl_resource* resou
             p->next->prev = p->prev;
         delete p;
     });
-    // Everything already on the seat: tablets and pads now, tools in use with their burst.
-    const int version = wl_resource_get_version(res);
+    // Everything already on the seat: tablets and pads now, tools in use with their burst
+    // — announced on THIS seat only, as this seat's own objects (a second
+    // get_tablet_seat of the client never re-announces what its first seat carries).
     for (tablet_dev* d = devices; d; d = d->next)
-        introduce_device(client, d, version);
+        introduce_device(s, d);
     for (tool_state* t = tools; t; t = t->next)
-        introduce_tool(client, t, version);
+        introduce_tool(s, t);
 }
 
 const struct zwp_tablet_manager_v2_interface manager_impl = {
