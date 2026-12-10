@@ -1397,6 +1397,10 @@ struct compositor_impl {
     void on_input_pointer_button(const lx::input::pointer_button_event& event);
     void on_input_pointer_axis(const lx::input::pointer_axis_event& event);
     void on_input_gesture(const lx::input::gesture_event& event);
+    void on_input_tablet_added(const lx::input::tablet_device_info& info);
+    void on_input_tablet_tool(const lx::input::tablet_tool_event& event);
+    void on_input_tablet_pad(const lx::input::tablet_pad_event& event);
+    void on_input_tablet_removed(const lx::input::tablet_device_info& info);
     void on_input_modifiers(const lx::input::modifier_state& mods);
 
     std::thread render_thread{};
@@ -2517,6 +2521,51 @@ void compositor_impl::on_input_gesture(const lx::input::gesture_event& event) {
     pointer_gesture(wire_, event);
 }
 
+void compositor_impl::on_input_tablet_added(const lx::input::tablet_device_info& info) {
+    (void)on_user_activity();
+    // tablet-v2: the descriptor reaches every bound tablet seat (objects and done).
+    tablet_added(wire_, info);
+}
+
+void compositor_impl::on_input_tablet_tool(const lx::input::tablet_tool_event& event) {
+    (void)on_user_activity();
+    keys_.note_other_input();
+    // Position events move the pointer like an absolute device's motion first (the cursor
+    // and the pointer focus follow the pen — the same mapping the VMware mouse takes),
+    // so the wire's proximity latch names the surface under the pen. Tip and button
+    // events carry no position: the latch stands.
+    if ((event.type == lx::input::tablet_tool_event::kind::axis ||
+         event.type == lx::input::tablet_tool_event::kind::proximity) &&
+        outputs.count() > 0) {
+        const lx::rect2i bounds = layout_bounds(outputs);
+        auto& seat = input_devices_.default_seat();
+        seat.set_pointer_position(bounds.x + event.x * bounds.width,
+                                  bounds.y + event.y * bounds.height);
+        cursor_.on_motion(seat.pointer_x(), seat.pointer_y(),
+                          event.time_us ? event.time_us
+                                        : static_cast<unsigned long long>(event.time_ms) * 1000ull,
+                          wm_.grab_active() || wm_.drag_active());
+        wm_.on_pointer_motion(event.time_ms);
+        pointer_constraints_update(wire_);
+    }
+    tablet_tool(wire_, event);
+}
+
+void compositor_impl::on_input_tablet_pad(const lx::input::tablet_pad_event& event) {
+    (void)on_user_activity();
+    keys_.note_other_input();
+    // A pad drives no cursor: its first event latches it to the pointer focus in the wire.
+    tablet_pad(wire_, event);
+}
+
+void compositor_impl::on_input_tablet_removed(const lx::input::tablet_device_info& info) {
+    // Not user activity: a device going away wakes nobody.
+    // lx.input has no removal sink yet (its DEVICE_REMOVED clears only its own state), so
+    // this runs from the test entry point; the wire sends `removed` on the device's
+    // objects before tearing them down.
+    tablet_removed(wire_, info);
+}
+
 void compositor_impl::on_input_pointer_button(const lx::input::pointer_button_event& event) {
     // A press that wakes the display is consumed, and so is its release (I5).
     if (!event.device_removed && on_user_activity() && event.pressed) {
@@ -2910,6 +2959,18 @@ void compositor_impl::install_input(lx::input::input_manager&& opened) {
     };
     sink.gesture = [](const lx::input::gesture_event& e, void* u) {
         static_cast<compositor_impl*>(u)->on_input_gesture(e);
+    };
+    // Tablets (a drawing tablet, its pad): the wire's zwp_tablet_manager_v2 serving (the
+    // only consumer — the capture sits invisible without it, as the zero-initialized
+    // callbacks kept it before this wiring landed).
+    sink.tablet_added = [](const lx::input::tablet_device_info& info, void* u) {
+        static_cast<compositor_impl*>(u)->on_input_tablet_added(info);
+    };
+    sink.tablet_tool = [](const lx::input::tablet_tool_event& e, void* u) {
+        static_cast<compositor_impl*>(u)->on_input_tablet_tool(e);
+    };
+    sink.tablet_pad = [](const lx::input::tablet_pad_event& e, void* u) {
+        static_cast<compositor_impl*>(u)->on_input_tablet_pad(e);
     };
     // Each device once, as it appears (start, hotplug, VT resume): what it can do decides
     // which protocols it can drive — gestures need a touchpad, relative pointers a mouse.
@@ -10949,6 +11010,33 @@ void compositor::inject_gesture(const lx::input::gesture_event& event) {
         return;
     impl_->on_input_gesture(event);
     impl_->request_frame();
+}
+
+void compositor::inject_tablet_added(const lx::input::tablet_device_info& info) {
+    if (!impl_)
+        return;
+    impl_->on_input_tablet_added(info);
+    impl_->request_frame();
+}
+
+void compositor::inject_tablet_tool(const lx::input::tablet_tool_event& event) {
+    if (!impl_)
+        return;
+    impl_->on_input_tablet_tool(event);
+    impl_->request_frame();
+}
+
+void compositor::inject_tablet_pad(const lx::input::tablet_pad_event& event) {
+    if (!impl_)
+        return;
+    impl_->on_input_tablet_pad(event);
+    impl_->request_frame();
+}
+
+void compositor::inject_tablet_removed(const lx::input::tablet_device_info& info) {
+    if (!impl_)
+        return;
+    impl_->on_input_tablet_removed(info);
 }
 
 void compositor::inject_pointer_button(const lx::input::pointer_button_event& event) {

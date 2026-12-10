@@ -2682,6 +2682,7 @@ int window_main(int argc, char** argv);
 int pointer_main(int argc, char** argv);
 int capture_main(int argc, char** argv);
 int input_main(int argc, char** argv);
+int tablet_main(int argc, char** argv);
 int workspace_main(int argc, char** argv);
 int wlr_toplevel_main(int argc, char** argv);
 int sni_main(int argc, char** argv);
@@ -2717,6 +2718,10 @@ int main(int argc, char** argv) {
     // relative motion, scrolling): lumen-probe-input.cpp.
     if (argc >= 2 && std::strcmp(argv[1], "keyboard") == 0)
         return input_main(argc, argv);
+    // The seat's tablets, tools and pads as a drawing client sees them
+    // (tablet-unstable-v2): lumen-probe-tablet.cpp.
+    if (argc >= 2 && std::strcmp(argv[1], "tablet") == 0)
+        return tablet_main(argc, argv);
     // ext-workspace-v1 and a plain window that reports its configures (suspended, minimize):
     // lumen-probe-workspace.cpp.
     if (argc >= 2 && (std::strcmp(argv[1], "workspaces") == 0 || std::strcmp(argv[1], "window") == 0))

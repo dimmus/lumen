@@ -1113,6 +1113,20 @@ int pointer_constraints_filter(double from_x, double from_y, double& to_x, doubl
 /// A client is gone (the server's client-destroyed hook): a gesture latched to it ends.
 void pointer_gestures_client_destroyed(wl_client* client);
 
+// ── wire_tablet.cpp (tablet-unstable-v2) ────────────────────────────────────
+//    The bind function exists only with the protocol's glue; wire_install.cpp calls it
+//    under the same `LUMEN_PROTOCOL_*` guard. The hooks are no-ops without it.
+
+/// Defined only when the tablet glue exists; wire_install.cpp calls it under the same
+/// `LUMEN_PROTOCOL_*` guard.
+void bind_tablet_manager(wayland::client_connection& client, unsigned id, int version);
+/// A client is gone (the server's client-destroyed hook): a tool or pad latched to it
+/// clears.
+void tablet_client_destroyed(wl_client* client);
+/// `s` is being destroyed (wire_surface.cpp's destructor): a tool latched to it ends its
+/// proximity, a pad latched to it leaves.
+void tablet_surface_destroyed(surface_obj* s);
+
 // ── screen capture (design-app-compat-capture Part D) ─────────────────────
 //    wire_foreign_toplevel.cpp, wire_capture.cpp, wire_capture_cursor.cpp,
 //    wire_screencopy.cpp. The bind functions exist only with their glue; wire_install.cpp

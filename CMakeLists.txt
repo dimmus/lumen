@@ -555,7 +555,8 @@ if(WAYLAND_FOUND AND LUMEN_HAS_WAYLAND_SCANNER)
             add_executable(lumen-probe tests/clients/lumen-probe.cpp tests/clients/lumen-probe-output-mgmt.cpp
                 tests/clients/lumen-probe-compat.cpp tests/clients/lumen-probe-window.cpp
                 tests/clients/lumen-probe-pointer.cpp tests/clients/lumen-probe-capture.cpp
-                tests/clients/lumen-probe-input.cpp tests/clients/lumen-probe-workspace.cpp
+                tests/clients/lumen-probe-input.cpp tests/clients/lumen-probe-tablet.cpp
+                tests/clients/lumen-probe-workspace.cpp
                 tests/clients/lumen-probe-wlr-toplevel.cpp tests/clients/lumen-probe-sni.cpp)
             target_link_libraries(lumen-probe PRIVATE lumen-protocol-glue)
             lumen_link_platform(lumen-probe)
@@ -1780,6 +1781,18 @@ if(LUMEN_BUILD_TESTS)
     target_include_directories(test_pointer_protocols PRIVATE tests "${LUMEN_GENERATED_DIR}")
     add_test(NAME test_pointer_protocols COMMAND test_pointer_protocols)
     set_tests_properties(test_pointer_protocols PROPERTIES TIMEOUT 60)
+
+    # Tablet-v2 wire: manager/seat/tablet/tool/pad/groups against the in-process
+    # compositor with injected tool and pad events (descriptors, the full tool batch with
+    # one frame per batch, pad ring/strip, set_cursor, removed, every destructor, a
+    # mid-flight disconnect, a second client).
+    add_executable(test_tablet_protocols tests/test_tablet_protocols.cpp)
+    target_link_libraries(test_tablet_protocols PRIVATE lx.compositor)
+    lumen_apply_module_properties(test_tablet_protocols)
+    lumen_link_platform(test_tablet_protocols)
+    target_include_directories(test_tablet_protocols PRIVATE tests "${LUMEN_GENERATED_DIR}")
+    add_test(NAME test_tablet_protocols COMMAND test_tablet_protocols)
+    set_tests_properties(test_tablet_protocols PROPERTIES TIMEOUT 60)
 
     # Part D (design-app-compat-capture): screen capture — the toplevel list, output and
     # window capture, every error, the lock, wlr-screencopy — in-process on a virtual output
