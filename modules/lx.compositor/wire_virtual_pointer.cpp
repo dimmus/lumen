@@ -68,7 +68,6 @@ namespace {
 
 /// One zwlr_virtual_pointer_v1. Allocated per request, freed with the object.
 struct vp_obj {
-    wl_resource* resource = nullptr;
     /// The output it maps onto: by slot and id (a slot is reused by a later output; the id
     /// never is). No slot, or an output since gone: the layout's box.
     int output_slot = -1;
@@ -302,7 +301,6 @@ void vpm_create(struct wl_client* client, struct wl_resource* manager, struct wl
         wl_client_post_no_memory(client);
         return;
     }
-    vp->resource = res;
     // No output asked for: the layout. One that is not live any more (an inert object, its
     // global since removed) has no slot, so it is the layout for that pointer too.
     if (output)
