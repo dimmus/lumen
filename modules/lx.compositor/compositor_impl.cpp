@@ -2647,8 +2647,8 @@ void compositor_impl::virtual_pointer_motion(const lx::input::pointer_motion_eve
                                              lx::rect2i box) {
     lx::input::pointer_motion_event event = request;
     // The wire carries the request's own `time`; what is measured and published against is
-    // the compositor's clock, as for a device (libinput's timestamp).
-    event.time_us = static_cast<unsigned long long>(now_ns() / 1'000'000ull);
+    // the compositor's clock, as for a device (libinput's timestamp, in microseconds).
+    event.time_us = static_cast<unsigned long long>(now_ns() / 1'000ull);
     // No device advanced the seat: a relative request moves it (lx.input did that for a
     // mouse before its event reached the compositor), an absolute one lands in `box`.
     if (!event.absolute) {
@@ -2660,7 +2660,7 @@ void compositor_impl::virtual_pointer_motion(const lx::input::pointer_motion_eve
 
 void compositor_impl::virtual_pointer_button(const lx::input::pointer_button_event& request) {
     lx::input::pointer_button_event event = request;
-    event.time_us = static_cast<unsigned long long>(now_ns() / 1'000'000ull);
+    event.time_us = static_cast<unsigned long long>(now_ns() / 1'000ull);
     on_input_pointer_button(event, pointer_origin::virtual_pointer);
 }
 
