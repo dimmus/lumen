@@ -1530,7 +1530,7 @@ current when an item closes.
   seats on one client: every seat gets each batch; re-bind mid-proximity: no fresh
   proximity_in) or fix them to the wlroots shape. Source:
   `.zcode/memories/lumen-compositor-tablet-wire.md`.
-- [ ] **zwp_tablet_manager_v2 has never been driven on a live seat by the committed
+- [x] **zwp_tablet_manager_v2 has never been driven on a live seat by the committed
   client** (found 2026-12-10 at the compositor-tablet-wire gate: the fresh ticketed
   HEAD probe `ticket-20261210024705` exercises the lx.input sink only — its main never
   starts lumen-compositor, and zwp_tablet shows 0 hits in all four seat smoke
@@ -1538,6 +1538,24 @@ current when an item closes.
   low): one brokered `--join-seat-session` run of `lumen-probe tablet`
   (tests/clients/lumen-probe-tablet.cpp) against a compositor with the t3 uinput
   pen+pad rig closes the gap. Source: `.zcode/memories/lumen-compositor-tablet-wire.md`.
+  **Closed 2026-12-10** (notebook-tablet-seat-evidence): the run happened — committed
+  `lumen-probe-tablet` driven against a live compositor with the t3 rig on the real
+  seat (session-17.scope, ticket `ticket-20261210041606-439501-4387`), 25/25
+  assertions, exit "tablets=1 tools=2 pads=1 events=30"; the pad group/mode_switch/
+  ring/strip wire is additionally covered 30/30 by an author-side client held in the
+  evidence dir only. Source:
+  `.zcode/memories/lumen-notebook-tablet-seat-evidence.md`.
+- [ ] **uinput-mouse.py resolves the created device with the wrong UI_GET_SYSNAME ioctl
+  number** (found 2026-12-10 at the notebook-tablet-seat-evidence review, PRE at base
+  ec706cf: `scripts/uinput-mouse.py:52` builds `_ior(60, 64)` but the kernel defines
+  UI_GET_SYSNAME at nr 44 (`/usr/include/linux/uinput.h:161`,
+  `_IOC(_IOC_READ, UINPUT_IOCTL_BASE, 44, len)` — no 'U' nr 60 exists, UI_GET_VERSION
+  is 45), so the primary resolve path always ENOTTYs and the script works only through
+  its fallback — and had it succeeded it would print a nonexistent
+  `/dev/input/inputNN` devnode; medium): set nr 44 as the t3 rig already does
+  (`scripts/uinput-tablet.py:103`, branch zcode/task/notebook-tablet-seat-evidence)
+  and verify the resolved eventNN node. Source:
+  `.zcode/memories/lumen-notebook-tablet-seat-evidence.md`.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 
