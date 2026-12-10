@@ -25,6 +25,34 @@ enum class input_serial_kind : unsigned char {
     button_release
 };
 
+/// Who a pointer event comes from. A virtual pointer's (zwlr_virtual_pointer_v1, ADR-007
+/// Part 6) reaches clients the way a device's does — the same focus, serials and frames —
+/// but is not the user: its press does not run the liveness hook, and its motion is sent
+/// only when it changes the 1/256-px position the focus last heard.
+enum class pointer_origin : unsigned char { device, virtual_pointer };
+
+/// The axis events of one `zwlr_virtual_pointer_v1.frame` request, sent inside one
+/// `wl_pointer.frame` (`input_router::send_pointer_axis_batch`). A virtual pointer keeps it
+/// as its pending state and hands it over as it is: fixed-size, no allocation. A later
+/// request on an axis replaced the earlier, so an axis holds a value or a stop, never both.
+struct pointer_axis_batch {
+    struct axis {
+        /// An `axis` / `axis_discrete` request's value, and the latter's steps (0 without).
+        bool value_valid = false;
+        double value = 0.0;
+        double discrete = 0.0;
+        /// An `axis_stop` request.
+        bool stop = false;
+        /// The newest request on this axis, the wire's `time`.
+        unsigned time_ms = 0;
+    };
+    /// [0] vertical, [1] horizontal — `wl_pointer.axis`'s own numbers.
+    axis axes[2]{};
+    /// An `axis_source` request came before the frame: the one source of the frame.
+    bool has_source = false;
+    lx::input::axis_source source = lx::input::axis_source::unknown;
+};
+
 /// Wraparound-safe "serial `a` was issued after serial `b`": serials are 32-bit counters
 /// that wrap, so plain `>` is wrong after 2^32 events.
 [[nodiscard]] constexpr bool serial_newer(unsigned a, unsigned b) {
@@ -305,8 +333,11 @@ public:
     [[nodiscard]] bool is_key_grab_serial(unsigned serial, void* client) const;
     void send_modifiers(const lx::input::modifier_state& mods, lx::input::seat& seat);
     /// Surface-local position; also remembered for a `wl_pointer` created later, whose
-    /// `enter` must carry where the pointer is on that surface.
-    void send_pointer_motion(double sx, double sy, unsigned time_ms);
+    /// `enter` must carry where the pointer is on that surface. A virtual pointer's motion is
+    /// sent only when it changes that 1/256-px position (see `pointer_origin`): a request
+    /// that moved the seat by less sends nothing — no motion, no frame.
+    void send_pointer_motion(double sx, double sy, unsigned time_ms,
+                             pointer_origin origin = pointer_origin::device);
     /// A pointer lock is active (pointer-constraints-unstable-v1): `wl_pointer.motion` is
     /// never sent — whoever asks (a re-hit after a window moved, a muted client catching up)
     /// — while the position is still recorded for `enter`. Buttons and axes are unaffected.
@@ -316,10 +347,21 @@ public:
     /// carried no `motion` of their own (relative motion while locked).
     void send_pointer_frame();
     /// Returns the serial the button event carried, or 0 when nothing has pointer focus.
-    /// A press serial is what xdg_toplevel.move/resize must quote.
+    /// A press serial is what xdg_toplevel.move/resize must quote. A virtual pointer's press
+    /// (see `pointer_origin`) is delivered the same, but never through the liveness hook.
     unsigned send_pointer_button(const lx::input::pointer_button_event& event,
-                                 lx::input::seat& seat);
+                                 lx::input::seat& seat,
+                                 pointer_origin origin = pointer_origin::device);
     void send_pointer_axis(const lx::input::pointer_axis_event& event);
+    /// A virtual pointer's pending axes, in one `wl_pointer.frame` (v5+): at most one
+    /// `axis_source` before the first axis event — the requested one; a frame with axis data
+    /// and none requested says `wheel`, as an unlabelled device event does and as wlroots'
+    /// unlabelled virtual event does — then per axis with data `axis_value120` (v8+) or
+    /// `axis_discrete` (v5–7) followed by `axis`, a stopped axis as `axis_stop` (v6+), then
+    /// exactly one `frame` — for an empty batch too: the request ends a sequence whatever it
+    /// held. Nothing is sent for a batch before this call. Not for a device's axis event:
+    /// `send_pointer_axis` keeps its frame on every call.
+    void send_pointer_axis_batch(const pointer_axis_batch& batch);
 
     [[nodiscard]] unsigned keyboard_count() const { return keyboards_.count; }
     [[nodiscard]] unsigned pointer_count() const { return pointers_.count; }
@@ -1091,9 +1133,15 @@ void lx::compositor::input_router::deliver_modifiers(const lx::input::modifier_s
     }
 }
 
-void lx::compositor::input_router::send_pointer_motion(double sx, double sy,
-                                                       unsigned time_ms) {
+void lx::compositor::input_router::send_pointer_motion(double sx, double sy, unsigned time_ms,
+                                                       pointer_origin origin) {
     if (!pointer_focus_)
+        return;
+    // A virtual pointer's request that left the 1/256-px position where it was: the seat did
+    // move, the focus cannot show it — nothing goes out (no motion, no frame).
+    if (origin == pointer_origin::virtual_pointer &&
+        wl_fixed_from_double(sx) == wl_fixed_from_double(pointer_sx_) &&
+        wl_fixed_from_double(sy) == wl_fixed_from_double(pointer_sy_))
         return;
     pointer_sx_ = sx;
     pointer_sy_ = sy;
@@ -1123,8 +1171,9 @@ void lx::compositor::input_router::send_pointer_frame() {
     }
 }
 
-unsigned lx::compositor::input_router::send_pointer_button(
-    const lx::input::pointer_button_event& event, lx::input::seat& seat) {
+unsigned
+lx::compositor::input_router::send_pointer_button(const lx::input::pointer_button_event& event,
+                                                  lx::input::seat& seat, pointer_origin origin) {
     if (!pointer_focus_)
         return 0;
     const unsigned serial = seat.next_serial();
@@ -1141,7 +1190,9 @@ unsigned lx::compositor::input_router::send_pointer_button(
         if (wl_resource_get_version(p) >= WL_POINTER_FRAME_SINCE_VERSION)
             wl_pointer_send_frame(p);
     }
-    if (event.pressed && input_hook_ && pointers_.has_client(pointer_focus_client_))
+    // A virtual pointer's press is not the user at the client: no ping (as `send_virtual_key`).
+    if (event.pressed && origin == pointer_origin::device && input_hook_ &&
+        pointers_.has_client(pointer_focus_client_))
         input_hook_(input_hook_user_, pointer_focus_client_, serial,
                     input_serial_kind::button_press);
     return serial;
@@ -1203,6 +1254,77 @@ void lx::compositor::input_router::send_pointer_axis(
             }
             wl_pointer_send_axis(p, event.time_ms, WL_POINTER_AXIS_HORIZONTAL_SCROLL,
                                  wl_fixed_from_double(event.horizontal));
+        }
+        if (version >= WL_POINTER_FRAME_SINCE_VERSION)
+            wl_pointer_send_frame(p);
+    }
+}
+
+namespace {
+
+/// `wl_pointer.axis_source`'s number for a scroll's source; `wheel` for none, as the device
+/// path says for an unknown one.
+[[nodiscard]] uint32_t wire_axis_source(lx::input::axis_source source) {
+    switch (source) {
+    case lx::input::axis_source::finger:
+        return WL_POINTER_AXIS_SOURCE_FINGER;
+    case lx::input::axis_source::continuous:
+        return WL_POINTER_AXIS_SOURCE_CONTINUOUS;
+    case lx::input::axis_source::wheel_tilt:
+        return WL_POINTER_AXIS_SOURCE_WHEEL_TILT;
+    default:
+        return WL_POINTER_AXIS_SOURCE_WHEEL;
+    }
+}
+
+} // namespace
+
+void lx::compositor::input_router::send_pointer_axis_batch(const pointer_axis_batch& batch) {
+    if (!pointer_focus_)
+        return;
+    // One source for the frame: the requested one. A frame with axis data and none requested
+    // says `wheel` — what the device path says for an unknown source, and what wlroots'
+    // unlabelled virtual event carries (its zero value).
+    const uint32_t source =
+        wire_axis_source(batch.has_source ? batch.source : lx::input::axis_source::wheel);
+    for (unsigned i = 0; i < pointers_.count; ++i) {
+        if (!resource_set::same_client(pointers_.items[i], pointer_focus_))
+            continue;
+        auto* p = static_cast<wl_resource*>(pointers_.items[i]);
+        const int version = wl_resource_get_version(p);
+        // The source goes before the first axis event (it tells the client whether these
+        // are notches or a continuous drag), once for the whole frame.
+        bool source_sent = false;
+        const auto send_source = [&] {
+            if (source_sent || version < WL_POINTER_AXIS_SOURCE_SINCE_VERSION)
+                return;
+            wl_pointer_send_axis_source(p, source);
+            source_sent = true;
+        };
+        for (unsigned a = 0; a < 2; ++a) {
+            const pointer_axis_batch::axis& ax = batch.axes[a];
+            // `axes` is indexed by `wl_pointer.axis`'s own numbers.
+            const uint32_t orientation = a;
+            if (ax.stop) {
+                send_source();
+                if (version >= WL_POINTER_AXIS_STOP_SINCE_VERSION)
+                    wl_pointer_send_axis_stop(p, ax.time_ms, orientation);
+            }
+            if (!ax.value_valid)
+                continue;
+            send_source();
+            // Notches as on the device path: axis_value120 from v8 (which replaces
+            // axis_discrete there), axis_discrete for v5–7.
+            if (ax.discrete != 0.0) {
+                if (version >= WL_POINTER_AXIS_VALUE120_SINCE_VERSION) {
+                    wl_pointer_send_axis_value120(p, orientation,
+                                                  static_cast<int32_t>(ax.discrete * 120.0));
+                } else if (version >= WL_POINTER_AXIS_DISCRETE_SINCE_VERSION) {
+                    wl_pointer_send_axis_discrete(p, orientation,
+                                                  static_cast<int32_t>(ax.discrete));
+                }
+            }
+            wl_pointer_send_axis(p, ax.time_ms, orientation, wl_fixed_from_double(ax.value));
         }
         if (version >= WL_POINTER_FRAME_SINCE_VERSION)
             wl_pointer_send_frame(p);

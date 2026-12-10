@@ -1393,14 +1393,27 @@ struct compositor_impl {
     void trace_texture_op(const char* op, unsigned texture_id, bool ok);
     static void input_ready_callback();
     void on_input_key(const lx::input::key_event& event);
-    void on_input_pointer_motion(const lx::input::pointer_motion_event& event);
-    void on_input_pointer_button(const lx::input::pointer_button_event& event);
+    /// `origin` virtual_pointer (zwlr_virtual_pointer_v1, ADR-007 Part 6): the device's
+    /// path minus user activity (I2), no relative motion, and an absolute position mapped
+    /// into `box` (the output the pointer was created for) instead of the layout.
+    void on_input_pointer_motion(const lx::input::pointer_motion_event& event,
+                                 pointer_origin origin = pointer_origin::device,
+                                 lx::rect2i box = {});
+    /// `origin` virtual_pointer: the device's path, but the press never wakes a dark display
+    /// (so it is never swallowed as the waking press) and never pings the client.
+    void on_input_pointer_button(const lx::input::pointer_button_event& event,
+                                 pointer_origin origin = pointer_origin::device);
     void on_input_pointer_axis(const lx::input::pointer_axis_event& event);
     void on_input_gesture(const lx::input::gesture_event& event);
     void on_input_tablet_added(const lx::input::tablet_device_info& info);
     void on_input_tablet_tool(const lx::input::tablet_tool_event& event);
     void on_input_tablet_pad(const lx::input::tablet_pad_event& event);
     void on_input_tablet_removed(const lx::input::tablet_device_info& info);
+    /// A virtual pointer's request (wire_virtual_pointer.cpp), as an lx::input event again:
+    /// through the pointer path a device's takes, never user activity.
+    void virtual_pointer_motion(const lx::input::pointer_motion_event& request, lx::rect2i box);
+    void virtual_pointer_button(const lx::input::pointer_button_event& request);
+    void virtual_pointer_axis(const pointer_axis_batch& batch);
     void on_input_modifiers(const lx::input::modifier_state& mods);
 
     std::thread render_thread{};
@@ -2419,10 +2432,14 @@ void compositor_impl::fail_cursor_plane(const char* why) {
     log_cursor.warn("cursor plane rejected: {} — falling back to software", why);
 }
 
-void compositor_impl::on_input_pointer_motion(const lx::input::pointer_motion_event& event) {
+void compositor_impl::on_input_pointer_motion(const lx::input::pointer_motion_event& event,
+                                              pointer_origin origin, lx::rect2i box) {
     lx::trace::scoped_span span{"input", "pointer_motion"};
-    // Activity; motion that wakes the display is delivered all the same (I5).
-    (void)on_user_activity();
+    const bool virtual_pointer = origin == pointer_origin::virtual_pointer;
+    // Activity; motion that wakes the display is delivered all the same (I5). A virtual
+    // pointer's motion is not the user's (I2).
+    if (!virtual_pointer)
+        (void)on_user_activity();
     auto& seat = input_devices_.default_seat();
     // Where the pointer was before this event: lx.input has already added a relative
     // device's delta to the seat position; an absolute device's position is set below.
@@ -2437,7 +2454,8 @@ void compositor_impl::on_input_pointer_motion(const lx::input::pointer_motion_ev
     double rdyu = event.dy_unaccel;
     if (event.absolute) {
         rdx = rdy = 0.0;
-        if (event.has_prev && outputs.count() > 0) {
+        // (A virtual pointer has no motion of a device's own to report.)
+        if (!virtual_pointer && event.has_prev && outputs.count() > 0) {
             const lx::rect2i bounds = layout_bounds(outputs);
             rdx = (event.x - event.prev_x) * bounds.width;
             rdy = (event.y - event.prev_y) * bounds.height;
@@ -2461,9 +2479,10 @@ void compositor_impl::on_input_pointer_motion(const lx::input::pointer_motion_ev
     // (wlroots, Mutter). An absolute device covers the layout's bounding box (the VMware
     // mouse spans the host window, which is the bounding box of the guest topology), and
     // the pointer stays on the union of the outputs: the nearest point of the nearest
-    // output when it would leave them or fall into a gap (ADR 008 M9).
+    // output when it would leave them or fall into a gap (ADR 008 M9). A virtual pointer's
+    // absolute position maps into the box it was given (its output's, else the layout's).
     if (outputs.count() > 0 && event.absolute) {
-        const lx::rect2i bounds = layout_bounds(outputs);
+        const lx::rect2i bounds = virtual_pointer ? box : layout_bounds(outputs);
         seat.set_pointer_position(bounds.x + event.x * bounds.width,
                                   bounds.y + event.y * bounds.height);
     }
@@ -2499,7 +2518,7 @@ void compositor_impl::on_input_pointer_motion(const lx::input::pointer_motion_ev
                       wm_.grab_active() || wm_.drag_active());
     // Hit-testing, enter/leave and the implicit grab are the window manager's; it sends
     // the motion in the focused surface's local coordinates.
-    wm_.on_pointer_motion(event.time_ms);
+    wm_.on_pointer_motion(event.time_ms, origin);
     // A constraint may hold now that the pointer is inside its region.
     pointer_constraints_update(wire_);
 }
@@ -2566,9 +2585,12 @@ void compositor_impl::on_input_tablet_removed(const lx::input::tablet_device_inf
     tablet_removed(wire_, info);
 }
 
-void compositor_impl::on_input_pointer_button(const lx::input::pointer_button_event& event) {
-    // A press that wakes the display is consumed, and so is its release (I5).
-    if (!event.device_removed && on_user_activity() && event.pressed) {
+void compositor_impl::on_input_pointer_button(const lx::input::pointer_button_event& event,
+                                              pointer_origin origin) {
+    // A press that wakes the display is consumed, and so is its release (I5). Never a virtual
+    // pointer's: it is not activity (I2), so its press is delivered, dark display or not.
+    if (origin == pointer_origin::device && !event.device_removed && on_user_activity() &&
+        event.pressed) {
         keys_.reset();
         wm_.swallow_button_press(event);
         return;
@@ -2581,7 +2603,7 @@ void compositor_impl::on_input_pointer_button(const lx::input::pointer_button_ev
     if (!event.pressed && event.device_removed)
         wm_.cancel_for_pause();
     const bool grab_before = wm_.grab_active() || wm_.drag_active();
-    wm_.on_pointer_button(event);
+    wm_.on_pointer_button(event, origin);
     // A press on a window during a held action (the switcher is up) is the user going
     // elsewhere: the hold is cancelled, as GNOME's switcher closes on an outside click. A
     // press on the shell's own surfaces (the switcher) is the shell's to judge.
@@ -2617,6 +2639,36 @@ void compositor_impl::on_input_pointer_axis(const lx::input::pointer_axis_event&
     scaled.vertical_discrete = std::round(event.vertical_discrete * f);
     scaled.horizontal_discrete = std::round(event.horizontal_discrete * f);
     wm_.on_pointer_axis(scaled);
+}
+
+// ── virtual pointer (zwlr_virtual_pointer_v1; wire_virtual_pointer.cpp) ────
+
+void compositor_impl::virtual_pointer_motion(const lx::input::pointer_motion_event& request,
+                                             lx::rect2i box) {
+    lx::input::pointer_motion_event event = request;
+    // The wire carries the request's own `time`; what is measured and published against is
+    // the compositor's clock, as for a device (libinput's timestamp).
+    event.time_us = static_cast<unsigned long long>(now_ns() / 1'000'000ull);
+    // No device advanced the seat: a relative request moves it (lx.input did that for a
+    // mouse before its event reached the compositor), an absolute one lands in `box`.
+    if (!event.absolute) {
+        auto& seat = input_devices_.default_seat();
+        seat.set_pointer_position(seat.pointer_x() + event.dx, seat.pointer_y() + event.dy);
+    }
+    on_input_pointer_motion(event, pointer_origin::virtual_pointer, box);
+}
+
+void compositor_impl::virtual_pointer_button(const lx::input::pointer_button_event& request) {
+    lx::input::pointer_button_event event = request;
+    event.time_us = static_cast<unsigned long long>(now_ns() / 1'000'000ull);
+    on_input_pointer_button(event, pointer_origin::virtual_pointer);
+}
+
+void compositor_impl::virtual_pointer_axis(const pointer_axis_batch& batch) {
+    // As a device's scroll, minus the activity: Super+scroll is not a Super tap. No
+    // scroll-factor: there is no device to configure, the values are the client's.
+    keys_.note_other_input();
+    wm_.on_pointer_axis_batch(batch);
 }
 
 void compositor_impl::trace_texture_op(const char* op, unsigned texture_id, bool ok) {
@@ -3912,6 +3964,18 @@ void compositor_impl::register_protocol_globals() {
     wire_.warp_user = this;
     wire_.warp_pointer = [](void* u, double x, double y) {
         static_cast<compositor_impl*>(u)->warp_pointer(x, y);
+    };
+    // A virtual pointer's requests re-enter the pointer path here, as lx::input events.
+    wire_.virtual_pointer_user = this;
+    wire_.virtual_pointer_motion = [](void* u, const lx::input::pointer_motion_event& e,
+                                      lx::rect2i box) {
+        static_cast<compositor_impl*>(u)->virtual_pointer_motion(e, box);
+    };
+    wire_.virtual_pointer_button = [](void* u, const lx::input::pointer_button_event& e) {
+        static_cast<compositor_impl*>(u)->virtual_pointer_button(e);
+    };
+    wire_.virtual_pointer_axis = [](void* u, const pointer_axis_batch& b) {
+        static_cast<compositor_impl*>(u)->virtual_pointer_axis(b);
     };
     // ext-background-effect-v1: blur where the backend draws it (GL ES 3, Vulkan).
     wire_.background_blur = (gl_present_ && gl_compositor_.supports_blur()) ||

@@ -811,6 +811,10 @@ void session_lock_outputs_changed();
 void bind_text_input_manager(wayland::client_connection& client, unsigned id, int version);
 void bind_input_method_manager(wayland::client_connection& client, unsigned id, int version);
 void bind_virtual_keyboard_manager(wayland::client_connection& client, unsigned id, int version);
+/// zwlr_virtual_pointer_manager_v1 v2 (defined only when its glue exists — wire_install.cpp
+/// calls it under the same `LUMEN_PROTOCOL_*` guard). The compositor's entries the unit
+/// calls back into are `protocol_context::virtual_pointer_*` (protocols.cppm).
+void bind_virtual_pointer_manager(wayland::client_connection& client, unsigned id, int version);
 /// The relay's sink (both halves), the router's focus hook and the seat keymap the router
 /// restores clients to. A no-op without a relay.
 void install_text_input(protocol_context& ctx);

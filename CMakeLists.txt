@@ -1794,6 +1794,17 @@ if(LUMEN_BUILD_TESTS)
     add_test(NAME test_tablet_protocols COMMAND test_tablet_protocols)
     set_tests_properties(test_tablet_protocols PROPERTIES TIMEOUT 60)
 
+    # ADR-007 Part 6: zwlr_virtual_pointer_manager_v1 v2 — every request, both errors, the
+    # batched axis frame, destroy, and that none of it is user activity — in-process on two
+    # virtual outputs.
+    add_executable(test_virtual_pointer tests/test_virtual_pointer.cpp)
+    target_link_libraries(test_virtual_pointer PRIVATE lx.compositor)
+    lumen_apply_module_properties(test_virtual_pointer)
+    lumen_link_platform(test_virtual_pointer)
+    target_include_directories(test_virtual_pointer PRIVATE tests "${LUMEN_GENERATED_DIR}")
+    add_test(NAME test_virtual_pointer COMMAND test_virtual_pointer)
+    set_tests_properties(test_virtual_pointer PROPERTIES TIMEOUT 60)
+
     # Part D (design-app-compat-capture): screen capture — the toplevel list, output and
     # window capture, every error, the lock, wlr-screencopy — in-process on a virtual output
     # composited on the CPU (frames go only into the capture clients' buffers).

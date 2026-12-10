@@ -581,14 +581,20 @@ public:
     /// Hit-tests (no button held) or follows the implicit grab (button held), keeps
     /// enter/leave paired, and sends `wl_pointer.motion` in surface-local coordinates.
     /// During a grab it only records the position: clients get nothing, and the window
-    /// follows once per tick.
-    void on_pointer_motion(unsigned time_ms);
+    /// follows once per tick. A virtual pointer's motion (`pointer_origin`) is delivered only
+    /// when it changes the position the focus last heard.
+    void on_pointer_motion(unsigned time_ms, pointer_origin origin = pointer_origin::device);
     /// Press: click-to-focus and raise-on-press (placeholder policy), then the button goes
     /// to the surface under the pointer, which keeps pointer focus until every button is
     /// released (implicit grab). Release: forwarded to that surface, then focus is
-    /// re-evaluated at the pointer.
-    void on_pointer_button(const lx::input::pointer_button_event& event);
+    /// re-evaluated at the pointer. A virtual pointer's button takes the same path, as a
+    /// device's does; only its press never pings the client.
+    void on_pointer_button(const lx::input::pointer_button_event& event,
+                           pointer_origin origin = pointer_origin::device);
     void on_pointer_axis(const lx::input::pointer_axis_event& event);
+    /// A virtual pointer's pending axes, the axis requests of one `frame` (ADR-007 Part 6):
+    /// delivered in one `wl_pointer.frame`, behind `on_pointer_axis`'s gate.
+    void on_pointer_axis_batch(const pointer_axis_batch& batch);
     /// True when the key is the window manager's and must not reach the client: Escape
     /// during a grab or a drag cancels it, and both its press and release are withheld.
     [[nodiscard]] bool on_key(const lx::input::key_event& event);
@@ -3729,7 +3735,7 @@ void lx::compositor::window_manager::refresh_pointer_focus(unsigned time_ms,
         router_->send_pointer_motion(h.sx, h.sy, time_ms);
 }
 
-void lx::compositor::window_manager::on_pointer_motion(unsigned time_ms) {
+void lx::compositor::window_manager::on_pointer_motion(unsigned time_ms, pointer_origin origin) {
     if (!seat_ || !router_ || !surfaces_ || !toplevels_)
         return;
     const double px = seat_->pointer_x();
@@ -3778,7 +3784,7 @@ void lx::compositor::window_manager::on_pointer_motion(unsigned time_ms) {
             return;
         }
         if (h.target == hit_target::surface)
-            router_->send_pointer_motion(h.sx, h.sy, time_ms);
+            router_->send_pointer_motion(h.sx, h.sy, time_ms, origin);
         return;
     }
 
@@ -3800,11 +3806,11 @@ void lx::compositor::window_manager::on_pointer_motion(unsigned time_ms) {
     if (!pointer_surface_ || !router_->pointer_focus() || !surfaces_->node(pointer_surface_))
         return;
     const lx::rect2i n = surfaces_->node_rect(pointer_surface_);
-    router_->send_pointer_motion(px - n.x, py - n.y, time_ms);
+    router_->send_pointer_motion(px - n.x, py - n.y, time_ms, origin);
 }
 
-void lx::compositor::window_manager::on_pointer_button(
-    const lx::input::pointer_button_event& event) {
+void lx::compositor::window_manager::on_pointer_button(const lx::input::pointer_button_event& event,
+                                                       pointer_origin origin) {
     if (!seat_ || !router_)
         return;
     const unsigned offset = event.evdev_code - k_button_base;
@@ -3858,7 +3864,8 @@ void lx::compositor::window_manager::on_pointer_button(
             if (pointer_owner_ == hit_owner::lock && pointer_root_ && router_->pointer_focus() &&
                 lock_ops_.clicked)
                 lock_ops_.clicked(lock_ops_.user, pointer_root_);
-            if (const unsigned serial = router_->send_pointer_button(event, *seat_); serial) {
+            if (const unsigned serial = router_->send_pointer_button(event, *seat_, origin);
+                serial) {
                 last_press_serial_ = serial;
                 last_press_client_ = router_->pointer_focus_client();
                 last_press_button_ = event.evdev_code;
@@ -3966,7 +3973,7 @@ void lx::compositor::window_manager::on_pointer_button(
             if (focus_.raise_on_click)
                 (void)raise(pointer_focus_);
         }
-        if (const unsigned serial = router_->send_pointer_button(event, *seat_); serial) {
+        if (const unsigned serial = router_->send_pointer_button(event, *seat_, origin); serial) {
             last_press_serial_ = serial;
             last_press_client_ = router_->pointer_focus_client();
             last_press_button_ = event.evdev_code;
@@ -4023,7 +4030,7 @@ void lx::compositor::window_manager::on_pointer_button(
             return;
         }
     }
-    (void)router_->send_pointer_button(event, *seat_);
+    (void)router_->send_pointer_button(event, *seat_, origin);
     // Implicit grab over: whatever is under the pointer now gets it.
     if (button_mask_ == 0)
         refresh_pointer_focus(event.time_ms, false);
@@ -4033,6 +4040,12 @@ void lx::compositor::window_manager::on_pointer_axis(const lx::input::pointer_ax
     // Pointer focus is empty during a grab or a drag anyway; say so rather than rely on it.
     if (router_ && grab_.mode == grab_mode::none && !drag_active())
         router_->send_pointer_axis(event);
+}
+
+void lx::compositor::window_manager::on_pointer_axis_batch(const pointer_axis_batch& batch) {
+    // As `on_pointer_axis`: nothing reaches a client during a grab or a drag.
+    if (router_ && grab_.mode == grab_mode::none && !drag_active())
+        router_->send_pointer_axis_batch(batch);
 }
 
 bool lx::compositor::window_manager::on_key(const lx::input::key_event& event) {

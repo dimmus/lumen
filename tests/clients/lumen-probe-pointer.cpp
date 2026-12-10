@@ -14,6 +14,14 @@
 //       A window with swipe, pinch and hold objects (v3). Prints `gestures bound version=N`
 //       and each event: `swipe begin fingers=N`, `swipe update DX,DY`, `swipe end
 //       cancelled=C`, likewise pinch (with scale and rotation) and hold.
+//   lumen-probe virtual-pointer [--exit-after S] [--pause MS]
+//       A client-created pointer (zwlr_virtual_pointer_v1, ADR-007 Part 6) sending a fixed,
+//       logged sequence for an observer on the seat (wev on another window): motion,
+//       motion_absolute, a press and release, a wlrctl-shaped scroll (axis_source + axis +
+//       frame, then axis_stop + frame), a wayvnc notch (axis_discrete + frame), then destroy
+//       with a button held — the release after it is the compositor's. Prints
+//       `virtual-pointer bound version=N`, one `virtual-pointer <step>: <requests>` line per
+//       step (MS apart) and `virtual-pointer done`.
 
 #include <cerrno>
 #include <csignal>
@@ -36,6 +44,10 @@
 #include "pointer-gestures-unstable-v1-client-protocol.h"
 #include "relative-pointer-unstable-v1-client-protocol.h"
 #define PROBE_HAS_POINTER 1
+#endif
+#ifdef LUMEN_PROTOCOL_WLR_VIRTUAL_POINTER_UNSTABLE_V1
+#include "wlr-virtual-pointer-unstable-v1-client-protocol.h"
+#define PROBE_HAS_VIRTUAL_POINTER 1
 #endif
 
 int pointer_main(int argc, char** argv);
@@ -63,6 +75,8 @@ struct globals {
     zwp_relative_pointer_manager_v1* relative = nullptr;
     zwp_pointer_gestures_v1* gestures = nullptr;
     uint32_t gestures_version = 0;
+    zwlr_virtual_pointer_manager_v1* virtual_pointer = nullptr;
+    uint32_t virtual_pointer_version = 0;
 } g;
 
 void on_global(void*, wl_registry* r, uint32_t name, const char* iface, uint32_t version) {
@@ -85,6 +99,13 @@ void on_global(void*, wl_registry* r, uint32_t name, const char* iface, uint32_t
         g.gestures = static_cast<zwp_pointer_gestures_v1*>(
             wl_registry_bind(r, name, &zwp_pointer_gestures_v1_interface, g.gestures_version));
     }
+#ifdef PROBE_HAS_VIRTUAL_POINTER
+    else if (!std::strcmp(iface, zwlr_virtual_pointer_manager_v1_interface.name)) {
+        g.virtual_pointer_version = version < 2 ? version : 2;
+        g.virtual_pointer = static_cast<zwlr_virtual_pointer_manager_v1*>(wl_registry_bind(
+            r, name, &zwlr_virtual_pointer_manager_v1_interface, g.virtual_pointer_version));
+    }
+#endif
 }
 const wl_registry_listener registry_listener = {on_global, [](void*, wl_registry*, uint32_t) {}};
 const xdg_wm_base_listener wm_listener = {
@@ -112,6 +133,13 @@ double now_s() {
     timespec ts{};
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return static_cast<double>(ts.tv_sec) + static_cast<double>(ts.tv_nsec) / 1e9;
+}
+
+/// Milliseconds on the clock wl_pointer's `time` is quoted in.
+uint32_t now_ms() {
+    timespec ts{};
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return static_cast<uint32_t>(ts.tv_sec) * 1000u + static_cast<uint32_t>(ts.tv_nsec / 1'000'000);
 }
 
 const char* opt(int argc, char** argv, const char* name, const char* fallback = nullptr) {
@@ -361,6 +389,96 @@ int mode_gestures(int argc, char** argv) {
     return run(std::atof(opt(argc, argv, "--exit-after", "0")), 0, nullptr);
 }
 
+#ifdef PROBE_HAS_VIRTUAL_POINTER
+
+constexpr unsigned k_btn_left = 0x110; // BTN_LEFT
+
+/// One step of the fixed sequence: its requests, and the line the log names them by.
+struct vp_step {
+    const char* text;
+    void (*send)(zwlr_virtual_pointer_v1*, uint32_t time);
+};
+
+const vp_step k_vp_steps[] = {
+    {"motion 100,0",
+     [](zwlr_virtual_pointer_v1* vp, uint32_t t) {
+         zwlr_virtual_pointer_v1_motion(vp, t, wl_fixed_from_int(100), 0);
+     }},
+    {"motion_absolute INT32_MAX/2,INT32_MAX/4 of INT32_MAX (wayvnc's shape: the layout's "
+     "centre-ish)",
+     [](zwlr_virtual_pointer_v1* vp, uint32_t t) {
+         zwlr_virtual_pointer_v1_motion_absolute(vp, t, INT32_MAX / 2, INT32_MAX / 4, INT32_MAX,
+                                                 INT32_MAX);
+     }},
+    {"button BTN_LEFT pressed, button BTN_LEFT released",
+     [](zwlr_virtual_pointer_v1* vp, uint32_t t) {
+         zwlr_virtual_pointer_v1_button(vp, t, k_btn_left, WL_POINTER_BUTTON_STATE_PRESSED);
+         zwlr_virtual_pointer_v1_button(vp, t, k_btn_left, WL_POINTER_BUTTON_STATE_RELEASED);
+     }},
+    {"axis_source FINGER, axis VERTICAL 15, frame",
+     [](zwlr_virtual_pointer_v1* vp, uint32_t t) {
+         zwlr_virtual_pointer_v1_axis_source(vp, WL_POINTER_AXIS_SOURCE_FINGER);
+         zwlr_virtual_pointer_v1_axis(vp, t, WL_POINTER_AXIS_VERTICAL_SCROLL,
+                                      wl_fixed_from_int(15));
+         zwlr_virtual_pointer_v1_frame(vp);
+     }},
+    {"axis_discrete VERTICAL 15 steps 1, frame",
+     [](zwlr_virtual_pointer_v1* vp, uint32_t t) {
+         zwlr_virtual_pointer_v1_axis_discrete(vp, t, WL_POINTER_AXIS_VERTICAL_SCROLL,
+                                               wl_fixed_from_int(15), 1);
+         zwlr_virtual_pointer_v1_frame(vp);
+     }},
+    {"axis_source FINGER, axis_stop VERTICAL, frame",
+     [](zwlr_virtual_pointer_v1* vp, uint32_t t) {
+         zwlr_virtual_pointer_v1_axis_source(vp, WL_POINTER_AXIS_SOURCE_FINGER);
+         zwlr_virtual_pointer_v1_axis_stop(vp, t, WL_POINTER_AXIS_VERTICAL_SCROLL);
+         zwlr_virtual_pointer_v1_frame(vp);
+     }},
+    {"button BTN_LEFT pressed, destroy (held: the compositor releases it)",
+     [](zwlr_virtual_pointer_v1* vp, uint32_t t) {
+         zwlr_virtual_pointer_v1_button(vp, t, k_btn_left, WL_POINTER_BUTTON_STATE_PRESSED);
+         zwlr_virtual_pointer_v1_destroy(vp);
+     }},
+};
+
+int mode_virtual_pointer(int argc, char** argv) {
+    if (!g.virtual_pointer) {
+        std::printf("virtual-pointer unsupported\n");
+        return 1;
+    }
+    std::printf("virtual-pointer bound version=%u\n", g.virtual_pointer_version);
+    std::fflush(stdout);
+    auto* vp = zwlr_virtual_pointer_manager_v1_create_virtual_pointer(g.virtual_pointer, nullptr);
+    int pause_ms = 300;
+    if (const char* s = opt(argc, argv, "--pause"))
+        pause_ms = std::atoi(s);
+    unsigned n = 0;
+    for (const vp_step& step : k_vp_steps) {
+        if (g_stop)
+            break;
+        step.send(vp, now_ms());
+        if (wl_display_flush(g.display) < 0 && errno != EAGAIN) {
+            std::fprintf(stderr, "lumen-probe: connection error\n");
+            return 1;
+        }
+        std::printf("virtual-pointer %u: %s\n", ++n, step.text);
+        std::fflush(stdout);
+        const double until = now_s() + static_cast<double>(pause_ms) / 1000.0;
+        while (!g_stop && now_s() < until)
+            if (!pump(20)) {
+                std::fprintf(stderr, "lumen-probe: connection error\n");
+                return 1;
+            }
+    }
+    std::printf("virtual-pointer done (%u of %zu steps)\n", n,
+                sizeof(k_vp_steps) / sizeof(k_vp_steps[0]));
+    std::fflush(stdout);
+    // Left open for the observer to settle (wev prints what it was sent), then closed.
+    return run(std::atof(opt(argc, argv, "--exit-after", "1")), 0, nullptr);
+}
+
+#endif
+
 } // namespace
 
 int pointer_main(int argc, char** argv) {
@@ -383,6 +501,10 @@ int pointer_main(int argc, char** argv) {
         rc = mode_constraints(argc, argv);
     else if (!std::strcmp(argv[1], "gestures"))
         rc = mode_gestures(argc, argv);
+#ifdef PROBE_HAS_VIRTUAL_POINTER
+    else if (!std::strcmp(argv[1], "virtual-pointer"))
+        rc = mode_virtual_pointer(argc, argv);
+#endif
     wl_display_disconnect(g.display);
     return rc;
 }
