@@ -19,6 +19,10 @@
 //       axes are dropped;
 //   (h) none of it is activity (I2): a fired idle notification is not resumed while the event
 //       is delivered — a device's motion resumes it;
+//   (h2) the guarantee exhaustively (the idle deadline machinery as main runs it since the
+//       branch's base): every request type is delivered while a 0 ms notification stands and
+//       resumes nothing — a device's motion and button do (the swallow's display-wake half
+//       has no headless observable: see not_activity_case's comment);
 //   (i) the device path keeps a frame per axis event; and the batch is behind the same
 //       grab gate as the device's (a move started with the virtual press's serial);
 //   plus the two routing decisions: a virtual press does not ping the client, and a frame
@@ -1040,6 +1044,173 @@ void idle_case() {
     disconnect(c);
 }
 
+/// The never-user-activity guarantee (I2), exhaustively, against the idle deadline
+/// machinery as main runs it since the branch's base: the idle timer is armed at the
+/// tracker's next deadline and only an activity resume re-arms it, and every input path
+/// funnels its activity through `on_user_activity` — whose waking-press swallow calls it
+/// before it can swallow. So every request type below is delivered while a 0 ms
+/// notification stands, and none of them resumes it; a device's motion and button do.
+/// (The swallow's display-wake half needs an output the compositor powered off, which this
+/// virtual-outputs compositor cannot have: a seat-less start opens no card, and without
+/// DRM master the zwlr_output_power objects are failed at once. The notification is the
+/// wake machinery's only headless observable — a removed origin gate shows up here as a
+/// resume, and fails these rows.)
+void not_activity_case() {
+    client c{};
+    ptr_log log{};
+    if (!connect(c) || !c.wm_base || !add_pointer(c, log, 9)) {
+        check("not activity: setup", false, "connect / globals / pointer");
+        disconnect(c);
+        return;
+    }
+    struct idle_log {
+        std::string events;
+    } idle;
+    const ext_idle_notification_v1_listener idle_listener = {
+        [](void* d, ext_idle_notification_v1*) { static_cast<idle_log*>(d)->events += "idled,"; },
+        [](void* d, ext_idle_notification_v1*) {
+            static_cast<idle_log*>(d)->events += "resumed,";
+        }};
+    auto* m = manager(c);
+    auto* notifier =
+        static_cast<ext_idle_notifier_v1*>(bind_global(c, &ext_idle_notifier_v1_interface, 2));
+    window w{};
+    map_window(c, w, "vp-not-activity");
+    settle(c);
+    lx::rect2i g{};
+    if (!window_id("vp-not-activity", &g) || g.width < 300 || g.height < 200 || !m || !notifier ||
+        !c.seat) {
+        check("not activity: setup", false, "map / manager / notifier");
+        disconnect(c);
+        return;
+    }
+    auto* n = ext_idle_notifier_v1_get_idle_notification(notifier, 0, c.seat);
+    c.created.push_back(reinterpret_cast<wl_proxy*>(n));
+    ext_idle_notification_v1_add_listener(n, &idle_listener, &idle);
+    (void)wl_display_roundtrip(c.display);
+    check("not activity: a 0 ms notification is idled at once", idle.events == "idled,",
+          idle.events);
+
+    auto* vp = make_vp(c, m);
+    abs_to(vp, g.x + 150, g.y + 100);
+    settle(c);
+
+    // One row per request type: what the client hears, and that the notification stands.
+    const auto row = [&](const char* name, const auto& request, const char* want) {
+        std::size_t mark = log.trace.size();
+        request();
+        settle(c);
+        check(name, log.since(mark) == want && idle.events == "idled,",
+              "\"" + log.since(mark) + "\" idle " + idle.events);
+    };
+    row(
+        "not activity: a relative motion is delivered and resumes nothing",
+        [&] { zwlr_virtual_pointer_v1_motion(vp, 1000, wl_fixed_from_int(10), 0); },
+        "motion 160,100,frame");
+    row(
+        "not activity: an absolute motion is delivered and resumes nothing",
+        [&] {
+            zwlr_virtual_pointer_v1_motion_absolute(
+                vp, 1001, static_cast<uint32_t>(g.x + 165) * 512,
+                static_cast<uint32_t>(g.y + 105) * 512, k_layout_w, k_layout_h);
+        },
+        "motion 165,105,frame");
+    row(
+        "not activity: a press is delivered and resumes nothing",
+        [&] {
+            zwlr_virtual_pointer_v1_button(vp, 1002, k_btn_left, WL_POINTER_BUTTON_STATE_PRESSED);
+        },
+        "button 272 down t=1002,frame");
+    row(
+        "not activity: a release is delivered and resumes nothing",
+        [&] {
+            zwlr_virtual_pointer_v1_button(vp, 1003, k_btn_left, WL_POINTER_BUTTON_STATE_RELEASED);
+        },
+        "button 272 up t=1003,frame");
+    row(
+        "not activity: a scroll with its source is delivered and resumes nothing",
+        [&] {
+            zwlr_virtual_pointer_v1_axis_source(vp, WL_POINTER_AXIS_SOURCE_FINGER);
+            zwlr_virtual_pointer_v1_axis(vp, 1004, k_vertical, wl_fixed_from_double(15.0));
+            zwlr_virtual_pointer_v1_frame(vp);
+        },
+        "axis_source 1,axis 0 15 t=1004,frame");
+    row(
+        "not activity: a wheel notch is delivered and resumes nothing",
+        [&] {
+            zwlr_virtual_pointer_v1_axis_discrete(vp, 1005, k_vertical, wl_fixed_from_double(15.0),
+                                                  1);
+            zwlr_virtual_pointer_v1_frame(vp);
+        },
+        "axis_source 0,axis_value120 0 120,axis 0 15 t=1005,frame");
+    row(
+        "not activity: a scroll stop is delivered and resumes nothing",
+        [&] {
+            zwlr_virtual_pointer_v1_axis_stop(vp, 1006, k_vertical);
+            zwlr_virtual_pointer_v1_frame(vp);
+        },
+        "axis_source 0,axis_stop 0 t=1006,frame");
+    row(
+        "not activity: an empty frame is delivered and resumes nothing",
+        [&] { zwlr_virtual_pointer_v1_frame(vp); }, "frame");
+
+    // The synthetic release of a held button (its owner destroyed the pointer) is the wire's
+    // own event, not the user's either.
+    zwlr_virtual_pointer_v1_button(vp, 1007, k_btn_left, WL_POINTER_BUTTON_STATE_PRESSED);
+    settle(c);
+    std::size_t mark = log.trace.size();
+    zwlr_virtual_pointer_v1_destroy(vp);
+    untrack(c, reinterpret_cast<wl_proxy*>(vp));
+    settle(c);
+    check("not activity: the destroy's release is delivered and resumes nothing",
+          log.trace.size() == mark + 2 && log.trace[mark].starts_with("button 272 up t=") &&
+              log.trace[mark + 1] == "frame" && idle.events == "idled,",
+          "\"" + log.since(mark) + "\" idle " + idle.events);
+    vp = nullptr;
+
+    // The controls: a device's motion and button ARE the user — each resumes the
+    // notification, which a 0 ms one re-arms at once.
+    mark = log.trace.size();
+    {
+        std::lock_guard<std::mutex> hold(*g_lock);
+        lx::input::pointer_motion_event e{};
+        e.x = g.x + 170;
+        e.y = g.y + 100;
+        g_comp->inject_pointer_motion(e);
+        g_comp->wayland().flush();
+    }
+    settle(c);
+    check("not activity: a device's motion resumes it (delivered all the same)",
+          log.since(mark) == "motion 170,100,frame" && idle.events == "idled,resumed,idled,",
+          "\"" + log.since(mark) + "\" idle " + idle.events);
+    mark = log.trace.size();
+    {
+        std::lock_guard<std::mutex> hold(*g_lock);
+        lx::input::pointer_button_event b{};
+        b.evdev_code = k_btn_left;
+        b.pressed = true;
+        b.time_ms = 2000;
+        g_comp->inject_pointer_button(b);
+        g_comp->wayland().flush();
+    }
+    settle(c);
+    {
+        std::lock_guard<std::mutex> hold(*g_lock);
+        lx::input::pointer_button_event b{};
+        b.evdev_code = k_btn_left;
+        b.pressed = false;
+        b.time_ms = 2010;
+        g_comp->inject_pointer_button(b);
+        g_comp->wayland().flush();
+    }
+    settle(c);
+    check("not activity: a device's press and release resume it (delivered all the same)",
+          log.since(mark) == "button 272 down t=2000,frame,button 272 up t=2010,frame" &&
+              idle.events == "idled,resumed,idled,resumed,idled,resumed,idled,",
+          "\"" + log.since(mark) + "\" idle " + idle.events);
+    disconnect(c);
+}
+
 void liveness_case() {
     client c{};
     ptr_log log{};
@@ -1314,6 +1485,7 @@ int main() {
     error_cases();
     destroy_case();
     idle_case();
+    not_activity_case();
     liveness_case();
     device_axis_case();
     grab_axis_case();
