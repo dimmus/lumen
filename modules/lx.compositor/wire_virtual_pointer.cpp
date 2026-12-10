@@ -263,19 +263,18 @@ void vp_destroy_resource(wl_resource* r) {
             static_cast<unsigned>(std::chrono::duration_cast<std::chrono::milliseconds>(
                                       std::chrono::steady_clock::now().time_since_epoch())
                                       .count());
-        unsigned codes[forwarded_keys::k_codes / 8];
-        unsigned n = 0;
+        // Every held code, not a capped snapshot: a client may hold arbitrary codes
+        // (held.set accepts any evdev code), and only codes 0x110..0x14f drive the window
+        // manager's button_mask_ — a BTN_LEFT missed here wedges the implicit grab. The
+        // hook does not re-enter this object (no dispatch mid-destroy), so releasing
+        // inside the walk is safe, as the keyboard's to_im_ release does.
         vp->held.for_each([&](unsigned code) {
-            if (n < sizeof(codes) / sizeof(codes[0]))
-                codes[n++] = code;
-        });
-        for (unsigned i = 0; i < n; ++i) {
             lx::input::pointer_button_event e{};
-            e.evdev_code = codes[i];
+            e.evdev_code = code;
             e.pressed = false;
             e.time_ms = now_ms;
             g_ctx->virtual_pointer_button(g_ctx->virtual_pointer_user, e);
-        }
+        });
     }
     delete vp;
 }
