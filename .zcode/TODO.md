@@ -1705,7 +1705,7 @@ shell-side tiling, area-filter cost at non-integer render scales — see
   "at most 2" letter; flagged, not hidden). The press-path poke row below was closed
   2026-12-08 with the t1 strip damage-scoping fix (commit 0f8fc4d on
   zcode/task/t1-strip-damage-scoping).
-- [ ] **`lumen-settings`' panel-service toggle proceeds to StartUnit/StopUnit even when the
+- [x] **`lumen-settings`' panel-service toggle proceeds to StartUnit/StopUnit even when the
   preceding Varlink `io.lumen.Compositor.Reload` fails** (found 2026-12-08 in review of
   the panel-service-switch landing, `executables/lumen-settings/ipc.cppm:243-285`: the
   reload failure is warned but the unit action runs anyway; on RE-enable this spawns a
@@ -1718,4 +1718,7 @@ shell-side tiling, area-filter cost at non-integer render scales — see
   stale bytes WOULD have been served. Fix shape: abort (or defer to the inotify
   debounce) the unit action when the reload call fails or replies not-applied on
   re-enable. Recorded from the reviewer's verdict on the landed
-  panel-service-switch feature (review: sound, no blockers).
+  panel-service-switch feature (review: sound, no blockers). **Closed 2026-12-18** (branch
+  `zcode/task/settings-reload-failure-aborts-unit-action`): re-enable aborts StartUnit
+  unless the compositor confirmed the reload (`applied`); disable still stops
+  unconditionally; pinned by `settings_panel_service_start_needs_an_applied_reload`.
