@@ -353,6 +353,37 @@ current when an item closes.
   the memfd — but the asymmetry invites the cap. Fix shape: mirror the bridge's bound in
   `on_config` (or inside `read_config_fd`), pinned by an over-size row beside
   `panel_config_read_reads_an_eof_offset_memfd`.
+- [ ] **The panel's and the shell bridge's config-size bounds sit 128 bytes under the largest
+  report lx.config can legitimately produce — derive the twins from lx.config's constants**
+  (found 2026-12-19 in review of `zcode/task/panel-config-size-cap`; low; the run's captures:
+  `evidence/2026-12-18-gated-zcode-task-panel-config-size-cap/`): the panel's
+  `k_max_config_bytes` (`modules/lx.shell.panel/app.cppm:885`, new on that branch), the shell
+  bridge's inline bound (`modules/lx.shell/bridge.cppm:315`, pre-existing) and the pin's `cap`
+  (`tests/test_panel_shell_link.cpp:724`, "the bridge's bound, verbatim") are all
+  8 × 256 KiB + 4 KiB = 2101248. But lx.config assembles the report per layer as the marker
+  (15 bytes, `k_layer_marker`) + the layer path (up to 511 characters of `layer_info::path[512]`)
+  + `\n` + the content (at most `k_max_layer_bytes` — exactly 256 KiB is accepted,
+  `modules/lx.config/locate.cppm:124` refuses only larger) + a closing `\n` when the content
+  lacks one (`modules/lx.config/parse.cpp:864-879`), for up to `k_max_layers` = 8 layers
+  (`locate.cppm:79-103`: seven XDG_CONFIG_DIRS entries plus the user file), and the compositor
+  reports `bytes.size()` uncapped (`modules/lx.compositor/compositor_impl.cpp:5374`, `:5388`).
+  Largest legitimate report: 8 × (262144 + 15 + 511 + 2) = 2101376 > 2101248 — eight layers
+  each at the 256 KiB limit with layer paths averaging over ~496 characters. Such a generation
+  is refused by the panel (E2BIG → `errno=7`, `on_config` keeps the previous configuration —
+  `modules/lx.shell.panel/app.cppm:1260-1268`; at base the panel read any size), and the shell
+  bridge reads none of it and hands on an empty configuration, the defaults
+  (`bridge.cppm:313-314`). The task dictated the panel's value (the bridge's twin), so both
+  stay until they move together. Fix shape: both modules already link lx.config
+  (`CMakeLists.txt:202`, `:242`; `app.cppm:48` imports it, `bridge.cppm` needs its own
+  `import lx.config;`) — one derived constant, `k_max_layers * (k_max_layer_bytes +
+  k_layer_marker.size() + sizeof(layer_info::path) + 2)` = 2101384 (8 bytes over the true
+  maximum), replaces all three literals in one change, and the pin's `cap` follows it. The
+  pin's current red runs are captured under the evidence directory above (the stock binary on
+  scratch libraries, the worktree untouched): `counterfactual-panel-config-cap-nocap-red.log`
+  (cap removed → `test_panel_shell_link.cpp:751`),
+  `counterfactual-panel-config-cap-exclusive-bound-red.log` (bound exclusive → `:757`) and
+  `counterfactual-panel-config-cap-legs-ab-red.log` (legs (a)/(b) blanked, cap-less library →
+  `:772`).
 - [ ] **`panel_strip::pointer_button`'s dirty sites still poke nothing — a pressed
   highlight effectively never paints** (found 2026-12-04 in review of
   `panel-hover-tick-fix`; pre-existing at base `9c3ec7a`; low; source:
