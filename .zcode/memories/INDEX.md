@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (117 records, generated 2026-12-10)
+# Memory index by module (118 records, generated 2026-12-18)
 
 ## (general)
 
@@ -29,6 +29,7 @@
 ## cmake
 
 - **compositor tablet wire** (2026-12-10) — compositor tablet-v2 wire 3e64392..ec706cf READY: 8 interfaces, 32-case suite, 3 review fixes, bench A/B noise-dispositioned; live-seat wire run still open; merge pending; noise 5/5/0  [topics: tablet, tablet-v2, wayland-protocol, wire, gate-ready, review-noise, evidence-provenance]
+- **wlr virtual pointer port** (2026-12-10) — wlr-virtual-pointer ported onto main (586d982..9bbb502): conflicts semantic, guarantees counterfactualed, 3 review fixes, 61/0 ctest; BLOCKED on dead-rig smokes, seat run owed; unmerged; noise 3/3/0  [topics: virtual-pointer, wlr-protocol, cherry-pick, idle-wake, review-noise, gate-blocked, seat-smoke, injection]
 - **lx input tablet capture** (2026-12-09) — lx.input tablet/pad capture e4874fd..3e64392 READY: 3 sync null-default sinks, libinput has no TOOL DOWN/UP/MODE-SWITCH; uinput probe + brokered smokes PASS; merge pending; noise 5/5/0+1  [topics: tablet, libinput, uinput, event-sink, seat-smoke, gate-ready, review-noise, evidence-provenance]
 - **panel executable tests deploy** (2026-12-04) — ADR-014 p2 lumen-panel bin+unit+tests (1641c20..c4ccfa3) NOT_READY 2026-12-04: ctest 159→162 green, smokes PASS, seat probe blank (set_global_handler after connect); noise 3/3/0+2  [topics: adr014, panel, dbus, systemd, wayland-client, seat-probe, review-noise]
 - **panel startup and shell link fix** (2026-12-04) — ADR-014 p2 panel fixes (4562cb8..adb1845) NOT_READY 2026-12-04: ctest 157/157, seat probe 11/11 PASS, blocked by pin bypass (ad930b1) + stale smokes; noise 10/10/0+3  [topics: adr014, panel, dbus, wayland-client, seat-probe, review-noise]
@@ -114,6 +115,7 @@
 
 - **compositor tablet wire** (2026-12-10) — compositor tablet-v2 wire 3e64392..ec706cf READY: 8 interfaces, 32-case suite, 3 review fixes, bench A/B noise-dispositioned; live-seat wire run still open; merge pending; noise 5/5/0  [topics: tablet, tablet-v2, wayland-protocol, wire, gate-ready, review-noise, evidence-provenance]
 - **notebook tablet seat evidence** (2026-12-10) — notebook uinput-tablet.py rig 3378a32..75e4980 READY: live-seat probe 25/25+30/30, MSC_SERIAL=0x00 fuckup fixed + corrigendum, A/B clean, wire-on-seat TODO closed; noise 5/5/0+1; merge pending  [topics: tablet, uinput, injection, seat-smoke, libinput, gate-ready, review-noise, evidence-provenance]
+- **wlr virtual pointer port** (2026-12-10) — wlr-virtual-pointer ported onto main (586d982..9bbb502): conflicts semantic, guarantees counterfactualed, 3 review fixes, 61/0 ctest; BLOCKED on dead-rig smokes, seat run owed; unmerged; noise 3/3/0  [topics: virtual-pointer, wlr-protocol, cherry-pick, idle-wake, review-noise, gate-blocked, seat-smoke, injection]
 - **t2 render wake and micro closeout** (2026-12-08) — t2 closeout: drag 8/8 in band (reversal collapses position artifact), GL flag = unheld host mode, arm unexposed, 159/160, READY c34a291, 160/161, review noise 4/4/0+0, fix set fe4b94e TODO-only.  [topics: drag-smoke, ui-bench, interleaved-ab, evidence-currency, landing, render-wake, review-noise, evidence-attribution]
 - **t2 render wake and micro** (2026-12-08) — t2 render-wake+micro (b56293a..1c51bbd, 15 commits): pairing counter, bounded wake, O(1) needs_tick, blob reuse, 2 memos; drag 11.9→11.6 ms; noise 5/5/0; BLOCKED: seat evidence ≤5c47be2, GL hover flag  [topics: render-wake, pairing-counter, memoization, damage-blob, frame-pacing, drag-smoke, ui-bench, review-noise, evidence-currency]
 - **adr014 phase4 zone hold owner closeout** (2026-12-07) — phase4-zone-hold-owner closeout: 5 fuckups (weak 9b row→7e72ce4, mid-file return→0abd557, ADR drift→be8eb3f, bench base JSONs lost with scratch, LastTest.log overwrite); tickets+bench detail  [topics: adr014, phase-4, zone-hold, closeout, review-noise, evidence]
@@ -378,6 +380,7 @@
 ## tests
 
 - **compositor tablet wire** (2026-12-10) — compositor tablet-v2 wire 3e64392..ec706cf READY: 8 interfaces, 32-case suite, 3 review fixes, bench A/B noise-dispositioned; live-seat wire run still open; merge pending; noise 5/5/0  [topics: tablet, tablet-v2, wayland-protocol, wire, gate-ready, review-noise, evidence-provenance]
+- **wlr virtual pointer port** (2026-12-10) — wlr-virtual-pointer ported onto main (586d982..9bbb502): conflicts semantic, guarantees counterfactualed, 3 review fixes, 61/0 ctest; BLOCKED on dead-rig smokes, seat run owed; unmerged; noise 3/3/0  [topics: virtual-pointer, wlr-protocol, cherry-pick, idle-wake, review-noise, gate-blocked, seat-smoke, injection]
 - **lx input tablet capture** (2026-12-09) — lx.input tablet/pad capture e4874fd..3e64392 READY: 3 sync null-default sinks, libinput has no TOOL DOWN/UP/MODE-SWITCH; uinput probe + brokered smokes PASS; merge pending; noise 5/5/0+1  [topics: tablet, libinput, uinput, event-sink, seat-smoke, gate-ready, review-noise, evidence-provenance]
 - **panel t1 closeout land resume** (2026-12-08) — t1-closeout-land resume: fix round broke the pinned a44e4c2 candidate (e796a32+b3f401d, 7 files); ctest 160/161, counts 166/166, app-smoke T3 FAIL ×2; NOT_READY, noise 6/6/0+3.  [topics: gate, provenance, app-smoke, candidate-pin, t1, review-noise]
 - **panel t1 closeout land** (2026-12-08) — t1-closeout-land (4defc5c..a44e4c2): merged be240ae, RED-FIRST line_owed_ pin (c499a2e), drop dead hover fields (a44e4c2), 160/161 + seat PASS, noise 1/1/0+0; BLOCKED on 2 stale c499a2e docs.  [topics: app-smoke, drag-smoke, frame-callback, evidence-currency, provenance, ui-bench, review-noise, t1]

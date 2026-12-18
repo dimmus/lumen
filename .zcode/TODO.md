@@ -1556,6 +1556,21 @@ current when an item closes.
   (`scripts/uinput-tablet.py:103`, branch zcode/task/notebook-tablet-seat-evidence)
   and verify the resolved eventNN node. Source:
   `.zcode/memories/lumen-notebook-tablet-seat-evidence.md`.
+- [ ] **The wlr-virtual-pointer-v1 port has no seat evidence — its gate is BLOCKED and
+  the changed surface has never been driven on the seat** (found 2026-12-10 at the
+  port-virtual-pointer-onto-main gate: branch `zcode/task/port-virtual-pointer-onto-main`,
+  base `85c24ce`, tip `9bbb502`, 5 commits, 14 files, unmerged/unpushed; both brokered
+  smokes ran final-tree binaries but failed environmentally — "no 'Lumen Inject Mouse'",
+  every injection errored, every drag scenario n=0 motions, app-smoke VERDICT FAIL with
+  the compositor itself clean — and no smoke row or probe run exercises
+  zwlr_virtual_pointer: the new `lumen-probe virtual-pointer` subcommand was never
+  invoked; low — the change is unit-correct: 61/0 in-process with counterfactual-proven
+  origin gates, bench 0 FAIL): restart the injection rig ("Lumen Inject Mouse" was
+  present again in /proc/bus/input/devices at record time; `scripts/uinput-mouse.py` /
+  `scripts/uinput-tablet.py`), re-run drag-smoke + app-smoke on the unchanged tree at
+  `9bbb502` with fresh broker tickets, and drive `lumen-probe virtual-pointer` against
+  a live compositor; then re-gate. Source:
+  `.zcode/memories/lumen-wlr-virtual-pointer-port.md`.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 
