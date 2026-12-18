@@ -87,6 +87,10 @@
 #include "virtual-keyboard-unstable-v1-client-protocol.h"
 #define LUMEN_TEST_IME 1
 #endif
+#ifdef LUMEN_PROTOCOL_WLR_VIRTUAL_POINTER_UNSTABLE_V1
+#include "wlr-virtual-pointer-unstable-v1-client-protocol.h"
+#define LUMEN_TEST_VIRTUAL_POINTER 1
+#endif
 #endif
 #include <stdint.h>
 #include <stddef.h>
@@ -165,6 +169,10 @@ struct client {
     uint32_t ti_version = 0;
     zwp_input_method_manager_v2* im_manager = nullptr;
     zwp_virtual_keyboard_manager_v1* vk_manager = nullptr;
+#endif
+#ifdef LUMEN_TEST_VIRTUAL_POINTER
+    zwlr_virtual_pointer_manager_v1* vp_manager = nullptr;
+    uint32_t vp_version = 0;
 #endif
 };
 
@@ -272,6 +280,13 @@ void on_global(void* data, wl_registry* registry, uint32_t name, const char* ifa
     else if (std::strcmp(iface, zwp_virtual_keyboard_manager_v1_interface.name) == 0)
         c->vk_manager = track(static_cast<zwp_virtual_keyboard_manager_v1*>(
             wl_registry_bind(registry, name, &zwp_virtual_keyboard_manager_v1_interface, 1)));
+#endif
+#ifdef LUMEN_TEST_VIRTUAL_POINTER
+    else if (std::strcmp(iface, zwlr_virtual_pointer_manager_v1_interface.name) == 0) {
+        c->vp_version = version < 2 ? version : 2;
+        c->vp_manager = track(static_cast<zwlr_virtual_pointer_manager_v1*>(wl_registry_bind(
+            registry, name, &zwlr_virtual_pointer_manager_v1_interface, c->vp_version)));
+    }
 #endif
 }
 void on_global_remove(void*, wl_registry*, uint32_t) {}
@@ -4557,6 +4572,39 @@ ime.created.push_back(reinterpret_cast<wl_proxy*>(popup));
             if (app.display)
                 teardown(app);
             std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
+    }
+#endif
+
+#ifdef LUMEN_TEST_VIRTUAL_POINTER
+    // ── zwlr_virtual_pointer_manager_v1 v2 (ADR-007 Part 6): every error of the protocol.
+    // The requests and their delivery are test_virtual_pointer's.
+    {
+        client probe{};
+        const bool up = connect(probe) && probe.vp_manager && probe.vp_version == 2;
+        check("virtual pointer: zwlr_virtual_pointer_manager_v1 v2 is advertised", up,
+              "manager v" + std::to_string(probe.vp_version));
+        if (probe.display)
+            teardown(probe);
+        if (up) {
+            expect("virtual pointer: an axis that is not a wl_pointer.axis",
+                   "zwlr_virtual_pointer_v1", ZWLR_VIRTUAL_POINTER_V1_ERROR_INVALID_AXIS,
+                   [&](client& c) {
+                       zwlr_virtual_pointer_v1* vp =
+                           zwlr_virtual_pointer_manager_v1_create_virtual_pointer(c.vp_manager,
+                                                                                  c.seat);
+                       c.created.push_back(reinterpret_cast<wl_proxy*>(vp));
+                       zwlr_virtual_pointer_v1_axis(vp, 0, 2, wl_fixed_from_int(15));
+                   });
+            expect("virtual pointer: an axis source that is not a wl_pointer.axis_source",
+                   "zwlr_virtual_pointer_v1", ZWLR_VIRTUAL_POINTER_V1_ERROR_INVALID_AXIS_SOURCE,
+                   [&](client& c) {
+                       zwlr_virtual_pointer_v1* vp =
+                           zwlr_virtual_pointer_manager_v1_create_virtual_pointer(c.vp_manager,
+                                                                                  c.seat);
+                       c.created.push_back(reinterpret_cast<wl_proxy*>(vp));
+                       zwlr_virtual_pointer_v1_axis_source(vp, 4);
+                   });
         }
     }
 #endif

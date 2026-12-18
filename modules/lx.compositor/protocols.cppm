@@ -729,6 +729,18 @@ struct protocol_context {
     /// warps (constraints still work; the pointer just stays where it is).
     void (*warp_pointer)(void* user, double x, double y) = nullptr;
     void* warp_user = nullptr;
+    /// zwlr_virtual_pointer_v1 (wire_virtual_pointer.cpp, ADR-007 Part 6): a client-created
+    /// pointer's request became an lx::input event and re-enters the compositor's pointer
+    /// path — as a device's, but never user activity (I2). `box` is the layout box a
+    /// `motion_absolute` maps onto (the pointer's output's, else the layout's). UI affinity.
+    /// Null: every request is inert.
+    void (*virtual_pointer_motion)(void* user, const lx::input::pointer_motion_event& event,
+                                   lx::rect2i box) = nullptr;
+    void (*virtual_pointer_button)(void* user,
+                                   const lx::input::pointer_button_event& event) = nullptr;
+    /// The axis requests of one `frame`, in one `wl_pointer.frame`.
+    void (*virtual_pointer_axis)(void* user, const pointer_axis_batch& batch) = nullptr;
+    void* virtual_pointer_user = nullptr;
     /// UI. The session is paused (VT switched away), from the start of the pause's input
     /// teardown to the end of the resume's: no pointer constraint holds meanwhile.
     bool session_paused = false;

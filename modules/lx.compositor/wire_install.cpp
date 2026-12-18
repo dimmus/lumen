@@ -80,6 +80,10 @@ module;
 #include "virtual-keyboard-unstable-v1-server-protocol.h"
 #define LUMEN_HAS_VIRTUAL_KEYBOARD 1
 #endif
+#ifdef LUMEN_PROTOCOL_WLR_VIRTUAL_POINTER_UNSTABLE_V1
+#include "wlr-virtual-pointer-unstable-v1-server-protocol.h"
+#define LUMEN_HAS_VIRTUAL_POINTER 1
+#endif
 #ifdef LUMEN_PROTOCOL_FIFO_V1
 #include "fifo-v1-server-protocol.h"
 #endif
@@ -600,6 +604,18 @@ void install_core(protocol_context& ctx) {
                                 .deny_sandboxed = true,
                                 .interface_desc = &zwp_virtual_keyboard_manager_v1_interface},
                                &bind_virtual_keyboard_manager);
+#endif
+#ifdef LUMEN_HAS_VIRTUAL_POINTER
+    // zwlr_virtual_pointer_manager_v1 v2: a client-created pointer (wlrctl, wayvnc's input),
+    // the virtual keyboard's sibling — its events ride the seat's own pointer path, and are
+    // never user activity (ADR-007 Part 6). Session-wide like it: not for sandboxed clients.
+    if (ctx.input && ctx.seat)
+        ctx.server->add_global({.interface_name = "zwlr_virtual_pointer_manager_v1",
+                                .version = 2,
+                                .privileged = false,
+                                .deny_sandboxed = true,
+                                .interface_desc = &zwlr_virtual_pointer_manager_v1_interface},
+                               &bind_virtual_pointer_manager);
 #endif
 
     // ── Window and session protocols (design-app-compat-capture Part B). Dialogs, icons,

@@ -1294,6 +1294,9 @@ void security_cases() {
     // packed against .clang-format, and an element added to it would be its to reformat.
     if (connected && has_global(boxed, "zwlr_foreign_toplevel_manager_v1"))
         leaked += " zwlr_foreign_toplevel_manager_v1";
+    // A virtual pointer moves the session's one pointer (ADR-007 Part 6): session-wide too.
+    if (connected && has_global(boxed, "zwlr_virtual_pointer_manager_v1"))
+        leaked += " zwlr_virtual_pointer_manager_v1";
     for (const char* g : visible)
         if (connected && !has_global(boxed, g))
             missing += std::string(" ") + g;

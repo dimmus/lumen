@@ -2,8 +2,8 @@
 > wp_fractional_scale_v1, fractional output scale), Part 2 (wp_presentation, the
 > visibility pass, frame-callback throttling) and Part 3 (ext-idle-notify, idle inhibitors,
 > display power, lumen-shell's idle policy), Part 4 (ext-session-lock, logind lock
-> integration, zlm_shell_v1 v5, lumen-shell's lock policy) and Part 5 (text-input-v3,
-> input-method-v2, virtual-keyboard-v1) implemented.
+> integration, zlm_shell_v1 v5, lumen-shell's lock policy), Part 5 (text-input-v3,
+> input-method-v2, virtual-keyboard-v1) and Part 6 (zwlr_virtual_pointer_v1) implemented.
 
 # ADR-007: The everyday protocols
 
@@ -23,7 +23,10 @@ colour per snapshot), `lx.session` (Lock, Unlock, PrepareForSleep, LockedHint, t
 delay inhibitor), `protocols/lumen/zlm_shell_v1.xml` (v5), `lx.shell` (bridge, lock policy);
 Part 5: `protocols/manifest.toml` (a `[wlroots]` source), `lx.input` (`normalize_keymap`),
 `lx.compositor` (`:text_input`, `wire_text_input.cpp`, `wire_input_method.cpp`, the input
-router's grab routing and keymap switching, the IME popup layer, `root_kind::input_popup`)
+router's grab routing and keymap switching, the IME popup layer, `root_kind::input_popup`);
+Part 6: `lx.compositor` (`wire_virtual_pointer.cpp`, `pointer_origin{device,
+virtual_pointer}` through `compositor_impl`, `input_router` and `window_manager`,
+`protocol_context::virtual_pointer_*`)
 **Deciders:** project owner
 
 ---
@@ -300,6 +303,49 @@ v2 rectangle still staged keeps the popup hidden until the surface commit applie
 **Exposure (X1).** The input method and virtual keyboard managers are public to session-UID
 clients (sway, niri); sandboxed clients lose them when `wp_security_context_v1` exists.
 
+## 2f. Decisions (Part 6: virtual pointer)
+
+Prior art: the protocol itself (wlr-protocols' `wlr-virtual-pointer-unstable-v1.xml`) and
+the clients it exists for — `wlrctl`, wayvnc's input path — against the sibling whose
+exposure it copies, Part 5's virtual keyboard. Owner-accepted 2026-12-04.
+
+**V1 — the virtual keyboard's sibling, the same exposure.** `zwlr_virtual_pointer_manager_v1`
+v2, advertised session-wide with `privileged = false` and `deny_sandboxed = true`, exactly
+like `zwp_virtual_keyboard_manager_v1` (T1): a client-created pointer device — wlrctl,
+wayvnc's input path — whose requests ride the seat's own pointer path. The XML is the
+`[wlr]` manifest source's, generated since the glue landed; the glue guards are
+`LUMEN_PROTOCOL_WLR_VIRTUAL_POINTER_UNSTABLE_V1` → `LUMEN_HAS_VIRTUAL_POINTER`. No
+privilege check at bind; sandboxed clients lose it.
+
+**V2 — none of it is activity: I2 extended to the virtual pointer.** An injected event
+delivers motion, buttons and scroll and does nothing else a device's input does: no idle
+notification resumes, no dark output wakes, and the waking-press swallow never consumes a
+virtual press — its gate is `pointer_origin::device`, so a virtual press reaches clients
+with the display dark or lit (I2, I5) — because no client may keep the session awake or
+wake the display by driving the user's pointer. Nor is a virtual press the user at the
+client: the liveness tracker does not ping on it (as `send_virtual_key`, T2). Real device
+input keeps all of those effects; the suite pins the contrast live — device motion and
+buttons resume a fired idle notification, and every virtual request type (relative and
+absolute motion, press, release, scroll with source, wheel notch, scroll stop, empty
+frame, the destroy's synthetic release) leaves it standing.
+
+**The wire, through the seat's pointer.** Relative `motion` advances a 1/256-px position
+(a request that changes nothing — or is clipped away at the layout edge — sends nothing);
+`motion_absolute` maps through an output's box (the pointer's output's, else the layout's),
+dropping a zero extent and taking `INT32_MAX` extents as exact. Buttons pass evdev codes
+unchanged with rising serials from the seat's own counter; any non-zero state is a press.
+One `frame` request delivers one `wl_pointer.frame`: one `axis_source`, notches as
+`axis_value120` (v8+) or `axis_discrete` (v5–7), `axis_stop`, an empty frame, nothing sent
+before `frame` — a frame with axis data and no source requested says `wheel`. The batch
+rides the same grab gate as the device's own events (a move started with the virtual
+press's serial continues); the device path keeps its frame per axis event.
+`invalid_axis` and `invalid_axis_source` are fatal. Destroying the pointer — by `destroy`
+or the client disconnecting — releases every held button with a serial, as a device going
+away does, and drops pending axes.
+
+**Exposure (X1).** The manager global is public to session-UID clients (wlrctl, wayvnc);
+with sandboxing, sandboxed clients lose it.
+
 ## 3. Consequences
 
 - New partition `lx.compositor:viewport` (pure geometry and checks), `lx.scene`
@@ -336,6 +382,17 @@ clients (sway, niri); sandboxed clients lose them when `wp_security_context_v1` 
   `im_grab_ops` / `set_im_routing` / `send_virtual_key` / focus-surface hook,
   `lx::input::normalize_keymap`; `protocol_managers` lost its text-input placeholder. One
   branch per key while no input method is active; no per-frame cost.
+- Part 6: `wire_virtual_pointer.cpp` (the manager and the per-client pointer wire),
+  `pointer_origin{device, virtual_pointer}` with defaulted origin parameters through
+  `compositor_impl`, `input_router` and `window_manager` (every device call site
+  unchanged), the compositor's `virtual_pointer_motion` / `virtual_pointer_button` /
+  `virtual_pointer_axis` entries and `protocol_context::virtual_pointer_*`, the router's
+  fixed-size `pointer_axis_batch` and `window_manager::on_pointer_axis_batch`, the
+  activity note and the waking-press swallow gated on `pointer_origin::device`
+  (`compositor_impl.cpp`), the liveness ping likewise (`input_router.cppm`), the manager
+  global at v2 in `wire_install.cpp`; `test_virtual_pointer` (the wire suite, 61 cases)
+  and a `lumen-probe` virtual-pointer subcommand. A virtual request takes the device path
+  it mimics plus one origin branch; the idle and wake machinery sees nothing of it.
 - Debug aid: `SIGUSR1` makes lumen-compositor write the next fully repainted frame as a PPM
   (`$LUMEN_SCREENSHOT_DIR`), which scale-smoke and app-smoke group S judge pixels from.
 - **Trade-offs recorded.** A subsurface at a fractional offset inside a window rounds its

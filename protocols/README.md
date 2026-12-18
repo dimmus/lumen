@@ -113,6 +113,15 @@ generated: no shipping input method speaks it, and an interface nothing uses wou
 build time. The newer `zwp_virtual_keyboard_v1.invalid_keymap_format` error (value 1) is in
 wlroots main but not in the 0.20.2 XML; the compositor posts its wire value.
 
+zwlr_virtual_pointer_manager_v1 (wlr-virtual-pointer-unstable-v1, from wlr-protocols,
+served at version 2 — ADR-007 Part 6) is the pointer sibling of that virtual keyboard: a
+client-created pointer device — what `wlrctl` and wayvnc's input path speak — whose
+requests ride the seat's own pointer path and are never user activity (no idle resume, no
+display wake, the waking-press swallow is a device-only gate). Like the virtual keyboard
+it is a session-wide global hidden from sandboxed clients, served by
+`wire_virtual_pointer.cpp` behind the `LUMEN_PROTOCOL_WLR_VIRTUAL_POINTER_UNSTABLE_V1` →
+`LUMEN_HAS_VIRTUAL_POINTER` guard chain (`wire_install.cpp`).
+
 ### Building with a protocol, or without it
 
 Every manifest protocol whose XML is present gets C glue and a compile definition,

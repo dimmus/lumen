@@ -336,13 +336,14 @@ name = "virtual-keyboard-unstable-v1"
 path = "virtual-keyboard-unstable-v1.xml"
 module = "lx.wayland.protocols.virtual_keyboard"
 
-# The next four protocols. Each one's wire unit, tests and README text land with their own
-# change; until then this is glue only — no global is advertised, clients see nothing new
-# on the wire.
+# The next four protocols. zwlr_virtual_pointer_manager_v1 is served (ADR-007 Part 6): the
+# global is advertised — v2, session-wide, deny_sandboxed — with its wire unit, tests and
+# README text. The three after it land with their own change; until then they are glue
+# only — no global is advertised, clients see nothing new on the wire.
 #
 # zwlr_virtual_pointer_manager_v1 v2 (wlr-protocols): a client-created pointer device, the
 # pointer sibling of zwp_virtual_keyboard_v1 above — what wlrctl and wayvnc's input path
-# speak.
+# speak. Served since ADR-007 Part 6; protocols/README.md has the client-facing text.
 [[wlr.protocol]]
 name = "wlr-virtual-pointer-unstable-v1"
 path = "unstable/wlr-virtual-pointer-unstable-v1.xml"
