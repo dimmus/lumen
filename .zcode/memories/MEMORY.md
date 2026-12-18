@@ -2,6 +2,7 @@
      edit the records' frontmatter (summary:, ≤200 chars) and regenerate. -->
 
 - [adr skill](lumen-adr-skill.md) — When an ADR is required (cross-module/protocol, weighed alternatives, supersede) and the corpus conventions; ADR=decision, decisions=measured, TODO=open
+- [adr007 part6 closeout](lumen-adr007-part6-closeout.md) — ADR-007 Part 6 + README/manifest closeout docs = fc57292 on the BLOCKED port branch (9bbb502→fc57292); empty-diff READY, unmerged; noise 4/3/1/1; gate's fix-round claim has no artifact
 - [adr014 m6 pixel parity](lumen-adr014-m6-pixel-parity.md) — M6 pixel parity PASS 2026-12-06 notebook: strip AE 0 (0) scales 1+2 on merged phase-3 tree dde8d6f (evidence-only, no commits); blur flip byte-restored; VM half owed; noise 6/5/1 + 2 preexisting
 - [adr014 optin tray bell smokes closeout](lumen-adr014-optin-tray-bell-smokes-closeout.md) — ADR-014 regate 2026-12-06: optin re-takes PASS + M2 240/240×6 inside letter → READY at e0e94cd; pins bitten (:852/:877); freshness rule = pins before re-take; landing owed; noise 5/5/0
 - [adr014 optin tray bell smokes land](lumen-adr014-optin-tray-bell-smokes-land.md) — ADR-014 land 2026-12-06: e0e94cd → main true-merge dde8d6f (product diff vs tip empty), merged-tree re-gate 161/161 ×4, seat validity by source identity; pushed main+branch; noise 3/3/0
@@ -116,5 +117,6 @@
 - [vulkan capture green](lumen-vulkan-capture-green.md) — Vulkan capture parity: SIGUSR1 read-back 3.33 ms, window capture + capture-dmabuf in lx.gfx behind void*; Z7 root-caused to fence-fd reuse; app-smoke 176/0/1 with all backend rows PASS
 - [wlr foreign toplevel management closeout](lumen-wlr-foreign-toplevel-management-closeout.md) — wlr-foreign-toplevel close-out: full semantics + artifact paths (evidence/2026-11-25-wlr-foreign-toplevel/), heaptrack-wrapper fuckup, 2026-11-26 suite drift
 - [wlr foreign toplevel management](lumen-wlr-foreign-toplevel-management.md) — zwlr_foreign_toplevel_management_v1 v3 from lx.compositor, 28db6b6..cde2e50 READY 2026-11-25; ctest 148→149 (77 cases), smokes PASS, idle A/B flat; landing owes fetch-protocols.sh on main
+- [wlr virtual pointer port](lumen-wlr-virtual-pointer-port.md) — wlr-virtual-pointer ported onto main (586d982..9bbb502): conflicts semantic, guarantees counterfactualed, 3 review fixes, 61/0 ctest; BLOCKED on dead-rig smokes, seat run owed; unmerged; noise 3/3/0
 - [zcode agent harness](lumen-zcode-agent-harness.md) — 2026-11-12: DSH transformed to .zcode/ agents/skills/workflows; no Docker, no headless seat verification, worktree per task; plain release registers ~no unit tests — gate on build/test
 - [zlm panel adr014 phase1](lumen-zlm-panel-adr014-phase1.md) — ADR-014 phase 1: zlm_panel_v1 + zone-hold owner set, d074ef0..f8cc5cd READY 2026-11-28; ctest 153→154, smokes PASS, bench in spread; noise 4/4/0; not merged at record time

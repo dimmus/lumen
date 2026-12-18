@@ -552,7 +552,7 @@ current when an item closes.
   (:347-354) as another writer under the same assumption — it runs on the same thread
   as its loop's add/remove calls, so no new race window. Decide: document/enforce the
   single-live-UI-loop assumption or guard the table.
-- [ ] **remove_source matches by pointer only, ignoring owners[]** (found 2026-11-24,
+- [x] **remove_source matches by pointer only, ignoring owners[]** (found 2026-11-24,
   same review; pre-existing; low): the find loop
   (modules/lx.runtime/lx.runtime.cppm:546-557 post-fix) removes the first entry whose
   `sources[i] == source` regardless of which loop added it — a loop removing a source
@@ -560,7 +560,10 @@ current when an item closes.
   against its own epoll, which does not hold the fd (the ctl is ignored). No current
   caller does this (the four `loop.remove_source` sites: compositor_impl.cpp:3968, 3983,
   3990, 9362 — from the task card, not independently re-verified). Fix shape: require
-  `owners[i] == this` in the match before removing.
+  `owners[i] == this` in the match before removing. **Closed 2026-12-18** (branch
+  `zcode/task/remove-source-owner-match`): remove_source requires `owners[i] == this`
+  before removing; pinned by `a_live_loop_cannot_remove_another_live_loops_source` in
+  tests/test_event_loop.cpp (red with the condition removed).
 - [x] **compositor::start() has no seat-less mode** (found 2026-11-24, same review;
   pre-existing; medium): `logind_session::open()` (compositor_impl.cpp:9592) and
   `begin_input()` (:9744) are unconditional — a compositor built for virtual outputs
@@ -1556,6 +1559,37 @@ current when an item closes.
   (`scripts/uinput-tablet.py:103`, branch zcode/task/notebook-tablet-seat-evidence)
   and verify the resolved eventNN node. Source:
   `.zcode/memories/lumen-notebook-tablet-seat-evidence.md`.
+- [ ] **The wlr-virtual-pointer-v1 port has no seat evidence — its gate is BLOCKED and
+  the changed surface has never been driven on the seat** (found 2026-12-10 at the
+  port-virtual-pointer-onto-main gate: branch `zcode/task/port-virtual-pointer-onto-main`,
+  base `85c24ce`, tip `fc57292` since the 2026-12-18 docs closeout (+1 docs commit,
+  3 files: ADR-007 Part 6, README text, manifest comment; code gate evidence still
+  at `9bbb502`), unmerged/unpushed; both brokered
+  smokes ran final-tree binaries but failed environmentally — "no 'Lumen Inject Mouse'",
+  every injection errored, every drag scenario n=0 motions, app-smoke VERDICT FAIL with
+  the compositor itself clean — and no smoke row or probe run exercises
+  zwlr_virtual_pointer: the new `lumen-probe virtual-pointer` subcommand was never
+  invoked; low — the change is unit-correct: 61/0 in-process with counterfactual-proven
+  origin gates, bench 0 FAIL): restart the injection rig ("Lumen Inject Mouse" was
+  present again in /proc/bus/input/devices at record time; `scripts/uinput-mouse.py` /
+  `scripts/uinput-tablet.py`), re-run drag-smoke + app-smoke on the unchanged tree at
+  `fc57292` (docs-only delta atop `9bbb502`) with fresh broker tickets, and drive
+  `lumen-probe virtual-pointer` against a live compositor; then re-gate. Source:
+  `.zcode/memories/lumen-wlr-virtual-pointer-port.md` and
+  `.zcode/memories/lumen-adr007-part6-closeout.md`.
+- [ ] **The closeout-docs change lives on the port branch and its gate carried a
+  phantom fix round** (found 2026-12-18 at the closeout-docs gate: branch
+  `zcode/task/closeout-docs` / worktree `/home/dimmus/lumen-wt/closeout-docs` sit
+  empty at base `85c24ce` — the change is `fc57292` "docs: ADR-007 Part 6…" on
+  `zcode/task/port-virtual-pointer-onto-main`, where acceptance item 6 required the
+  docs committed; the gate's suite line claimed "green after 1 fix round(s)" but no
+  fix artifact exists anywhere — no commit beyond base, no stash, no rebuild; review
+  confirmed both its findings were informational NOTEs, nothing to fix; low — the
+  deviation is documented and gate-verified, READY stands): land `fc57292` with the
+  port branch when the seat-evidence row above is settled — never merge the docs
+  onto main separately; treat "N fix round(s)" gate wording as requiring a named
+  commit/stash/diff artifact. Source:
+  `.zcode/memories/lumen-adr007-part6-closeout.md`.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 
