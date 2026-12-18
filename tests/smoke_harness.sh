@@ -2,6 +2,9 @@
 # The smoke harness's own plumbing, tested without a seat: binary freshness against a
 # synthetic Ninja tree (scripts/build-fresh.sh), injection-node lookup against a sysfs
 # fixture (scripts/inject-devices.sh), inject-input.py's key table and pixel mapping,
+# uinput-mouse.py's UI_GET_SYSNAME request against the kernel header, _sysname()'s read of
+# the kernel's reply over a stand-in fcntl.ioctl, and its sysname-to-evdev-node resolution
+# against a sysfs fixture,
 # the bench warm-up gate against a fake bench (scripts/bench-warmup.sh), ui-bench.sh's
 # --perfetto traced pass against a stand-in bench (a hermetic copy of the script) under
 # the real seat broker (scripts/seat-lock.sh), in a lock dir of the fixture's own,
@@ -838,6 +841,111 @@ sys.exit(1 if fails else 0)
 PY
 ab=$?
 (( ab == 0 )) || fails=$((fails + 1))
+
+echo "uinput-mouse.py — UI_GET_SYSNAME is the kernel's request; a sysname resolves to its evdev node:"
+python3 -I - "$ROOT/scripts/uinput-mouse.py" "$TMP/uinput-mouse" <<'PY'
+import errno, importlib.util, os, re, sys, threading, types
+
+spec = importlib.util.spec_from_file_location("uinput_mouse", sys.argv[1])
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)  # only definitions: main() runs under __name__ == "__main__"
+
+fails = 0
+
+def check(name, want, got):
+    global fails
+    print(f"  {'ok  ' if want == got else 'FAIL'} {name}" + ("" if want == got else f" (want {want!r}, got {got!r})"))
+    fails += want != got
+
+def ioc(direction, kind, nr, size):  # <asm-generic/ioctl.h>'s _IOC; _IOC_READ is 2
+    return (direction << 30) | (size << 16) | (kind << 8) | nr
+
+# The request against the kernel's own definition: linux/uinput.h gives the type and the
+# number. The nr 60 the script carried until 2026-12-18 matches nothing there, so the
+# ioctl always failed and the script lived on its by-name fallback alone.
+try:
+    with open("/usr/include/linux/uinput.h", encoding="utf-8") as f:
+        header = f.read()
+except FileNotFoundError:
+    print("  ok   UI_GET_SYSNAME (skipped: no /usr/include/linux/uinput.h to compare against)")
+else:
+    base = re.search(r"#define\s+UINPUT_IOCTL_BASE\s+'(.)'", header)
+    sysname = re.search(r"#define\s+UI_GET_SYSNAME\s*\(\s*len\s*\)\s*_IOC\s*\(\s*_IOC_READ\s*,"
+                        r"\s*UINPUT_IOCTL_BASE\s*,\s*(\d+)\s*,\s*len\s*\)", header)
+    if base and sysname:
+        check("UI_GET_SYSNAME is the kernel's request (nr from linux/uinput.h, 64-byte width)",
+              ioc(2, ord(base.group(1)), int(sysname.group(1)), 64), m.UI_GET_SYSNAME)
+    else:
+        print("  FAIL UI_GET_SYSNAME: linux/uinput.h is not shaped the way this row reads it")
+        fails += 1
+
+# _sysname() itself, over a stand-in fcntl.ioctl — no /dev/uinput: a kernel that refuses
+# the request is the by-name fallback's only entry, and the reply is what the kernel wrote
+# into the buffer, up to its NUL.
+def sysname_under(ioctl):  # m._sysname() with fcntl.ioctl stood in by ioctl
+    real, m.fcntl = m.fcntl, types.SimpleNamespace(ioctl=ioctl)
+    try:
+        return m._sysname(0)
+    finally:
+        m.fcntl = real
+
+def refuses(fd, req, buf, mutate):  # a kernel without UI_GET_SYSNAME
+    raise OSError(errno.ENOTTY, "Inappropriate ioctl for device")
+
+def answers(fd, req, buf, mutate):  # one with it; fcntl.ioctl mutates the buffer it was
+    if not mutate:                   # given, or hands the reply back as a copy
+        return b"input57\0"
+    buf[:8] = b"input57\0"
+
+check("_sysname is empty where the kernel refuses the ioctl (the by-name fallback's only entry)",
+      "", sysname_under(refuses))
+check("_sysname is the kernel's reply up to its NUL", "input57", sysname_under(answers))
+
+# What evdev_node() resolves a created device to, over a sysfs fixture of the harness's
+# own — no /dev/uinput, nothing read about the host's input devices.
+cls = os.path.join(sys.argv[2], "class", "input")
+os.makedirs(cls, exist_ok=True)
+
+def mkdev(name, dev, children):  # one sysfs input device: its name, its children, its
+    d = os.path.join(cls, dev)   # eventNN class links (what /sys/class/input/eventN is)
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "name"), "w", encoding="utf-8") as f:
+        f.write(name)
+    for c in children:
+        os.makedirs(os.path.join(d, c), exist_ok=True)
+        if c.startswith("event"):
+            os.symlink(f"{dev}/{c}", os.path.join(cls, c))
+
+# Two devices carrying one name: an older holder's and the one just created (a recycled,
+# lower event number). Only the sysname tells them apart.
+mkdev("Lumen Inject Mouse", "input21", ["event16"])
+mkdev("Lumen Inject Mouse", "input57", ["event3", "mouse7"])
+mkdev("AT Translated Set 2 keyboard", "input4", ["event5"])
+# One whose name only extends the name looked up below, on the highest event node of all: a
+# name scan that matched by prefix or substring would take it.
+mkdev("Lumen Inject Mouse 2 Extra", "input70", ["event20"])
+
+check("a sysname resolves to its own eventNN child, not the same-named device's",
+      "/dev/input/event3", m.evdev_node("input57", "Lumen Inject Mouse", sysfs=cls))
+check("without a sysname (no ioctl) the name scan takes the name's highest event node",
+      "/dev/input/event16", m.evdev_node("", "Lumen Inject Mouse", sysfs=cls, timeout=0))
+check("and the name is matched whole", "",
+      m.evdev_node("", "Lumen Inject Mouse 2", sysfs=cls, timeout=0))
+check("a sysname with no event child yet gives up at the timeout", "",
+      m.evdev_node("input58", "Lumen Inject Mouse", sysfs=cls, timeout=0))
+
+# The eventNN child can lag UI_DEV_CREATE: it is waited for, bounded.
+os.makedirs(os.path.join(cls, "input58"), exist_ok=True)
+late = threading.Timer(0.15, lambda: os.makedirs(os.path.join(cls, "input58", "event9")))
+late.daemon = True
+late.start()
+check("a sysname whose event child appears later resolves to it", "/dev/input/event9",
+      m.evdev_node("input58", "Lumen Inject Mouse", sysfs=cls))
+
+sys.exit(1 if fails else 0)
+PY
+um=$?
+(( um == 0 )) || fails=$((fails + 1))
 
 echo
 if (( fails == 0 )); then
