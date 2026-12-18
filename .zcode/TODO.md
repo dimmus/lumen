@@ -1548,7 +1548,7 @@ current when an item closes.
   ring/strip wire is additionally covered 30/30 by an author-side client held in the
   evidence dir only. Source:
   `.zcode/memories/lumen-notebook-tablet-seat-evidence.md`.
-- [ ] **uinput-mouse.py resolves the created device with the wrong UI_GET_SYSNAME ioctl
+- [x] **uinput-mouse.py resolves the created device with the wrong UI_GET_SYSNAME ioctl
   number** (found 2026-12-10 at the notebook-tablet-seat-evidence review, PRE at base
   ec706cf: `scripts/uinput-mouse.py:52` builds `_ior(60, 64)` but the kernel defines
   UI_GET_SYSNAME at nr 44 (`/usr/include/linux/uinput.h:161`,
@@ -1558,7 +1558,11 @@ current when an item closes.
   `/dev/input/inputNN` devnode; medium): set nr 44 as the t3 rig already does
   (`scripts/uinput-tablet.py:103`, branch zcode/task/notebook-tablet-seat-evidence)
   and verify the resolved eventNN node. Source:
-  `.zcode/memories/lumen-notebook-tablet-seat-evidence.md`.
+  `.zcode/memories/lumen-notebook-tablet-seat-evidence.md`. **Closed 2026-12-18** (branch
+  `zcode/task/uinput-mouse-sysname-ioctl`): UI_GET_SYSNAME is nr 44 and the success
+  branch resolves the sysname to its event node; pinned in tests/smoke_harness.sh by
+  `uinput-mouse.py — UI_GET_SYSNAME is the kernel's request; a sysname resolves to its
+  evdev node` (red with nr 60); verified live on the notebook (`/dev/input/event17`).
 - [ ] **The wlr-virtual-pointer-v1 port has no seat evidence — its gate is BLOCKED and
   the changed surface has never been driven on the seat** (found 2026-12-10 at the
   port-virtual-pointer-onto-main gate: branch `zcode/task/port-virtual-pointer-onto-main`,
