@@ -568,7 +568,9 @@ void lx::runtime::event_loop::add_source(event_source* source) {
 void lx::runtime::event_loop::remove_source(event_source* source) {
     auto& state = loop_state();
     for (unsigned i = 0; i < state.source_count; ++i) {
-        if (state.sources[i] == source) {
+        // Only this loop's own entry: the table is shared, so a source another live loop
+        // added is not this loop's to remove.
+        if (state.sources[i] == source && state.owners[i] == this) {
             if (const int fd = source->poll_fd(); fd >= 0 && epoll_fd_ >= 0)
                 (void)::epoll_ctl(epoll_fd_, EPOLL_CTL_DEL, fd, nullptr);
             state.sources[i] = state.sources[--state.source_count];
