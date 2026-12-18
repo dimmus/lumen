@@ -850,7 +850,14 @@ to the normal service. As built:
   `org.freedesktop.systemd1.Manager.StartUnit`/`StopUnit("lumen-panel.service",
   "replace")` over sd-bus on the user bus (chosen over spawning `systemctl`: libsystemd
   is already linked, no fork/exec/PATH, the `lx.session`/`lx.shell` convention). The call
-  runs on the IPC thread; the service action fires only after the write succeeded.
+  runs on the IPC thread; the service action fires only after the write succeeded — and a
+  re-enable reaches `StartUnit` only once that `Reload` answered `applied` (a boolean
+  `applied` that is true; with no control socket to ask, nothing waits confirming): a
+  failed or not-applied reload skips the start with a warning, because into the
+  compositor's stale `enable=false` bytes a new panel exits at once and nothing restarts
+  it. A disable always reaches `StopUnit`: the file says `enable=false`, so a stopped
+  panel is the wanted end state whatever the reload did (amended 2026-12-18, branch
+  `zcode/task/settings-reload-failure-aborts-unit-action`).
 - **Persistence** is the file's: the toggle IS the persisted config; the next login's
   panel exits immediately on false, per the panel behavior above.
 
@@ -859,6 +866,10 @@ section bounds), `tests/test_panel_shell_link.cpp` (`config_reader::deliver` /
 `run_bounded`: report-carrying memfd with `enable=false` → clean exit 0, zero strips;
 `enable=true` → loop keeps running; live transition on a running loop: true stays, false
 quits 0 promptly), `tests/test_settings_ui.cpp` (render + write + service-action
-firing only on the panel-enable row, only on a successful write). Seat evidence: the
+firing only on the panel-enable row, only on a successful write; the re-enable guard —
+`StartUnit` only after an `applied` reload, `StopUnit` whatever the reload did — and the
+fail-closed read of the Reload reply, in
+`settings_panel_service_start_needs_an_applied_reload` and
+`settings_reload_reply_is_applied_only_for_a_true_boolean`). Seat evidence: the
 disabled-state probe (strip unmap in the compositor log, panel pid gone, RssAnon freed,
 restore re-starts) with the smoke ticket in the task's evidence directory.
