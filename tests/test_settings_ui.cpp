@@ -14,6 +14,7 @@ import lx.a11y;
 import lx.config;
 import lx.runtime;
 import lx.scene;
+import lx.trace;
 import lx.ui;
 import lumen.settings_ui;
 
@@ -1163,6 +1164,125 @@ LUMEN_TEST(settings_panel_enable_renders_writes_and_triggers_service_action) {
     settings::set_active_session(nullptr);
     std::filesystem::remove_all(dir);
 }
+
+#ifdef LUMEN_HAS_VARLINK
+// The panel-service action's re-enable guard (ADR-014 4.2 addendum). `lumen_link_platform`
+// defines this exactly when `lumen.settings_ui:ipc` drives the service at all (the library's
+// LUMEN_SETTINGS_HAS_VARLINK hangs off the same CMake switch), so a build without sd-varlink
+// has nothing to guard. The action runs through its production path — no IPC thread is
+// running here, so `settings::set_panel_service` applies at once on the caller's thread — with
+// both of its side effects replaced: nothing below reaches a compositor's control socket or
+// the host user's systemd (the production unit sender is the real StopUnit/StartUnit on
+// lumen-panel.service).
+
+namespace {
+
+/// What the replaced reload answers, and what the action then did.
+struct panel_service_probe {
+    settings::reload_outcome reload_answer = settings::reload_outcome::applied;
+    std::string events;      ///< 'r' when the reload was asked, then 'u' if the unit call ran
+    std::vector<bool> units; ///< `enable` as each unit call received it
+};
+panel_service_probe* g_panel_probe = nullptr;
+
+settings::reload_outcome fake_reload(std::string& note) {
+    g_panel_probe->events += 'r';
+    note = "probe";
+    return g_panel_probe->reload_answer;
+}
+
+void fake_unit(bool enable) {
+    g_panel_probe->events += 'u';
+    g_panel_probe->units.push_back(enable);
+}
+
+/// The `settings.ipc` lines logged while it lives. The sink is process-wide, so it is
+/// installed for the shortest scope and restored after.
+struct ipc_log {
+    std::vector<std::string> lines;
+    lx::trace::level saved_min = lx::trace::level::trace;
+
+    static void on_line(lx::trace::level, const char* category, const char* message, void* user) {
+        if (std::string_view(category) == "settings.ipc")
+            static_cast<ipc_log*>(user)->lines.emplace_back(message);
+    }
+    ipc_log() {
+        auto& log = lx::trace::logger::global();
+        saved_min = log.min_level();
+        log.set_min_level(lx::trace::level::warn);
+        log.set_sink(&on_line, this);
+    }
+    ~ipc_log() {
+        auto& log = lx::trace::logger::global();
+        log.set_sink(nullptr);
+        log.set_min_level(saved_min);
+    }
+    ipc_log(const ipc_log&) = delete;
+    ipc_log& operator=(const ipc_log&) = delete;
+};
+
+} // namespace
+
+LUMEN_TEST(settings_panel_service_start_needs_an_applied_reload) {
+    panel_service_probe probe;
+    g_panel_probe = &probe;
+    // The fakes go in before anything can run the action, and the guard puts the production
+    // senders back however this test ends.
+    settings::set_panel_service_senders_for_test(&fake_reload, &fake_unit);
+    struct restore_production {
+        ~restore_production() {
+            settings::set_panel_service_senders_for_test(nullptr, nullptr);
+            g_panel_probe = nullptr;
+        }
+    } restore_guard;
+    ipc_log log{};
+
+    struct row {
+        bool enable;
+        settings::reload_outcome reload;
+        const char* events; ///< 'r' the reload, then 'u' the unit call
+        const char* warn;   ///< what the row's one warn says, or null for no warn
+    };
+    // A re-enable reaches StartUnit only after an `applied` reload (or with no control
+    // socket to ask) — the compositor's stale bytes still say `enable = false`; every
+    // disable reaches StopUnit, whatever the reload did. A reload that did not apply is
+    // warned about once: as the skipped StartUnit on a re-enable, ahead of StopUnit on a
+    // disable.
+    constexpr row rows[] = {
+        {true, settings::reload_outcome::no_socket, "ru", nullptr},
+        {true, settings::reload_outcome::failed, "r", "StartUnit lumen-panel.service skipped"},
+        {true, settings::reload_outcome::not_applied, "r", "StartUnit lumen-panel.service skipped"},
+        {true, settings::reload_outcome::applied, "ru", nullptr},
+        {false, settings::reload_outcome::no_socket, "ru", nullptr},
+        {false, settings::reload_outcome::failed, "ru",
+         "compositor reload before stop did not apply"},
+        {false, settings::reload_outcome::not_applied, "ru",
+         "compositor reload before stop did not apply"},
+        {false, settings::reload_outcome::applied, "ru", nullptr},
+    };
+    for (unsigned i = 0; i < std::size(rows); ++i) {
+        const row& r = rows[i];
+        probe.reload_answer = r.reload;
+        probe.events.clear();
+        probe.units.clear();
+        log.lines.clear();
+        settings::set_panel_service(r.enable);
+        if (probe.events != r.events)
+            std::printf("      row %u (enable=%d): expected events \"%s\", got \"%s\"\n", i,
+                        static_cast<int>(r.enable), r.events, probe.events.c_str());
+        LUMEN_CHECK(probe.events == r.events);
+        LUMEN_CHECK(probe.units.empty() || probe.units[0] == r.enable);
+        if (log.lines.size() != (r.warn ? 1u : 0u))
+            std::printf("      row %u (enable=%d): expected %s warn, logged %zu\n", i,
+                        static_cast<int>(r.enable), r.warn ? "one" : "no", log.lines.size());
+        LUMEN_CHECK(log.lines.size() == (r.warn ? 1u : 0u));
+        if (r.warn) {
+            LUMEN_CHECK(log.lines[0].find(r.warn) != std::string::npos);
+            LUMEN_CHECK(log.lines[0].find("probe") != std::string::npos); // the reload's why
+        }
+    }
+}
+#endif // LUMEN_HAS_VARLINK
 
 int main(int argc, char** argv) {
     lx::runtime::set_current_affinity(lx::runtime::affinity::ui);

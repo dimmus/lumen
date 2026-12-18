@@ -48,8 +48,23 @@ void stop_ipc();
 /// `org.freedesktop.systemd1.Manager.StartUnit` / `StopUnit` over sd-bus on the user bus
 /// (chosen over spawning `systemctl`: `lumen-settings-ui` already links libsystemd, avoids
 /// fork/exec/PATH, and matches `lx.session` and `lx.shell`). Runs on the IPC thread when
-/// active so the UI thread never blocks.
+/// active so the UI thread never blocks. A re-enable reaches `StartUnit` only when that
+/// reload answered `applied` (into stale accepted bytes a new panel reads
+/// `enable = false` and exits); a disable always reaches `StopUnit`.
 void set_panel_service(bool enable);
+
+/// What the compositor's `Reload` established before a panel-service unit action. Fail
+/// closed: only `applied` says the compositor's accepted config carries the file just
+/// written.
+enum class reload_outcome { no_socket, failed, not_applied, applied };
+
+/// The panel-service action's two side effects, replaceable so a test can drive
+/// `set_panel_service` without a compositor or a user bus: `reload` is the compositor's
+/// Reload (`note` says why it did not apply), `unit` the `StartUnit` / `StopUnit` call.
+/// The production senders are in place until this replaces them; a null restores its
+/// production sender.
+void set_panel_service_senders_for_test(reload_outcome (*reload)(std::string& note),
+                                        void (*unit)(bool enable));
 
 } // namespace settings
 
@@ -240,27 +255,47 @@ void fill_snapshot(health_snapshot& h) {
     h.note.clear();
 }
 
-void apply_panel_service_now(bool enable) {
-    // Reload the compositor synchronously first so its accepted config bytes carry the
-    // newly written `[panel] enable` before StartUnit spawns lumen-panel (avoiding the
-    // inotify debounce race where a starting panel would read stale `enable = false`), and
-    // so a non-systemd panel receives `enable = false` over zlm_panel_v1 without waiting.
-    if (!g_socket.empty()) {
-        connection_guard conn;
-        if (const int r = sd_varlink_connect_address(&conn.link, g_socket.c_str()); r >= 0) {
-            (void)sd_varlink_set_description(conn.link, "lumen-settings");
-            (void)sd_varlink_set_relative_timeout(conn.link, 2'000'000);
-            sd_json_variant* reply = nullptr;
-            std::string note;
-            if (!varlink_call(conn.link, "io.lumen.Compositor.Reload", &reply, note))
-                log_ipc.warn("panel service: compositor reload before {} failed: {}",
-                             enable ? "start" : "stop", note);
-        }
+/// The compositor's `Reload`: its accepted config bytes then carry the `[panel] enable`
+/// just written. `note` says why it did not for `failed` / `not_applied`; `no_socket` when
+/// there is no control socket to ask. Fail closed: only a boolean `applied` counts.
+[[nodiscard]] reload_outcome reload_compositor(std::string& note) {
+    note.clear();
+    if (g_socket.empty())
+        return reload_outcome::no_socket;
+    connection_guard conn;
+    if (const int r = sd_varlink_connect_address(&conn.link, g_socket.c_str()); r < 0) {
+        note = "cannot connect to the control socket: " + std::generic_category().message(-r);
+        return reload_outcome::failed;
     }
+    (void)sd_varlink_set_description(conn.link, "lumen-settings");
+    (void)sd_varlink_set_relative_timeout(conn.link, 2'000'000);
+    // The reply is borrowed from the connection (`connection_guard`): read it while it stands.
+    sd_json_variant* reply = nullptr;
+    if (!varlink_call(conn.link, "io.lumen.Compositor.Reload", &reply, note))
+        return reload_outcome::failed;
+    sd_json_variant* f = reply ? sd_json_variant_by_key(reply, "applied") : nullptr;
+    const bool has_flag = f && sd_json_variant_is_boolean(f);
+    if (has_flag && sd_json_variant_boolean(f))
+        return reload_outcome::applied;
+    note = has_flag ? "io.lumen.Compositor.Reload replied applied = false (the configuration in "
+                      "use stays)"
+                    : "io.lumen.Compositor.Reload replied no boolean applied flag";
+    return reload_outcome::not_applied;
+}
 
-    // Drive `lumen-panel.service` directly through org.freedesktop.systemd1.Manager over
-    // sd-bus on the user bus (chosen over spawning `systemctl`: libsystemd is already
-    // linked, no fork/exec or PATH lookup, same convention as lx.session and lx.shell).
+/// A re-enable starts the unit only once the compositor confirmed the reload: into its
+/// stale accepted bytes (`enable = false`) a new panel exits cleanly and nothing restarts
+/// it. A disable stops unconditionally — the file says `enable = false`, so a stopped
+/// panel is the wanted end state whatever the reload did. With no control socket there is
+/// nothing to confirm and the unit action runs directly.
+[[nodiscard]] constexpr bool unit_action_allowed(bool enable, reload_outcome reload) {
+    return !enable || reload == reload_outcome::no_socket || reload == reload_outcome::applied;
+}
+
+/// Drives `lumen-panel.service` directly through org.freedesktop.systemd1.Manager over
+/// sd-bus on the user bus (chosen over spawning `systemctl`: libsystemd is already
+/// linked, no fork/exec or PATH lookup, same convention as lx.session and lx.shell).
+void drive_unit(bool enable) {
     sd_bus* bus = nullptr;
     if (const int r = sd_bus_open_user(&bus); r < 0 || !bus) {
         log_ipc.warn("panel service: cannot open user bus: {}",
@@ -288,6 +323,37 @@ void apply_panel_service_now(bool enable) {
     if (reply)
         sd_bus_message_unref(reply);
     sd_bus_error_free(&err);
+}
+
+/// The panel-service action's side effects (`set_panel_service_senders_for_test`).
+reload_outcome (*g_reload)(std::string& note) = &reload_compositor;
+void (*g_unit)(bool enable) = &drive_unit;
+
+void apply_panel_service_now(bool enable) {
+    // Reload the compositor synchronously first so its accepted config bytes carry the
+    // newly written `[panel] enable`: before StartUnit it closes the inotify debounce
+    // race (a panel spawned into stale `enable = false` bytes exits 0 and is not
+    // restarted), and on disable a non-systemd panel receives `enable = false` over
+    // zlm_panel_v1 without waiting.
+    std::string note;
+    const reload_outcome reload = g_reload(note);
+    if (!unit_action_allowed(enable, reload)) {
+        // The compositor still serves the previous config, so a panel started now would
+        // read `enable = false` and exit. The file is written: the compositor's inotify
+        // debounce reload follows, but nothing restarts the panel after it.
+        log_ipc.warn("panel service: StartUnit lumen-panel.service skipped — the compositor "
+                     "reload before start did not apply ({}); it still serves the previous "
+                     "config: the file is written and its inotify reload follows, but nothing "
+                     "restarts the panel — toggle again or run `systemctl --user start "
+                     "lumen-panel`",
+                     note);
+        return;
+    }
+    if (reload == reload_outcome::failed || reload == reload_outcome::not_applied)
+        log_ipc.warn("panel service: compositor reload before stop did not apply ({}); StopUnit "
+                     "runs anyway: the file says enable = false",
+                     note);
+    g_unit(enable);
 }
 
 #else // !LUMEN_SETTINGS_HAS_VARLINK
@@ -377,6 +443,12 @@ void set_panel_service(bool enable) {
     else
         apply_panel_service_now(enable);
 }
+
+void set_panel_service_senders_for_test(reload_outcome (*reload)(std::string& note),
+                                        void (*unit)(bool enable)) {
+    g_reload = reload ? reload : &reload_compositor;
+    g_unit = unit ? unit : &drive_unit;
+}
 #else
 void start_ipc(const char*, std::function<void(const health_snapshot&)> deliver) {
     health_snapshot h{};
@@ -386,6 +458,8 @@ void start_ipc(const char*, std::function<void(const health_snapshot&)> deliver)
 }
 void stop_ipc() {}
 void set_panel_service(bool) {}
+// Nothing drives the service in this build, so there is nothing to replace either.
+void set_panel_service_senders_for_test(reload_outcome (*)(std::string&), void (*)(bool)) {}
 #endif
 
 } // namespace settings
