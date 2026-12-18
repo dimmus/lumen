@@ -1431,7 +1431,7 @@ current when an item closes.
   pushed `704bf6a..dde8d6f main` + new branch `zcode/task/optin-tray-bell-smokes` over
   SSH; `git merge-base --is-ancestor e0e94cd main` now passes. That evidence packet is
   the record.)
-- [ ] **`arm_tooltip` ignores `timerfd_settime`'s return — a failed arm silently never
+- [x] **`arm_tooltip` ignores `timerfd_settime`'s return — a failed arm silently never
   fires the tooltip** (found 2026-12-06 in review of `regate-optin-tray-bell-smokes`;
   pre-existing pattern instance, not a regression of the tray diff; low; source:
   `.zcode/memories/lumen-adr014-optin-tray-bell-smokes-closeout.md`):
@@ -1441,6 +1441,9 @@ current when an item closes.
   present at the 83b6633 base). Fix shape: check both sites' returns and log a failure
   once at the boundary, or a shared `arm_fd_timer` helper for both; fold into the next
   app.cppm touch.
+  **Closed 2026-12-19** (branch `zcode/task/panel-timerfd-arm-check`): both arm sites go
+  through a checked helper and warn once on a failed arm; pinned by `panel_timer_arm_*`
+  in tests/test_panel_shell_link.cpp (red with the check removed).
 - [ ] **`destroy_strip` doesn't close the popups parented to the going strip's layer role
   nor clear menu_strip_/menu_key_/menu_pending_*/tooltip_strip_** (found 2026-12-06 in
   review of `optin-tray-bell-smokes`, pre-existing when the wiring landed; medium; source:
