@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (119 records, generated 2026-12-18)
+# Memory index by module (120 records, generated 2026-12-19)
 
 ## (general)
 
@@ -114,6 +114,7 @@
 
 ## lx.compositor
 
+- **refresh and regate unit** (2026-12-18) — refresh-and-regate: merged main at f180c79 (0 conflicts), READY unlanded — ctest only-known-red, counterfactual 15/61→61/0 fixer-run, bench 0 FAIL; owner compositor left dead; noise 3/3/0+1  [topics: virtual-pointer, regate, counterfactual, ui-bench, seat-broker, review-noise, gate-landing, contention]
 - **compositor tablet wire** (2026-12-10) — compositor tablet-v2 wire 3e64392..ec706cf READY: 8 interfaces, 32-case suite, 3 review fixes, bench A/B noise-dispositioned; live-seat wire run still open; merge pending; noise 5/5/0  [topics: tablet, tablet-v2, wayland-protocol, wire, gate-ready, review-noise, evidence-provenance]
 - **notebook tablet seat evidence** (2026-12-10) — notebook uinput-tablet.py rig 3378a32..75e4980 READY: live-seat probe 25/25+30/30, MSC_SERIAL=0x00 fuckup fixed + corrigendum, A/B clean, wire-on-seat TODO closed; noise 5/5/0+1; merge pending  [topics: tablet, uinput, injection, seat-smoke, libinput, gate-ready, review-noise, evidence-provenance]
 - **wlr virtual pointer port** (2026-12-10) — wlr-virtual-pointer ported onto main (586d982..9bbb502): conflicts semantic, guarantees counterfactualed, 3 review fixes, 61/0 ctest; BLOCKED on dead-rig smokes, seat run owed; unmerged; noise 3/3/0  [topics: virtual-pointer, wlr-protocol, cherry-pick, idle-wake, review-noise, gate-blocked, seat-smoke, injection]
@@ -337,6 +338,7 @@
 
 ## scripts
 
+- **refresh and regate unit** (2026-12-18) — refresh-and-regate: merged main at f180c79 (0 conflicts), READY unlanded — ctest only-known-red, counterfactual 15/61→61/0 fixer-run, bench 0 FAIL; owner compositor left dead; noise 3/3/0+1  [topics: virtual-pointer, regate, counterfactual, ui-bench, seat-broker, review-noise, gate-landing, contention]
 - **notebook tablet seat evidence closeout** (2026-12-10) — close-out: uinput-tablet rig forensics — serial-0 was the rig's MSC_SCAN bug (corrigendum), probe logs overwritten once, drag/app smoke FAILs staged rig-less, 2 defects declared unfixed  [topics: tablet, uinput, evidence-provenance, seat-smoke]
 - **notebook tablet seat evidence** (2026-12-10) — notebook uinput-tablet.py rig 3378a32..75e4980 READY: live-seat probe 25/25+30/30, MSC_SERIAL=0x00 fuckup fixed + corrigendum, A/B clean, wire-on-seat TODO closed; noise 5/5/0+1; merge pending  [topics: tablet, uinput, injection, seat-smoke, libinput, gate-ready, review-noise, evidence-provenance]
 - **panel t1 closeout land resume** (2026-12-08) — t1-closeout-land resume: fix round broke the pinned a44e4c2 candidate (e796a32+b3f401d, 7 files); ctest 160/161, counts 166/166, app-smoke T3 FAIL ×2; NOT_READY, noise 6/6/0+3.  [topics: gate, provenance, app-smoke, candidate-pin, t1, review-noise]
@@ -381,6 +383,7 @@
 
 ## tests
 
+- **refresh and regate unit** (2026-12-18) — refresh-and-regate: merged main at f180c79 (0 conflicts), READY unlanded — ctest only-known-red, counterfactual 15/61→61/0 fixer-run, bench 0 FAIL; owner compositor left dead; noise 3/3/0+1  [topics: virtual-pointer, regate, counterfactual, ui-bench, seat-broker, review-noise, gate-landing, contention]
 - **compositor tablet wire** (2026-12-10) — compositor tablet-v2 wire 3e64392..ec706cf READY: 8 interfaces, 32-case suite, 3 review fixes, bench A/B noise-dispositioned; live-seat wire run still open; merge pending; noise 5/5/0  [topics: tablet, tablet-v2, wayland-protocol, wire, gate-ready, review-noise, evidence-provenance]
 - **wlr virtual pointer port** (2026-12-10) — wlr-virtual-pointer ported onto main (586d982..9bbb502): conflicts semantic, guarantees counterfactualed, 3 review fixes, 61/0 ctest; BLOCKED on dead-rig smokes, seat run owed; unmerged; noise 3/3/0  [topics: virtual-pointer, wlr-protocol, cherry-pick, idle-wake, review-noise, gate-blocked, seat-smoke, injection]
 - **lx input tablet capture** (2026-12-09) — lx.input tablet/pad capture e4874fd..3e64392 READY: 3 sync null-default sinks, libinput has no TOOL DOWN/UP/MODE-SWITCH; uinput probe + brokered smokes PASS; merge pending; noise 5/5/0+1  [topics: tablet, libinput, uinput, event-sink, seat-smoke, gate-ready, review-noise, evidence-provenance]

@@ -6,6 +6,23 @@ current when an item closes.
 
 ## Now
 
+- [ ] **test_panel_buildui_hover_repro and test_render_scale fail when the full ctest suite
+  runs under concurrent tooling load** (found 2026-12-18 in the refresh-and-regate-unit gate:
+  its full-suite capture ran alongside its own clang-format/classify tooling, 199.33s wall vs
+  113.72s uncontended, and both tests failed; each passed in isolation (5.45s / 0.52s) and in
+  the clean rerun — load-sensitive, not a defect of that tree. The registered load-flake family
+  held only test_protocol_conformance's session-lock rows before this; a gate running the suite
+  next to other work manufactures new-red families outside the tolerated one. Landing re-gates:
+  run the suite on a quiet host and re-run any non-known-red failure in isolation before
+  counting it. Source: `.zcode/memories/lumen-refresh-and-regate-unit.md`).
+- [ ] **Restart the owner's desktop compositor — `lumen-compositor.service` was stopped
+  2026-12-18 22:10:27 to free the seat for the refresh-and-regate-unit brokered bench/smokes
+  and left inactive (dead)** (still down 2026-12-19, `systemctl --user is-active`; the seat
+  broker's preflight refuses tickets while a compositor runs, so brokered seat rounds on this
+  notebook require stopping the desktop — the restore step has now been dropped twice: the
+  injection-rig strike and this service strike. Owner environment action, not a code task;
+  restarting restores the pre-task state since the unit auto-starts at boot. Source:
+  `.zcode/memories/lumen-refresh-and-regate-unit.md`).
 - [ ] **The Vulkan single-pass identity composite gated `NEEDS_REDESIGN` at `d777315` — needs an
   owner decision, not a second implementation round** (found 2026-12-08 with
   `t3-vk-single-pass-identity`, branch `zcode/task/t3-vk-single-pass-identity`, base `483759f`,
