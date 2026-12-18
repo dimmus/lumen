@@ -1562,7 +1562,9 @@ current when an item closes.
 - [ ] **The wlr-virtual-pointer-v1 port has no seat evidence — its gate is BLOCKED and
   the changed surface has never been driven on the seat** (found 2026-12-10 at the
   port-virtual-pointer-onto-main gate: branch `zcode/task/port-virtual-pointer-onto-main`,
-  base `85c24ce`, tip `9bbb502`, 5 commits, 14 files, unmerged/unpushed; both brokered
+  base `85c24ce`, tip `fc57292` since the 2026-12-18 docs closeout (+1 docs commit,
+  3 files: ADR-007 Part 6, README text, manifest comment; code gate evidence still
+  at `9bbb502`), unmerged/unpushed; both brokered
   smokes ran final-tree binaries but failed environmentally — "no 'Lumen Inject Mouse'",
   every injection errored, every drag scenario n=0 motions, app-smoke VERDICT FAIL with
   the compositor itself clean — and no smoke row or probe run exercises
@@ -1571,9 +1573,23 @@ current when an item closes.
   origin gates, bench 0 FAIL): restart the injection rig ("Lumen Inject Mouse" was
   present again in /proc/bus/input/devices at record time; `scripts/uinput-mouse.py` /
   `scripts/uinput-tablet.py`), re-run drag-smoke + app-smoke on the unchanged tree at
-  `9bbb502` with fresh broker tickets, and drive `lumen-probe virtual-pointer` against
-  a live compositor; then re-gate. Source:
-  `.zcode/memories/lumen-wlr-virtual-pointer-port.md`.
+  `fc57292` (docs-only delta atop `9bbb502`) with fresh broker tickets, and drive
+  `lumen-probe virtual-pointer` against a live compositor; then re-gate. Source:
+  `.zcode/memories/lumen-wlr-virtual-pointer-port.md` and
+  `.zcode/memories/lumen-adr007-part6-closeout.md`.
+- [ ] **The closeout-docs change lives on the port branch and its gate carried a
+  phantom fix round** (found 2026-12-18 at the closeout-docs gate: branch
+  `zcode/task/closeout-docs` / worktree `/home/dimmus/lumen-wt/closeout-docs` sit
+  empty at base `85c24ce` — the change is `fc57292` "docs: ADR-007 Part 6…" on
+  `zcode/task/port-virtual-pointer-onto-main`, where acceptance item 6 required the
+  docs committed; the gate's suite line claimed "green after 1 fix round(s)" but no
+  fix artifact exists anywhere — no commit beyond base, no stash, no rebuild; review
+  confirmed both its findings were informational NOTEs, nothing to fix; low — the
+  deviation is documented and gate-verified, READY stands): land `fc57292` with the
+  port branch when the seat-evidence row above is settled — never merge the docs
+  onto main separately; treat "N fix round(s)" gate wording as requiring a named
+  commit/stash/diff artifact. Source:
+  `.zcode/memories/lumen-adr007-part6-closeout.md`.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 

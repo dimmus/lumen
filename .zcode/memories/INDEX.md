@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (118 records, generated 2026-12-18)
+# Memory index by module (119 records, generated 2026-12-18)
 
 ## (general)
 
@@ -46,6 +46,7 @@
 
 ## docs
 
+- **adr007 part6 closeout** (2026-12-18) — ADR-007 Part 6 + README/manifest closeout docs = fc57292 on the BLOCKED port branch (9bbb502→fc57292); empty-diff READY, unmerged; noise 4/3/1/1; gate's fix-round claim has no artifact  [topics: virtual-pointer, adr-007, documentation, empty-diff, review-noise]
 - **adr014 phase4 service flip** (2026-12-07) — ADR-014 service flip 2026-12-07: 4b9c834..d6f4f09 Wants= lumen-panel (default shape), optin kept, monitor-smoke VM-owed, ctest 160/160, 6 seat runs PASS, READY, landing owed; noise 8/8/0+6  [topics: adr014, phase-4, systemd, service-flip, panel, review-noise, seat-smoke, monitor-smoke]
 - **cmake45 drop std shim** (2026-12-02) — CMake 4.5.1 builds std itself (@cmake_cxx_std@synth_N), colliding with lumen-std; shim dropped (a24e7a2, merge 2fe0d85), floor 4.5; 652/652 build, 150/151 ctest (session-lock pre-existing A/B)  [topics: cmake, cxx-modules, std-module, build, presets, session-lock]
 - **adr014 phase2a regate land** (2026-11-30) — Phase 2a re-gated on merged base and landed (5 merges + push); ctest 150/150 ×2 trees, 6 seat runs PASS, E6 green on split tree; fixes bff0f08+abe7e54 branch-only — landing owed; noise 3/3/0+1  [topics: adr014, regate, landing, pure-move, review-noise]
@@ -328,6 +329,7 @@
 
 ## protocols
 
+- **adr007 part6 closeout** (2026-12-18) — ADR-007 Part 6 + README/manifest closeout docs = fc57292 on the BLOCKED port branch (9bbb502→fc57292); empty-diff READY, unmerged; noise 4/3/1/1; gate's fix-round claim has no artifact  [topics: virtual-pointer, adr-007, documentation, empty-diff, review-noise]
 - **zlm panel adr014 phase1** (2026-11-28) — ADR-014 phase 1: zlm_panel_v1 + zone-hold owner set, d074ef0..f8cc5cd READY 2026-11-28; ctest 153→154, smokes PASS, bench in spread; noise 4/4/0; not merged at record time  [topics: protocol, observer, zone-hold, panel, session-state, review-noise]
 - **wlr foreign toplevel management closeout** (2026-11-25) — wlr-foreign-toplevel close-out: full semantics + artifact paths (evidence/2026-11-25-wlr-foreign-toplevel/), heaptrack-wrapper fuckup, 2026-11-26 suite drift  [topics: protocol, observer, taskbar, waybar]
 - **wlr foreign toplevel management** (2026-11-25) — zwlr_foreign_toplevel_management_v1 v3 from lx.compositor, 28db6b6..cde2e50 READY 2026-11-25; ctest 148→149 (77 cases), smokes PASS, idle A/B flat; landing owes fetch-protocols.sh on main  [topics: protocol, observer, taskbar, waybar]
