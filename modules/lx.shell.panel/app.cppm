@@ -481,6 +481,16 @@ struct config_reader final {
     [[nodiscard]] static int run_bounded(panel_app& app, int timeout_ms, int step_ms, F&& step);
 };
 
+/// The timer-arm seam (tests/test_panel_shell_link.cpp): arm_fd_timer lives in this file's
+/// anonymous namespace — the one checked timerfd_settime the clock's and the tooltip's arm
+/// sites share — and the pin drives that production helper through this struct, not a
+/// copy. No friendship: the helper is a free function.
+struct timer_arm_seam final {
+    /// arm_fd_timer's verdict: true when the timer took the setting; false — and one warn
+    /// on the file's category — when the kernel refused.
+    [[nodiscard]] static bool arm(int fd, const itimerspec& its, const char* timer);
+};
+
 /// The bell invoke's seam (tests/test_panel_bell.cpp): request_history_invoke's token
 /// branches — no activation available, the fixed table's overflow, the expiry drain —
 /// driven without a click. The produced Invoke is read on the app's own link (the test
@@ -913,6 +923,19 @@ constexpr std::size_t k_max_config_bytes = 8u * 256u * 1024u + 4096u;
     return 0;
 }
 
+/// The panel's two timers — the clock's wall boundary and the tooltip's delay — arm through
+/// this one checked call (a zeroed `its` disarms, as arm_tooltip(0) does), so no arm site
+/// can forget the verdict: a refused timerfd_settime is logged here, once, at the boundary,
+/// instead of leaving the timer silently as it was (a tooltip that then never shows, a
+/// clock that stops). `timer` names it in the line. True when the timer took the setting.
+[[nodiscard]] bool arm_fd_timer(int fd, const itimerspec& its, const char* timer) {
+    if (::timerfd_settime(fd, 0, &its, nullptr) == 0)
+        return true;
+    const int saved = errno;
+    lx::panel::log_app.warn("cannot set the {} timer: errno={}", timer, saved);
+    return false;
+}
+
 constexpr lx::trace::category log_wire{"panel.wire"};
 
 /// wl_pointer's middle button — the bell's do-not-disturb gesture (the strip's codes).
@@ -1002,6 +1025,10 @@ const xdg_activation_token_v1_listener k_invoke_token_listener = {
 
 int lx::panel::config_reader::read(int fd, std::string& out, std::size_t size) {
     return read_config_fd(fd, out, size);
+}
+
+bool lx::panel::timer_arm_seam::arm(int fd, const itimerspec& its, const char* timer) {
+    return arm_fd_timer(fd, its, timer);
 }
 
 long long lx::panel::panel_app::now_realtime_ns() {
@@ -2185,7 +2212,8 @@ void lx::panel::panel_app::arm_tooltip(long long delay_ns) {
         its.it_value.tv_sec = static_cast<long>(delay_ns / 1'000'000'000ll);
         its.it_value.tv_nsec = static_cast<long>(delay_ns % 1'000'000'000ll);
     }
-    timerfd_settime(tooltip_fd_, 0, &its, nullptr);
+    // A refused call is the helper's to log; nothing follows an arm here.
+    (void)arm_fd_timer(tooltip_fd_, its, "tooltip");
 }
 
 void lx::panel::panel_app::close_tooltip() {
@@ -2256,7 +2284,7 @@ void lx::panel::panel_app::arm_clock_timer() {
     its.it_value.tv_sec = static_cast<long>(delta / 1'000'000'000ll);
     its.it_value.tv_nsec = static_cast<long>(delta % 1'000'000'000ll);
     its.it_interval.tv_sec = clock_settings_.show_seconds ? 1 : 60;
-    timerfd_settime(clock_fd_, 0, &its, nullptr);
+    (void)arm_fd_timer(clock_fd_, its, "clock");
 }
 
 int lx::panel::panel_app::run(panel_config config) {

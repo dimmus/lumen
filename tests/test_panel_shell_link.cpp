@@ -21,6 +21,7 @@
 #include <poll.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <sys/timerfd.h>
 #include <unistd.h>
 
 #include <stdlib.h>
@@ -41,6 +42,7 @@ import lx.config;
 import lx.runtime;
 import lx.shell.panel;
 import lx.shell.shared;
+import lx.trace;
 
 namespace {
 
@@ -852,6 +854,83 @@ LUMEN_TEST(panel_live_enable_transition_exits_cleanly_on_false) {
     LUMEN_CHECK(lx::panel::config_reader::strip_count(app) == 0);
     LUMEN_CHECK(exit_code == 0);
     LUMEN_CHECK(elapsed_ms < 250);
+}
+
+namespace {
+
+/// The logger's lines while a pin runs (test_logf.cpp's capture), each with its level and
+/// category: the pin reads the warn a refused arm leaves. The sink and the minimum level
+/// come back when it goes — on a failed CHECK's unwind too.
+struct log_capture {
+    explicit log_capture(lx::trace::level min)
+        : previous_{lx::trace::logger::global().min_level()} {
+        lx::trace::logger::global().set_sink(&sink, this);
+        lx::trace::logger::global().set_min_level(min);
+    }
+    ~log_capture() {
+        lx::trace::logger::global().set_sink(nullptr);
+        lx::trace::logger::global().set_min_level(previous_);
+    }
+    log_capture(const log_capture&) = delete;
+    log_capture& operator=(const log_capture&) = delete;
+    static void sink(lx::trace::level lvl, const char* category, const char* message, void* user) {
+        auto& c = *static_cast<log_capture*>(user);
+        c.levels.push_back(lvl);
+        c.categories.emplace_back(category);
+        c.lines.emplace_back(message);
+    }
+    std::vector<lx::trace::level> levels;
+    std::vector<std::string> categories;
+    std::vector<std::string> lines;
+    lx::trace::level previous_;
+};
+
+} // namespace
+
+LUMEN_TEST(panel_timer_arm_reports_a_refused_settime) {
+    // The clock's and the tooltip's arm sites go through arm_fd_timer, and its verdict is
+    // timerfd_settime's own return: a refused call reports failure and leaves one warn on
+    // the file's category. Both sites used to drop the return on the floor — a tooltip
+    // whose arm failed simply never showed. -1 is the members' "no timer" sentinel (EBADF);
+    // a memfd is a valid descriptor that is no timer (EINVAL).
+    itimerspec its{};
+    its.it_value.tv_nsec = 500'000'000; // the tooltip's delay
+    const int not_a_timer = ::memfd_create("lumen-panel-timer-arm-pin", 0);
+    LUMEN_CHECK(not_a_timer >= 0);
+    if (not_a_timer < 0)
+        return;
+    log_capture log{lx::trace::level::trace}; // every level: the count is exact
+    LUMEN_CHECK(!lx::panel::timer_arm_seam::arm(-1, its, "pin"));
+    LUMEN_CHECK(!lx::panel::timer_arm_seam::arm(not_a_timer, its, "pin"));
+    LUMEN_CHECK(log.levels.size() == 2); // one line per refused call, nothing more
+    LUMEN_CHECK(log.levels[0] == lx::trace::level::warn && log.categories[0] == "panel");
+    LUMEN_CHECK(log.levels[1] == lx::trace::level::warn && log.categories[1] == "panel");
+    LUMEN_CHECK(log.lines[0] == "cannot set the pin timer: errno=9");
+    LUMEN_CHECK(log.lines[1] == "cannot set the pin timer: errno=22");
+    ::close(not_a_timer);
+}
+
+LUMEN_TEST(panel_timer_arm_reports_success_on_a_timerfd) {
+    // The way every arm takes: the call succeeds, nothing is logged, and the timer holds
+    // the setting it was given — created as lumen-panel creates its two (CLOCK_REALTIME,
+    // TFD_CLOEXEC | TFD_NONBLOCK), read back from the kernel.
+    const int fd = ::timerfd_create(CLOCK_REALTIME, TFD_CLOEXEC | TFD_NONBLOCK);
+    LUMEN_CHECK(fd >= 0);
+    if (fd < 0)
+        return;
+    itimerspec its{};
+    its.it_value.tv_sec = 3600;  // far off: nothing fires while the pin runs
+    its.it_interval.tv_sec = 60; // the clock's period
+    log_capture log{lx::trace::level::trace};
+    LUMEN_CHECK(lx::panel::timer_arm_seam::arm(fd, its, "pin"));
+    LUMEN_CHECK(log.lines.empty());
+    itimerspec armed{};
+    LUMEN_CHECK(::timerfd_gettime(fd, &armed) == 0);
+    // The hour that was asked for, less whatever passed since the arm.
+    const long long left = armed.it_value.tv_sec * 1'000'000'000LL + armed.it_value.tv_nsec;
+    LUMEN_CHECK(left > 3599LL * 1'000'000'000LL && left < 3601LL * 1'000'000'000LL);
+    LUMEN_CHECK(armed.it_interval.tv_sec == 60 && armed.it_interval.tv_nsec == 0);
+    ::close(fd);
 }
 
 int main(int argc, char** argv) {
