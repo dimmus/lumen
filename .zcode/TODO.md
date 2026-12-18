@@ -1364,7 +1364,7 @@ current when an item closes.
   probe's; either way harden the probe's click steps to wait for a focus proof ("focus
   pointer layer" debug line or the client cursor-shape enter) and re-issue the move on
   timeout.
-- [ ] **The tray's fire-and-forget dbusmenu Event call inherits sd-bus's ~25 s default
+- [x] **The tray's fire-and-forget dbusmenu Event call inherits sd-bus's ~25 s default
   reply timeout** (found 2026-12-06 in review of `panel-tray-move`, pre-existing at base
   in the byte-identical shell copy and inherited by the verbatim §5.1 move; low; source:
   `.zcode/memories/lumen-adr014-panel-tray-move.md`): both tray_bus copies pass timeout 0
@@ -1383,6 +1383,12 @@ current when an item closes.
   the Event call still passes timeout 0 (tray_bus.cpp:914 re-verified on the merged tree);
   the refreshed opt-in evidence (13:57 re-takes) and the landing do not address it. Stays
   open — not a phase-3 blocker and not that run's fix.
+  **Closed 2026-12-19** (branch `zcode/task/tray-event-bounded-timeout`): the dbusmenu Event
+  call is no-reply — sent with no reply expected (`sd_bus_message_set_expect_reply(0)` +
+  `sd_bus_send`), so it parks no reply slot and no deadline at all; the shell copy the row
+  also named was deleted at ADR-014 phase 4, so this was the only site; pinned by
+  `menu_event_no_reply_slot` in tests/test_panel_tray.cpp (red with the fix reverted: the
+  timeout-0 call parks a 25000 ms deadline on the panel's bus).
 - [x] **The panel's tray copy has no wired process and no seat coverage of its own — the
   `panel-tray-move` smokes ran the shell's byte-identical copy** (found 2026-12-06 in
   review of `panel-tray-move`, pre-existing as a classifier-derivation tension; low;
