@@ -5,10 +5,11 @@
 // parsed over a socketpair, the exported watcher's methods, properties and signals with the
 // names requested from a stub bus driver (RequestName answered primary → the panel owns
 // org.kde.StatusNotifierWatcher), the host reading an item's properties (GetAll answered by
-// the other end) — and the owner-change cases §5.1 pins: queued behind another watcher
-// (host-only, its items followed), a new owner re-registering the host and re-reading the
-// listing, and the takeover, where the item re-registers (as it does today when the shell
-// restarts) and lands exactly once.
+// the other end), a menu Event sent with no reply expected (to a menu app that never
+// answers: no reply slot parked) — and the owner-change cases §5.1 pins: queued behind
+// another watcher (host-only, its items followed), a new owner re-registering the host and
+// re-reading the listing, and the takeover, where the item re-registers (as it does today
+// when the shell restarts) and lands exactly once.
 //
 // Harness: the same socketpair arrangement as test_panel_bell's — the panel end holds the
 // user_bus and the tray_service, the other end is "the world": the bus driver (RequestName/
@@ -295,6 +296,37 @@ const sd_bus_vtable k_item_vtable[] = {
     SD_BUS_VTABLE_END,
 };
 
+// ── the world's dbusmenu (com.canonical.dbusmenu at the item's Menu path) ─────
+
+// What the world's menu took in. It never answers: the menu app that hangs.
+struct menu_probe {
+    unsigned events = 0;
+    std::int32_t id = 0;
+    std::string type;
+    std::uint64_t serial = 0;    // the call's, for a reply sent anyway
+    bool reply_expected = false; // the call's flag, read on arrival
+};
+
+int menu_take_event(sd_bus_message* m, void* userdata, sd_bus_error*) {
+    auto& p = *static_cast<menu_probe*>(userdata);
+    const char* type = nullptr;
+    if (sd_bus_message_read(m, "is", &p.id, &type) < 0 || sd_bus_message_skip(m, "v") < 0)
+        return -1;
+    p.type = type ? type : "";
+    ++p.events;
+    (void)sd_bus_message_get_cookie(m, &p.serial);
+    p.reply_expected = sd_bus_message_get_expect_reply(m) > 0;
+    // The reply is this handler's to send and it never does (a 0 would have sd-bus answer
+    // the caller itself).
+    return 1;
+}
+
+const sd_bus_vtable k_menu_vtable[] = {
+    SD_BUS_VTABLE_START(0),
+    SD_BUS_METHOD("Event", "isvu", "", menu_take_event, 0),
+    SD_BUS_VTABLE_END,
+};
+
 // ── the pair ─────────────────────────────────────────────────────────────────
 
 /// A socketpair pair of connections: the panel's end (a user_bus and its tray_service) and
@@ -304,11 +336,13 @@ const sd_bus_vtable k_item_vtable[] = {
 /// per-message sender stamps (see the file header).
 struct rig {
     world w;
+    menu_probe menu; // the world's dbusmenu: what its Event took in
     sd_bus* server = nullptr;
     sd_bus* client = nullptr;
     sd_bus_slot* driver_slot = nullptr;
     sd_bus_slot* stub_watcher_slot = nullptr;
     sd_bus_slot* item_slot = nullptr;
+    sd_bus_slot* menu_slot = nullptr;
     sd_bus_slot* signals_slot = nullptr;
     lx::shell::user_bus bus;
     tray_service tray;
@@ -343,6 +377,7 @@ struct rig {
         tray.detach();
         sd_bus_slot_unref(signals_slot);
         sd_bus_slot_unref(item_slot);
+        sd_bus_slot_unref(menu_slot);
         sd_bus_slot_unref(stub_watcher_slot);
         sd_bus_slot_unref(driver_slot);
         sd_bus_flush_close_unref(client);
@@ -361,6 +396,13 @@ struct rig {
         LUMEN_CHECK(sd_bus_add_object_vtable(server, &item_slot, "/StatusNotifierItem",
                                              "org.kde.StatusNotifierItem", k_item_vtable,
                                              nullptr) >= 0);
+    }
+
+    /// The world's dbusmenu at /MenuBar (the item's Menu property): it takes Events in and
+    /// never answers.
+    void add_menu() {
+        LUMEN_CHECK(sd_bus_add_object_vtable(server, &menu_slot, "/MenuBar",
+                                             "com.canonical.dbusmenu", k_menu_vtable, &menu) >= 0);
     }
 
     /// Emits `member` on the world's end as `sender` (null: unstamped), with one string
@@ -655,6 +697,66 @@ LUMEN_TEST(loop_wake_directions) {
     LUMEN_CHECK(pumps >= 2); // the registration's readable, then the GetAll reply's
     LUMEN_CHECK(
         recorded("StatusNotifierItemRegistered org.kde.StatusNotifierItem-9-2/StatusNotifierItem"));
+    g_signals.clear();
+    r.tray.detach();
+}
+
+LUMEN_TEST(menu_event_no_reply_slot) {
+    // A menu Event is fire-and-forget — no reply is defined for it — so it goes out with no
+    // reply expected and a menu app that never answers parks nothing on the panel's bus.
+    // sd_bus_call_async with a callback held a reply slot until the call timeout (the ~25 s
+    // default), the deadline user_bus::timeout_ms() hands the panel's poll: one wake to run
+    // nothing. Pinned through that accessor — no deadline, before the Event as after it.
+    rig r;
+    r.w.primary = true;
+    r.add_item();
+    r.add_menu();
+    g_signals.clear();
+    LUMEN_CHECK(r.tray.attach(r.bus, true));
+    LUMEN_CHECK(r.settle([&] { return r.tray.watcher_owned(); }));
+    msg_box box;
+    LUMEN_CHECK(call_register_item(r, "org.kde.StatusNotifierItem-7-1", box));
+    LUMEN_CHECK(
+        r.settle([&] { return r.tray.count() == 1 && r.tray.item(0) && r.tray.item(0)->fetched; }));
+    const unsigned key = r.tray.item(0)->key;
+    const auto quiesce = [&] {
+        for (int i = 0; i < 8; ++i)
+            r.step();
+    };
+    quiesce(); // both ends drained: a deadline read below is the Event's alone
+    LUMEN_CHECK(r.bus.timeout_ms() == -1);
+
+    r.tray.menu_event(key, 5, "clicked");
+    LUMEN_CHECK(r.settle([&] { return r.menu.events == 1; }));
+    quiesce();
+    LUMEN_CHECK(r.menu.id == 5 && r.menu.type == "clicked");
+    const int armed = r.bus.timeout_ms();
+    if (armed != -1)
+        throw lumen_test::assertion_error(
+            std::format("a menu Event to an app that never answers parks a reply deadline on "
+                        "the panel's bus: {} ms",
+                        armed));
+    LUMEN_CHECK(!r.menu.reply_expected); // the flag on the wire
+
+    // A menu app that answers anyway (the flag is a request): sd-bus suppresses the honest
+    // reply to such a call, so the stray one is built on a stand-in call carrying the
+    // Event's serial. It finds no slot, is dropped, and the bus carries on.
+    sd_bus_message* call = nullptr;
+    sd_bus_message* stray = nullptr;
+    LUMEN_CHECK(sd_bus_message_new_method_call(r.server, &call, "x.y", "/MenuBar",
+                                               "com.canonical.dbusmenu", "Event") >= 0);
+    int sent = sd_bus_message_seal(call, r.menu.serial, 0);
+    if (sent >= 0)
+        sent = sd_bus_message_new_method_return(call, &stray);
+    sd_bus_message_unref(call);
+    if (sent >= 0)
+        sent = sd_bus_send(r.server, stray, nullptr);
+    sd_bus_message_unref(stray);
+    LUMEN_CHECK(sent >= 0);
+    r.tray.menu_event(key, 6, "clicked");
+    LUMEN_CHECK(r.settle([&] { return r.menu.events == 2; }));
+    quiesce();
+    LUMEN_CHECK(r.bus.is_open() && r.bus.timeout_ms() == -1);
     g_signals.clear();
     r.tray.detach();
 }

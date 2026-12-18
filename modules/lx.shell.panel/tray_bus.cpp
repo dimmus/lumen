@@ -910,8 +910,17 @@ void lx::panel::tray_service::menu_event(unsigned key, int id, const char* type)
                                        "Event") < 0)
         return;
     const std::uint32_t stamp = static_cast<std::uint32_t>(::time(nullptr));
-    if (sd_bus_message_append(call, "isvu", id, type, "i", 0, stamp) >= 0)
-        (void)sd_bus_call_async(b, nullptr, call, events::ignore_reply, nullptr, 0);
+    // Event has no reply: sent with none expected, which parks no reply slot on the bus —
+    // sd_bus_call_async holds one until the app answers or its call timeout passes.
+    if (sd_bus_message_append(call, "isvu", id, type, "i", 0, stamp) >= 0 &&
+        sd_bus_message_set_expect_reply(call, 0) >= 0) {
+        // Nothing reports this call's failure afterwards — no reply is expected, so no
+        // callback runs: the send's own return is what is left, logged where ignore_reply
+        // logged the others.
+        const int sent = sd_bus_send(b, call, nullptr);
+        if (sent < 0)
+            log_tray.debug("tray: call failed: {}", std::strerror(-sent));
+    }
     sd_bus_message_unref(call);
     if (std::strcmp(type, "clicked") == 0)
         log_tray.info("tray: {} menu Event id={} clicked", r->service, id);
