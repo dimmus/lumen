@@ -639,10 +639,12 @@ the tip). Records: `lumen-adr014-optin-tray-bell-smokes{-closeout,-land}`.
 Phase 3 stays opt-in-only; phase 4's switchover is untouched. Open, none of them
 phase-3 blockers: the M6 VM half (above); `destroy_strip` not closing the going strip's
 popups nor clearing the strip-keyed menu/tooltip state (TODO row); the tray's
-fire-and-forget dbusmenu `Event` call still passing timeout 0 to `sd_bus_call_async`
-(`tray_bus.cpp:914` in the merged tree — the bell's five members are bounded at 50 ms
-since `f34d1ea`, the dbusmenu Event path is not; TODO row); `arm_tooltip` ignoring
-`timerfd_settime`'s return (TODO row).
+fire-and-forget dbusmenu `Event` call passing timeout 0 to `sd_bus_call_async` (the bell's
+five members are bounded at 50 ms since `f34d1ea`, the dbusmenu Event path was not) — no
+longer open: closed 2026-12-19 (TODO row ticked; `zcode/task/tray-event-bounded-timeout`),
+the call goes out with no reply expected (`sd_bus_message_set_expect_reply(0)` +
+`sd_bus_send`), so it parks no reply slot and no deadline on the panel's bus
+(`menu_event_no_reply_slot`); `arm_tooltip` ignoring `timerfd_settime`'s return (TODO row).
 
 **Phase 4 as built (2026-12-07, notebook iritur; delivered on
 `zcode/task/phase4-redesign-regate`, tip `41ec027` — the merge commit records the
