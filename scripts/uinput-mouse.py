@@ -49,12 +49,66 @@ UI_SET_EVBIT = _iow(100)
 UI_SET_KEYBIT = _iow(101)
 UI_SET_RELBIT = _iow(102)
 UI_SET_ABSBIT = _iow(103)
-UI_GET_SYSNAME = _ior(60, 64)
+# linux/uinput.h: _IOC(_IOC_READ, 'U', 44, len) — nr 44 (no 'U' 60 exists), and len is the
+# width of the buffer passed with it: 64, as in _sysname.
+UI_GET_SYSNAME = _ior(44, 64)
 
 # struct uinput_user_dev: char name[80]; uinput_id {u16 bustype, vendor, product, version};
 # u32 ff_effects_max; s32 absmax[64], absmin[64], absfuzz[64], absflat[64].
 UINPUT_USER_DEV = struct.Struct("80sHHHHi" + "64i" * 4)
 UINPUT_SETUP = struct.Struct("80sHHHHi" + "64i" * 4)  # same layout via UI_DEV_SETUP's struct
+
+
+def _sysname(fd: int) -> str:
+    """The sysfs inputNN name of the device fd holds; "" where the kernel lacks the ioctl."""
+    buf = bytearray(64)  # UI_GET_SYSNAME's width: the kernel writes up to that many bytes
+    try:
+        fcntl.ioctl(fd, UI_GET_SYSNAME, buf, True)
+    except OSError:
+        return ""
+    return buf.split(b"\0", 1)[0].decode()
+
+
+def _event_nodes(sysfs: str, dev: str) -> list:
+    """The eventNN children of one sysfs input device, lowest number first."""
+    try:
+        entries = os.listdir(f"{sysfs}/{dev}")
+    except OSError:
+        return []
+    return sorted((e for e in entries if e.startswith("event") and e[5:].isdigit()),
+                  key=lambda e: int(e[5:]))
+
+
+def _events_by_name(sysfs: str, name: str) -> list:
+    """The eventNN nodes of every sysfs input device carrying name, lowest number first."""
+    events = []
+    for d in os.listdir(sysfs):
+        try:
+            with open(f"{sysfs}/{d}/name") as f:
+                if f.read().strip() == name:
+                    events += _event_nodes(sysfs, d)
+        except OSError:
+            continue
+    return sorted(events, key=lambda e: int(e[5:]))
+
+
+def evdev_node(sysname: str, name: str, sysfs: str = "/sys/class/input",
+               timeout: float = 5.0) -> str:
+    """The evdev node of the device just created; "" when none appears within timeout.
+
+    UI_GET_SYSNAME names the sysfs inputNN device; the evdev node is its eventNN child,
+    which can lag UI_DEV_CREATE by a moment, so that is what is waited for. Without a
+    sysname (a kernel that lacks the ioctl) the device is found by its name instead: the
+    highest-numbered eventNN under the sysfs input devices carrying it.
+    """
+    deadline = time.monotonic() + timeout
+    while True:
+        events = _event_nodes(sysfs, sysname) if sysname else _events_by_name(sysfs, name)
+        if events:
+            return f"/dev/input/{events[-1]}"
+        if time.monotonic() >= deadline:
+            return ""
+        time.sleep(0.05)
 
 
 def main() -> int:
@@ -98,36 +152,13 @@ def main() -> int:
     os.write(fd, dev)
     fcntl.ioctl(fd, UI_DEV_CREATE)
 
-    # The node name (UI_GET_SYSNAME where available, else the newest matching name).
-    sysname = ""
-    buf = bytearray(64)
-    try:
-        fcntl.ioctl(fd, UI_GET_SYSNAME, buf, True)
-        sysname = buf.split(b"\0", 1)[0].decode()
-    except OSError:
-        deadline = time.monotonic() + 5.0
-        while time.monotonic() < deadline:
-            matches = []
-            for d in os.listdir("/sys/class/input"):
-                try:
-                    with open(f"/sys/class/input/{d}/name") as f:
-                        if f.read().strip() == args.name:
-                            matches.append(d)
-                except OSError:
-                    continue
-            events = []
-            for m in matches:
-                for e in os.listdir(f"/sys/class/input/{m}"):
-                    if e.startswith("event"):
-                        events.append(e)
-            if events:
-                sysname = sorted(events, key=lambda s: int(s[5:]))[-1]
-                break
-            time.sleep(0.05)
-    if not sysname:
+    # The evdev node: UI_GET_SYSNAME names the sysfs device and its eventNN child is the
+    # node; a kernel without the ioctl finds the device by its name instead.
+    node = evdev_node(_sysname(fd), args.name)
+    if not node:
         sys.exit("uinput-mouse: the device was created but its node did not appear")
 
-    sys.stdout.write(json.dumps({"node": f"/dev/input/{sysname}", "pid": os.getpid()}) + "\n")
+    sys.stdout.write(json.dumps({"node": node, "pid": os.getpid()}) + "\n")
     sys.stdout.flush()
 
     stop = {"go": True}
