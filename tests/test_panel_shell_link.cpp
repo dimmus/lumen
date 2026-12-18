@@ -17,6 +17,7 @@
 
 #include <errno.h>
 
+#include <fcntl.h>
 #include <poll.h>
 #include <string.h>
 #include <sys/mman.h>
@@ -710,6 +711,66 @@ LUMEN_TEST(panel_config_read_reads_an_eof_offset_memfd) {
     std::string beyond;
     LUMEN_CHECK(lx::panel::config_reader::read(fd, beyond, report.size() + 8) == EIO);
     ::close(fd);
+}
+
+LUMEN_TEST(panel_config_read_refuses_an_oversize_size) {
+    // zlm_panel_v1.config carries the size as the peer's integer, and on_config handed it
+    // straight to read_config_fd's out.resize(size) — where lx.shell's bridge.cppm bounds
+    // its zlm_shell_v1.config listener at 8 * 256 KiB + 4 KiB. read_config_fd bounds it
+    // itself now, so neither caller can skip the check: one past the bound is refused
+    // before anything is allocated (E2BIG — not EIO, which names a short read), the bound
+    // itself is not refused (inclusive, as the bridge's is), and an over-size generation
+    // reaches no apply.
+    constexpr std::size_t cap = 8u * 256u * 1024u + 4096u; // the bridge's bound, verbatim
+    const auto make_memfd = [](std::string_view bytes) {
+        const int fd = ::memfd_create("lumen-panel-oversize-pin", 0);
+        LUMEN_CHECK(fd >= 0);
+        if (fd < 0)
+            return -1;
+        std::size_t written = 0;
+        while (written < bytes.size()) {
+            const ssize_t n = ::write(fd, bytes.data() + written, bytes.size() - written);
+            if (n <= 0)
+                break;
+            written += static_cast<std::size_t>(n);
+        }
+        LUMEN_CHECK(written == bytes.size());
+        return fd;
+    };
+
+    // (a) One past the bound, against a small memfd: refused as over-size — not the EIO
+    // a short read gives — and the string was never grown for the request.
+    constexpr std::string_view report = "[panel]\nenable = true\n";
+    const int fd = make_memfd(report);
+    LUMEN_CHECK(fd >= 0);
+    if (fd < 0)
+        return;
+    std::string over;
+    const std::size_t before = over.capacity();
+    const int verdict = lx::panel::config_reader::read(fd, over, cap + 1);
+    LUMEN_CHECK(verdict == E2BIG);
+    LUMEN_CHECK(over.capacity() == before);
+    LUMEN_CHECK(over.empty());
+    // (b) Exactly the bound is not refused (inclusive, as the bridge's `<=`): the read
+    // proceeds, and on the small memfd it fails the way any short read does.
+    std::string edge;
+    LUMEN_CHECK(lx::panel::config_reader::read(fd, edge, cap) == EIO);
+    ::close(fd);
+
+    // (c) The on_config leg: an over-size generation whose bytes WOULD apply (a real
+    // cap + 1 bytes of valid configuration, disabling the panel) leaves the app's
+    // configuration untouched — and its fd is closed, as on every on_config path.
+    std::string oversize = "[panel]\nenable = false\n";
+    oversize.append(cap + 1 - oversize.size(), '\n'); // blank lines: valid TOML still
+    const int big = make_memfd(oversize);
+    LUMEN_CHECK(big >= 0);
+    if (big < 0)
+        return;
+    lx::panel::panel_app app; // never configured: [panel] enable is the default (true)
+    LUMEN_CHECK(lx::panel::config_reader::enabled(app));
+    lx::panel::config_reader::deliver(app, big, static_cast<unsigned>(cap + 1), 7u);
+    LUMEN_CHECK(lx::panel::config_reader::enabled(app)); // untouched: no apply
+    LUMEN_CHECK(::fcntl(big, F_GETFD) == -1 && errno == EBADF);
 }
 
 LUMEN_TEST(panel_config_enable_false_exits_cleanly_from_report) {

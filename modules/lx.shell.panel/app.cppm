@@ -878,16 +878,25 @@ struct tray_seam final {
 
 namespace {
 
+/// The most bytes a wire config may claim (`zlm_panel_v1.config`'s size is the peer's
+/// integer): lx.config's bound of eight layers of 256 KiB, and 4 KiB of headroom. The
+/// twin of lx.shell's bridge.cppm — its zlm_shell_v1.config listener bounds the same
+/// way; the two change together.
+constexpr std::size_t k_max_config_bytes = 8u * 256u * 1024u + 4096u;
+
 /// Reads `size` bytes of `fd` (the compositor's sealed memfd) into `out`. 0 on success,
-/// the failing errno (EIO on hitting EOF short) otherwise — the warn names it. The read
-/// is by offset (::pread, as lx.shell's bridge.cppm reads the same kind of fd): the
-/// compositor's build_config_report writes the memfd with a ::write loop, which leaves
-/// the open file description's offset at EOF, and the received fd shares that
-/// description — an offset-ful ::read would start there and return 0 bytes (the seat
-/// probe's synthetic EIO=5 on every non-empty config). A closed fd would fail with
-/// EBADF=9 instead.
+/// the failing errno otherwise — the warn names it. E2BIG when `size` is past
+/// k_max_config_bytes: nothing is read and `out` stays empty, never grown (the bound sits
+/// here, so no caller can skip it). EIO on hitting EOF short. The read is by offset
+/// (::pread, as lx.shell's bridge.cppm reads the same kind of fd): the compositor's
+/// build_config_report writes the memfd with a ::write loop, which leaves the open file
+/// description's offset at EOF, and the received fd shares that description — an
+/// offset-ful ::read would start there and return 0 bytes (the seat probe's synthetic
+/// EIO=5 on every non-empty config). A closed fd would fail with EBADF=9 instead.
 [[nodiscard]] int read_config_fd(int fd, std::string& out, std::size_t size) {
     out.clear();
+    if (size > k_max_config_bytes)
+        return E2BIG;
     out.resize(size);
     std::size_t got = 0;
     while (got < size) {
