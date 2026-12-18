@@ -66,6 +66,14 @@ enum class reload_outcome { no_socket, failed, not_applied, applied };
 void set_panel_service_senders_for_test(reload_outcome (*reload)(std::string& note),
                                         void (*unit)(bool enable));
 
+#ifdef LUMEN_SETTINGS_HAS_VARLINK
+/// What a compositor `Reload` reply establishes — the read `reload_compositor` decides by,
+/// exported for its pin. Fail closed: `applied` only for a boolean `applied` that is true;
+/// `false`, a missing key or any other JSON type is `not_applied`, and `note` then says
+/// which of the two it was (it is not written for `applied`).
+[[nodiscard]] reload_outcome classify_reload_reply(sd_json_variant* reply, std::string& note);
+#endif
+
 } // namespace settings
 
 // ── implementation ──────────────────────────────────────────────────────────────
@@ -273,14 +281,7 @@ void fill_snapshot(health_snapshot& h) {
     sd_json_variant* reply = nullptr;
     if (!varlink_call(conn.link, "io.lumen.Compositor.Reload", &reply, note))
         return reload_outcome::failed;
-    sd_json_variant* f = reply ? sd_json_variant_by_key(reply, "applied") : nullptr;
-    const bool has_flag = f && sd_json_variant_is_boolean(f);
-    if (has_flag && sd_json_variant_boolean(f))
-        return reload_outcome::applied;
-    note = has_flag ? "io.lumen.Compositor.Reload replied applied = false (the configuration in "
-                      "use stays)"
-                    : "io.lumen.Compositor.Reload replied no boolean applied flag";
-    return reload_outcome::not_applied;
+    return classify_reload_reply(reply, note);
 }
 
 /// A re-enable starts the unit only once the compositor confirmed the reload: into its
@@ -448,6 +449,17 @@ void set_panel_service_senders_for_test(reload_outcome (*reload)(std::string& no
                                         void (*unit)(bool enable)) {
     g_reload = reload ? reload : &reload_compositor;
     g_unit = unit ? unit : &drive_unit;
+}
+
+reload_outcome classify_reload_reply(sd_json_variant* reply, std::string& note) {
+    sd_json_variant* f = reply ? sd_json_variant_by_key(reply, "applied") : nullptr;
+    const bool has_flag = f && sd_json_variant_is_boolean(f);
+    if (has_flag && sd_json_variant_boolean(f))
+        return reload_outcome::applied;
+    note = has_flag ? "io.lumen.Compositor.Reload replied applied = false (the configuration in "
+                      "use stays)"
+                    : "io.lumen.Compositor.Reload replied no boolean applied flag";
+    return reload_outcome::not_applied;
 }
 #else
 void start_ipc(const char*, std::function<void(const health_snapshot&)> deliver) {

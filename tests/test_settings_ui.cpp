@@ -8,6 +8,10 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#ifdef LUMEN_HAS_VARLINK
+#include <systemd/sd-json.h>
+#endif
+
 import std;
 import lx.foundation;
 import lx.a11y;
@@ -1280,6 +1284,57 @@ LUMEN_TEST(settings_panel_service_start_needs_an_applied_reload) {
             LUMEN_CHECK(log.lines[0].find(r.warn) != std::string::npos);
             LUMEN_CHECK(log.lines[0].find("probe") != std::string::npos); // the reload's why
         }
+    }
+}
+
+// The reply read that guard decides by. The rows above script the reload's outcome, so none
+// of them reaches the reader behind `reload_compositor`: a compositor `Reload` reply —
+// `generation`, `applied`, `diagnostics` (lx.compositor's control socket) — is `applied`
+// only for a boolean `applied` that is true; `false`, a missing key or any other JSON type
+// fails closed as `not_applied`, and `note` says which of the two it was.
+LUMEN_TEST(settings_reload_reply_is_applied_only_for_a_true_boolean) {
+    struct reply {
+        const char* json; ///< as it comes off the control socket; null: no reply at all
+        settings::reload_outcome outcome;
+        const char* note; ///< what `note` must say; null: it must stay empty
+    };
+    const reply replies[] = {
+        {R"({"generation":13,"applied":true,"diagnostics":[]})", settings::reload_outcome::applied,
+         nullptr},
+        {R"({"generation":13,"applied":false,"diagnostics":[]})",
+         settings::reload_outcome::not_applied, "applied = false"},
+        {R"({"generation":13,"diagnostics":[]})", settings::reload_outcome::not_applied,
+         "no boolean applied flag"},
+        {R"({"generation":13,"applied":"true","diagnostics":[]})",
+         settings::reload_outcome::not_applied, "no boolean applied flag"},
+        {R"({"generation":13,"applied":1,"diagnostics":[]})", settings::reload_outcome::not_applied,
+         "no boolean applied flag"},
+        {R"({"generation":13,"applied":null,"diagnostics":[]})",
+         settings::reload_outcome::not_applied, "no boolean applied flag"},
+        {nullptr, settings::reload_outcome::not_applied, "no boolean applied flag"},
+    };
+    for (const reply& r : replies) {
+        sd_json_variant* v = nullptr;
+        if (r.json) {
+            const int rc =
+                sd_json_parse(r.json, static_cast<sd_json_parse_flags_t>(0), &v, nullptr, nullptr);
+            if (rc < 0)
+                std::printf("      %s: sd_json_parse failed: %s\n", r.json,
+                            std::generic_category().message(-rc).c_str());
+            LUMEN_CHECK(rc >= 0);
+        }
+        std::string note;
+        const settings::reload_outcome got = settings::classify_reload_reply(v, note);
+        if (v)
+            sd_json_variant_unref(v);
+        const bool note_ok = note.empty() == (r.note == nullptr) &&
+                             (!r.note || note.find(r.note) != std::string::npos);
+        if (got != r.outcome || !note_ok)
+            std::printf("      %s: expected outcome %d, note \"%s\"; got outcome %d, note \"%s\"\n",
+                        r.json ? r.json : "(no reply)", static_cast<int>(r.outcome),
+                        r.note ? r.note : "", static_cast<int>(got), note.c_str());
+        LUMEN_CHECK(got == r.outcome);
+        LUMEN_CHECK(note_ok);
     }
 }
 #endif // LUMEN_HAS_VARLINK
