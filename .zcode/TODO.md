@@ -552,7 +552,7 @@ current when an item closes.
   (:347-354) as another writer under the same assumption — it runs on the same thread
   as its loop's add/remove calls, so no new race window. Decide: document/enforce the
   single-live-UI-loop assumption or guard the table.
-- [ ] **remove_source matches by pointer only, ignoring owners[]** (found 2026-11-24,
+- [x] **remove_source matches by pointer only, ignoring owners[]** (found 2026-11-24,
   same review; pre-existing; low): the find loop
   (modules/lx.runtime/lx.runtime.cppm:546-557 post-fix) removes the first entry whose
   `sources[i] == source` regardless of which loop added it — a loop removing a source
@@ -560,7 +560,10 @@ current when an item closes.
   against its own epoll, which does not hold the fd (the ctl is ignored). No current
   caller does this (the four `loop.remove_source` sites: compositor_impl.cpp:3968, 3983,
   3990, 9362 — from the task card, not independently re-verified). Fix shape: require
-  `owners[i] == this` in the match before removing.
+  `owners[i] == this` in the match before removing. **Closed 2026-12-18** (branch
+  `zcode/task/remove-source-owner-match`): remove_source requires `owners[i] == this`
+  before removing; pinned by `a_live_loop_cannot_remove_another_live_loops_source` in
+  tests/test_event_loop.cpp (red with the condition removed).
 - [x] **compositor::start() has no seat-less mode** (found 2026-11-24, same review;
   pre-existing; medium): `logind_session::open()` (compositor_impl.cpp:9592) and
   `begin_input()` (:9744) are unconditional — a compositor built for virtual outputs

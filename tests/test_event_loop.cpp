@@ -95,6 +95,49 @@ LUMEN_TEST(a_dying_loop_does_not_take_a_live_loops_sources) {
     LUMEN_CHECK(keeper.source_count() == 0);
 }
 
+LUMEN_TEST(a_live_loop_cannot_remove_another_live_loops_source) {
+    // The stranger is scoped like victim above — built later, destroyed first — and the
+    // owner runs only once it is gone.
+    lx::runtime::event_loop owner;
+    late_source src;
+    const int efd = ::eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
+    LUMEN_CHECK(efd >= 0);
+    src.arm(efd);
+    owner.add_source(&src);
+    lx::runtime::timer_source spare{1'000'000, {}};
+    owner.add_source(&spare);
+    {
+        lx::runtime::event_loop stranger;
+        lx::runtime::timer_source own{1'000'000, {}};
+        stranger.add_source(&own);
+        LUMEN_CHECK(owner.source_count() == 3);
+        // A source is its owner's to remove: a stranger naming it leaves the table as it
+        // was — the entry, and with it the epoll interest, stays the owner's.
+        stranger.remove_source(&src);
+        LUMEN_CHECK(owner.source_count() == 3);
+        // The owner removes its own with the stranger's entry behind it: that entry moves
+        // up with its owner column, so the stranger still finds its own.
+        owner.remove_source(&spare);
+        LUMEN_CHECK(owner.source_count() == 2);
+        stranger.remove_source(&own);
+        LUMEN_CHECK(owner.source_count() == 1);
+    }
+    // The owner still dispatches what the stranger could not take: one write on the fd
+    // wakes its iteration into exactly one dispatch.
+    lx::runtime::timer_source deadline{200'000'000, [&] { owner.quit(2); }, false};
+    deadline.schedule_at(owner.now() + 200'000'000);
+    owner.add_source(&deadline);
+    const std::uint64_t one = 1;
+    LUMEN_CHECK(::write(efd, &one, sizeof(one)) == static_cast<ssize_t>(sizeof(one)));
+    LUMEN_CHECK(owner.run() == 2); // the deadline is only the stopper
+    LUMEN_CHECK(src.runs == 1);
+    // By its owner's hand the source does come out, and the slot is free again.
+    owner.remove_source(&deadline);
+    owner.remove_source(&src);
+    LUMEN_CHECK(owner.source_count() == 0);
+    ::close(efd);
+}
+
 LUMEN_TEST(a_full_table_must_not_be_inherited_from_dead_loops) {
     // Exhaust the table across loop lifetimes: capacity()'s worth of loops, four sources
     // each. Only if each loop's death returns its slots does every add land — otherwise
