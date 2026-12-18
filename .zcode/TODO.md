@@ -343,7 +343,7 @@ current when an item closes.
   `config_reader` seam with an EOF-offset memfd (counterfactual-verified: `::read` fails it);
   the brokered seat probe (`ticket-20261204070951-1046935-3663`) records
   `zlm_panel_v1.config → config_done(1, 1, 0, 0)` and zero `errno=` warns — the config applies live.
-- [ ] **`panel_app::on_config` passes the wire-provided size straight into `read_config_fd`'s
+- [x] **`panel_app::on_config` passes the wire-provided size straight into `read_config_fd`'s
   `out.resize(size)` with no cap** (found 2026-12-04 in review of `panel-p2-close-not-ready`;
   pre-existing; low; source: `.zcode/memories/lumen-panel-p2-closeout-rounds.md`):
   `modules/lx.shell.panel/app.cppm` (`on_config` → `read_config_fd(fd, bytes, size)`) resizes
@@ -353,6 +353,12 @@ current when an item closes.
   the memfd — but the asymmetry invites the cap. Fix shape: mirror the bridge's bound in
   `on_config` (or inside `read_config_fd`), pinned by an over-size row beside
   `panel_config_read_reads_an_eof_offset_memfd`.
+  **Closed 2026-12-18** (branch `zcode/task/panel-config-size-cap`): read_config_fd refuses a
+  size above the bridge's bound before allocating; pinned by
+  `panel_config_read_refuses_an_oversize_size` in tests/test_panel_shell_link.cpp (red with the
+  cap removed — captured, not claimed, under
+  `evidence/2026-12-18-gated-zcode-task-panel-config-size-cap/`:
+  `counterfactual-panel-config-cap-nocap-red.log`).
 - [ ] **The panel's and the shell bridge's config-size bounds sit 128 bytes under the largest
   report lx.config can legitimately produce — derive the twins from lx.config's constants**
   (found 2026-12-19 in review of `zcode/task/panel-config-size-cap`; low; the run's captures:
