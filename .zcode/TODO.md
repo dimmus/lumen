@@ -1688,7 +1688,7 @@ current when an item closes.
   apparent citation error (PROTOCOL.md:43 citing config.toml ":152, actual :153") was
   itself refuted by the gate: `grep -n 'show-seconds' ~/.config/lumen/config.toml`
   returns `152:show-seconds = false`. Closed with no action.
-- [ ] **docs/subsystems/shell-state-sync.md:470 still says the compositor "keeps the dead
+- [x] **docs/subsystems/shell-state-sync.md:470 still says the compositor "keeps the dead
   shell's exclusive zones (the zone hold, ADR 011 S6)" — the retired pre-switchover
   shape** (found 2026-12-07 with phase4-zone-hold-owner; pre-existing at base `a1727b6`
   and on main, identical line verified both — mine; low; source:
@@ -1697,7 +1697,11 @@ current when an item closes.
   keeps the dead PANEL's zones (owners = `hold_exclusive_zones` enterers only; the
   shell's bind enters nothing). Fix shape: rewrite the sentence for the owner-set shape
   when the subsystem doc is next touched.
-- [ ] **docs/subsystems/errors-and-logging.md:159 quotes the zone-hold info line as
+  **Closed 2026-12-19** (branch `zcode/task/doc-drift-family-pass`, docs-only pass): the
+  paragraph now says the hold belongs to the `hold_exclusive_zones` enterers — a shell restart
+  holds nothing; the hold keeps a dead panel's zones until release
+  (`layer_shell::hold_zone_of` / `release_zone_hold`).
+- [x] **docs/subsystems/errors-and-logging.md:159 quotes the zone-hold info line as
   "(the shell went without a logout)" but the code emits "(a zone-hold owner went
   without a logout)"** (found 2026-12-07 with phase4-zone-hold-owner; pre-existing since
   phase 1, verified on main — mine; low; source:
@@ -1705,6 +1709,9 @@ current when an item closes.
   `modules/lx.compositor/layer_shell.cppm:970-971`; smoke scripts grep log text, so the
   spec is the contract future greps are written from. Fix shape: quote the actual line
   in the compositor.layer spec row.
+  **Closed 2026-12-19** (same pass): the `compositor.layer` row quotes the emitted lines
+  verbatim — `(a zone-hold owner went without a logout)` — and the two release lines beside
+  them.
 - [ ] **protocols/lumen/zlm_panel_v1.xml:69-70 "The hold the session core (zlm_shell_v1's
   shell) gets at its bind needs no request" is false since the owner flip** (found
   2026-12-07 by the phase4-zone-hold-owner gatekeeper — third of the doc-drift class the
@@ -1714,7 +1721,7 @@ current when an item closes.
   enterers. Fix shape: amend the request description through the protocol pipeline
   (`protocols/manifest.toml` + `protocol_manifest.py` regeneration / `wl-scanner-cpp`) —
   never a hand edit standing in for generated output.
-- [ ] **docs/adr/011-session-and-window-management.md N4 carries no explicit ownership
+- [x] **docs/adr/011-session-and-window-management.md N4 carries no explicit ownership
   amendment — ADR-014's Consequences commit five ADR-011 amendments and this one never
   landed** (found 2026-12-07 in the phase4-service-flip-smokes-docs review; pre-existing —
   the flip landed S2/S6/N1/N5 + the ADR-005 pointer (`5a54382`) but left N4; low; source:
@@ -1723,6 +1730,8 @@ current when an item closes.
   still has no ownership re-wording — its facts happen to read correctly under the new
   shape ("a middle click on the panel's bell"). Fix shape: one sentence in N4 in the
   N1/N5 style, folded into the next ADR-011 touch or the landing.
+  **Closed 2026-12-19** (same pass): N4 opens with the ownership amendment in the N1/N5 style —
+  the history menu is the panel's, per ADR-014's Consequences.
 - [ ] **tests/test_zlm_panel.cpp:1298 claims "the literal exit-under-the-hold row stays
   E5's seat row" but E5 asserts the hold does NOT fire on a shell restart — no
   exit-under-the-hold seat row exists anywhere** (found 2026-12-07 in the
@@ -1742,7 +1751,7 @@ current when an item closes.
   has 11 partitions, none `:panel`/`:shm_canvas` — the strip is lumen-panel's own process
   since ADR-014 phase 4. Fix shape: the ADR-014 "Panel process" rewrite of §2.2 when
   architecture.md is next touched.
-- [ ] **docs/api/README.md's module links mix two depths — 151 rows link `../modules/`
+- [x] **docs/api/README.md's module links mix two depths — 151 rows link `../modules/`
   (resolves to nonexistent docs/modules/) vs 3 rows `../../modules/` (the only depth that
   resolves from docs/api/)** (found 2026-12-07 with phase4-service-flip-smokes-docs;
   pre-existing, file-wide; low; source:
@@ -1750,7 +1759,11 @@ current when an item closes.
   deliberately kept each row's prior depth (:100 `../modules`, :101-102 `../../modules`,
   :112 `../modules`), so the defect persists. Fix shape: normalize to `../../modules/`
   (`ls docs/modules` fails; verified depth) in one mechanical pass.
-- [ ] **The panel-drift doc rows: shell-state-sync.md:497 names `lx.shell:panel` and :601
+  **Closed 2026-12-19** (same pass): 162 links normalized to `../../modules/`, the dead
+  `lx.shell.shm_canvas` row removed (the module was deleted in `b4745b5`) and the list's
+  `lx.shell` entry names the module's real partitions; the rest of the partition list is the
+  row opened in the same pass.
+- [x] **The panel-drift doc rows: shell-state-sync.md:497 names `lx.shell:panel` and :601
   lists the dead `shell.panel` category in its grep-context list; errors-and-logging.md:200
   still documents `shell.panel` as "lumen-shell's panel"** (found 2026-12-07 with
   phase4-service-flip-smokes-docs; pre-existing — untouched by the flip (0 diff lines on
@@ -1758,6 +1771,10 @@ current when an item closes.
   `.zcode/memories/lumen-adr014-phase4-service-flip.md`): the strip lives in lumen-panel
   and the `shell.panel` log category is gone — scripts grep these docs as the contract
   future greps are written from. Fix shape: fold into the doc-drift family's next pass.
+  **Closed 2026-12-19** (same pass): the Panel bullet names lumen-panel's process, the
+  launcher warm-up sentence names what the code does now, and the dead `shell.panel` log
+  entries are replaced by the panel's real `panel*` categories with their emitted levels and
+  text.
 - [ ] **The `346a8a7` render-wake past-deadline re-entry arm: a UI-thread stall longer
   than the 2 ms slack spins the render thread in a re-tick loop until the next aim
   store** (found 2026-12-08 in the t2-closeout review as the MINOR the t2 review's own
