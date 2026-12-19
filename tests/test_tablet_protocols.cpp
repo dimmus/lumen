@@ -6,7 +6,11 @@
 // exactly one frame per batch), pad groups/modes/buttons/ring/strip with set_feedback,
 // set_cursor (valid serial, stale serial, the role error), removed on device removal,
 // every destructor, a client disconnecting mid-flight, and a second client binding getting
-// its own tablet_seat objects.
+// its own tablet_seat objects. The review fixes each have the case that separates the fix
+// from its bug: a second get_tablet_seat on ONE client (objects are per seat), a pen
+// crossing onto another surface mid-proximity (the latch re-read per tool event), a pad
+// following the pointer focus — and the declared multi-seat edges, pinned where they hold
+// to the wlroots shape.
 //
 // Injection drives the wire and the lx.input event structs — not lx.input's libinput
 // parsing (that distinction is what the t3 seat probe exists for). This is also the only
@@ -367,6 +371,29 @@ lx::input::tablet_tool_event tool_event(lx::input::tablet_tool_event::kind kind,
     return e;
 }
 
+/// A tool event of `kind` positioned on the layout point (x, y) — the absolute device's
+/// unit box the position events are mapped through (the cursor and the pointer focus
+/// follow it before the wire sees the event).
+lx::input::tablet_tool_event tool_event_at(lx::input::tablet_tool_event::kind kind, double x,
+                                           double y, unsigned time_ms) {
+    auto e = tool_event(kind, time_ms);
+    const lx::rect2i b = layout_bounds();
+    e.x = (x - b.x) / static_cast<double>(b.width);
+    e.y = (y - b.y) / static_cast<double>(b.height);
+    e.x_changed = e.y_changed = true;
+    return e;
+}
+
+/// A pad button report.
+lx::input::tablet_pad_event pad_button(unsigned number, bool pressed, unsigned time_ms) {
+    lx::input::tablet_pad_event b{};
+    b.type = lx::input::tablet_pad_event::kind::button;
+    b.number = number;
+    b.pressed = pressed;
+    b.time_ms = time_ms;
+    return b;
+}
+
 void inject_tool(const lx::input::tablet_tool_event& e) {
     std::lock_guard<std::mutex> hold(*g_lock);
     g_comp->inject_tablet_tool(e);
@@ -404,6 +431,12 @@ struct tablet_log {
     uint32_t proximity_serial = 0;
     uint32_t pad_enter_serial = 0;
     wl_surface* proximity_surface = nullptr;
+    // The tablet object each entry burst named, and the surfaces enter/leave named: with two
+    // seats on one client every burst must name a tablet of the seat it arrived on.
+    zwp_tablet_v2* proximity_tablet = nullptr;
+    zwp_tablet_v2* pad_tablet = nullptr;
+    wl_surface* pad_surface = nullptr;
+    wl_surface* pad_leave_surface = nullptr;
     // The objects as they arrived (the teardown cases destroy them).
     zwp_tablet_v2* tablet_obj = nullptr;
     zwp_tablet_tool_v2* tool_obj = nullptr;
@@ -444,10 +477,11 @@ const zwp_tablet_tool_v2_listener tool_listener = {
     },
     [](void* d, zwp_tablet_tool_v2*) { static_cast<tablet_log*>(d)->tool.push_back("done"); },
     [](void* d, zwp_tablet_tool_v2*) { static_cast<tablet_log*>(d)->tool.push_back("removed"); },
-    [](void* d, zwp_tablet_tool_v2*, uint32_t serial, zwp_tablet_v2*, wl_surface* surface) {
+    [](void* d, zwp_tablet_tool_v2*, uint32_t serial, zwp_tablet_v2* tablet, wl_surface* surface) {
         auto* l = static_cast<tablet_log*>(d);
         l->proximity_serial = serial;
         l->proximity_surface = surface;
+        l->proximity_tablet = tablet;
         l->tool.push_back("proximity_in " + std::to_string(serial));
     },
     [](void* d, zwp_tablet_tool_v2*) {
@@ -558,13 +592,17 @@ const zwp_tablet_pad_v2_listener pad_listener = {
                                                    std::to_string(state) + " t" +
                                                    std::to_string(time));
     },
-    [](void* d, zwp_tablet_pad_v2*, uint32_t serial, zwp_tablet_v2*, wl_surface*) {
+    [](void* d, zwp_tablet_pad_v2*, uint32_t serial, zwp_tablet_v2* tablet, wl_surface* surface) {
         auto* l = static_cast<tablet_log*>(d);
         l->pad_enter_serial = serial;
+        l->pad_tablet = tablet;
+        l->pad_surface = surface;
         l->pad.push_back("enter " + std::to_string(serial));
     },
-    [](void* d, zwp_tablet_pad_v2*, uint32_t serial, wl_surface*) {
-        static_cast<tablet_log*>(d)->pad.push_back("leave " + std::to_string(serial));
+    [](void* d, zwp_tablet_pad_v2*, uint32_t serial, wl_surface* surface) {
+        auto* l = static_cast<tablet_log*>(d);
+        l->pad_leave_surface = surface;
+        l->pad.push_back("leave " + std::to_string(serial));
     },
     [](void* d, zwp_tablet_pad_v2*) { static_cast<tablet_log*>(d)->pad.push_back("removed"); }};
 
@@ -601,17 +639,71 @@ std::string joined(const std::vector<std::string>& v) {
     return out;
 }
 
-/// Client with the manager bound and a seat open (no window yet).
-bool open_tablet_client(client& c, tablet_log& log) {
+/// The tool's static description, as every client receives it before its first event.
+const std::string k_tool_descriptors = "type 320; serial 0/" + std::to_string(0x1A2B3C4Dull) +
+                                       "; hwid 0/2050; cap 1; cap 2; "
+                                       "cap 3; cap 4; cap 5; cap 6; done";
+
+/// One log entry against its expectation: a `*` stands for the serial the compositor
+/// allocated there (proximity_in, down, button ... s, enter, leave) — at least one digit.
+[[nodiscard]] bool entry_is(const std::string& got, const std::string& want) {
+    size_t g = 0;
+    for (size_t w = 0; w < want.size(); ++w, ++g) {
+        if (want[w] == '*') {
+            const size_t end = got.find_first_not_of("0123456789", g);
+            const size_t digits = end == std::string::npos ? got.size() : end;
+            if (digits == g)
+                return false;
+            g = digits - 1;
+        } else if (g >= got.size() || got[g] != want[w])
+            return false;
+    }
+    return g == got.size();
+}
+
+/// A `; `-joined log, exactly — entry by entry, `*` as in `entry_is`.
+[[nodiscard]] bool log_is(const std::string& got, const std::string& want) {
+    size_t g = 0, w = 0;
+    for (;;) {
+        const size_t ge = got.find("; ", g), we = want.find("; ", w);
+        const auto entry = [](const std::string& s, size_t from, size_t to) {
+            return s.substr(from, to == std::string::npos ? to : to - from);
+        };
+        if (!entry_is(entry(got, g, ge), entry(want, w, we)))
+            return false;
+        if (ge == std::string::npos || we == std::string::npos)
+            return ge == we;
+        g = ge + 2;
+        w = we + 2;
+    }
+}
+
+/// The serial an entry carries ("proximity_in 51", "down 52", "button 331=1 s53").
+[[nodiscard]] uint32_t serial_of(const std::string& entry) {
+    const char* tail = entry.c_str() + entry.rfind(' ') + 1;
+    return static_cast<uint32_t>(std::strtoul(*tail == 's' ? tail + 1 : tail, nullptr, 10));
+}
+
+/// Another tablet seat of a bound client, on its one wl_seat (a second get_tablet_seat).
+zwp_tablet_seat_v2* open_tablet_seat(client& c, tablet_log& log, zwp_tablet_manager_v2* manager) {
+    auto* tseat = zwp_tablet_manager_v2_get_tablet_seat(manager, c.seat);
+    c.created.push_back(reinterpret_cast<wl_proxy*>(tseat));
+    zwp_tablet_seat_v2_add_listener(tseat, &seat_listener, &log);
+    return tseat;
+}
+
+/// Client with the manager bound and a seat open (no window yet). `manager_out` hands the
+/// manager back for further seats of the same client.
+bool open_tablet_client(client& c, tablet_log& log, zwp_tablet_manager_v2** manager_out = nullptr) {
     if (!connect(c) || !c.seat)
         return false;
     auto* manager =
         static_cast<zwp_tablet_manager_v2*>(bind_global(c, &zwp_tablet_manager_v2_interface, 1));
     if (!manager)
         return false;
-    auto* tseat = zwp_tablet_manager_v2_get_tablet_seat(manager, c.seat);
-    c.created.push_back(reinterpret_cast<wl_proxy*>(tseat));
-    zwp_tablet_seat_v2_add_listener(tseat, &seat_listener, &log);
+    if (manager_out)
+        *manager_out = manager;
+    open_tablet_seat(c, log, manager);
     return true;
 }
 
@@ -701,10 +793,8 @@ void tool_batch_case() {
     // The first burst: descriptors (type, serial, hwid, caps, done), then proximity_in with
     // the surface, motion, and the batch's frame — all inside one frame.
     const std::string burst = joined(log.tool);
-    const std::string descriptors = "type 320; serial 0/" + std::to_string(0x1A2B3C4Dull) +
-                                    "; hwid 0/2050; cap 1; cap 2; cap 3; cap 4; cap 5; cap 6; done";
     check("tool: descriptor burst then proximity_in/motion, one frame",
-          burst == descriptors + "; proximity_in " + std::to_string(log.proximity_serial) +
+          burst == k_tool_descriptors + "; proximity_in " + std::to_string(log.proximity_serial) +
                        "; motion 150.00,100.00; frame 100",
           burst);
     check("tool: seat saw tool_added", joined(log.seat) == "tablet_added; tool_added",
@@ -737,7 +827,7 @@ void tool_batch_case() {
     const std::string axis_log = joined(log.tool);
     check("tool: the axis batch (motion, pressure, distance, tilt, rotation, slider, wheel)",
           axis_log ==
-              descriptors + "; proximity_in " + std::to_string(log.proximity_serial) +
+              k_tool_descriptors + "; proximity_in " + std::to_string(log.proximity_serial) +
                   "; motion 150.00,100.00; frame 100; motion 150.00,100.00; pressure 32767; "
                   "distance 16383; tilt 12.00,30.00; rotation 45.50; slider 16383; "
                   "wheel 10.50/1; frame 110",
@@ -1220,6 +1310,424 @@ void second_client_case() {
     disconnect(a);
 }
 
+// ── the review fixes, each pinned by the behaviour that separates it from the bug ──
+
+/// Two clients with one window each — A's mapped first, B's on top of it — and the two
+/// points the pointer crosses between: a spot of A that B leaves uncovered, and the centre
+/// of B. False when the layout did not come out that way.
+struct pair {
+    client a;
+    client b;
+    tablet_log alog;
+    tablet_log blog;
+    window wa;
+    window wb;
+    double ax = 0, ay = 0; ///< inside A, outside B
+    double bx = 0, by = 0; ///< the centre of B
+};
+
+bool open_pair(pair& p, const char* a_app, const char* b_app) {
+    if (!open_tablet_client(p.a, p.alog) || !open_tablet_client(p.b, p.blog))
+        return false;
+    map_window(p.a, p.wa, a_app);
+    map_window(p.b, p.wb, b_app);
+    settle(p.a);
+    settle(p.b);
+    lx::rect2i ga{}, gb{};
+    if (!(window_id(a_app, &ga).id() > 0) || !(window_id(b_app, &gb).id() > 0))
+        return false;
+    p.ax = ga.x + 8;
+    p.ay = ga.y + 8;
+    p.bx = gb.x + gb.width * 0.5;
+    p.by = gb.y + gb.height * 0.5;
+    return !(p.ax >= gb.x && p.ax < gb.x + gb.width && p.ay >= gb.y && p.ay < gb.y + gb.height);
+}
+
+void second_seat_case() {
+    // 579c265: device and tool objects are per seat. The wire used to keep one object set
+    // per (client, device) and announce it on every seat of the client, so a second
+    // get_tablet_seat replayed the first seat's server-allocated ids — and libwayland-client
+    // reserves each id exactly once: the duplicate tablet_added killed the connection
+    // ("not a valid new object id").
+    inject_added("reseated-rig", true, true);
+    client c{};
+    tablet_log one{};
+    zwp_tablet_manager_v2* manager = nullptr;
+    if (!open_tablet_client(c, one, &manager)) {
+        check("second seat: bind", false, "connect / bind");
+        inject_removed("reseated-rig");
+        return;
+    }
+    settle(c);
+    const zwp_tablet_v2* one_tablet = one.tablet_obj;
+    const zwp_tablet_pad_v2* one_pad = one.pad_obj;
+    const size_t one_events =
+        one.seat.size() + one.tablet.size() + one.pad.size() + one.tool.size();
+
+    // A second get_tablet_seat on the same client and wl_seat.
+    tablet_log two{};
+    open_tablet_seat(c, two, manager);
+    settle(c);
+    const zwp_tablet_v2* two_tablet = two.tablet_obj;
+    check("second seat: one client's second get_tablet_seat is no protocol error",
+          wl_display_get_error(c.display) == 0,
+          "display error " + std::to_string(wl_display_get_error(c.display)));
+    check("second seat: the new seat binds fresh tablet and pad objects, descriptors replayed",
+          two_tablet && two_tablet != one_tablet && two.pad_obj && two.pad_obj != one_pad &&
+              joined(two.seat) == "tablet_added; pad_added; tool_added" &&
+              joined(two.tablet) ==
+                  "name reseated-rig; id 28277:4011; path /dev/input/event97-reseated-rig; done" &&
+              joined(two.pad) == "group; path /dev/input/event97-reseated-rig; buttons 6; done" &&
+              log_is(joined(two.tool), k_tool_descriptors),
+          joined(two.seat) + " | " + joined(two.tablet) + " | " + joined(two.pad) + " | " +
+              joined(two.tool));
+    check("second seat: the first seat is not re-announced anything",
+          one.seat.size() + one.tablet.size() + one.pad.size() + one.tool.size() == one_events &&
+              one.tablet_obj == one_tablet && one.pad_obj == one_pad,
+          joined(one.seat) + " | " + joined(one.tablet) + " | " + joined(one.pad) + " | " +
+              joined(one.tool));
+
+    // The new seat serves: the tool and the pad enter through it, and the batches keep
+    // coming there.
+    window w{};
+    map_window(c, w, "tablet-reseated-app");
+    settle(c);
+    lx::rect2i g{};
+    if (!(window_id("tablet-reseated-app", &g).id() > 0)) {
+        check("second seat: map", false, "no window");
+        inject_removed("reseated-rig");
+        disconnect(c);
+        return;
+    }
+    auto in = tool_event_at(lx::input::tablet_tool_event::kind::proximity, g.x + g.width * 0.5,
+                            g.y + g.height * 0.5, 100);
+    in.proximity = lx::input::tablet_tool_event::proximity_state::in;
+    inject_tool(in);
+    auto axes = tool_event_at(lx::input::tablet_tool_event::kind::axis, g.x + g.width * 0.5,
+                              g.y + g.height * 0.5, 110);
+    axes.pressure_changed = true;
+    axes.pressure = 0.5;
+    inject_tool(axes);
+    inject_pad(pad_button(3, true, 120));
+    settle(c);
+    check("second seat: the tool enters through the new seat and its batches keep flowing",
+          two.tool_obj && two.proximity_surface == w.surface &&
+              two.proximity_tablet == two_tablet &&
+              log_is(joined(two.tool), k_tool_descriptors +
+                                           "; proximity_in *; motion 150.00,100.00; frame 100; "
+                                           "motion 150.00,100.00; pressure 32767; frame 110"),
+          joined(two.tool));
+    check("second seat: the pad enters through the new seat",
+          two.pad_enter_serial != 0 && two.pad_tablet == two_tablet &&
+              log_is(joined(two.pad), "group; path /dev/input/event97-reseated-rig; buttons 6; "
+                                      "done; enter *; button 3=1 t120") &&
+              joined(two.group).find("mode_switch 0 t120 s") != std::string::npos,
+          joined(two.pad) + " | " + joined(two.group));
+    // Every burst names the tablet object of the seat it arrived on — a two-seat client never
+    // sees a cross-seat reference. Which seats of one client receive a batch is not pinned:
+    // today every seat does, wlroots serves one — a recorded residual, not a rule.
+    check("second seat: each seat's bursts name that seat's own tablet",
+          (one.proximity_serial == 0 ||
+           (one.proximity_tablet == one_tablet && one.proximity_surface == w.surface)) &&
+              (one.pad_enter_serial == 0 || one.pad_tablet == one_tablet) &&
+              wl_display_get_error(c.display) == 0,
+          joined(one.tool) + " | " + joined(one.pad));
+
+    // A device plugged once both seats exist: each seat hears it once, as its own object.
+    inject_added("reseated-late", true, false);
+    settle(c);
+    check(
+        "second seat: a plug after both seats is announced once per seat, as its own object",
+        wl_display_get_error(c.display) == 0 &&
+            std::count(one.seat.begin(), one.seat.end(), "tablet_added") == 2 &&
+            std::count(two.seat.begin(), two.seat.end(), "tablet_added") == 2 &&
+            one.tablet_obj != one_tablet && two.tablet_obj != two_tablet &&
+            one.tablet_obj != two.tablet_obj &&
+            joined(one.tablet) ==
+                "name reseated-rig; id 28277:4011; path /dev/input/event97-reseated-rig; done; "
+                "name reseated-late; id 28277:4011; path /dev/input/event97-reseated-late; done" &&
+            joined(two.tablet) ==
+                "name reseated-rig; id 28277:4011; path /dev/input/event97-reseated-rig; done; "
+                "name reseated-late; id 28277:4011; path /dev/input/event97-reseated-late; done",
+        joined(one.seat) + " | " + joined(one.tablet) + " || " + joined(two.seat) + " | " +
+            joined(two.tablet));
+    inject_removed("reseated-rig");
+    inject_removed("reseated-late");
+    disconnect(c);
+}
+
+void crossing_case() {
+    // 09c4b0b: the tool latch follows the pointer focus on every tool event. It used to be
+    // assigned at hardware proximity only, so a pen that crossed onto another surface kept
+    // streaming motion to the first client — in the new surface's coordinates — while the
+    // client under the pen never saw a proximity_in. The wire now closes the first client
+    // out in one frame (releases, proximity_out), keeps the tip and the buttons logically
+    // down, and opens the new client with the XML's re-entry burst.
+    inject_added("cross-pen", true, false);
+    pair p{};
+    if (!open_pair(p, "tablet-cross-a", "tablet-cross-b")) {
+        check("crossing: two windows, B over A with A's corner uncovered", false, "setup");
+        inject_removed("cross-pen");
+        disconnect(p.a);
+        disconnect(p.b);
+        return;
+    }
+    // A stroke starts on A: proximity, tip down, a stylus button (BTN_STYLUS = 0x14b).
+    auto in = tool_event_at(lx::input::tablet_tool_event::kind::proximity, p.ax, p.ay, 100);
+    in.proximity = lx::input::tablet_tool_event::proximity_state::in;
+    inject_tool(in);
+    auto down = tool_event(lx::input::tablet_tool_event::kind::tip, 110);
+    down.tip = lx::input::tablet_tool_event::tip_state::down;
+    inject_tool(down);
+    auto press = tool_event(lx::input::tablet_tool_event::kind::button, 120);
+    press.evdev_code = 0x14b;
+    press.pressed = true;
+    inject_tool(press);
+    // The stroke crosses onto B (one axis report lands there) and goes on; the physical
+    // releases and the proximity out follow, still on B's side of the edge.
+    auto cross = tool_event_at(lx::input::tablet_tool_event::kind::axis, p.bx, p.by, 130);
+    cross.pressure_changed = true;
+    cross.pressure = 0.75;
+    inject_tool(cross);
+    auto stroke = tool_event_at(lx::input::tablet_tool_event::kind::axis, p.bx, p.by, 140);
+    stroke.pressure_changed = true;
+    stroke.pressure = 0.75;
+    inject_tool(stroke);
+    auto release = tool_event(lx::input::tablet_tool_event::kind::button, 150);
+    release.evdev_code = 0x14b;
+    release.pressed = false;
+    inject_tool(release);
+    auto up = tool_event(lx::input::tablet_tool_event::kind::tip, 160);
+    up.tip = lx::input::tablet_tool_event::tip_state::up;
+    inject_tool(up);
+    auto out = tool_event_at(lx::input::tablet_tool_event::kind::proximity, p.bx, p.by, 170);
+    out.proximity = lx::input::tablet_tool_event::proximity_state::out;
+    inject_tool(out);
+    settle(p.a);
+    settle(p.b);
+
+    // A: everything logically down released, proximity_out, one frame — then silence.
+    check("crossing: A is closed out at the crossing (releases, proximity_out, one frame) "
+          "and hears nothing after",
+          log_is(joined(p.alog.tool),
+                 k_tool_descriptors +
+                     "; proximity_in *; motion 8.00,8.00; frame 100; down *; frame 110; "
+                     "button 331=1 s*; frame 120; up; button 331=0 s*; proximity_out; frame 130"),
+          joined(p.alog.tool));
+    // B: the re-entry burst — proximity_in, the still-down tip and button, the position, a
+    // frame — then the report's own batch, the rest of the stroke, the releases and a clean
+    // proximity out: the physical tip and button state crossed the edge intact.
+    check("crossing: B gets the re-entry burst (proximity_in, still-down tip and button, "
+          "position), then the stroke, the releases and a clean proximity out",
+          log_is(joined(p.blog.tool),
+                 k_tool_descriptors +
+                     "; proximity_in *; down *; button 331=1 s*; motion 150.00,100.00; "
+                     "frame 130; motion 150.00,100.00; pressure 49151; frame 130; "
+                     "motion 150.00,100.00; pressure 49151; frame 140; button 331=0 s*; "
+                     "frame 150; up; frame 160; proximity_out; frame 170"),
+          joined(p.blog.tool));
+    const auto& t = p.blog.tool;
+    const size_t at = static_cast<size_t>(std::find(t.begin(), t.end(), "done") - t.begin()) + 1;
+    check("crossing: the re-entry serials are fresh — B's proximity_in is not A's, and its "
+          "down and button serials are their own",
+          p.blog.proximity_surface == p.wb.surface && p.alog.proximity_surface == p.wa.surface &&
+              p.blog.proximity_serial != 0 && p.alog.proximity_serial != 0 &&
+              p.blog.proximity_serial != p.alog.proximity_serial && t.size() > at + 2 &&
+              serial_of(t[at]) == p.blog.proximity_serial &&
+              serial_of(t[at + 1]) != p.blog.proximity_serial &&
+              serial_of(t[at + 2]) != p.blog.proximity_serial &&
+              serial_of(t[at + 1]) != serial_of(t[at + 2]),
+          "a proximity " + std::to_string(p.alog.proximity_serial) + " b proximity " +
+              std::to_string(p.blog.proximity_serial));
+    check("crossing: neither connection is hurt",
+          wl_display_get_error(p.a.display) == 0 && wl_display_get_error(p.b.display) == 0,
+          "errors " + std::to_string(wl_display_get_error(p.a.display)) + "/" +
+              std::to_string(wl_display_get_error(p.b.display)));
+    inject_removed("cross-pen");
+    disconnect(p.b);
+    disconnect(p.a);
+}
+
+void pad_follow_case() {
+    // bfe9e19: the pad's focus follows the pointer focus on every pad event. pad_enter used
+    // to latch once for the pad's life: no leave was ever sent on a focus change, and pad
+    // events kept attributing to the client the pad had entered long ago.
+    inject_added("padfollow-tablet", true, false);
+    inject_added("padfollow-pad", false, true);
+    pair p{};
+    if (!open_pair(p, "tablet-padfollow-a", "tablet-padfollow-b")) {
+        check("pad follow: two windows, B over A with A's corner uncovered", false, "setup");
+        inject_removed("padfollow-tablet");
+        inject_removed("padfollow-pad");
+        disconnect(p.a);
+        disconnect(p.b);
+        return;
+    }
+    const std::string pad_descriptors =
+        "group; path /dev/input/event97-padfollow-pad; buttons 6; done";
+    // The pointer over A's window: the first pad event enters A.
+    inject_move(p.ax, p.ay);
+    inject_pad(pad_button(3, true, 200));
+    inject_pad(pad_button(3, false, 210));
+    settle(p.a);
+    settle(p.b);
+    check("pad follow: the first pad event enters the surface under the pointer",
+          p.alog.pad_surface == p.wa.surface && p.alog.pad_tablet &&
+              log_is(joined(p.alog.pad), pad_descriptors + "; enter *; button 3=1 t200; "
+                                                           "button 3=0 t210") &&
+              joined(p.alog.group).find("mode_switch 0 t200 s") != std::string::npos &&
+              joined(p.blog.pad) == pad_descriptors,
+          joined(p.alog.pad) + " | " + joined(p.blog.pad));
+    // The pointer moves onto B's window: the next pad event leaves A for it and enters B.
+    inject_move(p.bx, p.by);
+    inject_pad(pad_button(3, true, 220));
+    settle(p.a);
+    settle(p.b);
+    check("pad follow: the pointer on another client's surface — the pad leaves the old "
+          "focus and enters the new",
+          p.alog.pad_leave_surface == p.wa.surface && p.blog.pad_surface == p.wb.surface &&
+              log_is(joined(p.alog.pad),
+                     pad_descriptors + "; enter *; button 3=1 t200; button 3=0 t210; leave *") &&
+              log_is(joined(p.blog.pad), pad_descriptors + "; enter *; button 3=1 t220") &&
+              joined(p.blog.group).find("mode_switch 0 t220 s") != std::string::npos,
+          joined(p.alog.pad) + " | " + joined(p.blog.pad) + " | " + joined(p.blog.group));
+    inject_pad(pad_button(3, false, 230));
+    settle(p.a);
+    settle(p.b);
+    check("pad follow: the pad now delivers to the new focus alone",
+          log_is(joined(p.blog.pad),
+                 pad_descriptors + "; enter *; button 3=1 t220; button 3=0 t230") &&
+              log_is(joined(p.alog.pad),
+                     pad_descriptors + "; enter *; button 3=1 t200; button 3=0 t210; leave *"),
+          joined(p.alog.pad) + " | " + joined(p.blog.pad));
+    // The pointer over no surface (the layout's corner): the pad leaves and the event goes
+    // nowhere.
+    {
+        const lx::rect2i b = layout_bounds();
+        inject_move(b.x, b.y);
+    }
+    inject_pad(pad_button(3, true, 240));
+    settle(p.a);
+    settle(p.b);
+    check("pad follow: no pointer focus — the pad leaves and the event goes nowhere",
+          p.blog.pad_leave_surface == p.wb.surface &&
+              log_is(joined(p.blog.pad),
+                     pad_descriptors + "; enter *; button 3=1 t220; button 3=0 t230; leave *") &&
+              log_is(joined(p.alog.pad),
+                     pad_descriptors + "; enter *; button 3=1 t200; button 3=0 t210; leave *"),
+          joined(p.alog.pad) + " | " + joined(p.blog.pad));
+    // Back on A: the pad enters it again and delivers there again.
+    inject_move(p.ax, p.ay);
+    inject_pad(pad_button(3, true, 250));
+    settle(p.a);
+    settle(p.b);
+    check("pad follow: the pad follows the pointer back",
+          log_is(joined(p.alog.pad), pad_descriptors +
+                                         "; enter *; button 3=1 t200; button 3=0 t210; leave *; "
+                                         "enter *; button 3=1 t250") &&
+              p.alog.pad_surface == p.wa.surface,
+          joined(p.alog.pad));
+    check("pad follow: neither connection is hurt",
+          wl_display_get_error(p.a.display) == 0 && wl_display_get_error(p.b.display) == 0,
+          "errors " + std::to_string(wl_display_get_error(p.a.display)) + "/" +
+              std::to_string(wl_display_get_error(p.b.display)));
+    inject_removed("padfollow-tablet");
+    inject_removed("padfollow-pad");
+    disconnect(p.b);
+    disconnect(p.a);
+}
+
+void rebind_case() {
+    // A declared multi-seat edge: the tablet seat destroyed and bound again while the tool
+    // is in proximity (the client drops the seat's objects first, each with its own
+    // destroy). The re-bound seat gets fresh objects and the tool's description again, but
+    // no fresh proximity_in: the tool never left the surface it is latched to — wlroots'
+    // re-bound tool object gets the description alone too. What the latch then delivers to
+    // the new object is a recorded residual (batches with no proximity_in, where wlroots is
+    // silent until the next hardware proximity in) and is not pinned here.
+    inject_added("rebind-rig", true, true);
+    client c{};
+    tablet_log one{};
+    zwp_tablet_manager_v2* manager = nullptr;
+    if (!open_tablet_client(c, one, &manager)) {
+        check("re-bind: bind", false, "connect / bind");
+        inject_removed("rebind-rig");
+        return;
+    }
+    // The seat is the last proxy open_tablet_client created.
+    auto* seat_one = reinterpret_cast<zwp_tablet_seat_v2*>(c.created.back());
+    window w{};
+    map_window(c, w, "tablet-rebind-app");
+    settle(c);
+    lx::rect2i g{};
+    if (!(window_id("tablet-rebind-app", &g).id() > 0) || !one.tool_obj || !one.tablet_obj ||
+        !one.pad_obj || !one.group_obj || !one.ring_obj || !one.strip_obj) {
+        check("re-bind: setup", false, "connect / map / proximity");
+        inject_removed("rebind-rig");
+        disconnect(c);
+        return;
+    }
+    const double cx = g.x + g.width * 0.5, cy = g.y + g.height * 0.5;
+    auto in = tool_event_at(lx::input::tablet_tool_event::kind::proximity, cx, cy, 100);
+    in.proximity = lx::input::tablet_tool_event::proximity_state::in;
+    inject_tool(in);
+    auto down = tool_event(lx::input::tablet_tool_event::kind::tip, 110);
+    down.tip = lx::input::tablet_tool_event::tip_state::down;
+    inject_tool(down);
+    settle(c);
+    // The seat goes — its objects, then the seat itself — and comes back.
+    zwp_tablet_tool_v2_destroy(one.tool_obj);
+    untrack(c, reinterpret_cast<wl_proxy*>(one.tool_obj));
+    zwp_tablet_pad_ring_v2_destroy(one.ring_obj);
+    untrack(c, reinterpret_cast<wl_proxy*>(one.ring_obj));
+    zwp_tablet_pad_strip_v2_destroy(one.strip_obj);
+    untrack(c, reinterpret_cast<wl_proxy*>(one.strip_obj));
+    zwp_tablet_pad_group_v2_destroy(one.group_obj);
+    untrack(c, reinterpret_cast<wl_proxy*>(one.group_obj));
+    zwp_tablet_pad_v2_destroy(one.pad_obj);
+    untrack(c, reinterpret_cast<wl_proxy*>(one.pad_obj));
+    zwp_tablet_v2_destroy(one.tablet_obj);
+    untrack(c, reinterpret_cast<wl_proxy*>(one.tablet_obj));
+    zwp_tablet_seat_v2_destroy(seat_one);
+    untrack(c, reinterpret_cast<wl_proxy*>(seat_one));
+    settle(c);
+    tablet_log two{};
+    open_tablet_seat(c, two, manager);
+    settle(c);
+    check("re-bind: mid-proximity, the re-bound seat gets fresh objects and the tool's "
+          "description alone",
+          wl_display_get_error(c.display) == 0 &&
+              joined(two.seat) == "tablet_added; pad_added; tool_added" && two.tablet_obj &&
+              two.pad_obj && two.group_obj && two.ring_obj && two.strip_obj && two.tool_obj &&
+              log_is(joined(two.tool), k_tool_descriptors),
+          joined(two.seat) + " | " + joined(two.tool));
+    // The stroke goes on: nothing re-announces the tool's presence.
+    auto axes = tool_event_at(lx::input::tablet_tool_event::kind::axis, cx, cy, 120);
+    axes.pressure_changed = true;
+    axes.pressure = 0.5;
+    inject_tool(axes);
+    auto up = tool_event(lx::input::tablet_tool_event::kind::tip, 130);
+    up.tip = lx::input::tablet_tool_event::tip_state::up;
+    inject_tool(up);
+    auto out = tool_event_at(lx::input::tablet_tool_event::kind::proximity, cx, cy, 140);
+    out.proximity = lx::input::tablet_tool_event::proximity_state::out;
+    inject_tool(out);
+    settle(c);
+    const auto proximity_ins = [](const tablet_log& l) {
+        return std::count_if(l.tool.begin(), l.tool.end(),
+                             [](const std::string& s) { return s.rfind("proximity_in ", 0) == 0; });
+    };
+    check("re-bind: no fresh proximity_in — the first seat's tool keeps the only one",
+          wl_display_get_error(c.display) == 0 && proximity_ins(one) == 1 &&
+              proximity_ins(two) == 0 &&
+              log_is(joined(one.tool), k_tool_descriptors +
+                                           "; proximity_in *; motion 150.00,100.00; frame 100; "
+                                           "down *; frame 110"),
+          "first tool '" + joined(one.tool) + "' | re-bound tool '" + joined(two.tool) + "'");
+    inject_removed("rebind-rig");
+    disconnect(c);
+}
+
 } // namespace
 
 int main() {
@@ -1259,6 +1767,10 @@ int main() {
     destructor_case();
     disconnect_case();
     second_client_case();
+    second_seat_case();
+    crossing_case();
+    pad_follow_case();
+    rebind_case();
 
     pump.store(false, std::memory_order_release);
     pump_thread.join();
