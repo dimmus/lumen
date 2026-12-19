@@ -187,6 +187,7 @@ Use stable category strings (grep-friendly):
 | `probe` | lumen-input-probe's report (its sink prints it bare, to the terminal and its log file; lines from other categories get `[LEVEL] category:`) |
 | `runtime` | `error` (debug builds): `affinity violation` (a call on the wrong thread affinity; `assert_affinity`) |
 | `runtime.memory` | `error`: `arena capacity too large to map`, `arena mmap failed — arena has zero capacity` |
+| `runtime.event_loop` | lx.runtime's event loop. `warn`, once per overflow episode (re-armed when a slot frees): `event source table full (<n> slots): add_source dropped a source` (the process-wide source table is full: the source is not added, and `add_source` returns nothing, so this line is the caller's only signal) |
 | `scene.draw_list` | `warn`: `draw command cap reached`, `primitive cap reached`, `batch cap reached` (the rest of that frame's draws are dropped) |
 | `text` | lx.text caps. `warn`: `shape cache full: runs are shaped but not kept`, `glyph_cache: set full, glyph not cached`, `itemize: run cap reached; the rest of a paragraph is one run`, `text_layout: a storage cap cut the text` |
 | `trace` | lx.trace's timeline. `info`: `timeline recording to <path> (up to <n> events)`, `timeline: <n> events written to <path> (<d> dropped: buffer full)`. `error`: `timeline: buffer mapping failed`, `timeline: cannot open the output file` |

@@ -315,6 +315,9 @@ struct lx_runtime_loop_state {
     // exactly its own slots, never another live loop's.
     lx::runtime::event_loop* owners[k_max_event_sources]{};
     unsigned source_count = 0;
+    // Set by the first add a full table refuses: the table warns once per overflow episode,
+    // not once per call while it stays full — re-armed whenever a slot is freed.
+    bool table_full_warned = false;
 };
 
 static lx_runtime_loop_state& loop_state() {
@@ -327,6 +330,8 @@ namespace {
 char g_wake_token;
 char g_timer_token;
 void wake_trampoline(void* loop) { static_cast<lx::runtime::event_loop*>(loop)->wake(); }
+
+constexpr lx::trace::category log_loop{"runtime.event_loop"};
 } // namespace
 
 lx::runtime::event_loop::event_loop() {
@@ -371,6 +376,8 @@ lx::runtime::event_loop::~event_loop() {
         if (state.owners[i] == this) {
             state.sources[i] = state.sources[--state.source_count];
             state.owners[i] = state.owners[state.source_count];
+            // Room again: a later overflow is a new episode and warns again.
+            state.table_full_warned = false;
         } else {
             ++i;
         }
@@ -553,8 +560,18 @@ void lx::runtime::event_loop::drain_inbound() {
 
 void lx::runtime::event_loop::add_source(event_source* source) {
     auto& state = loop_state();
-    if (!source || state.source_count >= k_max_event_sources)
+    if (!source)
         return;
+    if (state.source_count >= k_max_event_sources) {
+        // Dropped, not armed. add_source returns nothing, so this warn is the caller's only
+        // signal: once per overflow episode, never once per call while the table stays full.
+        if (!state.table_full_warned) {
+            state.table_full_warned = true;
+            log_loop.warn("event source table full ({} slots): add_source dropped a source",
+                          k_max_event_sources);
+        }
+        return;
+    }
     state.owners[state.source_count] = this;
     state.sources[state.source_count++] = source;
     if (const int fd = source->poll_fd(); fd >= 0 && epoll_fd_ >= 0) {
@@ -575,6 +592,8 @@ void lx::runtime::event_loop::remove_source(event_source* source) {
                 (void)::epoll_ctl(epoll_fd_, EPOLL_CTL_DEL, fd, nullptr);
             state.sources[i] = state.sources[--state.source_count];
             state.owners[i] = state.owners[state.source_count];
+            // Room again: a later overflow is a new episode and warns again.
+            state.table_full_warned = false;
             return;
         }
     }

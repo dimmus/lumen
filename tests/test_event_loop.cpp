@@ -5,6 +5,7 @@
 
 import std;
 import lx.runtime;
+import lx.trace;
 
 namespace {
 
@@ -36,6 +37,81 @@ public:
     unsigned runs = 0;
 };
 
+// ── The log ────────────────────────────────────────────────────────────────────────────
+
+[[nodiscard]] const char* name(lx::trace::level lvl) {
+    switch (lvl) {
+    case lx::trace::level::trace:
+        return "trace";
+    case lx::trace::level::debug:
+        return "debug";
+    case lx::trace::level::info:
+        return "info";
+    case lx::trace::level::warn:
+        return "warn";
+    case lx::trace::level::error:
+        return "error";
+    case lx::trace::level::critical:
+        return "critical";
+    }
+    return "?";
+}
+
+/// What the categories log while it lives, from `warn` up whatever `LUMEN_LOG` says. The
+/// sink is process-wide, so it is installed for the shortest scope and restored after.
+struct log_capture {
+    std::vector<std::string> lines;
+    lx::trace::level saved_min = lx::trace::level::trace;
+
+    log_capture() {
+        auto& log = lx::trace::logger::global();
+        saved_min = log.min_level();
+        log.set_min_level(lx::trace::level::warn);
+        log.set_sink(&on_line, this);
+    }
+    ~log_capture() {
+        auto& log = lx::trace::logger::global();
+        log.set_sink(nullptr);
+        log.set_min_level(saved_min);
+    }
+    log_capture(const log_capture&) = delete;
+    log_capture& operator=(const log_capture&) = delete;
+
+    static void on_line(lx::trace::level lvl, const char* category, const char* message,
+                        void* user) {
+        static_cast<log_capture*>(user)->lines.push_back(
+            std::format("{} {}: {}", name(lvl), category ? category : "", message ? message : ""));
+    }
+};
+
+// ── A full table ───────────────────────────────────────────────────────────────────────
+
+/// The one line a full table owes, as `log_capture` renders it.
+[[nodiscard]] std::string full_table_warn(unsigned slots) {
+    return std::format("warn runtime.event_loop: event source table full ({} slots): "
+                       "add_source dropped a source",
+                       slots);
+}
+
+/// `timer_source` has no default constructor: this aggregate lets a fixed-size array of
+/// them value-initialize every element the same way.
+struct slot_filler {
+    lx::runtime::timer_source timer{1'000'000, {}};
+};
+
+/// `event_loop::source_capacity()` is not a constant expression. A filler array holds at
+/// least that many (`fill_table` checks); declared before its loop, it outlives the loop.
+constexpr std::size_t k_table_slots = 32;
+
+/// Adds fillers until the process-wide table is full. None is ever dispatched: the tests
+/// that call it never run the loop they filled.
+void fill_table(lx::runtime::event_loop& loop, std::array<slot_filler, k_table_slots>& fillers) {
+    LUMEN_CHECK(loop.source_capacity() <= fillers.size());
+    for (std::size_t i = loop.source_count(); i < loop.source_capacity(); ++i)
+        loop.add_source(&fillers[i].timer);
+    LUMEN_CHECK(loop.source_count() == loop.source_capacity());
+}
+
 } // namespace
 
 // The event loop's source table is process-wide and fixed-size (event_loop::
@@ -46,6 +122,9 @@ public:
 // completion" start failure. No test here runs a loop: the add/remove/destroy
 // bookkeeping is the behavior under test, and a leaked slot's source is often already
 // destroyed (declared after its loop), which run() would dispatch through.
+//
+// The full-table branch itself is pinned below: it still drops — add_source returns
+// nothing — but no longer silently: one warn per overflow episode.
 
 LUMEN_TEST(remove_source_still_frees_a_slot_while_the_loop_lives) {
     lx::runtime::event_loop loop;
@@ -141,7 +220,7 @@ LUMEN_TEST(a_live_loop_cannot_remove_another_live_loops_source) {
 LUMEN_TEST(a_full_table_must_not_be_inherited_from_dead_loops) {
     // Exhaust the table across loop lifetimes: capacity()'s worth of loops, four sources
     // each. Only if each loop's death returns its slots does every add land — otherwise
-    // add_source's table-full branch silently drops, the in-process restart failure.
+    // add_source's table-full branch drops the add, the in-process restart failure.
     unsigned rounds = 1;
     {
         lx::runtime::event_loop probe;
@@ -163,6 +242,65 @@ LUMEN_TEST(a_full_table_must_not_be_inherited_from_dead_loops) {
     fresh.add_source(&extra);
     // The slot existed to take: the add did not silently drop.
     LUMEN_CHECK(fresh.source_count() == 1);
+}
+
+LUMEN_TEST(a_full_table_warns_once_per_overflow_episode) {
+    // Every source is declared before the loop it is added to, so each outlives it:
+    // nothing the table points at is destroyed under the loop, and the loop's death
+    // returns the table empty for the tests after this one (`probe` reads it afterwards).
+    std::array<slot_filler, k_table_slots> fillers{};
+    lx::runtime::timer_source one_too_many{1'000'000, {}};
+    log_capture log;
+    lx::runtime::event_loop probe;
+    {
+        lx::runtime::event_loop loop;
+        fill_table(loop, fillers);
+        // A taken add says nothing.
+        LUMEN_CHECK(log.lines.empty());
+        // Full: the next add is dropped — the count stays at the capacity — and one warn
+        // names it, the cap included.
+        loop.add_source(&one_too_many);
+        LUMEN_CHECK(loop.source_count() == loop.source_capacity());
+        LUMEN_CHECK(log.lines.size() == 1);
+        LUMEN_CHECK(log.lines[0] == full_table_warn(loop.source_capacity()));
+        // Still full, the same episode: a second refusal adds no second line.
+        loop.add_source(&one_too_many);
+        LUMEN_CHECK(loop.source_count() == loop.source_capacity());
+        LUMEN_CHECK(log.lines.size() == 1);
+        // remove_source frees a slot, which re-arms the warn; the refill is taken quietly.
+        loop.remove_source(&fillers[0].timer);
+        LUMEN_CHECK(loop.source_count() == loop.source_capacity() - 1);
+        loop.add_source(&fillers[0].timer);
+        LUMEN_CHECK(loop.source_count() == loop.source_capacity());
+        LUMEN_CHECK(log.lines.size() == 1);
+        // Full again, a new episode: one more warn — two lines in all.
+        loop.add_source(&one_too_many);
+        LUMEN_CHECK(loop.source_count() == loop.source_capacity());
+        LUMEN_CHECK(log.lines.size() == 2);
+        LUMEN_CHECK(log.lines[1] == full_table_warn(loop.source_capacity()));
+    }
+    LUMEN_CHECK(probe.source_count() == 0);
+}
+
+LUMEN_TEST(a_dead_loop_freeing_the_table_re_arms_the_full_table_warn) {
+    // The other way a slot frees: a destroyed loop's reclaim. `second` is built before the
+    // table fills and outlives the loop that filled it, so it reads the table after.
+    std::array<slot_filler, k_table_slots> fillers{};
+    lx::runtime::timer_source one_too_many{1'000'000, {}};
+    log_capture log;
+    lx::runtime::event_loop second;
+    {
+        lx::runtime::event_loop first;
+        fill_table(first, fillers);
+        first.add_source(&one_too_many);
+        LUMEN_CHECK(log.lines.size() == 1);
+    }
+    // first's death returned every slot — and with the room, the warn.
+    LUMEN_CHECK(second.source_count() == 0);
+    fill_table(second, fillers);
+    second.add_source(&one_too_many);
+    LUMEN_CHECK(second.source_count() == second.source_capacity());
+    LUMEN_CHECK(log.lines.size() == 2);
 }
 
 LUMEN_TEST(a_source_outliving_its_loop_joins_a_later_one) {

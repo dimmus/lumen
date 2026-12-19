@@ -1263,7 +1263,7 @@ if(LUMEN_BUILD_TESTS)
 
     # The process-wide source table (event_loop::source_capacity()) outliving any one
     # event_loop: a destroyed loop must return its slots, or a later loop in the same
-    # process inherits dead sources and a full table whose add_source silently drops.
+    # process inherits dead sources and a full table whose add_source drops the source.
     add_executable(test_event_loop tests/test_event_loop.cpp)
     target_link_libraries(test_event_loop PRIVATE lx.runtime)
     lumen_apply_module_properties(test_event_loop)
