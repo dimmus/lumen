@@ -480,7 +480,7 @@ current when an item closes.
   member fails the pin); the brokered opt-in seat probe passes 13/13
   (`ticket-20261204070951-1046935-3663` — all four startup markers, a drawn strip at
   19246 px / 228 colours, `zlm_shell_v1` binds=0, zero errno warns).
-- [ ] **`shell_link::on_props` discards the `PropertiesChanged` body interface string** (found
+- [x] **`shell_link::on_props` discards the `PropertiesChanged` body interface string** (found
   2026-12-04 in review of `panel-executable-tests-deploy`; pre-existing in `panel-core-module`;
   low; source: `.zcode/memories/lumen-panel-executable-tests-deploy.md`):
   `modules/lx.shell.panel/shell_link.cpp:71-73` reads `interface` from the `PropertiesChanged`
@@ -491,6 +491,9 @@ current when an item closes.
   interface at `/io/lumen/Shell` with a `LauncherOpen` property would be conflated into the
   latch. Fix shape: early-return in `on_props` unless `interface && std::strcmp(interface,
   lx::shell::k_shell_interface) == 0`, with a unit test row in `tests/test_panel_shell_link.cpp`.
+  **Closed 2026-12-19** (bookkeeping — fixed on main 2026-12-04 by `6ca7a54`, the row was never
+  ticked): `on_props` returns early unless the body's interface is `lx::shell::k_shell_interface`;
+  pinned in `tests/test_panel_shell_link.cpp` (the foreign-interface case).
 - [ ] **`shell_link` restart-recovery comments overstate `"re-discovers on the next signal"`**
   (found 2026-12-04 in review of `panel-executable-tests-deploy`; pre-existing in
   `panel-core-module`; low; source: `.zcode/memories/lumen-panel-executable-tests-deploy.md`,
