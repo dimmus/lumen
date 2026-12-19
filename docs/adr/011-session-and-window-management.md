@@ -615,6 +615,12 @@ stacking them is the compositor's guesswork); animation (a frame's cost per chan
 
 ### N4. Do-not-disturb, the lock, capture, the history
 
+The history menu is lumen-panel's (ADR-014 §5.2 made the panel the bell; amended here per
+that ADR's Consequences — since its phase-4 switchover the panel process builds the bell's
+menu from the history rows `io.lumen.Shell`'s `GetState` serves and runs its entries through
+`SetDnd`, `ClearHistory`, `Forget` and `Invoke`; the history itself, in memory, stays with
+the shell's notification server).
+
 Do-not-disturb sends low and normal notifications straight to the history, open and unread;
 critical ones still pop up (KDE). It is set by `notifications.toggle-dnd`, a middle click on
 the panel's bell (KDE's gesture) or the history menu's first entry, and automatically while
