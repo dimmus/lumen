@@ -376,7 +376,7 @@ current when an item closes.
   cap removed — captured, not claimed, under
   `evidence/2026-12-18-gated-zcode-task-panel-config-size-cap/`:
   `counterfactual-panel-config-cap-nocap-red.log`).
-- [ ] **The panel's and the shell bridge's config-size bounds sit 128 bytes under the largest
+- [x] **The panel's and the shell bridge's config-size bounds sit 128 bytes under the largest
   report lx.config can legitimately produce — derive the twins from lx.config's constants**
   (found 2026-12-19 in review of `zcode/task/panel-config-size-cap`; low; the run's captures:
   `evidence/2026-12-18-gated-zcode-task-panel-config-size-cap/`): the panel's
@@ -407,6 +407,15 @@ current when an item closes.
   `counterfactual-panel-config-cap-exclusive-bound-red.log` (bound exclusive → `:757`) and
   `counterfactual-panel-config-cap-legs-ab-red.log` (legs (a)/(b) blanked, cap-less library →
   `:772`).
+  **Closed 2026-12-19** (branch `zcode/task/config-size-bound-from-lx-config`): the bound is
+  lx.config's own `k_max_config_report_bytes`, used by the panel, the bridge and the pin;
+  pinned by `panel_config_accepts_the_largest_legitimate_report` in tests/test_panel_shell_link.cpp
+  (the largest legitimate report is accepted and applied, one more byte refused; the bound is
+  the exact maximum, 2101376 — the Fix shape's formula less the path terminator `add_layer`
+  never appends; red with the cap removed, with the bound reverted and with the bound loosened
+  past the maximum — captured, not claimed, under
+  `evidence/2026-12-19-gated-zcode-task-config-size-bound-from-lx-config/`, the fixed pin's
+  captures in its `fix-round-1/`).
 - [ ] **`panel_strip::pointer_button`'s dirty sites still poke nothing — a pressed
   highlight effectively never paints** (found 2026-12-04 in review of
   `panel-hover-tick-fix`; pre-existing at base `9c3ec7a`; low; source:
