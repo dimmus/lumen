@@ -466,9 +466,16 @@ libwayland-client program (`lx.wayland.client` is still a stub; see ADR-005 Phas
   pipes. An idle shell sleeps. SIGINT/SIGTERM exit 0 after destroying every object; a refused bind, a lost
   compositor exits 1, and `lumen-shell.service` (`Restart=on-failure`, 300 ms, at most 5
   times in 30 s; run-desktop.sh the same in its direct mode) starts it again. The new bridge
-  gets the snapshot of every window; until the new panel maps (5 s at most) the compositor
-  keeps the dead shell's exclusive zones (the zone hold, ADR 011 S6), and the bind is logged
-  `bridge bound client=… snapshot=<n> focus=… pid=… binds=<n since start>`. A `closed` panel (its output went away) is destroyed; the shell runs on.
+  gets the snapshot of every window, and the bind is logged
+  `bridge bound client=… snapshot=<n> focus=… pid=… binds=<n since start>`. A shell restart
+  holds no zone: the shell maps no strip of its own and enters nothing at its bind, so it is
+  not a zone-hold owner (ADR 011 S6, as amended by ADR-014 §5.4). The hold is the panel's,
+  whose process enters with `zlm_panel_v1.hold_exclusive_zones`: when its mapped strip is
+  destroyed outside a logout (a crash, a stop to restart it), the compositor keeps the zone
+  it reserved until a surface with an exclusive zone maps on that output (the restarted
+  lumen-panel's strip) or the hold's 5 s bound passes (`layer_shell::hold_zone_of` arms it,
+  `release_zone_hold` ends it).
+  A `closed` panel (its output went away) is destroyed; the shell runs on.
 - **Window switcher** (`lx.shell:switcher`, ADR 011 K1). A hold begins a session over the
   task model's **most-recently-used order** (`task_model::mru`: a snapshot seeds it from the
   stacking order, top first; each `focus_changed` moves that window to the front; under
