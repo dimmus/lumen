@@ -597,7 +597,7 @@ current when an item closes.
   Fix shape: remove sources in ~event_loop(), or hand each source an owner hook.
   **Reconciled 2026-12-03:** already landed on `main` via merge `c5fc565`
   (`zcode/task/event-loop-slot-leak`, commit `fe97caf`, `.zcode/memories/lumen-event-loop-slot-leak.md`).
-- [ ] **add_source silently no-ops when the process-wide source table is full** (found
+- [x] **add_source silently no-ops when the process-wide source table is full** (found
   2026-11-24, review of event-loop-slot-leak; pre-existing; low): the leak fix (fe97caf,
   branch `zcode/task/event-loop-slot-leak`) removed the cross-lifetime leak that made a
   fresh loop hit the full-table branch, but the branch itself stays result-less —
@@ -607,6 +607,12 @@ current when an item closes.
   check (compositor_impl.cpp:10272-10275, "no event source slot for theme completion").
   Fix shape: an overflow_action parameter or a bool/result return, with test_event_loop
   pinning the full-table behaviour.
+  **Closed 2026-12-19** (branch `zcode/task/add-source-full-table-warn`, owner decision
+  D): add_source keeps its signature and warns once per overflow episode when the table
+  is full, re-armed when a slot frees; pinned by
+  `a_full_table_warns_once_per_overflow_episode` (red with the warn or the latch removed)
+  and `a_dead_loop_freeing_the_table_re_arms_the_full_table_warn` (the destructor's
+  re-arm, red with it removed), both in tests/test_event_loop.cpp.
 - [ ] **loop_state() — the process-wide event-source table — is unsynchronized** (found
   2026-11-24, same review; pre-existing; low): the `static lx_runtime_loop_state s;`
   (modules/lx.runtime/lx.runtime.cppm:298-301 post-fix) has no lock, and the
