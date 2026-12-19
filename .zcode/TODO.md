@@ -1600,7 +1600,7 @@ current when an item closes.
   aim-cleared fix — an over-budget UI tick (the hot-path budget tracker's summary)
   clears `render_wake_aim_ns_` so a past-deadline wait cannot re-enter; re-enable
   trigger: a tip seat run whose round reads `budget-summaries` > 0.
-- [ ] **The tablet-v2 review fixes have no committed discriminating tests** (found
+- [x] **The tablet-v2 review fixes have no committed discriminating tests** (found
   2026-12-10 at the compositor-tablet-wire gate: the three landed fixes — per-seat
   objects `579c265`, per-event tool re-latch `09c4b0b`, pad focus-follow `bfe9e19` —
   are proven only by the reviewer's uncommitted probes; `tests/test_tablet_protocols.cpp`
@@ -1611,6 +1611,19 @@ current when an item closes.
   seats on one client: every seat gets each batch; re-bind mid-proximity: no fresh
   proximity_in) or fix them to the wlroots shape. Source:
   `.zcode/memories/lumen-compositor-tablet-wire.md`.
+  **Closed 2026-12-19** (branch `zcode/task/tablet-v2-discriminating-tests`): pinned in
+  tests/test_tablet_protocols.cpp (51 cases) by `second_seat_case` (a second
+  `get_tablet_seat` on one client — red with 579c265's per-seat announce reversed, the
+  connection dying on the duplicate id), `crossing_case` (a pen crossing onto another
+  client's surface mid-stroke — red with 09c4b0b reverted) and `pad_follow_case` (the pad
+  leaving and entering as the pointer focus moves — red with bfe9e19 reverted); of the
+  multi-seat edges, `rebind_case` pins what a re-bind mid-proximity announces (fresh
+  objects and the tool's description, no fresh proximity_in — wlroots' shape too) and
+  leaves unpinned what the latch then delivers to the recreated tool object (the
+  stroke's batches with no proximity_in ahead of them, where wlroots is silent until the
+  next hardware proximity in); "every seat gets each batch" is left unpinned too,
+  because it contradicts wlroots, which serves one tool/pad object per client
+  (`current_client` in wlroots 0.19 `wlr_tablet_v2_tool.c`) — both residuals to file.
 - [x] **zwp_tablet_manager_v2 has never been driven on a live seat by the committed
   client** (found 2026-12-10 at the compositor-tablet-wire gate: the fresh ticketed
   HEAD probe `ticket-20261210024705` exercises the lx.input sink only — its main never
