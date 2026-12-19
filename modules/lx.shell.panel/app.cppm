@@ -889,10 +889,10 @@ struct tray_seam final {
 namespace {
 
 /// The most bytes a wire config may claim (`zlm_panel_v1.config`'s size is the peer's
-/// integer): lx.config's bound of eight layers of 256 KiB, and 4 KiB of headroom. The
-/// twin of lx.shell's bridge.cppm — its zlm_shell_v1.config listener bounds the same
-/// way; the two change together.
-constexpr std::size_t k_max_config_bytes = 8u * 256u * 1024u + 4096u;
+/// integer): bounded by lx.config's own `k_max_config_report_bytes`, derived from the
+/// largest report it can assemble — lx.shell's bridge.cppm bounds its zlm_shell_v1.config
+/// listener by the same one, so the readers and the assembly cannot drift apart.
+constexpr std::size_t k_max_config_bytes = lx::config::k_max_config_report_bytes;
 
 /// Reads `size` bytes of `fd` (the compositor's sealed memfd) into `out`. 0 on success,
 /// the failing errno otherwise — the warn names it. E2BIG when `size` is past

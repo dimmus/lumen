@@ -31,6 +31,15 @@ struct layer_info {
     std::size_t end = 0;
 };
 
+/// The most bytes a `config_text` can hold, no more: `k_max_layers` layers, each as `add_layer`
+/// lays it out — `k_layer_marker`, the path (all of `layer_info::path` but its terminator, which
+/// `add_layer` never appends), a newline, the content (at most `k_max_layer_bytes`) and the
+/// newline that closes a content not ending in one. So one byte past it is a size no layer
+/// layout can produce. Whoever hands the bytes over the wire bounds what it reads by this, and
+/// the assembly and the bound cannot drift apart.
+inline constexpr std::size_t k_max_config_report_bytes =
+    k_max_layers * (k_max_layer_bytes + k_layer_marker.size() + sizeof(layer_info::path) - 1 + 2);
+
 struct config_text {
     std::string bytes{};
     std::inplace_vector<layer_info, k_max_layers> layers{};

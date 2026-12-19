@@ -16,6 +16,7 @@ export module lx.shell:bridge;
 
 import std;
 
+import lx.config;
 import :task_model;
 
 export namespace lx::shell {
@@ -311,8 +312,9 @@ struct lx::shell::policy_bridge::events {
         auto& b = self(data);
         std::string bytes;
         // Read, not kept mapped: the bytes are parsed once and the fd closed. A short read is
-        // a broken memfd: an empty configuration (the defaults) rather than garbage.
-        if (fd >= 0 && size > 0 && size <= 8u * 256u * 1024u + 4096u) {
+        // a broken memfd: an empty configuration (the defaults) rather than garbage. So is a
+        // size past what lx.config can assemble at most (its own bound).
+        if (fd >= 0 && size > 0 && size <= lx::config::k_max_config_report_bytes) {
             bytes.resize(size);
             std::size_t got = 0;
             while (got < size) {

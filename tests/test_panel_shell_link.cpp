@@ -718,12 +718,13 @@ LUMEN_TEST(panel_config_read_reads_an_eof_offset_memfd) {
 LUMEN_TEST(panel_config_read_refuses_an_oversize_size) {
     // zlm_panel_v1.config carries the size as the peer's integer, and on_config handed it
     // straight to read_config_fd's out.resize(size) — where lx.shell's bridge.cppm bounds
-    // its zlm_shell_v1.config listener at 8 * 256 KiB + 4 KiB. read_config_fd bounds it
-    // itself now, so neither caller can skip the check: one past the bound is refused
-    // before anything is allocated (E2BIG — not EIO, which names a short read), the bound
-    // itself is not refused (inclusive, as the bridge's is), and an over-size generation
-    // reaches no apply.
-    constexpr std::size_t cap = 8u * 256u * 1024u + 4096u; // the bridge's bound, verbatim
+    // its zlm_shell_v1.config listener too, both by lx.config's k_max_config_report_bytes
+    // (panel_config_accepts_the_largest_legitimate_report ties it to the assembly).
+    // read_config_fd bounds it itself now, so neither caller can skip the check: one past
+    // the bound is refused before anything is allocated (E2BIG — not EIO, which names a
+    // short read), the bound itself is not refused (inclusive, as the bridge's is), and an
+    // over-size generation reaches no apply.
+    constexpr std::size_t cap = lx::config::k_max_config_report_bytes; // the readers' bound
     const auto make_memfd = [](std::string_view bytes) {
         const int fd = ::memfd_create("lumen-panel-oversize-pin", 0);
         LUMEN_CHECK(fd >= 0);
@@ -773,6 +774,81 @@ LUMEN_TEST(panel_config_read_refuses_an_oversize_size) {
     lx::panel::config_reader::deliver(app, big, static_cast<unsigned>(cap + 1), 7u);
     LUMEN_CHECK(lx::panel::config_reader::enabled(app)); // untouched: no apply
     LUMEN_CHECK(::fcntl(big, F_GETFD) == -1 && errno == EBADF);
+}
+
+LUMEN_TEST(panel_config_accepts_the_largest_legitimate_report) {
+    // The readers' bound is lx.config's k_max_config_report_bytes, derived from what add_layer
+    // lays down per layer — the marker, the path, a newline, the content (at most
+    // k_max_layer_bytes: locate.cppm refuses only a larger file) and the newline closing a
+    // content that lacks one — times k_max_layers. The largest report the compositor can
+    // legitimately build is assembled through that production path here, and the panel must
+    // take it: the bound the readers used to carry on their own (8 * 256 KiB + 4 KiB =
+    // 2101248) sat 128 bytes under it, and refused it.
+    std::string content = "[panel]\nenable = false\n";
+    content.append(lx::config::k_max_layer_bytes - content.size() - 1, '\n'); // blank lines
+    content.push_back('#'); // a comment cut by the file's end: no final newline to keep
+    const std::string path(sizeof(lx::config::layer_info::path) - 1, 'p'); // all add_layer keeps
+    lx::config::config_text report{};
+    for (unsigned layer = 0; layer < lx::config::k_max_layers; ++layer)
+        LUMEN_CHECK(report.add_layer(path, content));
+    LUMEN_CHECK(!report.add_layer(path, content)); // a ninth: too many, as for read_config
+
+    // (a) The tie: the assembly's largest is the number worked out by hand, and the bound is
+    // exactly it — the path counted as all add_layer keeps of layer_info::path, its terminator
+    // excluded — so a bound under the largest, or one loosened past it, fails here.
+    constexpr std::size_t k_largest = 8u * (256u * 1024u + 15u + 511u + 2u); // = 2101376
+    LUMEN_CHECK(content.size() == lx::config::k_max_layer_bytes);
+    LUMEN_CHECK(report.layers.size() == lx::config::k_max_layers);
+    LUMEN_CHECK(report.bytes.size() == k_largest);
+    LUMEN_CHECK(k_largest == lx::config::k_max_config_report_bytes);
+    const auto make_memfd = [](std::string_view bytes) {
+        const int fd = ::memfd_create("lumen-panel-largest-config-pin", 0);
+        LUMEN_CHECK(fd >= 0);
+        if (fd < 0)
+            return -1;
+        std::size_t written = 0;
+        while (written < bytes.size()) {
+            const ssize_t n = ::write(fd, bytes.data() + written, bytes.size() - written);
+            if (n <= 0)
+                break;
+            written += static_cast<std::size_t>(n);
+        }
+        LUMEN_CHECK(written == bytes.size());
+        return fd;
+    };
+
+    // (b) The panel's reader takes exactly that many bytes off a memfd carrying it, whole.
+    const int fd = make_memfd(report.bytes);
+    LUMEN_CHECK(fd >= 0);
+    if (fd < 0)
+        return;
+    std::string bytes;
+    LUMEN_CHECK(lx::panel::config_reader::read(fd, bytes, k_largest) == 0);
+    LUMEN_CHECK(bytes == report.bytes);
+
+    // (c) One byte more than the largest legitimate report is refused as over-size, nothing
+    // read: the memfd really holds it, so a short read could not stand in for the refusal.
+    std::string oversize = report.bytes;
+    oversize.push_back('\n');
+    const int big = make_memfd(oversize);
+    LUMEN_CHECK(big >= 0);
+    if (big >= 0) {
+        std::string over;
+        const std::size_t before = over.capacity();
+        LUMEN_CHECK(lx::panel::config_reader::read(big, over, oversize.size()) == E2BIG);
+        LUMEN_CHECK(over.capacity() == before);
+        LUMEN_CHECK(over.empty());
+        ::close(big);
+    }
+
+    // (d) And through on_config the generation applies: eight layers saying `[panel] enable =
+    // false` disable the panel, where the read's refusal used to keep the previous
+    // configuration.
+    lx::panel::panel_app app; // never configured: [panel] enable is the default (true)
+    LUMEN_CHECK(lx::panel::config_reader::enabled(app));
+    lx::panel::config_reader::deliver(app, fd, static_cast<unsigned>(k_largest), 7u);
+    LUMEN_CHECK(!lx::panel::config_reader::enabled(app));
+    LUMEN_CHECK(::fcntl(fd, F_GETFD) == -1 && errno == EBADF);
 }
 
 LUMEN_TEST(panel_config_enable_false_exits_cleanly_from_report) {
