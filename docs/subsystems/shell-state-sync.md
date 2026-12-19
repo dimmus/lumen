@@ -501,18 +501,23 @@ libwayland-client program (`lx.wayland.client` is still a stub; see ADR-005 Phas
   A bar that is not lumen-shell (waybar, another panel) lists the same windows through
   `zwlr_foreign_toplevel_manager_v1` ("Bars that are not the shell", above), `activated`
   following the same focus decision.
-- **Panel** (`lx.shell:panel`), **one per output** (waybar's default; ADR 008 M13). A layer
-  surface on `top` of its `wl_output`, anchored top/left/right, 32 px, exclusive zone 32,
-  keyboard interactivity `none`, namespace `lumen-panel`. Each lists the windows on its
-  output (`task_output`: the output their geometry overlaps most, Plasma's "tasks from the
-  current screen"); pointer input is routed to the panel under it. One entry per
-  window, left to right: 24 px tall, 4 px apart, width `(W − 8 − 4·(n−1)) / n` clamped to
-  48–220 px; entries that do not fit at 48 px collapse into a "+k" label. The focused
-  entry is highlighted; hover and press are shown; an entry demanding attention gets an
-  amber fill, and a not-responding window's label is drawn dimmed (`toplevel_flags`). Labels are the title (else the app_id),
-  rasterized with `lx::text` (`shape_line` / `fit_line` / `render_line`, Sans 10, ellipsized
-  at a cluster boundary). XRGB8888 in two buffers of one sealed memfd pool, re-created only
-  when the width changes.
+- **Panel** — lumen-panel's own process since ADR-014 phase 4 (module `lx.shell.panel`;
+  the shell maps no strip), **one per output** (waybar's default; ADR 008 M13). Each strip
+  is one `lx.ui.host` surface with a layer role on `top` of its `wl_output`, anchored
+  top/left/right, 32 px, exclusive zone 32, keyboard interactivity `none` — `on_demand`
+  while one of its key-taking popups is open — namespace `lumen-panel`. Each lists the
+  windows on its output (`task_listed`: the outputs the wlr `output_enter` events named,
+  M13; a modal dialog over a listed window is left out, and only the current workspaces'
+  windows, sticky ones everywhere; minimized ones dimmed); pointer input reaches its items
+  through the `lx.ui.host` context's seat router. One entry per window, left to right in
+  creation order: 24 px tall, 4 px apart, sharing what the other items leave of the width
+  (`(avail − 4·(n−1)) / n` clamped to 48–220 px); entries that do not fit at 48 px collapse
+  into a "+k" label. The focused entry is highlighted; hover and press are shown; an entry
+  demanding attention gets the theme's warning background, and a not-responding or
+  minimized window's label is drawn muted (`panel_cell_flag`). Labels are the title (else
+  the app_id, else "untitled"), `lx::ui::text_block` lines in Sans 10, ellipsized at their
+  box. Its buffers are the `lx.ui.host` surface's swapchain, opaque (XRGB) unless
+  `[panel] blur` is on and the compositor offers blur, resized with the strip.
 - **Clock and calendar** (`lx.shell:clock`, `:calendar_popup`). The panel clock formats
   local civil time in the process time zone and `LC_TIME` locale. Its fixed-size text,
   measured width and revision feed the panel layout/damage calculation; a format or width
@@ -566,11 +571,10 @@ libwayland-client program (`lx.wayland.client` is still a stub; see ADR-005 Phas
   Tab/Shift+Tab, Page Up/Down, Home/End move, Return launches, BackSpace / Ctrl+BackSpace /
   Ctrl+W / Ctrl+U edit; keys repeat per `repeat_info`. A press and release on a row
   launches it; the wheel scrolls three rows a notch. Layout, diff and model are pure, as the
-  panel's. A second after the panel first shows, the launcher's first frame is painted once
-  into memory that is never shown (`launcher::prepare`, `shm_canvas::allocate_offscreen`), at
-  the size and scale it would open with: the entries' names are shaped and their glyphs
-  rasterised then, not between the first Super press and its frame (first paint 0.8–7.6 ms
-  → 0.5–0.6 ms on SVGA3D, the same as every later open).
+  panel's. A second after the shell's first own surface has drawn (at once with
+  `--no-background`), `launcher::prepare` still runs (`t_prepare`), but it is a no-op since
+  the launcher moved to lx.ui (P5-7; `shm_canvas` is gone): no first frame is painted ahead
+  of the first open.
 - **Catalog and launching** (`lx.shell:desktop_entry`, `:app_catalog`, `:app_launch`). The
   catalog is read once after the panel's first commit, then inotify only marks it stale;
   it is rescanned when the launcher opens (or, while open, 250 ms after a burst of
@@ -605,10 +609,10 @@ libwayland-client program (`lx.wayland.client` is still a stub; see ADR-005 Phas
   when it died are lost.
 - **Logs** (`LUMEN_LOG` as for the compositor): `shell` (startup, exit), `shell.bridge`
   (`capabilities`, `snapshot toplevels=<n>` at info; `snapshot toplevel`, `add`, `remove`,
-  `title`, `state`, `focus handle=<slot|none>`, `flags handle=<slot> flags=<bits>` at debug), `shell.panel` (`configure` at info;
-  `layout idx=<i> x=<x> w=<w> handle=<slot> title="…"` on every re-layout, `draw entries=<n>
-  hidden=<k> focused=<i> damage=<rects>[(full)] repaint=<rects> buffer=<b>` and
-  `click idx=<i> handle=<slot>` at debug), `shell.launcher` (`launcher: open (…)` and
+  `title`, `state`, `focus handle=<slot|none>`, `flags handle=<slot> flags=<bits>` at debug),
+  `panel*` (lumen-panel's, not the shell's — `panel`, `panel.strip`, `panel.wire`,
+  `panel.link`, `panel.toplevels`, `panel.tray`, `panel.calendar`, each spec'd in the
+  category table of errors-and-logging.md), `shell.launcher` (`launcher: open (…)` and
   `launcher: close` at info; `launcher: close (<why>)` and `launcher: draw …` at debug),
   `shell.apps` (`apps: catalog <n> entries, <m> listed (…) in <ms> ms; terminal <source>`
   and `apps: launched <id> as <unit>` at info; failures at warn, once per desktop ID and
