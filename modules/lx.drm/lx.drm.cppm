@@ -1711,7 +1711,9 @@ lx::result<void> lx::drm::kms_pipeline::commit(atomic_commit_request& request) {
             if (action == gamma_action::set) {
                 if (prop_crtc_gamma_) {
                     std::unique_ptr<drm_color_lut_entry[]> lut(new drm_color_lut_entry[entries]);
-                    gamma_lut_from_wire(request.gamma_ramp, entries, lut.get(), entries);
+                    // `set` statically guarantees the conversion cannot fail (non-null
+                    // ramp, entries > 0, the out capacity is entries) — hence (void).
+                    (void)gamma_lut_from_wire(request.gamma_ramp, entries, lut.get(), entries);
                     uint32_t blob = 0;
                     if (drmModeCreatePropertyBlob(fd, lut.get(),
                                                   static_cast<uint32_t>(entries) *
