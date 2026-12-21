@@ -372,6 +372,45 @@ LUMEN_TEST(cursor_idle_software_path_stages_the_animation_frames) {
     LUMEN_CHECK(pixels_equal(last.pixels.data(), full.pixels, full.width, full.height));
 }
 
+// Capture's view of the idle animation: while the exit runs, image_for_scale serves the
+// settled image — a capture session's buffer keeps the steady size (the screen keeps the
+// animation through the plane and the software paths) — and the idle-hidden gate shows
+// nothing.
+LUMEN_TEST(cursor_idle_capture_sees_the_settled_image_during_the_animation) {
+    rig r(true);
+    clock_ns t = 1'000'000'000;
+    r.m.note_activity(t);
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.frames.take() && r.frames.front().visible);
+    lx::compositor::cursor_image_view steady{};
+    unsigned generation = 0;
+    LUMEN_CHECK(r.m.image_for_scale(120, steady, generation));
+    LUMEN_CHECK(!steady.empty());
+
+    // The exit arms, then its animation frames render: capture still sees the steady width
+    // and height, not the animation's resized frame. (The springs start at the first sample
+    // after the launch, so the resize appears from the second animation frame on.)
+    r.m.set_idle_hide_ms(1000);
+    r.m.on_tick(t + 1001_ms); // the deadline passes: the exit arms, no frame yet
+    t += 16_ms;
+    r.m.on_tick(t); // the exit's first animation frame (full-size: the springs start here)
+    t += 16_ms;
+    r.m.on_tick(t); // the second: the image is resampled below the steady size
+    lx::compositor::cursor_image_view during{};
+    unsigned during_generation = 0;
+    LUMEN_CHECK(r.m.image_for_scale(120, during, during_generation));
+    LUMEN_CHECK(during.width == steady.width && during.height == steady.height);
+
+    std::vector<bool> visible;
+    std::vector<unsigned> gens;
+    std::vector<unsigned> widths;
+    r.run_frames(t, visible, gens, widths); // the rest of the exit; it lands
+    LUMEN_CHECK(!visible.empty() && !visible.back());
+    lx::compositor::cursor_image_view hidden{};
+    unsigned hidden_generation = 0;
+    LUMEN_CHECK(!r.m.image_for_scale(120, hidden, hidden_generation)); // nothing when hidden
+}
+
 int main(int argc, char** argv) {
     return lumen_test::run_all(argc, argv);
 }

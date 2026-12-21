@@ -257,8 +257,10 @@ public:
     [[nodiscard]] bool hardware_active() const { return hardware_ && !hw_failed_; }
     /// The pointer as shown on screen, for screen capture's cursor sessions (UI; the view
     /// stays valid until the next tick): its image at the theme scale nearest `scale120`,
-    /// and that image's generation. While the idle animation runs this is the animation's
-    /// frame; an idle-hidden pointer shows nothing. False while no pointer is shown.
+    /// and that image's generation. The settled image even while the idle animation runs —
+    /// a session's buffer keeps a stable size (the screen keeps the animation through the
+    /// plane and the software paths); an idle-hidden pointer shows nothing. False while no
+    /// pointer is shown.
     [[nodiscard]] bool image_for_scale(unsigned scale120, cursor_image_view& out,
                                        unsigned& generation) const {
         if (!visible_ || idle_gated_ || theme_count_ == 0)
@@ -272,15 +274,6 @@ public:
                 best_d = d;
                 best = k;
             }
-        }
-        if (idle_phase_ != idle_phase::steady) {
-            // What the animation last drew (the next frame re-points these). Before its
-            // first frame ran, the resolved image is the best answer there is.
-            out = idle_views_[best].pixels ? idle_views_[best]
-                  : idle_sw_valid_         ? idle_sw_
-                                           : views_[best];
-            generation = image_generation_;
-            return !out.empty();
         }
         if (views_[best].empty())
             return false;
@@ -424,9 +417,6 @@ private:
     /// shrinks toward the point that never moves — Enlightenment's suspend/resume grammar).
     spring_value idle_alpha_{};
     spring_value idle_scale_{};
-    /// The animation's frame per scale, for capture: views into the image mailbox's back
-    /// slot, re-pointed each frame; `resolve()` invalidates them (it refills that slot).
-    cursor_image_view idle_views_[k_cursor_scales]{};
     /// The software path's animation frame, preallocated scratch (grows with the canvas).
     std::vector<std::uint32_t> scratch_{};
     cursor_image_view idle_sw_{};
@@ -857,10 +847,6 @@ void lx::compositor::cursor_manager::on_hardware_failed() {
 
 void lx::compositor::cursor_manager::resolve() {
     needs_resolve_ = false;
-    // The idle animation's capture views point into the image mailbox's back slot, which
-    // the refill below may overwrite; the next animation frame re-points them.
-    for (cursor_image_view& v : idle_views_)
-        v = {};
     if (theme_count_ == 0)
         return;
 
@@ -1198,10 +1184,8 @@ void lx::compositor::cursor_manager::idle_render_frame() {
         for (unsigned k = 0; k < theme_count_; ++k) {
             cursor_plane_image& img = set.images[k];
             const cursor_image_view& iv = views_[k];
-            if (iv.empty()) {
-                idle_views_[k] = {};
+            if (iv.empty())
                 continue;
-            }
             int w = static_cast<int>(std::lround(iv.width * s));
             int h = static_cast<int>(std::lround(iv.height * s));
             if (w < 1)
@@ -1216,15 +1200,10 @@ void lx::compositor::cursor_manager::idle_render_frame() {
             img.hot_y = static_cast<int>(std::lround(iv.hot_y * s));
             img.generation = image_generation_;
             set.scale120[k] = theme_scale120_[k];
-            idle_views_[k] = {img.pixels.data(), img.width, img.height,
-                              img.width,         img.hot_x, img.hot_y};
         }
         set.count = theme_count_;
         set.generation = image_generation_;
         images_->publish();
-    } else {
-        for (cursor_image_view& v : idle_views_)
-            v = {};
     }
     if (!frame_hardware_) {
         // The software path stages one scratch frame in place (`update_software`).
