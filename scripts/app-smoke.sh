@@ -3084,7 +3084,8 @@ if want Y; then
     finish skipped=1
   fi
 
-  # Y8 — the toplevel list and a pointer cursor session.
+  # Y8 — the toplevel list and a pointer cursor session; the pointer is woken first
+  # because idle-hide may have hidden it during the earlier rows' stillness.
   begin Y8
   start_client probe-y8-win "$PROBE" solid --rgba 0,0,255,255 --size 200x150 --exit-after 30
   Y8_PID=$LAST_PID
@@ -3093,6 +3094,8 @@ if want Y; then
   # must come before the watch ends (with 1 s it raced them).
   WAYLAND_DISPLAY="$SOCKET" "$PROBE" toplevels --watch 3 >"$LOG_DIR/probe-y8-list.log" 2>&1 &
   Y8_LIST_PID=$!
+  # the pointer is idle-hidden after cursor_idle_hide_ms; wake it and let the entrance land so the session binds on a visible cursor
+  inject move 400 300; sleep 0.4
   start_client probe-y8-cursor "$PROBE" cursor-capture --output "$OUT_NAME" --frames 1 --timeout 3
   Y8_CUR_PID=$LAST_PID
   sleep 0.5
