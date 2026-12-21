@@ -1,6 +1,7 @@
 module;
 
 import lx.foundation;
+import lx.runtime;
 import lx.scene;
 import lx.trace;
 
@@ -10,6 +11,7 @@ import std;
 
 import :xcursor;
 import :input_router;
+import :window_animation;
 
 namespace {
 
@@ -245,18 +247,21 @@ public:
     /// at once, so render picks up the newest one when it builds its commit; inside a grab
     /// it waits for `on_tick`, so pointer and dragged window land in the same commit.
     void on_motion(double x, double y, unsigned long long time_us, bool in_grab);
-    /// Once per frame, before the scene is published.
-    void on_tick();
+    /// Once per frame, before the scene is published. `now_ns` is the compositor's clock:
+    /// the idle deadline and the springs sample it (the manager keeps no clock of its own,
+    /// so tests drive time synthetically).
+    void on_tick(lx::runtime::clock_time now_ns);
     /// Render reported a plane unusable: software from now on.
     void on_hardware_failed();
 
     [[nodiscard]] bool hardware_active() const { return hardware_ && !hw_failed_; }
-    /// The pointer as last resolved, for screen capture's cursor sessions (UI; the view stays
-    /// valid until the next tick): its image at the theme scale nearest `scale120`, and that
-    /// image's generation. False while no pointer is shown.
+    /// The pointer as shown on screen, for screen capture's cursor sessions (UI; the view
+    /// stays valid until the next tick): its image at the theme scale nearest `scale120`,
+    /// and that image's generation. While the idle animation runs this is the animation's
+    /// frame; an idle-hidden pointer shows nothing. False while no pointer is shown.
     [[nodiscard]] bool image_for_scale(unsigned scale120, cursor_image_view& out,
                                        unsigned& generation) const {
-        if (!visible_ || theme_count_ == 0)
+        if (!visible_ || idle_gated_ || theme_count_ == 0)
             return false;
         unsigned best = 0;
         unsigned best_d = ~0u;
@@ -268,6 +273,15 @@ public:
                 best = k;
             }
         }
+        if (idle_phase_ != idle_phase::steady) {
+            // What the animation last drew (the next frame re-points these). Before its
+            // first frame ran, the resolved image is the best answer there is.
+            out = idle_views_[best].pixels ? idle_views_[best]
+                  : idle_sw_valid_         ? idle_sw_
+                                           : views_[best];
+            generation = image_generation_;
+            return !out.empty();
+        }
         if (views_[best].empty())
             return false;
         out = views_[best];
@@ -278,6 +292,27 @@ public:
     [[nodiscard]] double x() const { return x_; }
     [[nodiscard]] double y() const { return y_; }
     [[nodiscard]] cursor_shape shape() const { return shown_shape_; }
+
+    // Cursor idle show/hide ([cursor] idle-hide-ms; sway/niri semantics, Enlightenment's
+    // animation grammar). After `idle_hide_ms` of no real input the pointer hides with an
+    // animated exit (fade + scale toward the hotspot, in place); the next real input brings
+    // it back with the animated entrance. The gate covers the published frame only: the
+    // resolved state stays current underneath, and a client-hidden pointer (set_cursor null)
+    // stays hidden through a wake — its own request wins.
+    /// The idle timeout, ms; 0 = the feature is off. Live: 0 also lifts an idle hide at once.
+    void set_idle_hide_ms(unsigned ms);
+    /// The springs' taste ([animations] stiffness and damping ratio). Shared taste only —
+    /// the cursor idle animation is its own switch and ignores [animations] enabled.
+    void set_anim_taste(double stiffness, double damping_ratio);
+    /// Real input that wakes the pointer (the same set `idle_.note_activity` gets for real
+    /// input, minus touch: keys, device pointer motion, buttons and wheel, a tablet tool's
+    /// motion — no key repeat, no compositor-synthesised motion, no virtual-device echoes).
+    /// Re-arms the deadline; starts or reverses the animation.
+    void note_activity(lx::runtime::clock_time now_ns);
+    /// A device pointer button changed. While any is down the deadline never fires (a held
+    /// button never hides the pointer, sway's rule); the release re-arms it as the activity
+    /// it is.
+    void note_pointer_button(bool pressed);
 
 private:
     enum class client_mode : unsigned char { none, shape, surface, hidden };
@@ -300,6 +335,12 @@ private:
     void resolve();
     void publish_frame();
     void update_software(bool want);
+    /// The idle deadline and animation, once per tick: fires the exit, samples the springs,
+    /// renders the animation's frame.
+    void idle_tick(lx::runtime::clock_time now_ns);
+    /// Renders one animation frame (opacity and scale as the springs hold them) into the
+    /// plane images and the software scratch, bumps the generation, and marks the frame.
+    void idle_render_frame();
     [[nodiscard]] surface_image* find_surface(lx::surface_id surface);
 
     static constexpr unsigned k_surface_cache = 4;
@@ -355,6 +396,41 @@ private:
     unsigned long long published_input_us_ = 0;
     bool frame_pending_ = true;
     unsigned sw_staged_generation_ = 0;
+
+    // Cursor idle show/hide ([cursor] idle-hide-ms).
+    /// The idle timeout, ms; 0 = off.
+    unsigned idle_hide_ms_ = 0;
+    /// The springs' shared taste; `enabled` stays false (this feature has its own switch).
+    animation_config anim_{};
+    /// steady: shown or hidden, nothing animating; hide: the exit animating; show: the
+    /// entrance animating.
+    enum class idle_phase : unsigned char { steady, hide, show };
+    idle_phase idle_phase_ = idle_phase::steady;
+    /// True between the exit's landing and the wake's first entrance frame: the published
+    /// frame is gated off while the resolved state stays current underneath.
+    bool idle_gated_ = false;
+    /// The deadline's base: the last real input, or the last time the pointer appeared.
+    /// Set by the first tick (a deadline counted from process start would hide the pointer
+    /// no user has touched yet).
+    lx::runtime::clock_time idle_base_ns_ = 0;
+    bool idle_base_set_ = false;
+    /// Device pointer buttons down: any held, the deadline never fires.
+    unsigned idle_buttons_down_ = 0;
+    /// The resolved visibility last seen in `idle_tick`: a client's cursor appearing is its
+    /// own intent (it lifts the gate and restarts the deadline); one disappearing leaves
+    /// nothing to gate, and stays hidden through a wake.
+    bool idle_resolved_visible_ = false;
+    /// The exit's and entrance's springs: opacity, and scale about the hotspot (the image
+    /// shrinks toward the point that never moves — Enlightenment's suspend/resume grammar).
+    spring_value idle_alpha_{};
+    spring_value idle_scale_{};
+    /// The animation's frame per scale, for capture: views into the image mailbox's back
+    /// slot, re-pointed each frame; `resolve()` invalidates them (it refills that slot).
+    cursor_image_view idle_views_[k_cursor_scales]{};
+    /// The software path's animation frame, preallocated scratch (grows with the canvas).
+    std::vector<std::uint32_t> scratch_{};
+    cursor_image_view idle_sw_{};
+    bool idle_sw_valid_ = false;
 };
 
 } // namespace lx::compositor
@@ -475,6 +551,63 @@ void resample_bilinear(const std::uint32_t* src, unsigned sw, unsigned sh, unsig
     }
 }
 
+/// 1/255: an opacity step no 8-bit output shows (the window animations' landing threshold).
+constexpr double k_idle_alpha_threshold = 1.0 / 255.0;
+
+[[nodiscard]] double idle_clamp01(double v) {
+    return v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v);
+}
+
+/// The idle animation's frame: a bilinear resample with a premultiplied alpha scale, in one
+/// pass (fade + scale toward the hotspot — Enlightenment's suspend/resume grammar). Alpha is
+/// 8.8 fixed point; at size 1:1 and alpha 256 the scale is exact and the pass is a copy, so
+/// the entrance lands bit-exactly on the full image.
+void scale_alpha_premult(const lx::compositor::cursor_image_view& src, std::uint32_t* out,
+                         unsigned dw, unsigned dh, unsigned a256) {
+    const unsigned sw = src.width;
+    const unsigned sh = src.height;
+    if (dw == sw && dh == sh && a256 == 256) {
+        for (unsigned y = 0; y < dh; ++y)
+            std::memcpy(out + static_cast<std::size_t>(y) * dw,
+                        src.pixels + static_cast<std::size_t>(y) * src.stride_px,
+                        static_cast<std::size_t>(dw) * 4u);
+        return;
+    }
+    const double kx = static_cast<double>(sw) / dw;
+    const double ky = static_cast<double>(sh) / dh;
+    for (unsigned y = 0; y < dh; ++y) {
+        double fy = (y + 0.5) * ky - 0.5;
+        if (fy < 0.0)
+            fy = 0.0;
+        const unsigned y0 = static_cast<unsigned>(fy);
+        const unsigned y1 = y0 + 1 < sh ? y0 + 1 : y0;
+        const unsigned wy = static_cast<unsigned>((fy - y0) * 256.0);
+        for (unsigned x = 0; x < dw; ++x) {
+            double fx = (x + 0.5) * kx - 0.5;
+            if (fx < 0.0)
+                fx = 0.0;
+            const unsigned x0 = static_cast<unsigned>(fx);
+            const unsigned x1 = x0 + 1 < sw ? x0 + 1 : x0;
+            const unsigned wx = static_cast<unsigned>((fx - x0) * 256.0);
+            const std::uint32_t p00 = src.pixels[static_cast<std::size_t>(y0) * src.stride_px + x0];
+            const std::uint32_t p10 = src.pixels[static_cast<std::size_t>(y0) * src.stride_px + x1];
+            const std::uint32_t p01 = src.pixels[static_cast<std::size_t>(y1) * src.stride_px + x0];
+            const std::uint32_t p11 = src.pixels[static_cast<std::size_t>(y1) * src.stride_px + x1];
+            std::uint32_t pixel = 0;
+            for (unsigned shift = 0; shift < 32; shift += 8) {
+                unsigned c = (((p00 >> shift) & 0xFFu) * (256u - wx) * (256u - wy) +
+                              ((p10 >> shift) & 0xFFu) * wx * (256u - wy) +
+                              ((p01 >> shift) & 0xFFu) * (256u - wx) * wy +
+                              ((p11 >> shift) & 0xFFu) * wx * wy + 32768u) >>
+                             16;
+                c = (c * a256 + 128u) >> 8;
+                pixel |= (c > 255u ? 255u : c) << shift;
+            }
+            out[static_cast<std::size_t>(y) * dw + x] = pixel;
+        }
+    }
+}
+
 } // namespace
 
 void lx::compositor::cursor_manager::init(const setup& s) {
@@ -508,6 +641,9 @@ void lx::compositor::cursor_manager::init(const setup& s) {
     canvas_ = 32;
     while (canvas_ < need && canvas_ < k_cursor_max_px)
         canvas_ *= 2;
+    // The idle animation's software frames resample into it, allocated once (it grows with
+    // the canvas in `update_software`, as the texture does).
+    scratch_.assign(static_cast<std::size_t>(canvas_) * canvas_, 0u);
     for (auto& c : cache_)
         c = {};
     if (s.overlay)
@@ -721,6 +857,10 @@ void lx::compositor::cursor_manager::on_hardware_failed() {
 
 void lx::compositor::cursor_manager::resolve() {
     needs_resolve_ = false;
+    // The idle animation's capture views point into the image mailbox's back slot, which
+    // the refill below may overwrite; the next animation frame re-points them.
+    for (cursor_image_view& v : idle_views_)
+        v = {};
     if (theme_count_ == 0)
         return;
 
@@ -862,7 +1002,9 @@ void lx::compositor::cursor_manager::publish_frame() {
     f.input_time_us = input_time_us_ != published_input_us_ ? input_time_us_ : 0;
     published_input_us_ = input_time_us_;
     f.image_generation = image_generation_;
-    f.visible = visible_;
+    // The idle gate covers the published frame only — the resolved state stays current
+    // underneath it (a wake restores whatever that is, not an unconditional show).
+    f.visible = visible_ && !idle_gated_;
     f.hardware = frame_hardware_;
     frames_->publish();
 }
@@ -877,7 +1019,10 @@ void lx::compositor::cursor_manager::update_software(bool want) {
         }
         return;
     }
-    const cursor_image_view& view = views_[sw_index_];
+    // While the idle animation runs, the staged image is its frame (the scratch it was
+    // rendered into); otherwise the resolved view.
+    const cursor_image_view& view =
+        idle_phase_ != idle_phase::steady && idle_sw_valid_ ? idle_sw_ : views_[sw_index_];
     if (sw_staged_generation_ != image_generation_) {
         // The canvas only grows: a client cursor larger than the theme's (a HiDPI client's
         // 48 px image over a 24 px theme) must not be cropped, hotspot and all. Growing
@@ -885,6 +1030,12 @@ void lx::compositor::cursor_manager::update_software(bool want) {
         const unsigned need = view.width > view.height ? view.width : view.height;
         while (canvas_ < need && canvas_ < k_cursor_max_px)
             canvas_ *= 2;
+        if (const std::size_t cap = static_cast<std::size_t>(canvas_) * canvas_;
+            scratch_.size() < cap) {
+            scratch_.resize(cap); // content kept: the animation's frame survives the move
+            if (idle_sw_valid_)
+                idle_sw_.pixels = scratch_.data();
+        }
         if (!tex_ops_.stage ||
             !tex_ops_.stage(tex_ops_.user, k_cursor_texture_id, view.pixels, view.width,
                             view.height, view.stride_px, canvas_, canvas_)) {
@@ -910,12 +1061,196 @@ void lx::compositor::cursor_manager::update_software(bool want) {
     scene_->note_damage(after);
 }
 
-void lx::compositor::cursor_manager::on_tick() {
+void lx::compositor::cursor_manager::on_tick(lx::runtime::clock_time now_ns) {
     lx::trace::scoped_span span{"compositor.cursor", "on_tick"};
     sync_focus();
     if (needs_resolve_)
         resolve();
+    idle_tick(now_ns);
     if (frame_pending_)
         publish_frame();
-    update_software(visible_ && !frame_hardware_);
+    update_software(visible_ && !idle_gated_ && !frame_hardware_);
+}
+
+// ── cursor idle show/hide ──────────────────────────────────────────────────
+
+void lx::compositor::cursor_manager::set_idle_hide_ms(unsigned ms) {
+    if (idle_hide_ms_ == ms)
+        return;
+    idle_hide_ms_ = ms;
+    if (ms != 0)
+        return;
+    // The feature is off: nothing of it may own the pointer's visibility any more. An
+    // animation stops here and the gate lifts at once — the resolved state shows as it is.
+    const bool owned = idle_phase_ != idle_phase::steady || idle_gated_;
+    idle_phase_ = idle_phase::steady;
+    idle_gated_ = false;
+    idle_sw_valid_ = false;
+    if (owned) {
+        // What render last staged was an animation frame (or nothing was published while
+        // gated): the resolved image goes out again under a new generation, so the plane
+        // and the software node restage it instead of keeping the last animation frame.
+        force_image_ = true;
+        needs_resolve_ = true;
+    }
+    frame_pending_ = true;
+}
+
+void lx::compositor::cursor_manager::set_anim_taste(double stiffness, double damping_ratio) {
+    anim_.stiffness = stiffness;
+    anim_.damping_ratio = damping_ratio;
+}
+
+void lx::compositor::cursor_manager::note_activity(lx::runtime::clock_time now_ns) {
+    idle_base_set_ = true;
+    idle_base_ns_ = now_ns;
+    if (idle_phase_ == idle_phase::steady) {
+        if (idle_gated_ && visible_) {
+            // Wake: the entrance runs from nothing up to the resolved image (the resume of
+            // E's suspend). The gate lifts with its first frame, so no full-size flash
+            // precedes the animation.
+            idle_phase_ = idle_phase::show;
+            idle_alpha_.launch(0.0, 1.0);
+            idle_scale_.launch(0.0, 1.0);
+            log_cursor.debug("cursor idle: wake");
+        }
+        // A gated pointer whose client keeps it hidden has nothing to wake — the client's
+        // own request wins.
+        return;
+    }
+    if (idle_phase_ == idle_phase::hide) {
+        // An exit interrupted: the same springs, retargeted from where they are.
+        idle_phase_ = idle_phase::show;
+        idle_alpha_.retarget(1.0);
+        idle_scale_.retarget(1.0);
+    }
+}
+
+void lx::compositor::cursor_manager::note_pointer_button(bool pressed) {
+    if (pressed)
+        ++idle_buttons_down_;
+    else if (idle_buttons_down_ != 0)
+        --idle_buttons_down_;
+}
+
+void lx::compositor::cursor_manager::idle_tick(lx::runtime::clock_time now_ns) {
+    if (!idle_base_set_) {
+        idle_base_set_ = true;
+        idle_base_ns_ = now_ns;
+    }
+    // A client's cursor appearing lifts the gate (the client's own intent) and restarts the
+    // deadline; one disappearing leaves nothing to gate.
+    if (visible_ != idle_resolved_visible_) {
+        idle_resolved_visible_ = visible_;
+        if (visible_) {
+            if (idle_phase_ == idle_phase::steady && idle_gated_) {
+                idle_gated_ = false;
+                frame_pending_ = true;
+            }
+            idle_base_ns_ = now_ns;
+        }
+    }
+    if (idle_phase_ != idle_phase::steady) {
+        const cursor_image_view& v = views_[sw_index_];
+        const double img =
+            v.width > v.height ? static_cast<double>(v.width) : static_cast<double>(v.height);
+        bool moved = idle_alpha_.sample(now_ns, anim_, k_idle_alpha_threshold);
+        moved |= idle_scale_.sample(now_ns, anim_, 0.5 / (img > 1.0 ? img : 1.0));
+        if (moved) {
+            idle_gated_ = false; // the entrance's first frame takes over from the gate
+            idle_render_frame();
+            return;
+        }
+        // Landed: the exit gates the published frame off; the entrance's last frame is the
+        // full image, exactly (the springs finish on their target).
+        idle_phase_ = idle_phase::steady;
+        if (idle_alpha_.target == 0.0) {
+            idle_gated_ = true;
+            idle_sw_valid_ = false;
+            frame_pending_ = true;
+        } else {
+            idle_render_frame();
+        }
+        return;
+    }
+    // The deadline: only while the pointer shows something of its own to hide, no device
+    // button is held (sway's rule) and no grab override (an interactive move/resize, a
+    // drag) pauses it.
+    if (visible_ && !idle_gated_ && idle_hide_ms_ != 0 && idle_buttons_down_ == 0 &&
+        override_ == cursor_shape::none &&
+        now_ns - idle_base_ns_ >= static_cast<lx::runtime::clock_time>(idle_hide_ms_) * 1'000'000) {
+        idle_phase_ = idle_phase::hide;
+        idle_alpha_.launch(1.0, 0.0);
+        idle_scale_.launch(1.0, 0.0);
+        log_cursor.debug("cursor idle: hiding");
+    }
+}
+
+void lx::compositor::cursor_manager::idle_render_frame() {
+    const double s = idle_clamp01(idle_scale_.value);
+    const unsigned a256 =
+        static_cast<unsigned>(std::lround(idle_clamp01(idle_alpha_.value) * 256.0));
+    ++image_generation_;
+    if (frame_hardware_ && images_) {
+        // The plane slots are preallocated plane-sized and the animation only shrinks the
+        // image: each frame resamples straight into them, no allocation.
+        cursor_image_set& set = images_->back();
+        for (unsigned k = 0; k < theme_count_; ++k) {
+            cursor_plane_image& img = set.images[k];
+            const cursor_image_view& iv = views_[k];
+            if (iv.empty()) {
+                idle_views_[k] = {};
+                continue;
+            }
+            int w = static_cast<int>(std::lround(iv.width * s));
+            int h = static_cast<int>(std::lround(iv.height * s));
+            if (w < 1)
+                w = 1;
+            if (h < 1)
+                h = 1;
+            scale_alpha_premult(iv, img.pixels.data(), static_cast<unsigned>(w),
+                                static_cast<unsigned>(h), a256);
+            img.width = static_cast<unsigned>(w);
+            img.height = static_cast<unsigned>(h);
+            img.hot_x = static_cast<int>(std::lround(iv.hot_x * s));
+            img.hot_y = static_cast<int>(std::lround(iv.hot_y * s));
+            img.generation = image_generation_;
+            set.scale120[k] = theme_scale120_[k];
+            idle_views_[k] = {img.pixels.data(), img.width, img.height,
+                              img.width,         img.hot_x, img.hot_y};
+        }
+        set.count = theme_count_;
+        set.generation = image_generation_;
+        images_->publish();
+    } else {
+        for (cursor_image_view& v : idle_views_)
+            v = {};
+    }
+    if (!frame_hardware_) {
+        // The software path stages one scratch frame in place (`update_software`).
+        const cursor_image_view& iv = views_[sw_index_];
+        if (!iv.empty()) {
+            int w = static_cast<int>(std::lround(iv.width * s));
+            int h = static_cast<int>(std::lround(iv.height * s));
+            if (w < 1)
+                w = 1;
+            if (h < 1)
+                h = 1;
+            const std::size_t need = static_cast<std::size_t>(w) * static_cast<std::size_t>(h);
+            if (scratch_.size() < need)
+                scratch_.resize(need); // grows to the largest frame, then stays
+            scale_alpha_premult(iv, scratch_.data(), static_cast<unsigned>(w),
+                                static_cast<unsigned>(h), a256);
+            idle_sw_ = {scratch_.data(),
+                        static_cast<unsigned>(w),
+                        static_cast<unsigned>(h),
+                        static_cast<unsigned>(w),
+                        static_cast<int>(std::lround(iv.hot_x * s)),
+                        static_cast<int>(std::lround(iv.hot_y * s))};
+            idle_sw_valid_ = true;
+        }
+    } else {
+        idle_sw_valid_ = false;
+    }
+    frame_pending_ = true;
 }

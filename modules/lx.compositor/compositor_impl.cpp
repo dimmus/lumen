@@ -1881,6 +1881,9 @@ void compositor_impl::on_input_key(const lx::input::key_event& event) {
     //    release made by the device going away is not the user. A press that woke the
     //    display does nothing else (I5) — except the compositor's own bindings below.
     const bool woke = !event.device_removed && on_user_activity();
+    // A key also wakes the idle-hidden pointer (sway's rule: the keyboard counts).
+    if (!event.device_removed)
+        cursor_.note_activity(now_ns());
     // 1. The compositor's own bindings — always, also during a grab and with no shell: the
     //    keyboard ways out (Ctrl+Alt+F<n> to a text console, Ctrl+Alt+Backspace to log
     //    out). A consumed press is never forwarded, so the router swallows its release.
@@ -2437,9 +2440,11 @@ void compositor_impl::on_input_pointer_motion(const lx::input::pointer_motion_ev
     lx::trace::scoped_span span{"input", "pointer_motion"};
     const bool virtual_pointer = origin == pointer_origin::virtual_pointer;
     // Activity; motion that wakes the display is delivered all the same (I5). A virtual
-    // pointer's motion is not the user's (I2).
-    if (!virtual_pointer)
+    // pointer's motion is not the user's (I2) and neither wakes the idle-hidden pointer.
+    if (!virtual_pointer) {
         (void)on_user_activity();
+        cursor_.note_activity(now_ns());
+    }
     auto& seat = input_devices_.default_seat();
     // Where the pointer was before this event: lx.input has already added a relative
     // device's delta to the seat position; an absolute device's position is set below.
@@ -2564,6 +2569,8 @@ void compositor_impl::on_input_tablet_tool(const lx::input::tablet_tool_event& e
                           event.time_us ? event.time_us
                                         : static_cast<unsigned long long>(event.time_ms) * 1000ull,
                           wm_.grab_active() || wm_.drag_active());
+        // A pen moves the pointer, so it wakes the idle-hidden pointer like a mouse would.
+        cursor_.note_activity(now_ns());
         wm_.on_pointer_motion(event.time_ms);
         pointer_constraints_update(wire_);
     }
@@ -2587,6 +2594,14 @@ void compositor_impl::on_input_tablet_removed(const lx::input::tablet_device_inf
 
 void compositor_impl::on_input_pointer_button(const lx::input::pointer_button_event& event,
                                               pointer_origin origin) {
+    // A device button is cursor activity, and while one is down the pointer's idle deadline
+    // never fires (a held button never hides the pointer). Never a virtual pointer's: it is
+    // not the user (I2) and moves neither the deadline nor the button count.
+    if (origin == pointer_origin::device) {
+        if (!event.device_removed)
+            cursor_.note_activity(now_ns());
+        cursor_.note_pointer_button(event.pressed);
+    }
     // A press that wakes the display is consumed, and so is its release (I5). Never a virtual
     // pointer's: it is not activity (I2), so its press is delivered, dark display or not.
     if (origin == pointer_origin::device && !event.device_removed && on_user_activity() &&
@@ -2624,6 +2639,8 @@ void compositor_impl::on_input_pointer_button(const lx::input::pointer_button_ev
 
 void compositor_impl::on_input_pointer_axis(const lx::input::pointer_axis_event& event) {
     (void)on_user_activity(); // a scroll that wakes the display is delivered too
+    cursor_.note_activity(now_ns()); // a device wheel is the user's input too; a virtual
+                                     // pointer's batch never reaches here
     keys_.note_other_input();
     if (event.scroll_factor == 1.0) {
         wm_.on_pointer_axis(event);
@@ -4878,6 +4895,8 @@ void compositor_impl::load_initial_config() {
     config_.init();
     (void)config_.reload(true);
     *std::format_to_n(cursor_theme_name_, sizeof(cursor_theme_name_) - 1, "{}", config_.current().cursor.theme).out = '\0';
+    cursor_.set_idle_hide_ms(static_cast<unsigned>(
+        config_.current().cursor.idle_hide_ms < 0 ? 0 : config_.current().cursor.idle_hide_ms));
     // Before any output exists: each takes its render scale as it is added.
     apply_output_config();
 }
@@ -5011,6 +5030,9 @@ void compositor_impl::run_config_reload(bool force) {
         if (r.changes & cfg_cursor) {
             *std::format_to_n(cursor_theme_name_, sizeof(cursor_theme_name_) - 1, "{}", config_.current().cursor.theme).out = '\0';
             start_cursor_job();
+            cursor_.set_idle_hide_ms(static_cast<unsigned>(
+                config_.current().cursor.idle_hide_ms < 0 ? 0
+                                                          : config_.current().cursor.idle_hide_ms));
         }
     } else if (keymap_error_[0]) {
         // Rejected: the configuration in use stays, and so does its keymap problem.
@@ -5327,6 +5349,9 @@ void compositor_impl::apply_window_config() {
         flush_deferred_retires(wire_);
     wm_.set_animation_config(
         {.enabled = a.enabled, .stiffness = a.stiffness, .damping_ratio = a.damping_ratio});
+    // The cursor's idle animation rides the same springs' taste (not [animations] enabled:
+    // it has its own switch, [cursor] idle-hide-ms).
+    cursor_.set_anim_taste(a.stiffness, a.damping_ratio);
 }
 
 void compositor_impl::apply_focus_policy() {
@@ -11353,7 +11378,7 @@ void compositor::tick_ui(scheduler::frame_tick tick) {
         impl->cursor_.on_hardware_failed();
     {
         lx::trace::scoped_span cursor_span{"ui", "cursor"};
-        impl->cursor_.on_tick();
+        impl->cursor_.on_tick(tick.timestamp_ns);
     }
 
     scheduler().on_vsync(tick);
