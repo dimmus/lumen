@@ -9,6 +9,14 @@
 //       exactly as before the bump);
 //   (d) a client disconnecting with live release callbacks — one pending, one committed
 //       and unread — leaves the compositor healthy: the next client maps a window clean;
+//   (e) the tracker leg: a committed dma-buf (a real one — a dumb buffer exported from the
+//       test render node, through zwp_linux_dmabuf_v1) holds its callback while it is on
+//       screen; when an shm commit supersedes it, the done(0) answers once, in the same
+//       dispatch batch as the dma-buf's wl_buffer.release, when the lifecycle tracker
+//       retires it (release_wl_buffer_resource);
+//   (f) a cached update that re-attaches the dma-buf on screen and is superseded by an shm
+//       update in the same burst: its callback answers at that dma-buf's retirement — with
+//       its release — not at the superseding update's straight-back moment;
 //   plus the request's own protocol error: a release callback committed without a
 //   non-null buffer in the same content update is wl_surface.no_buffer.
 #include <stdio.h>
@@ -23,11 +31,23 @@
 #ifdef WL_SURFACE_GET_RELEASE_SINCE_VERSION
 #define LUMEN_TEST_SURFACE_RELEASE 1
 #endif
+#if defined(LUMEN_TEST_SURFACE_RELEASE) && defined(LUMEN_PROTOCOL_XDG_SHELL) &&                    \
+    defined(LUMEN_PROTOCOL_LINUX_DMABUF_V1) && defined(LUMEN_HAS_EGL)
+#define LUMEN_TEST_DMABUF_RELEASE 1
+#endif
 #include <stdint.h>
+#ifdef LUMEN_TEST_DMABUF_RELEASE
+#include <gbm.h>
+
+#include "linux-dmabuf-v1-client-protocol.h"
+#include "render_node.hpp"
+#include "xdg-shell-client-protocol.h"
+#endif
 
 import std;
 import lx.foundation;
 import lx.runtime;
+import lx.scheduler;
 import lx.compositor;
 
 #ifndef LUMEN_TEST_SURFACE_RELEASE
@@ -62,6 +82,14 @@ struct client {
     std::vector<global> globals;
     /// done events received, in order, with their callback_data.
     std::vector<uint32_t> dones;
+    /// Every release-path event in arrival order: kind 0 = done (tag = the callback's
+    /// index in `dones`), kind 1 = wl_buffer.release (tag = the watched buffer's). What
+    /// pins "the done answers at the same moment as the release".
+    struct event {
+        int kind;
+        int tag;
+    };
+    std::vector<event> events;
 };
 
 void on_global(void* data, wl_registry* r, uint32_t name, const char* iface, uint32_t version) {
@@ -77,7 +105,9 @@ void on_global_remove(void*, wl_registry*, uint32_t) {}
 const wl_registry_listener registry_listener = {on_global, on_global_remove};
 
 const wl_callback_listener cb_listener = {[](void* data, wl_callback*, uint32_t callback_data) {
-    static_cast<client*>(data)->dones.push_back(callback_data);
+    auto* c = static_cast<client*>(data);
+    c->dones.push_back(callback_data);
+    c->events.push_back({0, static_cast<int>(c->dones.size()) - 1});
 }};
 
 bool connect(client& c) {
@@ -210,6 +240,286 @@ unsigned pump_for_dones(client& c, unsigned n) {
             break;
     return static_cast<unsigned>(c.dones.size());
 }
+
+/// Pumps `n` plain round trips (giving the compositor's ticks time to run), stopping early
+/// when the display errors.
+void pump_roundtrips(client& c, int n) {
+    for (int i = 0; i < n; ++i)
+        if (wl_display_roundtrip(c.display) < 0)
+            break;
+}
+
+/// How many events of a kind arrived for a tag.
+unsigned count_events(const client& c, int kind, int tag) {
+    unsigned n = 0;
+    for (const auto& e : c.events)
+        if (e.kind == kind && e.tag == tag)
+            ++n;
+    return n;
+}
+
+/// The first arrival index of an event, or SIZE_MAX when it never came.
+size_t event_index(const client& c, int kind, int tag) {
+    for (size_t i = 0; i < c.events.size(); ++i)
+        if (c.events[i].kind == kind && c.events[i].tag == tag)
+            return i;
+    return std::string::npos;
+}
+
+#ifdef LUMEN_TEST_DMABUF_RELEASE
+
+// ── the dma-buf legs' shared machinery ──────────────────────────────────────
+
+/// A watched wl_buffer: release events land in the client's event log under `tag`.
+struct buffer_watch {
+    client* c;
+    int tag;
+};
+
+void on_buffer_release(void* data, wl_buffer*) {
+    auto* w = static_cast<buffer_watch*>(data);
+    w->c->events.push_back({1, w->tag});
+}
+const wl_buffer_listener buffer_listener = {on_buffer_release};
+
+void on_wm_ping(void*, xdg_wm_base* b, uint32_t serial) {
+    xdg_wm_base_pong(b, serial);
+}
+const xdg_wm_base_listener wm_base_listener = {on_wm_ping};
+
+struct configure_seen {
+    uint32_t serial = 0;
+};
+void on_xdg_configure(void* data, xdg_surface*, uint32_t serial) {
+    static_cast<configure_seen*>(data)->serial = serial;
+}
+const xdg_surface_listener xdg_configure_listener = {on_xdg_configure};
+
+/// Maps `w`×`h` toplevel on the virtual output (the configure/ack dance the protocol
+/// requires): its commits are what damage the output, so the frame clock publishes and
+/// the lifecycle tracker's records reach in-flight. Null when it did not map.
+wl_surface* map_window(client& c, int w, int h) {
+    auto* wm = static_cast<xdg_wm_base*>(bind_global(c, &xdg_wm_base_interface, 1));
+    if (!wm)
+        return nullptr;
+    xdg_wm_base_add_listener(wm, &wm_base_listener, nullptr);
+    wl_surface* s = make_surface(c);
+    xdg_surface* xs = xdg_wm_base_get_xdg_surface(wm, s);
+    c.created.push_back(reinterpret_cast<wl_proxy*>(xs));
+    configure_seen cfg{};
+    xdg_surface_add_listener(xs, &xdg_configure_listener, &cfg);
+    xdg_toplevel* tl = xdg_surface_get_toplevel(xs);
+    c.created.push_back(reinterpret_cast<wl_proxy*>(tl));
+    wl_surface_commit(s);
+    if (wl_display_roundtrip(c.display) < 0 || !cfg.serial)
+        return nullptr;
+    xdg_surface_ack_configure(xs, cfg.serial);
+    wl_surface_attach(s, make_buffer(c, w, h), 0, 0);
+    wl_surface_commit(s);
+    if (wl_display_roundtrip(c.display) < 0)
+        return nullptr;
+    return s;
+}
+
+/// A real linear ARGB8888 dma-buf as a wl_buffer: a GBM rendering buffer on the test
+/// render node exported as a fd and wired through zwp_linux_dmabuf_v1 (GBM is the
+/// allocation path the compositor's GL present path itself uses; modifier 0 is
+/// DRM_FORMAT_MOD_LINEAR, the pair the compositor advertises). Null when the host has no
+/// render node, GBM refuses the allocation, or the global is missing — the caller skips.
+wl_buffer* make_dmabuf_buffer(client& c, zwp_linux_dmabuf_v1* dmabuf, int w, int h) {
+    const int node = lumen_test::open_render_node();
+    if (node < 0)
+        return nullptr;
+    wl_buffer* b = nullptr;
+    if (gbm_device* dev = gbm_create_device(node)) {
+        const uint64_t linear = 0; // DRM_FORMAT_MOD_LINEAR
+        gbm_bo* bo =
+            gbm_bo_create_with_modifiers2(dev, static_cast<uint32_t>(w), static_cast<uint32_t>(h),
+                                          GBM_FORMAT_ARGB8888, &linear, 1, GBM_BO_USE_RENDERING);
+        if (!bo)
+            bo = gbm_bo_create(dev, static_cast<uint32_t>(w), static_cast<uint32_t>(h),
+                               GBM_FORMAT_ARGB8888, GBM_BO_USE_LINEAR | GBM_BO_USE_RENDERING);
+        if (bo) {
+            const uint64_t modifier = gbm_bo_get_modifier(bo);
+            if (const int fd = gbm_bo_get_fd(bo); fd >= 0) {
+                // Colour the content (best effort): a garbage frame is legal, a fault is not.
+                const unsigned size = gbm_bo_get_stride(bo) * static_cast<unsigned>(h);
+                if (void* p = ::mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+                    p != MAP_FAILED) {
+                    auto* px = static_cast<uint32_t*>(p);
+                    for (unsigned i = 0; i < size / 4; ++i)
+                        px[i] = 0xFF336699u;
+                    ::munmap(p, size);
+                }
+                zwp_linux_buffer_params_v1* params = zwp_linux_dmabuf_v1_create_params(dmabuf);
+                if (params) {
+                    zwp_linux_buffer_params_v1_add(params, fd, 0, 0,
+                                                   static_cast<int32_t>(gbm_bo_get_stride(bo)),
+                                                   static_cast<uint32_t>(modifier >> 32),
+                                                   static_cast<uint32_t>(modifier & 0xFFFFFFFFu));
+                    b = zwp_linux_buffer_params_v1_create_immed(params, w, h, GBM_FORMAT_ARGB8888,
+                                                                0);
+                    if (b)
+                        c.created.push_back(reinterpret_cast<wl_proxy*>(b));
+                    zwp_linux_buffer_params_v1_destroy(params);
+                }
+                // The fd rides the connection buffer until the flush — put it on the wire
+                // (the compositor's buffer object owns its received copy) before this copy
+                // closes.
+                (void)wl_display_flush(c.display);
+                ::close(fd);
+            }
+            gbm_bo_destroy(bo);
+        }
+        gbm_device_destroy(dev);
+    }
+    // The render node's fd stays open: open_render_node caches it for the process.
+    return b;
+}
+
+/// (e) The tracker leg: a committed dma-buf does not release at its commit — its callback
+/// sits while the buffer is on screen — and when an shm commit supersedes it, the done(0)
+/// answers once, in the same dispatch batch as the dma-buf's wl_buffer.release, when the
+/// lifecycle tracker retires it. This is the applied state's hand-off onto the buffer
+/// (apply_core) answered by release_wl_buffer_resource — the chain no staged-shm path
+/// executes, because an shm buffer is released at its own commit.
+void dmabuf_released_at_tracker_retire_case() {
+    client c{};
+    if (!connect(c)) {
+        check("dmabuf-released-at-tracker-retire", false, "could not connect");
+        return;
+    }
+    auto* dmabuf =
+        static_cast<zwp_linux_dmabuf_v1*>(bind_global(c, &zwp_linux_dmabuf_v1_interface, 5));
+    if (!dmabuf || global_version(c, zwp_linux_dmabuf_v1_interface.name) < 2) {
+        std::printf("  SKIP dmabuf-released-at-tracker-retire — no zwp_linux_dmabuf_v1\n");
+        disconnect(c);
+        return;
+    }
+    wl_surface* s = map_window(c, 320, 200);
+    wl_buffer* d = s ? make_dmabuf_buffer(c, dmabuf, 128, 128) : nullptr;
+    if (!s || !d) {
+        check("dmabuf-released-at-tracker-retire", false,
+              !s ? "the window did not map" : "no dma-buf on this host");
+        disconnect(c);
+        return;
+    }
+    buffer_watch wd{&c, 1};
+    wl_buffer_add_listener(d, &buffer_listener, &wd);
+
+    (void)get_release(c, s);
+    wl_surface_attach(s, d, 0, 0);
+    wl_surface_damage(s, 0, 0, 128, 128);
+    wl_surface_commit(s);
+    pump_roundtrips(c, 8);
+    check("dmabuf-held-until-supersede", c.dones.empty(),
+          std::format("done events while the dma-buf is current: {}", c.dones.size()));
+
+    // Supersede with an shm update: the applied release callback moves onto the dma-buf,
+    // whose tracker record retires at the next completed frame.
+    (void)get_release(c, s);
+    wl_surface_attach(s, make_buffer(c, 64, 64), 0, 0);
+    wl_surface_damage(s, 0, 0, 64, 64);
+    wl_surface_commit(s);
+    const unsigned seen = pump_for_dones(c, 2);
+    pump_roundtrips(c, 3); // a late repeat or second release would show here
+    const unsigned d_releases = count_events(c, 1, 1);
+    const size_t done_a = event_index(c, 0, 1);
+    const size_t rel_d = event_index(c, 1, 1);
+    // The done for the dma-buf's callback (dones[1], after the shm's own straight-back)
+    // comes first, the release follows it — one batch, the same moment.
+    const bool same_moment = done_a != std::string::npos && rel_d == done_a + 1 &&
+                             c.events.back().kind == 1 && c.events.back().tag == 1;
+    check("done-at-tracker-release",
+          seen == 2 && c.dones.size() == 2 && c.dones[0] == 0 && c.dones[1] == 0 &&
+              d_releases == 1 && same_moment,
+          std::format("done events {}, dma-buf releases {}, done-then-release {}", c.dones.size(),
+                      d_releases, same_moment ? 1 : 0));
+    const outcome o = finish(c);
+    check("dmabuf-tracker-no-error", std::strcmp(o.interface, "none") == 0,
+          std::format("final error {}/{}", o.interface, o.code));
+}
+
+/// (f) A cached update that re-attaches the dma-buf on screen, superseded before it could
+/// apply by an shm update committed in the same burst: its release callback answers at
+/// that dma-buf's retirement — together with the applied update's own, in the same batch
+/// as the dma-buf's wl_buffer.release — not at the superseding update's straight-back
+/// moment (that one belongs to the shm buffer and carries only its own callback).
+void dmabuf_cached_reattach_superseded_case() {
+    client c{};
+    if (!connect(c)) {
+        check("cached-reattach-superseded", false, "could not connect");
+        return;
+    }
+    auto* dmabuf =
+        static_cast<zwp_linux_dmabuf_v1*>(bind_global(c, &zwp_linux_dmabuf_v1_interface, 5));
+    if (!dmabuf || global_version(c, zwp_linux_dmabuf_v1_interface.name) < 2) {
+        std::printf("  SKIP cached-reattach-superseded — no zwp_linux_dmabuf_v1\n");
+        disconnect(c);
+        return;
+    }
+    wl_surface* s = map_window(c, 320, 200);
+    wl_buffer* d1 = s ? make_dmabuf_buffer(c, dmabuf, 96, 96) : nullptr;
+    wl_buffer* d2 = s ? make_dmabuf_buffer(c, dmabuf, 96, 96) : nullptr;
+    if (!s || !d1 || !d2) {
+        std::printf("  SKIP cached-reattach-superseded — %s\n",
+                    !s ? "the window did not map" : "no dma-buf on this host");
+        disconnect(c);
+        return;
+    }
+    buffer_watch w1{&c, 1};
+    buffer_watch w2{&c, 2};
+    wl_buffer_add_listener(d1, &buffer_listener, &w1);
+    wl_buffer_add_listener(d2, &buffer_listener, &w2);
+
+    (void)get_release(c, s);
+    wl_surface_attach(s, d1, 0, 0);
+    wl_surface_damage(s, 0, 0, 96, 96);
+    wl_surface_commit(s);
+    pump_roundtrips(c, 8);
+    // Supersede d1 with d2: d1's applied callback answers at d1's tracker retire.
+    (void)get_release(c, s);
+    wl_surface_attach(s, d2, 0, 0);
+    wl_surface_damage(s, 0, 0, 96, 96);
+    wl_surface_commit(s);
+    const unsigned seen1 = pump_for_dones(c, 1);
+    check("dmabuf-superseded-in-flight", seen1 == 1 && c.dones[0] == 0,
+          std::format("done events at d1's retire: {}, payload {}", seen1, seen1 ? c.dones[0] : 0));
+
+    // The cached-reattach burst, one write so one dispatch pass stages both: d2 again
+    // (cached), then shm over it (the supersede).
+    (void)get_release(c, s);
+    wl_surface_attach(s, d2, 0, 0);
+    wl_surface_commit(s);
+    (void)get_release(c, s);
+    wl_surface_attach(s, make_buffer(c, 64, 64), 0, 0);
+    wl_surface_damage(s, 0, 0, 64, 64);
+    wl_surface_commit(s);
+    (void)wl_display_flush(c.display);
+    const unsigned seen = pump_for_dones(c, 4);
+    pump_roundtrips(c, 3); // late repeats or second releases would show here
+    const unsigned d1_releases = count_events(c, 1, 1);
+    const unsigned d2_releases = count_events(c, 1, 2);
+    // Order: the shm's own callback (dones[1]) first — its straight-back at the apply;
+    // the re-attached update's callback (dones[2]) after it — the re-attach answers at
+    // d2's retirement, not before it at the shm's; and d2's release is the last event.
+    const size_t done_d = event_index(c, 0, 1);
+    const size_t done_reattach = event_index(c, 0, 2);
+    const size_t rel_d2 = event_index(c, 1, 2);
+    const bool at_its_retire = done_d != std::string::npos && done_reattach != std::string::npos &&
+                               rel_d2 != std::string::npos && done_d < done_reattach &&
+                               done_reattach < rel_d2 && c.events.back().kind == 1 &&
+                               c.events.back().tag == 2;
+    check("cached-reattach-answered-at-its-buffer",
+          seen == 4 && c.dones.size() == 4 && d1_releases == 1 && d2_releases == 1 && at_its_retire,
+          std::format("done events {}, releases d1/d2 {}/{}, reattach-done-then-release {}",
+                      c.dones.size(), d1_releases, d2_releases, at_its_retire ? 1 : 0));
+    const outcome o = finish(c);
+    check("cached-reattach-no-error", std::strcmp(o.interface, "none") == 0,
+          std::format("final error {}/{}", o.interface, o.code));
+}
+
+#endif // LUMEN_TEST_DMABUF_RELEASE
 
 // ── the cases ────────────────────────────────────────────────────────────────
 
@@ -366,8 +676,24 @@ int main() {
     std::thread pump_thread([&] {
         lx::runtime::set_current_affinity(lx::runtime::affinity::ui);
         const int loop_fd = comp.wayland().event_fd();
+        unsigned frame = 0;
         while (pump.load(std::memory_order_acquire)) {
             (void)comp.wayland().dispatch(0);
+            comp.wayland().flush();
+            // One frame per loop: on a virtual output this pump is the frame clock (the
+            // harness of test_client_swapchain) — without ticks nothing publishes, and the
+            // lifecycle tracker's records never reach in-flight to be retired against the
+            // render low-water mark.
+            lx::scheduler::frame_tick t{};
+            t.timestamp_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                 std::chrono::steady_clock::now().time_since_epoch())
+                                 .count();
+            t.delta_seconds = 1.0 / 30.0;
+            t.frame_index = ++frame;
+            comp.tick_ui(t);
+            comp.wayland().flush();
+            (void)comp.render_and_wait();
+            comp.run_posted_ui_tasks();
             comp.wayland().flush();
             pollfd pf{loop_fd, POLLIN, 0};
             (void)poll(&pf, 1, 10);
@@ -380,6 +706,10 @@ int main() {
     v6_get_release_errors_case();
     no_buffer_error_case();
     disconnect_with_live_release_case();
+#ifdef LUMEN_TEST_DMABUF_RELEASE
+    dmabuf_released_at_tracker_retire_case();
+    dmabuf_cached_reattach_superseded_case();
+#endif
 
     pump.store(false, std::memory_order_release);
     pump_thread.join();
