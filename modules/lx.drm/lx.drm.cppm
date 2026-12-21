@@ -1237,6 +1237,24 @@ bool lx::drm::neutral_property_value(const kms_property_shape& p, neutral_rule r
     return false;
 }
 
+lx::drm::gamma_action lx::drm::gamma_action_of(const unsigned short* ramp, unsigned entries,
+                                               unsigned kernel_size) {
+    if (!ramp)
+        return gamma_action::none;
+    if (entries == 0)
+        return kernel_size ? gamma_action::clear : gamma_action::none;
+    return entries == kernel_size ? gamma_action::set : gamma_action::refused;
+}
+
+bool lx::drm::gamma_lut_from_wire(const unsigned short* ramp, unsigned entries,
+                                  drm_color_lut_entry* out, unsigned long long out_entries) {
+    if (!ramp || entries == 0 || out_entries < entries)
+        return false;
+    for (unsigned i = 0; i < entries; ++i)
+        out[i] = {ramp[i], ramp[entries + i], ramp[2 * entries + i], 0};
+    return true;
+}
+
 #ifdef LUMEN_HAS_DRM
 namespace {
 /// What a modeset resets (`commit_modeset`): state a previous master — the
@@ -1415,6 +1433,8 @@ lx::drm::kms_pipeline::~kms_pipeline() {
             drmModeDestroyPropertyBlob(fd, mode_blob_id_);
         if (damage_blob_id_)
             drmModeDestroyPropertyBlob(fd, damage_blob_id_);
+        if (gamma_blob_id_)
+            drmModeDestroyPropertyBlob(fd, gamma_blob_id_);
     }
     if (saved_crtc_)
         drmModeFreeCrtc(static_cast<drmModeCrtc*>(saved_crtc_));
@@ -1589,6 +1609,39 @@ bool lx::drm::kms_pipeline::ensure_modeset_props(int fd) {
 #endif
 }
 
+unsigned lx::drm::kms_pipeline::gamma_size() {
+#ifdef LUMEN_HAS_DRM
+    if (gamma_resolved_ || !device_)
+        return gamma_size_;
+    gamma_resolved_ = true;
+    const int fd = device_->card_fd();
+    if (fd < 0 || !desc_.crtc_id)
+        return gamma_size_;
+    prop_crtc_gamma_ = find_object_prop(fd, desc_.crtc_id, DRM_MODE_OBJECT_CRTC, "GAMMA_LUT");
+    if (prop_crtc_gamma_) {
+        // The kernel validates an atomic GAMMA_LUT against this immutable per-CRTC
+        // property: the blob must be exactly GAMMA_LUT_SIZE × sizeof(drm_color_lut)
+        // (drm_atomic_uapi.c reads GAMMA_LUT_SIZE to size the property's replacement).
+        // Its current value is the size.
+        unsigned long long size = 0;
+        if (object_prop(fd, desc_.crtc_id, DRM_MODE_OBJECT_CRTC, "GAMMA_LUT_SIZE", size) &&
+            size > 0 && size <= 0xffffffffu)
+            gamma_size_ = static_cast<unsigned>(size);
+    }
+    if (!gamma_size_) {
+        // No atomic LUT: the legacy store answers SETGAMMA (vmwgfx programs 256 there;
+        // a CRTC with neither reports 0 — no gamma).
+        if (drmModeCrtc* crtc = drmModeGetCrtc(fd, desc_.crtc_id)) {
+            gamma_size_ = crtc->gamma_size;
+            drmModeFreeCrtc(crtc);
+        }
+    }
+    return gamma_size_;
+#else
+    return 0;
+#endif
+}
+
 lx::result<void> lx::drm::kms_pipeline::commit(atomic_commit_request& request) {
 #ifdef LUMEN_HAS_DRM
     if (!device_)
@@ -1626,7 +1679,86 @@ lx::result<void> lx::drm::kms_pipeline::commit(atomic_commit_request& request) {
     // after a resume (`prepare_resume`) or a mode change. A failure the device caused
     // (EACCES: master went away again) leaves the modeset to the next commit; one the
     // kernel refused is not retried every frame.
-    if (!modeset_attempted_ && !request.test_only) {
+    const bool modeset_now = !modeset_attempted_ && !request.test_only;
+
+    // Gamma on the request becomes the pipeline's held state before the commit is built:
+    // a first commit is the modeset above, whose atomic request carries the held GAMMA_LUT
+    // (a modeset would zero it), and a legacy store is re-applied once the modeset
+    // succeeded. A wrong size is refused before anything is touched.
+    bool gamma_cleared = false;
+    if (request.gamma_ramp) {
+        const unsigned entries = request.gamma_entries;
+        const gamma_action action = gamma_action_of(request.gamma_ramp, entries, gamma_size());
+        if (action == gamma_action::refused)
+            return lx::invalid_argument("gamma ramp size does not match the CRTC's gamma_size");
+        if (!request.test_only) {
+            if (action == gamma_action::set) {
+                if (prop_crtc_gamma_) {
+                    std::unique_ptr<drm_color_lut_entry[]> lut(new drm_color_lut_entry[entries]);
+                    gamma_lut_from_wire(request.gamma_ramp, entries, lut.get(), entries);
+                    uint32_t blob = 0;
+                    if (drmModeCreatePropertyBlob(fd, lut.get(),
+                                                  static_cast<uint32_t>(entries) *
+                                                      sizeof(drm_color_lut_entry),
+                                                  &blob) != 0 ||
+                        !blob)
+                        return lx::make_error(lx::drm_err::mode_invalid,
+                                              "GAMMA_LUT blob creation failed");
+                    // Replace: the kernel pins a blob its in-flight commit reads, so
+                    // destroying the one it still names is safe (the damage blob's
+                    // precedent).
+                    if (gamma_blob_id_)
+                        drmModeDestroyPropertyBlob(fd, gamma_blob_id_);
+                    gamma_blob_id_ = blob;
+                } else {
+                    gamma_ramp_held_ =
+                        std::make_unique_for_overwrite<unsigned short[]>(entries * 3);
+                    std::memcpy(gamma_ramp_held_.get(), request.gamma_ramp,
+                                sizeof(unsigned short) * entries * 3);
+                    // A frame commit applies the legacy store now — no atomic state
+                    // carries it; the modeset defers to its post-success re-apply.
+                    if (!modeset_now) {
+                        const unsigned short* ramp = request.gamma_ramp;
+                        if (drmModeCrtcSetGamma(fd, desc_.crtc_id, entries, ramp, ramp + entries,
+                                                ramp + 2 * entries) != 0) {
+                            const int err = errno;
+                            set_failure(err);
+                            return lx::make_error(lx::drm_err::page_flip_failed,
+                                                  atomic_commit_message(err));
+                        }
+                    }
+                }
+                gamma_held_ = entries;
+            } else if (action == gamma_action::clear) {
+                if (gamma_blob_id_)
+                    drmModeDestroyPropertyBlob(fd, gamma_blob_id_);
+                gamma_blob_id_ = 0;
+                gamma_held_ = 0;
+                gamma_ramp_held_ = nullptr;
+                if (!prop_crtc_gamma_) {
+                    // The legacy store has no "off": the neutral is the identity ramp
+                    // (16-bit values that a hardware LUT reads as pass-through).
+                    const unsigned denom = gamma_size_ > 1 ? gamma_size_ - 1 : 1;
+                    std::unique_ptr<unsigned short[]> identity(new unsigned short[3 * gamma_size_]);
+                    for (unsigned i = 0; i < gamma_size_; ++i)
+                        identity[i] = identity[gamma_size_ + i] = identity[2 * gamma_size_ + i] =
+                            static_cast<unsigned short>(
+                                (static_cast<unsigned long long>(i) * 0xffffu + denom / 2) / denom);
+                    if (drmModeCrtcSetGamma(fd, desc_.crtc_id, gamma_size_, identity.get(),
+                                            identity.get() + gamma_size_,
+                                            identity.get() + 2 * gamma_size_) != 0) {
+                        const int err = errno;
+                        set_failure(err);
+                        return lx::make_error(lx::drm_err::page_flip_failed,
+                                              atomic_commit_message(err));
+                    }
+                }
+                gamma_cleared = true;
+            }
+        }
+    }
+
+    if (modeset_now) {
         modeset_entry entry{};
         entry.pipe = this;
         entry.enable = true;
@@ -1681,6 +1813,17 @@ lx::result<void> lx::drm::kms_pipeline::commit(atomic_commit_request& request) {
         if (want_out_fence)
             drmModeAtomicAddProperty(req, plane, prop_out_fence_ptr_,
                                      reinterpret_cast<uint64_t>(&out_fence_fd));
+    }
+
+    // The gamma a control holds rides every commit (cursor-only ones included): the
+    // kernel compares blob ids, so an unchanged table costs no color-state reprogram,
+    // and a commit that failed is re-stated by the next. A clear rides this one commit
+    // — nothing is held any more.
+    if (prop_crtc_gamma_) {
+        if (gamma_blob_id_)
+            drmModeAtomicAddProperty(req, crtc, prop_crtc_gamma_, gamma_blob_id_);
+        else if (gamma_cleared)
+            drmModeAtomicAddProperty(req, crtc, prop_crtc_gamma_, 0);
     }
 
     // TEST_ONLY takes neither NONBLOCK semantics nor an event (an event is EINVAL with it).
@@ -2037,6 +2180,11 @@ lx::result<void> lx::drm::commit_modeset(kms_device& device, modeset_entry* entr
             return lx::make_error(lx::drm_err::test_rejected,
                                   "modeset: the CRTC has no VRR_ENABLED");
         }
+        // The gamma a pipeline holds is asked-for state too: the neutral reset below
+        // would zero GAMMA_LUT, so the blob is stated here and its neutral entry skipped
+        // — a table a client set keeps holding across modesets and resumes.
+        if (p.prop_crtc_gamma_ && p.gamma_blob_id_)
+            drmModeAtomicAddProperty(req, crtc, p.prop_crtc_gamma_, p.gamma_blob_id_);
         any_event = any_event || e.request_page_flip;
     }
     // CRTCs a previous master left on that nothing of ours drives: off, with their planes
@@ -2093,8 +2241,11 @@ lx::result<void> lx::drm::commit_modeset(kms_device& device, modeset_entry* entr
             // The cursor plane's only while it is part of this commit.
             if (n.object == p.neutral_cursor_plane_ && !with_cursor)
                 continue;
-            // VRR_ENABLED is stated with the essential state above.
+            // VRR_ENABLED is stated with the essential state above; GAMMA_LUT too while
+            // the pipeline holds a gamma (stated above, not reset).
             if (n.object == p.desc_.crtc_id && n.prop == p.prop_crtc_vrr_)
+                continue;
+            if (n.object == p.desc_.crtc_id && n.prop == p.prop_crtc_gamma_ && p.gamma_blob_id_)
                 continue;
             drmModeAtomicAddProperty(req, n.object, n.prop, n.value);
         }
@@ -2230,6 +2381,16 @@ lx::result<void> lx::drm::commit_modeset(kms_device& device, modeset_entry* entr
             drmModeDestroyPropertyBlob(fd, p.mode_blob_id_);
         p.mode_blob_id_ = blobs[i];
         blobs[i] = 0;
+        // The gamma of a CRTC whose store is legacy (no atomic GAMMA_LUT) has no entry
+        // in this commit: drivers reset the LUT on enable, and another master may have
+        // reprogrammed the hardware while the store still said ours — put the held
+        // table back once, now the CRTC is lit. Best effort: the modeset succeeded, and
+        // the control's next set_gamma would re-land anyway.
+        if (!p.prop_crtc_gamma_ && p.gamma_held_ && p.gamma_ramp_held_) {
+            const unsigned short* ramp = p.gamma_ramp_held_.get();
+            (void)drmModeCrtcSetGamma(fd, p.desc_.crtc_id, p.gamma_held_, ramp,
+                                      ramp + p.gamma_held_, ramp + 2 * p.gamma_held_);
+        }
     }
     return {};
 #else

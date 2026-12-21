@@ -76,6 +76,41 @@ enum class neutral_rule : unsigned char {
 [[nodiscard]] bool neutral_property_value(const kms_property_shape& p, neutral_rule rule,
                                           const char* enum_name, unsigned long long& out);
 
+/// One `struct drm_color_lut` of the kernel's atomic GAMMA_LUT: 8 uapi bytes, the three
+/// 16-bit channels plus a reserved field the kernel ignores. Kept as a plain struct so
+/// libdrm stays out of the interface (the `drm_mode_blob` precedent).
+struct drm_color_lut_entry {
+    unsigned short red = 0;
+    unsigned short green = 0;
+    unsigned short blue = 0;
+    unsigned short reserved = 0;
+};
+
+/// What a gamma request means for a CRTC whose table takes `kernel_size` entries.
+enum class gamma_action : unsigned char {
+    /// Nothing to do: no ramp given, or a clear on a CRTC without gamma.
+    none,
+    /// Apply the ramp: exactly the kernel's table size.
+    set,
+    /// Put the neutral back (atomic: GAMMA_LUT off; legacy store: identity ramp).
+    clear,
+    /// The size does not match the kernel's table: refused, nothing changed.
+    refused,
+};
+
+/// Classifies a wire gamma ramp (`ramp` null: no request; `entries` 0: clear) against the
+/// CRTC's table size. Pure.
+[[nodiscard]] gamma_action gamma_action_of(const unsigned short* ramp, unsigned entries,
+                                           unsigned kernel_size);
+
+/// Interleaves a wire gamma ramp — three successive 16-bit tables (red, then green, then
+/// blue, `entries` values each: zwlr_gamma_control_v1's set_gamma fd and the legacy
+/// SETGAMMA layout) — into the kernel's atomic GAMMA_LUT layout, one `drm_color_lut` per
+/// entry with the reserved field left 0. Writes exactly `entries` elements of `out`; false
+/// when `out` is too small, `entries` is 0, or `ramp` is null. Pure.
+[[nodiscard]] bool gamma_lut_from_wire(const unsigned short* ramp, unsigned entries,
+                                       drm_color_lut_entry* out, unsigned long long out_entries);
+
 struct atomic_commit_request {
     unsigned framebuffer_id = 0;
     kms_damage_region damage{};
@@ -108,6 +143,21 @@ struct atomic_commit_request {
     /// composite it scans out; 0 = none). Echoed in the `page_flip_event` of this commit —
     /// a CRTC takes one flip at a time, so the event of the in-flight commit is unambiguous.
     unsigned user_tag = 0;
+    /// Optional gamma for this commit's CRTC, in wire order: three successive 16-bit
+    /// tables (red, green, blue) of `gamma_entries` values each — 6 bytes per entry, the
+    /// layout of zwlr_gamma_control_v1's set_gamma fd and the legacy SETGAMMA, not the
+    /// kernel's atomic `drm_color_lut` (8 bytes per entry). Null: the CRTC's table is
+    /// left exactly as it is. A ramp of `gamma_size()` entries is taken over as the
+    /// pipeline's held gamma and stated in this and every later commit — a modeset would
+    /// zero GAMMA_LUT (`k_neutral_specs`), so every modeset re-states it in its own
+    /// atomic request, and the first commit after a resume re-states it too. 0 entries
+    /// clears it (GAMMA_LUT off; the legacy store, which has no off, gets the identity
+    /// ramp). Any other size is refused (invalid_argument) with nothing applied. On a
+    /// CRTC without the atomic GAMMA_LUT the ramp goes out through the legacy SETGAMMA —
+    /// immediately at commit time, not with the frame's vblank. test_only validates the
+    /// size and applies nothing. Borrowed for the duration of the call.
+    const unsigned short* gamma_ramp = nullptr;
+    unsigned gamma_entries = 0;
 };
 
 struct page_flip_event {
@@ -230,6 +280,14 @@ public:
     }
     [[nodiscard]] bool vrr() const { return vrr_; }
 
+    /// The CRTC's gamma table size in entries — the length `commit` accepts for
+    /// `atomic_commit_request::gamma_ramp`: the CRTC's immutable GAMMA_LUT_SIZE property
+    /// when it has the atomic GAMMA_LUT (the kernel checks the blob against it), else the
+    /// legacy `gamma_size` (`drmModeGetCrtc`) for CRTCs whose gamma only answers SETGAMMA
+    /// (vmwgfx: 256), 0 when the CRTC has no gamma. Committing thread, like the other
+    /// property lookups; resolved once, so it can be asked before the first commit.
+    [[nodiscard]] unsigned gamma_size();
+
     /// Committing thread (render). The first commit — and the first after
     /// `prepare_resume` or `set_mode` — is a full modeset of this pipeline alone (see
     /// `commit_modeset`); several pipelines that all need one are better committed together
@@ -340,6 +398,18 @@ private:
     unsigned prop_crtc_vrr_ = 0;
     bool vrr_ = false;
 
+    /// CRTC gamma (see `gamma_size()`), resolved once on first use. `gamma_blob_id_` is
+    /// the held ramp's GAMMA_LUT blob (0: none held); on a CRTC without the atomic
+    /// GAMMA_LUT the held ramp is kept in `gamma_ramp_held_` instead and re-applied
+    /// through SETGAMMA after each modeset (the modeset zeroes GAMMA_LUT and may reset
+    /// the legacy store). Destroyed with the pipeline.
+    bool gamma_resolved_ = false;
+    unsigned prop_crtc_gamma_ = 0;
+    unsigned gamma_size_ = 0;
+    unsigned gamma_blob_id_ = 0;
+    unsigned gamma_held_ = 0;
+    std::unique_ptr<unsigned short[]> gamma_ramp_held_{};
+
     /// Neutral values a modeset writes (see `commit_modeset`), resolved at the first
     /// modeset — the cursor plane's when it is first part of one.
     struct neutral_setting {
@@ -439,7 +509,11 @@ struct modeset_entry {
 /// a previous master can leave behind is reset to the driver's initial state where the
 /// object has it (`neutral_property_value`): CRTC gamma/degamma LUT, CTM and VRR; connector
 /// link-status, Colorspace, HDR_OUTPUT_METADATA, max bpc and Broadcast RGB; rotation, alpha,
-/// pixel blend mode and zpos of the primary and cursor planes. CRTCs no registered pipeline
+/// pixel blend mode and zpos of the primary and cursor planes. One exception: the gamma a
+/// pipeline holds (`atomic_commit_request::gamma_ramp`) is not neutral — it is stated as
+/// GAMMA_LUT in the same commit (and re-applied through SETGAMMA's legacy path after it),
+/// so a table a client set keeps holding across modesets and resumes until the control
+/// clears it or the pipeline goes. CRTCs no registered pipeline
 /// owns that a previous master left active are turned off in the same commit, with their
 /// planes and the connectors routed to them — otherwise the console or another compositor
 /// keeps scanning a stale picture out on a monitor this session does not use (wlroots MR
