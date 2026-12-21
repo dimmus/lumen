@@ -1223,6 +1223,12 @@ void merge_state(surface_obj* s, surface_pending& p, surface_pending& c) {
             release_cbs_fire_now(c.release_cbs);
             fire_release_callbacks_for_buffer(c.buffer);
             wl_buffer_send_release(c.buffer);
+        } else if (c.buffer_set && c.buffer && c.buffer != p.buffer &&
+                   c.buffer == s->current.buffer && !wl_shm_buffer_get(c.buffer)) {
+            // Re-attached the dma-buf still on screen: no release now, but this update's
+            // own callbacks move onto that buffer so its lifecycle answers them (as
+            // drop_state does for a dropped update) — not the superseding buffer's.
+            hand_release_cbs_to_buffer(c.release_cbs, c.buffer);
         }
         c.buffer = p.buffer;
         c.buffer_set = true;
