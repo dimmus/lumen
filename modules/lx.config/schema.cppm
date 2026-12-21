@@ -96,6 +96,9 @@ struct cursor_settings {
     /// Still ms before the compositor hides the pointer (0 = never). Waking input brings it
     /// back with the shared springs' fade-and-scale entrance.
     int idle_hide_ms = 5000;
+    /// The idle glow: the cursor theme package's glow image breathed under the pointer
+    /// while it is idle, before the hide (Enlightenment's halo). Any input kills it.
+    bool idle_glow = true;
 };
 
 /// [ui] (ADR-013 §4.7): the engine-wide interface look. `theme` is a built-in name or a
@@ -419,6 +422,8 @@ const key_desc k_keys[] = {
      LX_FIELD(cursor.size)},
     {"cursor", "idle-hide-ms", value_kind::integer, k_c, k_live, 0, 60000, nullptr, 0, 0,
      LX_FIELD(cursor.idle_hide_ms)},
+    {"cursor", "idle-glow", value_kind::boolean, k_c, k_live, 0, 0, nullptr, 0, 0,
+     LX_FIELD(cursor.idle_glow)},
     // [focus]
     {"focus", "mode", value_kind::enumeration, k_c, k_live, 0, 0, k_focus_modes,
      count_of(k_focus_modes), 0, LX_FIELD(focus.mode)},

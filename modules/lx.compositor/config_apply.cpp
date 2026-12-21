@@ -61,7 +61,7 @@ unsigned diff_config(const cfg::config_snapshot& a, const cfg::config_snapshot& 
     if (pointer)
         c |= cfg_pointer;
     if (std::strcmp(a.cursor.theme, b.cursor.theme) || a.cursor.size != b.cursor.size ||
-        a.cursor.idle_hide_ms != b.cursor.idle_hide_ms)
+        a.cursor.idle_hide_ms != b.cursor.idle_hide_ms || a.cursor.idle_glow != b.cursor.idle_glow)
         c |= cfg_cursor;
     if (a.focus.mode != b.focus.mode || a.focus.raise_on_click != b.focus.raise_on_click ||
         a.focus.raise_on_sloppy != b.focus.raise_on_sloppy)

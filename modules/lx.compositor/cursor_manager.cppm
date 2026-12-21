@@ -197,6 +197,9 @@ public:
         /// Every output has a cursor plane; images up to `plane_size` go to them.
         bool hardware = false;
         lx::size2i plane_size{};
+        /// The idle glow's image (the theme package's pointer_glow asset), loaded once by
+        /// the owner; null when the host has none — no glow, never an error.
+        const cursor_image_view* glow = nullptr;
     };
 
     void init(const setup& s);
@@ -275,9 +278,9 @@ public:
                 best = k;
             }
         }
-        if (views_[best].empty())
+        if (active_view(best).empty())
             return false;
-        out = views_[best];
+        out = active_view(best);
         generation = image_generation_;
         return true;
     }
@@ -307,6 +310,17 @@ public:
     /// it is.
     void note_pointer_button(bool pressed);
 
+    // Cursor idle glow ([cursor] idle-glow): the theme package's glow image, composited
+    // under whatever the pointer shows, breathing sinusoidally between faded 128 and
+    // visible 255 once the pointer has been idle past the glow delay — Enlightenment's
+    // blue halo. Any real input kills it at once. The glow is baked into the published
+    // cursor image (one generation bump per quantized step), so it rides the hardware
+    // plane, the software node, the idle fade/scale and capture alike.
+    /// The glow image, after `init` (the owner keeps the pixels alive). Null: no glow.
+    void set_glow(const cursor_image_view* glow);
+    /// Live: false ends a running glow at once (one rebuild back to the plain image).
+    void set_glow_enabled(bool on);
+
 private:
     enum class client_mode : unsigned char { none, shape, surface, hidden };
 
@@ -331,9 +345,23 @@ private:
     /// The idle deadline and animation, once per tick: fires the exit, samples the springs,
     /// renders the animation's frame.
     void idle_tick(lx::runtime::clock_time now_ns);
+    /// The glow's breath, once per tick in the steady state: arms it after the glow
+    /// delay, steps the quantized sine while idle, stops it when its conditions go.
+    void idle_glow_tick(lx::runtime::clock_time now_ns);
     /// Renders one animation frame (opacity and scale as the springs hold them) into the
     /// plane images and the software scratch, bumps the generation, and marks the frame.
     void idle_render_frame();
+    /// Ends the glow at once (input, the switch going off): the plain resolved image goes
+    /// back out under a new generation — one rebuild, the very next frame clean.
+    void glow_stop();
+    /// One quantized glow step: composes the glow under every scale's resolved image,
+    /// publishes the set, bumps the generation.
+    void glow_compose(unsigned alpha);
+    /// The image scale `k` shows now: the glow's bake while it is active, else the
+    /// resolved one (the plane, the software node and capture all read through this).
+    [[nodiscard]] const cursor_image_view& active_view(unsigned k) const {
+        return glow_active_ && !glow_views_[k].empty() ? glow_views_[k] : views_[k];
+    }
     [[nodiscard]] surface_image* find_surface(lx::surface_id surface);
 
     static constexpr unsigned k_surface_cache = 4;
@@ -421,6 +449,22 @@ private:
     std::vector<std::uint32_t> scratch_{};
     cursor_image_view idle_sw_{};
     bool idle_sw_valid_ = false;
+
+    // Cursor idle glow ([cursor] idle-glow).
+    /// The theme package's glow image; null when the host has none.
+    const cursor_image_view* glow_ = nullptr;
+    /// The configuration switch.
+    bool glow_enabled_ = true;
+    /// Compositing now: the published images are the glow's bakes.
+    bool glow_active_ = false;
+    /// The quantized alpha (steps of 16 within 128..255) the current bake carries.
+    unsigned glow_alpha_ = 0;
+    /// The generation the bake reflects: a resolve underneath an active glow re-composes.
+    unsigned glow_built_generation_ = 0;
+    /// Glow under the resolved image, per scale, preallocated and reused (no steady-state
+    /// allocation — the buffers grow once to the largest image seen).
+    std::vector<std::uint32_t> glow_under_[k_cursor_scales]{};
+    cursor_image_view glow_views_[k_cursor_scales]{};
 };
 
 } // namespace lx::compositor
@@ -598,9 +642,80 @@ void scale_alpha_premult(const lx::compositor::cursor_image_view& src, std::uint
     }
 }
 
+/// The idle glow's frame: `glow` bilinearly resampled to the `dw`×`dh` frame, the cursor
+/// image premultiplied over it (E draws the halo under the arrow it shares pixels with),
+/// then everything scaled by `a256`/256 so the idle fade rides the glow. Premultiplied
+/// ARGB in and out; `out` is the caller's (preallocated) buffer.
+void compose_glow_under(const lx::compositor::cursor_image_view& src,
+                        const lx::compositor::cursor_image_view& glow, std::uint32_t* out,
+                        unsigned dw, unsigned dh, unsigned a256) {
+    const unsigned sw = src.width;
+    const unsigned sh = src.height;
+    const unsigned gw = glow.width;
+    const unsigned gh = glow.height;
+    for (unsigned y = 0; y < dh; ++y) {
+        double fy = (y + 0.5) * static_cast<double>(sh) / dh - 0.5;
+        if (fy < 0.0)
+            fy = 0.0;
+        const unsigned sy0 = static_cast<unsigned>(fy);
+        const unsigned sy1 = sy0 + 1 < sh ? sy0 + 1 : sy0;
+        const unsigned swy = static_cast<unsigned>((fy - sy0) * 256.0);
+        double gy = (y + 0.5) * static_cast<double>(gh) / dh - 0.5;
+        if (gy < 0.0)
+            gy = 0.0;
+        const unsigned gy0 = static_cast<unsigned>(gy);
+        const unsigned gy1 = gy0 + 1 < gh ? gy0 + 1 : gy0;
+        const unsigned gwy = static_cast<unsigned>((gy - gy0) * 256.0);
+        for (unsigned x = 0; x < dw; ++x) {
+            double fx = (x + 0.5) * static_cast<double>(sw) / dw - 0.5;
+            if (fx < 0.0)
+                fx = 0.0;
+            const unsigned sx0 = static_cast<unsigned>(fx);
+            const unsigned sx1 = sx0 + 1 < sw ? sx0 + 1 : sx0;
+            const unsigned swx = static_cast<unsigned>((fx - sx0) * 256.0);
+            double gx = (x + 0.5) * static_cast<double>(gw) / dw - 0.5;
+            if (gx < 0.0)
+                gx = 0.0;
+            const unsigned gx0 = static_cast<unsigned>(gx);
+            const unsigned gx1 = gx0 + 1 < gw ? gx0 + 1 : gx0;
+            const unsigned gwx = static_cast<unsigned>((gx - gx0) * 256.0);
+            const std::uint32_t s00 =
+                src.pixels[static_cast<std::size_t>(sy0) * src.stride_px + sx0];
+            const std::uint32_t s10 =
+                src.pixels[static_cast<std::size_t>(sy0) * src.stride_px + sx1];
+            const std::uint32_t s01 =
+                src.pixels[static_cast<std::size_t>(sy1) * src.stride_px + sx0];
+            const std::uint32_t s11 =
+                src.pixels[static_cast<std::size_t>(sy1) * src.stride_px + sx1];
+            const std::uint32_t g00 = glow.pixels[static_cast<std::size_t>(gy0) * gw + gx0];
+            const std::uint32_t g10 = glow.pixels[static_cast<std::size_t>(gy0) * gw + gx1];
+            const std::uint32_t g01 = glow.pixels[static_cast<std::size_t>(gy1) * gw + gx0];
+            const std::uint32_t g11 = glow.pixels[static_cast<std::size_t>(gy1) * gw + gx1];
+            std::uint32_t pixel = 0;
+            for (unsigned shift = 0; shift < 32; shift += 8) {
+                const unsigned c = (((s00 >> shift) & 0xFFu) * (256u - swx) * (256u - swy) +
+                                    ((s10 >> shift) & 0xFFu) * swx * (256u - swy) +
+                                    ((s01 >> shift) & 0xFFu) * (256u - swx) * swy +
+                                    ((s11 >> shift) & 0xFFu) * swx * swy + 32768u) >>
+                                   16;
+                const unsigned g = (((g00 >> shift) & 0xFFu) * (256u - gwx) * (256u - gwy) +
+                                    ((g10 >> shift) & 0xFFu) * gwx * (256u - gwy) +
+                                    ((g01 >> shift) & 0xFFu) * (256u - gwx) * gwy +
+                                    ((g11 >> shift) & 0xFFu) * gwx * gwy + 32768u) >>
+                                   16;
+                unsigned v = c + (g * (255u - (c >> 24)) + 127u) / 255u;
+                v = (v * a256 + 128u) >> 8;
+                pixel |= (v > 255u ? 255u : v) << shift;
+            }
+            out[static_cast<std::size_t>(y) * dw + x] = pixel;
+        }
+    }
+}
+
 } // namespace
 
 void lx::compositor::cursor_manager::init(const setup& s) {
+    glow_ = s.glow;
     theme_count_ = s.theme_count < k_cursor_scales ? s.theme_count : k_cursor_scales;
     sw_index_ = 0;
     for (unsigned i = 0; i < theme_count_; ++i) {
@@ -1006,9 +1121,10 @@ void lx::compositor::cursor_manager::update_software(bool want) {
         return;
     }
     // While the idle animation runs, the staged image is its frame (the scratch it was
-    // rendered into); otherwise the resolved view.
+    // rendered into); otherwise the view the pointer shows now (the glow's bake while
+    // it breathes, else the resolved one).
     const cursor_image_view& view =
-        idle_phase_ != idle_phase::steady && idle_sw_valid_ ? idle_sw_ : views_[sw_index_];
+        idle_phase_ != idle_phase::steady && idle_sw_valid_ ? idle_sw_ : active_view(sw_index_);
     if (sw_staged_generation_ != image_generation_) {
         // The canvas only grows: a client cursor larger than the theme's (a HiDPI client's
         // 48 px image over a 24 px theme) must not be cropped, hotspot and all. Growing
@@ -1090,6 +1206,9 @@ void lx::compositor::cursor_manager::set_anim_taste(double stiffness, double dam
 void lx::compositor::cursor_manager::note_activity(lx::runtime::clock_time now_ns) {
     idle_base_set_ = true;
     idle_base_ns_ = now_ns;
+    if (glow_active_)
+        glow_stop(); // E: active → glow alpha 0, pulse stopped; no flash (no mouse-down
+                     // glow in Lumen — buttons are just activity)
     if (idle_phase_ == idle_phase::steady) {
         if (idle_gated_ && visible_) {
             // Wake: the entrance runs from nothing up to the resolved image (the resume of
@@ -1117,6 +1236,96 @@ void lx::compositor::cursor_manager::note_pointer_button(bool pressed) {
         ++idle_buttons_down_;
     else if (idle_buttons_down_ != 0)
         --idle_buttons_down_;
+}
+
+// ── cursor idle glow ───────────────────────────────────────────────────────
+
+void lx::compositor::cursor_manager::set_glow(const cursor_image_view* glow) {
+    if (glow_ == glow)
+        return;
+    glow_ = glow;
+    glow_built_generation_ = 0; // an active glow re-composes on the next tick
+}
+
+void lx::compositor::cursor_manager::set_glow_enabled(bool on) {
+    if (glow_enabled_ == on)
+        return;
+    glow_enabled_ = on;
+    if (!on && glow_active_)
+        glow_stop();
+}
+
+void lx::compositor::cursor_manager::glow_stop() {
+    glow_active_ = false;
+    glow_alpha_ = 0;
+    glow_built_generation_ = 0;
+    // What render last staged was a glow bake: the plain image goes out again under a
+    // new generation, so plane and software node restage it.
+    ++image_generation_;
+    if (frame_hardware_ && images_) {
+        cursor_image_set& set = images_->back();
+        for (unsigned k = 0; k < theme_count_; ++k) {
+            const cursor_image_view& iv = views_[k];
+            cursor_plane_image& img = set.images[k];
+            if (iv.empty())
+                continue;
+            for (unsigned y = 0; y < iv.height; ++y)
+                std::memcpy(img.pixels.data() + static_cast<std::size_t>(y) * iv.width,
+                            iv.pixels + static_cast<std::size_t>(y) * iv.stride_px,
+                            static_cast<std::size_t>(iv.width) * 4u);
+            img.width = iv.width;
+            img.height = iv.height;
+            img.hot_x = iv.hot_x;
+            img.hot_y = iv.hot_y;
+            img.generation = image_generation_;
+            set.scale120[k] = theme_scale120_[k];
+        }
+        set.count = theme_count_;
+        set.generation = image_generation_;
+        images_->publish();
+    }
+    frame_pending_ = true;
+}
+
+void lx::compositor::cursor_manager::glow_compose(unsigned alpha) {
+    glow_active_ = true;
+    glow_alpha_ = alpha;
+    ++image_generation_;
+    // Every scale: the glow resampled to the resolved image's rect, the image over it.
+    for (unsigned k = 0; k < theme_count_; ++k) {
+        const cursor_image_view& iv = views_[k];
+        if (iv.empty())
+            continue;
+        const std::size_t n = static_cast<std::size_t>(iv.width) * iv.height;
+        if (glow_under_[k].size() < n)
+            glow_under_[k].resize(n);
+        compose_glow_under(iv, *glow_, glow_under_[k].data(), iv.width, iv.height, 256);
+        glow_views_[k] = {glow_under_[k].data(), iv.width, iv.height, iv.width, iv.hot_x, iv.hot_y};
+    }
+    if (frame_hardware_ && images_) {
+        cursor_image_set& set = images_->back();
+        for (unsigned k = 0; k < theme_count_; ++k) {
+            const cursor_image_view& iv = glow_views_[k];
+            cursor_plane_image& img = set.images[k];
+            if (iv.empty())
+                continue;
+            for (unsigned y = 0; y < iv.height; ++y)
+                std::memcpy(img.pixels.data() + static_cast<std::size_t>(y) * iv.width,
+                            iv.pixels + static_cast<std::size_t>(y) * iv.stride_px,
+                            static_cast<std::size_t>(iv.width) * 4u);
+            img.width = iv.width;
+            img.height = iv.height;
+            img.hot_x = iv.hot_x;
+            img.hot_y = iv.hot_y;
+            img.generation = image_generation_;
+            set.scale120[k] = theme_scale120_[k];
+        }
+        set.count = theme_count_;
+        set.generation = image_generation_;
+        images_->publish();
+    }
+    glow_built_generation_ = image_generation_;
+    frame_pending_ = true;
 }
 
 void lx::compositor::cursor_manager::idle_tick(lx::runtime::clock_time now_ns) {
@@ -1153,6 +1362,8 @@ void lx::compositor::cursor_manager::idle_tick(lx::runtime::clock_time now_ns) {
         if (idle_alpha_.target == 0.0) {
             idle_gated_ = true;
             idle_sw_valid_ = false;
+            glow_active_ = false; // hidden: nothing to glow, nothing to rebuild
+            glow_alpha_ = 0;
             frame_pending_ = true;
         } else {
             idle_render_frame();
@@ -1169,6 +1380,59 @@ void lx::compositor::cursor_manager::idle_tick(lx::runtime::clock_time now_ns) {
         idle_alpha_.launch(1.0, 0.0);
         idle_scale_.launch(1.0, 0.0);
         log_cursor.debug("cursor idle: hiding");
+        return;
+    }
+    idle_glow_tick(now_ns);
+}
+
+// ── cursor idle glow: the breath ───────────────────────────────────────────
+
+void lx::compositor::cursor_manager::idle_glow_tick(lx::runtime::clock_time now_ns) {
+    // The glow is E's idle decoration: it rides whatever the pointer shows, but only
+    // while the pointer is really idle — no grab override (the user is dragging), no
+    // gate (hidden), nothing of its own conditions missing.
+    const bool wants = glow_enabled_ && glow_ && !glow_->empty() && visible_ && !idle_gated_ &&
+                       override_ == cursor_shape::none;
+    if (!wants) {
+        if (glow_active_)
+            glow_stop();
+        return;
+    }
+    // The delay: 2/5 of the hide timeout (2 s into the 5 s default — the glow breathes
+    // through the last 3 s before the fade-hide); E's fixed 10 s when the timeout is 0
+    // and the pointer never hides. The breath is at least 3 s: with the steps of 16
+    // below that bounds the rebuild rate at a handful per second for every timeout.
+    const unsigned long long delay_ms =
+        idle_hide_ms_ != 0 ? idle_hide_ms_ * 2ull / 5ull : 10'000ull;
+    const unsigned long long breath_ms =
+        idle_hide_ms_ != 0 ? std::max(idle_hide_ms_ - delay_ms, 3'000ull) : 3'000ull;
+    const unsigned long long elapsed_ms =
+        static_cast<unsigned long long>(now_ns - idle_base_ns_) / 1'000'000;
+    if (elapsed_ms < delay_ms) {
+        if (glow_active_)
+            glow_stop();
+        return;
+    }
+    // The breath: E's pulse (sinusoidal, brighten : dim = 0.5 s : 0.25 s in the edc)
+    // stretched to the window the glow has here, its alpha quantized to steps of 16
+    // within 128..255 — 8 steps up, 8 down per breath, a handful of cursor-image
+    // rebuilds per second, never one per frame (the idle-stillness invariant extends
+    // to zero per-frame work outside the fade/scale animations and these steps).
+    const unsigned long long brighten_ms = breath_ms * 2ull / 3ull;
+    const unsigned long long t_ms = (elapsed_ms - delay_ms) % breath_ms;
+    const double phase =
+        t_ms < brighten_ms
+            ? std::sin(static_cast<double>(t_ms) / static_cast<double>(brighten_ms) *
+                       3.14159265358979)
+            : std::cos(static_cast<double>(t_ms - brighten_ms) /
+                       static_cast<double>(breath_ms - brighten_ms) * 3.14159265358979);
+    const long raw = std::lround(128.0 + 127.0 * phase);
+    const unsigned q = std::min(255u, static_cast<unsigned>(128 + ((raw - 128 + 8) / 16) * 16));
+    if (!glow_active_) {
+        log_cursor.debug("cursor idle: glow"); // once per idle episode, not per step
+        glow_compose(q);
+    } else if (q != glow_alpha_ || glow_built_generation_ != image_generation_) {
+        glow_compose(q);
     }
 }
 
@@ -1192,8 +1456,12 @@ void lx::compositor::cursor_manager::idle_render_frame() {
                 w = 1;
             if (h < 1)
                 h = 1;
-            scale_alpha_premult(iv, img.pixels.data(), static_cast<unsigned>(w),
-                                static_cast<unsigned>(h), a256);
+            if (glow_active_ && glow_ && !glow_->empty())
+                compose_glow_under(iv, *glow_, img.pixels.data(), static_cast<unsigned>(w),
+                                   static_cast<unsigned>(h), a256);
+            else
+                scale_alpha_premult(iv, img.pixels.data(), static_cast<unsigned>(w),
+                                    static_cast<unsigned>(h), a256);
             img.width = static_cast<unsigned>(w);
             img.height = static_cast<unsigned>(h);
             img.hot_x = static_cast<int>(std::lround(iv.hot_x * s));
@@ -1218,8 +1486,12 @@ void lx::compositor::cursor_manager::idle_render_frame() {
             const std::size_t need = static_cast<std::size_t>(w) * static_cast<std::size_t>(h);
             if (scratch_.size() < need)
                 scratch_.resize(need); // grows to the largest frame, then stays
-            scale_alpha_premult(iv, scratch_.data(), static_cast<unsigned>(w),
-                                static_cast<unsigned>(h), a256);
+            if (glow_active_ && glow_ && !glow_->empty())
+                compose_glow_under(iv, *glow_, scratch_.data(), static_cast<unsigned>(w),
+                                   static_cast<unsigned>(h), a256);
+            else
+                scale_alpha_premult(iv, scratch_.data(), static_cast<unsigned>(w),
+                                    static_cast<unsigned>(h), a256);
             idle_sw_ = {scratch_.data(),
                         static_cast<unsigned>(w),
                         static_cast<unsigned>(h),

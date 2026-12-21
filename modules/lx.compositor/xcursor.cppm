@@ -1,6 +1,7 @@
 module;
 
 #include <stdio.h>
+#include <unistd.h>
 
 import lx.foundation;
 
@@ -119,6 +120,16 @@ private:
 [[nodiscard]] bool parse_xcursor(const unsigned char* data, std::size_t len, unsigned want_size,
                                  std::vector<std::uint32_t>& out, unsigned& width,
                                  unsigned& height, int& hot_x, int& hot_y);
+
+/// Reads a named asset file from a cursor theme's own directory — the glow the theme
+/// package ships beside its cursors — along the same places the themes are found: the
+/// build tree's staged icons dir, `<exe>/../<datadir>/icons` (a relocated install), then
+/// the Xcursor search path ($XCURSOR_PATH, else the libXcursor default) under `theme`'s
+/// name. The first candidate that exists and parses wins. False — never an error — when
+/// none does (a host without the asset simply has no glow).
+[[nodiscard]] bool load_cursor_asset(const char* theme_name, const char* file_name,
+                                     unsigned want_size, std::vector<std::uint32_t>& out,
+                                     unsigned& width, unsigned& height, int& hot_x, int& hot_y);
 
 /// Rasterizes the built-in vector cursor for `shape` at `size` px: 4x4 supersampled, black
 /// fill with a white outline, premultiplied ARGB. Shapes without their own drawing use the
@@ -598,6 +609,45 @@ void lx::compositor::rasterize_builtin(cursor_shape shape, unsigned size,
         hot_x = static_cast<int>(size) - 1;
     if (hot_y >= static_cast<int>(size))
         hot_y = static_cast<int>(size) - 1;
+}
+
+bool lx::compositor::load_cursor_asset(const char* theme_name, const char* file_name,
+                                       unsigned want_size, std::vector<std::uint32_t>& out,
+                                       unsigned& width, unsigned& height, int& hot_x, int& hot_y) {
+    std::vector<std::string> dirs;
+#ifdef LUMEN_CURSOR_ICONS_BUILD
+    dirs.emplace_back(LUMEN_CURSOR_ICONS_BUILD);
+#endif
+#ifdef LUMEN_CURSOR_ICONS_INSTALL_RELATIVE
+    {
+        char exe[512]{};
+        const ssize_t n = ::readlink("/proc/self/exe", exe, sizeof(exe) - 1);
+        if (n > 0) {
+            exe[n] = '\0';
+            for (int cut = 0; cut < 2; ++cut)
+                if (char* slash = std::strrchr(exe, '/'))
+                    *slash = '\0';
+            char rel[512]{};
+            const auto seg = std::format_to_n(rel, sizeof(rel) - 1, "{}/{}", exe,
+                                              LUMEN_CURSOR_ICONS_INSTALL_RELATIVE);
+            if (seg.size > 0 && seg.size < sizeof(rel))
+                dirs.emplace_back(rel);
+        }
+    }
+#endif
+    if (const char* env = std::getenv("XCURSOR_PATH"); env && *env)
+        split_colon_list(env, dirs);
+    else
+        default_search_path(dirs);
+
+    std::vector<unsigned char> file;
+    for (const auto& dir : dirs) {
+        if (!read_file(dir + "/" + theme_name + "/" + file_name, file))
+            continue;
+        if (parse_xcursor(file.data(), file.size(), want_size, out, width, height, hot_x, hot_y))
+            return true;
+    }
+    return false;
 }
 
 // ── xcursor_theme ──────────────────────────────────────────────────────────

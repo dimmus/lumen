@@ -48,15 +48,20 @@ bool record_stage(void* user, unsigned, const std::uint32_t* argb, unsigned widt
 
 /// A cursor_manager over the built-in 24 px theme. `hardware` decides which animation path
 /// the frames take: the plane images (and the image mailbox) or the software scratch.
+/// `with_glow` hands the manager a glow asset: a flat premultiplied blue that fills its
+/// whole 24x24 rect, so a composed image shows it wherever the built-in arrow has no
+/// pixels — (20, 20) is pure glow there.
 struct rig {
     xcursor_theme theme;
     cursor_frame_mailbox frames;
     cursor_image_mailbox images;
     std::vector<staged_image> staged;
     lx::scene::scene_graph scene;
+    std::vector<std::uint32_t> glow_pixels{};
+    lx::compositor::cursor_image_view glow_view{};
     cursor_manager m;
 
-    explicit rig(bool hardware) {
+    explicit rig(bool hardware, bool with_glow = false) {
         theme.load("lumen-test-no-such-theme", 24); // not found: the built-ins
         cursor_manager::setup s{};
         s.themes[0] = &theme;
@@ -68,6 +73,11 @@ struct rig {
         s.overlay = &scene.root();
         s.hardware = hardware;
         s.plane_size = {64, 64};
+        if (with_glow) {
+            glow_pixels.assign(24u * 24u, 0x80000080u); // a=128, b=128 (premultiplied)
+            glow_view = {glow_pixels.data(), 24, 24, 24, 0, 0};
+            s.glow = &glow_view;
+        }
         if (!hardware)
             m.set_texture_ops({&record_stage, nullptr, &staged});
         m.init(s);
@@ -409,6 +419,189 @@ LUMEN_TEST(cursor_idle_capture_sees_the_settled_image_during_the_animation) {
     lx::compositor::cursor_image_view hidden{};
     unsigned hidden_generation = 0;
     LUMEN_CHECK(!r.m.image_for_scale(120, hidden, hidden_generation)); // nothing when hidden
+}
+
+// ── the idle glow ([cursor] idle-glow) ──
+//
+// The glow asset is a flat premultiplied blue over the whole 24x24 rect, so pixel
+// (20, 20) — outside the built-in arrow — is pure glow in a composed image and
+// exactly 0 in the plain one: every assertion below reads that pixel.
+
+// The glow arms after 2/5 of the hide timeout, composes under the resolved image
+// (one generation per quantized step — a handful of rebuilds per second, never one
+// per frame), and stops dead on input. Counting stops before the hide deadline so
+// only glow steps are counted.
+LUMEN_TEST(cursor_glow_breathes_in_quantized_steps_after_the_delay_and_dies_on_input) {
+    rig r(true, true);
+    r.m.set_idle_hide_ms(1000); // glow delay 400 ms; hide deadline 1000 ms
+    clock_ns t = 1'000'000'000;
+    r.m.note_activity(t);
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.frames.take() && r.frames.front().visible);
+    (void)r.images.take();
+
+    // Before the delay: no glow, no images.
+    for (int i = 0; i < 24; ++i) { // 384 ms of ticks, still short of 400 ms
+        t += 16_ms;
+        r.m.on_tick(t);
+        LUMEN_CHECK(!r.images.fresh());
+    }
+
+    // Past the delay the glow is there: composed under the arrow, (20, 20) is the glow.
+    t += 32_ms; // 416 ms
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.images.take());
+    const lx::compositor::cursor_plane_image* img = r.shown_image();
+    LUMEN_CHECK(img != nullptr && img->width == 24);
+    const std::size_t probe = 20u * 24u + 20u;
+    LUMEN_CHECK(img->pixels[probe] != 0u);
+    const unsigned first_alpha = img->pixels[probe] >> 24;
+    LUMEN_CHECK(first_alpha > 0 && first_alpha <= 128); // faded, breathing upward
+
+    // The brighten phase, up to just before the hide deadline: quantized steps — a
+    // few images over 544 ms, not one per tick (34 ticks).
+    unsigned publishes = 0;
+    const clock_ns count_end = t + 544_ms;
+    while (t < count_end) {
+        t += 16_ms;
+        r.m.on_tick(t);
+        if (r.images.take())
+            ++publishes;
+    }
+    LUMEN_CHECK(publishes >= 3);  // it breathes — the alpha really changes
+    LUMEN_CHECK(publishes <= 12); // quantized, never one image per frame
+
+    // Any input kills it at once: the very next image is the plain resolved one.
+    r.m.note_activity(t);
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.images.take());
+    img = r.shown_image();
+    LUMEN_CHECK(img != nullptr && img->pixels[probe] == 0u);
+    // And nothing breathes while the input keeps coming.
+    for (int i = 0; i < 20; ++i) {
+        t += 16_ms;
+        r.m.note_activity(t);
+        r.m.on_tick(t);
+        LUMEN_CHECK(!r.images.fresh());
+    }
+}
+
+// Capture reads the composed image while the glow breathes (it rides image_for_scale
+// like the plane and the software paths do), and the exit fade carries the glow: the
+// first exit frame is the last bake, and it fades to the hidden gate.
+LUMEN_TEST(cursor_glow_rides_capture_and_the_exit_fade) {
+    rig r(true, true);
+    r.m.set_idle_hide_ms(1000);
+    clock_ns t = 1'000'000'000;
+    r.m.note_activity(t);
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.frames.take());
+    (void)r.images.take();
+    t += 500_ms; // well past the glow delay
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.images.take());
+
+    lx::compositor::cursor_image_view capture{};
+    unsigned generation = 0;
+    LUMEN_CHECK(r.m.image_for_scale(120, capture, generation));
+    LUMEN_CHECK(!capture.empty() && capture.pixels[20u * 24u + 20u] != 0u); // the glow
+    unsigned glow_generation = generation;
+
+    // The exit arms and renders: the first animation frame is the glow's bake, full
+    // size and full alpha (springs start at rest), then it fades away like any exit.
+    t += 600_ms;
+    r.m.on_tick(t); // the deadline has passed; the exit arms
+    t += 16_ms;
+    r.m.on_tick(t); // the exit's first frame
+    LUMEN_CHECK(r.images.take());
+    const lx::compositor::cursor_plane_image* first = r.shown_image();
+    LUMEN_CHECK(first != nullptr && first->width == 24);
+    LUMEN_CHECK(first->pixels[20u * 24u + 20u] == capture.pixels[20u * 24u + 20u]);
+    LUMEN_CHECK(r.frames.take() && r.frames.front().image_generation > glow_generation);
+
+    std::vector<bool> visible;
+    std::vector<unsigned> gens;
+    std::vector<unsigned> widths;
+    r.run_frames(t, visible, gens, widths);
+    LUMEN_CHECK(!visible.empty() && visible.front() && !visible.back());
+    lx::compositor::cursor_image_view hidden{};
+    LUMEN_CHECK(!r.m.image_for_scale(120, hidden, generation));
+}
+
+// idle_hide_ms = 0: E's fixed 10 s delay, then the glow breathes indefinitely — the
+// pointer never hides, and the breath stays quantized.
+LUMEN_TEST(cursor_glow_with_no_timeout_breathes_indefinitely_after_tens_seconds) {
+    rig r(true, true);
+    r.m.set_idle_hide_ms(0); // never hides; glow delay is E's 10 s
+    clock_ns t = 1'000'000'000;
+    r.m.note_activity(t);
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.frames.take() && r.frames.front().visible);
+    (void)r.images.take();
+
+    t += 9'000_ms;
+    r.m.on_tick(t);
+    LUMEN_CHECK(!r.images.fresh()); // still inside the delay
+
+    unsigned publishes = 0;
+    for (int i = 0; i < 188; ++i) { // one full breath (3000 ms), ticked at 16 ms
+        t += 16_ms;
+        r.m.on_tick(t);
+        if (r.images.take())
+            ++publishes;
+        LUMEN_CHECK(r.frames.front().visible); // never hides
+    }
+    LUMEN_CHECK(publishes >= 8 && publishes <= 20); // quantized, a handful per second
+    for (int i = 0; i < 62; ++i) {                  // another second: still breathing, visible
+        t += 16_ms;
+        r.m.on_tick(t);
+        LUMEN_CHECK(r.frames.front().visible);
+    }
+}
+
+// The switch is live: off ends the glow at once (back to the plain image, one
+// rebuild) and stays off; on revives it past the delay. Without an asset there is
+// no glow either way, and nothing ever publishes for it.
+LUMEN_TEST(cursor_glow_switch_is_live_and_a_missing_asset_means_no_glow) {
+    rig r(true, true);
+    r.m.set_idle_hide_ms(1000);
+    clock_ns t = 1'000'000'000;
+    r.m.note_activity(t);
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.frames.take());
+    (void)r.images.take();
+    t += 500_ms;
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.images.take()); // glowing
+
+    r.m.set_glow_enabled(false);
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.images.take()); // the plain image goes back out
+    const lx::compositor::cursor_plane_image* img = r.shown_image();
+    LUMEN_CHECK(img != nullptr && img->pixels[20u * 24u + 20u] == 0u);
+    for (int i = 0; i < 20; ++i) { // off stays off
+        t += 16_ms;
+        r.m.on_tick(t);
+        LUMEN_CHECK(!r.images.fresh());
+    }
+
+    r.m.set_glow_enabled(true);
+    r.m.on_tick(t); // still idle past the delay: it composes again
+    LUMEN_CHECK(r.images.take());
+    img = r.shown_image();
+    LUMEN_CHECK(img != nullptr && img->pixels[20u * 24u + 20u] != 0u);
+
+    // No asset, no glow: identical ticks publish nothing.
+    rig bare(false);
+    bare.m.set_idle_hide_ms(1000);
+    t = 1'000'000'000;
+    bare.m.note_activity(t);
+    bare.m.on_tick(t);
+    LUMEN_CHECK(bare.staged.size() == 1); // the resolved image, staged once
+    LUMEN_CHECK(bare.frames.take() && bare.frames.front().visible);
+    t += 5'000_ms;
+    bare.m.on_tick(t); // the hide arms (no glow ever stepped in between)
+    LUMEN_CHECK(!bare.frames.fresh());
 }
 
 int main(int argc, char** argv) {

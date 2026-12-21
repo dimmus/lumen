@@ -202,6 +202,12 @@ lumen_add_module_library(lx.shell.policy modules/lx.shell.policy
     DEPENDS lx.foundation lx.wayland.protocols)
 lumen_add_module_library(lx.compositor modules/lx.compositor
     DEPENDS lx.wayland.server lx.gfx lx.theme lx.text lx.scene lx.scheduler lx.input lx.drm lx.runtime lx.sync lx.trace lx.session lx.health lx.config)
+# Where the cursor themes' own assets (the idle glow) are found: the build
+# tree's staged icons dir first, then <exe>/../<datadir>/icons (a relocated
+# install), then the Xcursor search path itself (lx.compositor:xcursor).
+target_compile_definitions(lx.compositor PRIVATE
+    LUMEN_CURSOR_ICONS_BUILD="${CMAKE_BINARY_DIR}/icons"
+    LUMEN_CURSOR_ICONS_INSTALL_RELATIVE="${CMAKE_INSTALL_DATADIR}/icons")
 # ADR-014 §1.3 (phase 2a): what both UI processes share, moved out of lx.shell, which
 # re-exports it so no importer changes — the user bus, the shell's canvas-view controls,
 # menus and tooltips, icons, SVG, desktop entries, the workspace model. lumen-panel

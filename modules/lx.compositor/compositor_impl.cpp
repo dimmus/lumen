@@ -1163,6 +1163,12 @@ struct compositor_impl {
     /// The scale (120ths) each theme was loaded for, and XCURSOR_SIZE (logical px).
     unsigned cursor_theme_scale120_[k_cursor_scales]{};
     unsigned cursor_base_px_ = 24;
+    /// The theme package's idle-glow asset (the Enlightenment look), read beside the
+    /// themes; empty when the host has none — no glow, never an error.
+    std::vector<std::uint32_t> cursor_glow_pixels_{};
+    cursor_image_view cursor_glow_{};
+    /// Reads the glow asset for `theme`'s package, once (startup, and a theme reload).
+    void load_cursor_glow(const char* theme);
     /// UI. A scale no theme is loaded for came with an output configuration or a hotplug:
     /// its theme is loaded (a free slot, or one of a scale no output uses any more), so the
     /// pointer is as sharp there as anywhere (file I/O on a configuration change only).
@@ -1607,6 +1613,13 @@ struct compositor_impl {
         unsigned count = 0;
         unsigned scale120[k_cursor_scales]{};
         xcursor_theme themes[k_cursor_scales]{};
+        /// The theme package's glow asset, read beside the themes (failed = none).
+        bool glow_ok = false;
+        std::vector<std::uint32_t> glow_pixels{};
+        unsigned glow_w = 0;
+        unsigned glow_h = 0;
+        int glow_hx = 0;
+        int glow_hy = 0;
     };
     std::unique_ptr<cursor_job> cursor_job_{};
     struct theme_job {
@@ -4897,6 +4910,7 @@ void compositor_impl::load_initial_config() {
     *std::format_to_n(cursor_theme_name_, sizeof(cursor_theme_name_) - 1, "{}", config_.current().cursor.theme).out = '\0';
     cursor_.set_idle_hide_ms(static_cast<unsigned>(
         config_.current().cursor.idle_hide_ms < 0 ? 0 : config_.current().cursor.idle_hide_ms));
+    cursor_.set_glow_enabled(config_.current().cursor.idle_glow);
     // Before any output exists: each takes its render scale as it is added.
     apply_output_config();
 }
@@ -5033,6 +5047,7 @@ void compositor_impl::run_config_reload(bool force) {
             cursor_.set_idle_hide_ms(static_cast<unsigned>(
                 config_.current().cursor.idle_hide_ms < 0 ? 0
                                                           : config_.current().cursor.idle_hide_ms));
+            cursor_.set_glow_enabled(config_.current().cursor.idle_glow);
         }
     } else if (keymap_error_[0]) {
         // Rejected: the configuration in use stays, and so does its keymap problem.
@@ -5190,6 +5205,9 @@ void compositor_impl::start_cursor_job() {
             c.themes[i].load(c.theme[0] ? c.theme : nullptr,
                              px > 0 ? static_cast<unsigned>(px) : c.base_px);
         }
+        // The package's own glow asset, beside the themes (one more open; a miss is fine).
+        c.glow_ok = load_cursor_asset(c.themes[0].name(), "pointer_glow.xcur", 32, c.glow_pixels,
+                                      c.glow_w, c.glow_h, c.glow_hx, c.glow_hy);
         if (lx::runtime::current_affinity() == lx::runtime::affinity::worker)
             (void)runtime::executor::global().post(runtime::affinity::ui,
                                                    [self] { self->finish_cursor_job(); });
@@ -5198,6 +5216,19 @@ void compositor_impl::start_cursor_job() {
     };
     if (!config_post_worker(*this, work, this))
         work(this);
+}
+
+void compositor_impl::load_cursor_glow(const char* theme) {
+    cursor_glow_ = {};
+    cursor_glow_pixels_ = {};
+    unsigned w = 0, h = 0;
+    int hx = 0, hy = 0;
+    // The theme package's own asset; a miss (another theme, or the package not
+    // installed) means no glow — never an error.
+    if (!load_cursor_asset(theme, "pointer_glow.xcur", 32, cursor_glow_pixels_, w, h, hx, hy))
+        return;
+    cursor_glow_ = {cursor_glow_pixels_.data(), w, h, w, hx, hy};
+    log_cursor.debug("cursor glow asset {}x{}", w, h);
 }
 
 void compositor_impl::finish_cursor_job() {
@@ -5222,6 +5253,21 @@ void compositor_impl::finish_cursor_job() {
             config_.diagnostics().addf(lxc::severity::warning, lxc::k_no_layer, 0, "cursor.theme",
                                        "cursor theme \"{}\" was not found; using {}",
                                        cursor_theme_name_, cursor_themes_[0].name());
+        // The glow rides the same reload: its asset is read beside the themes on the
+        // worker and handed to the manager from here (UI).
+        cursor_glow_pixels_ = std::move(job->glow_pixels);
+        if (job->glow_ok) {
+            cursor_glow_ = {cursor_glow_pixels_.data(),
+                            job->glow_w,
+                            job->glow_h,
+                            job->glow_w,
+                            job->glow_hx,
+                            job->glow_hy};
+            log_cursor.debug("cursor glow asset {}x{}", cursor_glow_.width, cursor_glow_.height);
+        } else {
+            cursor_glow_ = {};
+        }
+        cursor_.set_glow(job->glow_ok ? &cursor_glow_ : nullptr);
     }
     export_cursor_environment();
     config_job_done();
@@ -10673,6 +10719,9 @@ lx::result<void> compositor::start() {
         }
         impl->cursor_theme_count_ = n;
         impl->cursor_base_px_ = base;
+        // The theme package's glow asset, on this startup thread beside the themes (a
+        // miss is fine: no glow).
+        impl->load_cursor_glow(impl->cursor_themes_[0].name());
         for (unsigned i = 0; i < n; ++i)
             impl->cursor_theme_scale120_[i] = scales[i];
 
@@ -10733,6 +10782,7 @@ lx::result<void> compositor::start() {
         setup.overlay = &impl->cursor_layer_;
         setup.hardware = !why_software && planes > 0;
         setup.plane_size = plane_size;
+        setup.glow = impl->cursor_glow_.empty() ? nullptr : &impl->cursor_glow_;
         impl->cursor_.init(setup);
     }
 
