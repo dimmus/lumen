@@ -432,9 +432,11 @@ with the available configuration. Installation itself never writes to your home 
 default (installed as `share/lumen/config.toml`): keyboard layouts, variants, options and
 repeat; touchpad, mouse and trackpoint settings (tap, natural scrolling, acceleration
 profile and speed, left-handed, disable-while-typing, scroll factor; per device with
-`[[input.device]]`); cursor theme, size and idle-hide-ms (the pointer hides after that much
-stillness and re-appears with a short fade when you move; 0 keeps it always visible); click
-or sloppy focus; the shell's idle and lock
+`[[input.device]]`); cursor theme (Enlightenment — the bundled E-look theme, installed
+with the stack; a host without it falls back), size and idle-hide-ms (the pointer hides
+after that much stillness and re-appears with a short fade when you move; 0 keeps it
+always visible) and idle-glow (the theme's glow halo breathes under the idle pointer and
+any input stops it); click or sloppy focus; the shell's idle and lock
 policy, background, panel blur, window switcher and notifications (position, timeouts by urgency,
 popups shown at once, do not disturb while sharing, history size); and `[bindings]`:
 

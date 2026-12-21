@@ -691,7 +691,7 @@ constexpr std::string_view k_string_examples[][3] = {
     {"input.keyboard", "options", "grp:alt_shift_toggle,caps:escape"},
     {"input.keyboard", "model", "pc105"},
     {"input.keyboard", "rules", "evdev"},
-    {"cursor", "theme", "default (empty: $XCURSOR_THEME)"},
+    {"cursor", "theme", "Enlightenment (empty: $XCURSOR_THEME)"},
     {"ui", "theme", "one-dark (empty: LUMEN_THEME, else One Dark)"},
     {"background", "spec", "lumen | #RRGGBB | gradient:… | image:PATH"},
     {"idle", "lock-command", "swaylock -f (empty: no locking)"},

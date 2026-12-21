@@ -63,7 +63,7 @@ word list, a string capacity, and a field pointer into `config_snapshot`.
 | `[input.touchpad]` `[input.mouse]` `[input.trackpoint]` | tap, tap-button-map, drag, drag-lock, three-finger-drag, natural-scroll, scroll-method, click-method, accel-profile, accel-speed, left-handed, disable-while-typing, middle-emulation, scroll-factor — per-class field masks (`k_mouse_fields`, `k_trackpoint_fields`, `schema.cppm:44-50`) | C / live |
 | `[[input.device]]` | name + any pointer key, ≤ 16 overrides | C / live |
 | `[[output]]` | name (connector / "make model serial" / `*`), render-scale (0.25..4) | C / live |
-| `[cursor]` | theme (""), size (0 → 24), idle-hide-ms (5000; 0 = never) | C / live |
+| `[cursor]` | theme ("Enlightenment"; "" = $XCURSOR_THEME), size (0 → 24), idle-hide-ms (5000; 0 = never), idle-glow (true) | C / live |
 | `[focus]` | mode (click\|sloppy), raise-on-click, raise-on-sloppy | C / live |
 | `[windows]` | edge-snap, edge-snap-distance (8), edge-snap-corner (64), snap-preview, drag-restore | C / live |
 | `[tiling]` | layout (floating\|master-stack), master-ratio (0.55), master-count (1), gaps (8) | C / live |

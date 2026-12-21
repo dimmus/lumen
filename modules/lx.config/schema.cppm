@@ -91,7 +91,11 @@ struct keyboard_settings {
 };
 
 struct cursor_settings {
-    char theme[64]{};
+    /// The Xcursor theme; "Enlightenment" (the bundled look, installed with the stack
+    /// onto the Xcursor search path). "" = $XCURSOR_THEME, else "default"; a host
+    /// without the named theme still resolves — every shape ends on the compiled-in
+    /// vector set (the loader is never empty after load).
+    char theme[64]{"Enlightenment"};
     int size = 0;
     /// Still ms before the compositor hides the pointer (0 = never). Waking input brings it
     /// back with the shared springs' fade-and-scale entrance.

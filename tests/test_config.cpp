@@ -145,7 +145,8 @@ void test_defaults() {
           "touchpad: tap, natural scroll, dwt on");
     check(!d.mouse.natural_scroll && d.mouse.accel == cfg::accel_profile::device_default,
           "mouse: natural scroll off, device's accel profile");
-    check(d.cursor.size == 0 && !d.cursor.theme[0], "cursor from the environment");
+    check(d.cursor.size == 0 && std::strcmp(d.cursor.theme, "Enlightenment") == 0,
+          "cursor: the Enlightenment theme by default, size from the environment");
     check(d.cursor.idle_hide_ms == 5000 && d.cursor.idle_glow, "cursor idle: hide 5 s, glow on");
     check(d.clock.format == cfg::clock_format::h24 && !d.clock.show_seconds &&
               d.clock.show_date && d.clock.show_weekday &&

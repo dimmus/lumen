@@ -68,7 +68,8 @@ scroll-factor = 1.0
 # render-scale = 2
 
 [cursor]
-theme = ""              # "" = $XCURSOR_THEME, else "default"
+theme = "Enlightenment" # the bundled E-look theme (installed with the stack); "" =
+                        # $XCURSOR_THEME, else "default"; a missing theme falls back
 size = 0                # logical pixels; 0 = $XCURSOR_SIZE, else 24
 idle-hide-ms = 5000     # hide the pointer after this much stillness; 0 = never
 idle-glow = true        # the theme's glow halo breathes under the idle pointer (any
