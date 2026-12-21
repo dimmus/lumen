@@ -150,9 +150,12 @@ struct atomic_commit_request {
     /// left exactly as it is. A ramp of `gamma_size()` entries is taken over as the
     /// pipeline's held gamma and stated in this and every later commit — a modeset would
     /// zero GAMMA_LUT (`k_neutral_specs`), so every modeset re-states it in its own
-    /// atomic request, and the first commit after a resume re-states it too. 0 entries
-    /// clears it (GAMMA_LUT off; the legacy store, which has no off, gets the identity
-    /// ramp). Any other size is refused (invalid_argument) with nothing applied. On a
+    /// atomic request, and the first commit after a resume re-states it too. A non-null
+    /// ramp with 0 entries clears it (GAMMA_LUT off, and GAMMA_LUT=0 rides later
+    /// commits until one lands — a clear refused at the kernel leaves its old table in
+    /// place; the legacy store, which has no off, gets the identity ramp applied at
+    /// once, its failure reported by that commit and not re-tried). Any other size is
+    /// refused (invalid_argument) with nothing applied. On a
     /// CRTC without the atomic GAMMA_LUT the ramp goes out through the legacy SETGAMMA —
     /// immediately at commit time, not with the frame's vblank. test_only validates the
     /// size and applies nothing. Borrowed for the duration of the call.
