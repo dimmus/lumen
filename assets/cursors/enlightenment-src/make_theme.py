@@ -289,9 +289,9 @@ def render_group(images, deltas, with_base=True):
             bx0, by0, bx1, by1 = 8, 2, 23, 30  # (32-15)//2, the 28 px tall area
             bar = nine_slice(bar_img, 0, 0, 0, 10, bx0, by0, bx1 - bx0, by1 - by0)
             blit_over(c, bar, bx0, by0)
-            # shine: led_dot_white (27x27, max 27x27) centred on the base part.
-            dw = min(27, 15)  # the bar is 15 wide: the dot fits its width
-            dh = min(27, by1 - by0)
+            # shine: led_dot_white (max 27 27, aspect 1:1, aspect_preference VERTICAL
+            # — the width follows the base's 28 px height) centred on the base part.
+            dw = dh = min(27, by1 - by0)
             shine = resize_to(dot, dw, dh)
             cx = bx0 + (bx1 - bx0 - dw) // 2
             cy = by0 + (by1 - by0 - dh) // 2
