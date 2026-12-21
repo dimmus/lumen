@@ -544,15 +544,27 @@ LUMEN_TEST(cursor_glow_with_no_timeout_breathes_indefinitely_after_tens_seconds)
     LUMEN_CHECK(!r.images.fresh()); // still inside the delay
 
     unsigned publishes = 0;
+    std::vector<unsigned> alphas;
     for (int i = 0; i < 188; ++i) { // one full breath (3000 ms), ticked at 16 ms
         t += 16_ms;
         r.m.on_tick(t);
-        if (r.images.take())
+        if (r.images.take()) {
             ++publishes;
+            const lx::compositor::cursor_plane_image* im = r.shown_image();
+            if (im != nullptr)
+                alphas.push_back(im->pixels[20u * 24u + 20u] >> 24);
+        }
         LUMEN_CHECK(r.frames.front().visible); // never hides
     }
     LUMEN_CHECK(publishes >= 8 && publishes <= 20); // quantized, a handful per second
-    for (int i = 0; i < 62; ++i) {                  // another second: still breathing, visible
+    // The breath stays inside its band: faded (the glow asset's own alpha at the
+    // 128 floor ≈ 65 at this pixel) up to visible (its full 128 at the 255 peak) —
+    // it never dips toward invisible and never falls outside faded..visible.
+    LUMEN_CHECK(!alphas.empty());
+    for (const unsigned a : alphas)
+        LUMEN_CHECK(a >= 60 && a <= 130);
+    LUMEN_CHECK(*std::ranges::max_element(alphas) >= 120); // it really reaches visible
+    for (int i = 0; i < 62; ++i) { // another second: still breathing, visible
         t += 16_ms;
         r.m.on_tick(t);
         LUMEN_CHECK(r.frames.front().visible);

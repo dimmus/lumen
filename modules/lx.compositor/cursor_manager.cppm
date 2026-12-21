@@ -1420,12 +1420,16 @@ void lx::compositor::cursor_manager::idle_glow_tick(lx::runtime::clock_time now_
     // to zero per-frame work outside the fade/scale animations and these steps).
     const unsigned long long brighten_ms = breath_ms * 2ull / 3ull;
     const unsigned long long t_ms = (elapsed_ms - delay_ms) % breath_ms;
+    // Quarter-wave both ways: the sine rises 0 → 1 across the brighten phase and the
+    // cosine falls 1 → 0 across the dim one, so the alpha peaks once per breath (at
+    // the junction, where E's pulse2 hands back to pulse) and the cycle joins
+    // smoothly at 128 — never below faded, never above visible.
     const double phase =
         t_ms < brighten_ms
             ? std::sin(static_cast<double>(t_ms) / static_cast<double>(brighten_ms) *
-                       3.14159265358979)
+                       1.5707963267948966)
             : std::cos(static_cast<double>(t_ms - brighten_ms) /
-                       static_cast<double>(breath_ms - brighten_ms) * 3.14159265358979);
+                       static_cast<double>(breath_ms - brighten_ms) * 1.5707963267948966);
     const long raw = std::lround(128.0 + 127.0 * phase);
     const unsigned q = std::min(255u, static_cast<unsigned>(128 + ((raw - 128 + 8) / 16) * 16));
     if (!glow_active_) {
