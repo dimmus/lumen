@@ -293,7 +293,7 @@ it 1:1). Measurements: `docs/subsystems/rendering-performance.md` "Render scale"
 writes the next fully repainted frame as a PPM to `$LUMEN_SCREENSHOT_DIR` (default
 `$XDG_RUNTIME_DIR`), GL path.
 
-Protocols served: `wl_compositor` (v6), `wl_subcompositor`, `wl_seat` (v9), `wl_output`
+Protocols served: `wl_compositor` (v7), `wl_subcompositor`, `wl_seat` (v9), `wl_output`
 (v4), `wl_data_device_manager`, `xdg_wm_base` (v6), `zxdg_decoration_manager_v1`,
 `zwlr_layer_shell_v1` (v5), `wp_cursor_shape_manager_v1`, `zwp_linux_dmabuf_v1` (v5),
 `zxdg_output_manager_v1` (v3), `zwp_primary_selection_device_manager_v1`,
