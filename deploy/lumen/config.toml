@@ -70,6 +70,7 @@ scroll-factor = 1.0
 [cursor]
 theme = ""              # "" = $XCURSOR_THEME, else "default"
 size = 0                # logical pixels; 0 = $XCURSOR_SIZE, else 24
+idle-hide-ms = 5000     # hide the pointer after this much stillness; 0 = never
 
 [focus]
 mode = "click"          # click | sloppy (focus follows the mouse; kept over the desktop)

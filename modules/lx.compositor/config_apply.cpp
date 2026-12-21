@@ -60,7 +60,8 @@ unsigned diff_config(const cfg::config_snapshot& a, const cfg::config_snapshot& 
                   !same_pointer(a.devices[i].settings, b.devices[i].settings);
     if (pointer)
         c |= cfg_pointer;
-    if (std::strcmp(a.cursor.theme, b.cursor.theme) || a.cursor.size != b.cursor.size)
+    if (std::strcmp(a.cursor.theme, b.cursor.theme) || a.cursor.size != b.cursor.size ||
+        a.cursor.idle_hide_ms != b.cursor.idle_hide_ms)
         c |= cfg_cursor;
     if (a.focus.mode != b.focus.mode || a.focus.raise_on_click != b.focus.raise_on_click ||
         a.focus.raise_on_sloppy != b.focus.raise_on_sloppy)
