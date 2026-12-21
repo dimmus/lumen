@@ -680,6 +680,13 @@ void lx::compositor::xcursor_theme::load(const char* theme, unsigned size) {
     } else if (const char* env = std::getenv("XCURSOR_PATH"); env && *env) {
         split_colon_list(env, dirs);
     } else {
+#ifdef LUMEN_CURSOR_ICONS_BUILD
+        // The build tree's staged themes serve a non-installed build (the theme default
+        // names a packaged theme): ahead of the system dirs so the staged package wins
+        // there, while an installed machine's build path simply does not exist and the
+        // install dirs serve.
+        dirs.emplace_back(LUMEN_CURSOR_ICONS_BUILD);
+#endif
         default_search_path(dirs);
     }
     std::vector<std::string> chain;

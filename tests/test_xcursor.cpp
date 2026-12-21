@@ -239,6 +239,34 @@ LUMEN_TEST(xcursor_load_cursor_asset_finds_the_packaged_glow_and_misses_cleanly)
 #endif
 }
 
+// The default search path serves the packaged theme on a non-installed build: with no
+// set_search_path and no XCURSOR_PATH, load() consults the compiled-in build dir
+// (lx.compositor's LUMEN_CURSOR_ICONS_BUILD — the staged tree the glow lookup above
+// uses) ahead of the system dirs. The theme default is "Enlightenment" (task 2), so a
+// loader that only knew the override/env/system paths warned "cursor theme ... was not
+// found" on every config reload of a dev build.
+LUMEN_TEST(xcursor_default_search_path_finds_the_staged_theme) {
+#ifdef LUMEN_CURSOR_THEME_STAGE
+    ::unsetenv("XCURSOR_PATH"); // the default path is the leg under test
+
+    lx::compositor::xcursor_theme theme;
+    theme.load("Enlightenment", 32);
+
+    // The staged package, not the built-in vector: the swallow arrow and the packaged
+    // text bar resolve, and the theme (not builtins) fills the entry count — the
+    // inherited `wait` stays builtin here, the synthetic parent of the override-path pin
+    // above is not on the default path.
+    const auto def = theme.image(cursor_shape::default_);
+    LUMEN_CHECK(def.width == 32 && def.height == 32);
+    LUMEN_CHECK(def.hot_x == 5 && def.hot_y == 5);
+    const auto text = theme.image(cursor_shape::text);
+    LUMEN_CHECK(text.width == 32 && text.hot_x == 16 && text.hot_y == 16);
+    LUMEN_CHECK(theme.from_theme() >= 14);
+#else
+    LUMEN_CHECK(false); // the build did not stage the theme
+#endif
+}
+
 LUMEN_TEST(xcursor_builtins_are_crisp_at_every_size) {
     for (unsigned s = 1; s < lx::compositor::k_cursor_shape_count; ++s) {
         std::vector<std::uint32_t> small, large;
