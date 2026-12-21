@@ -3,11 +3,12 @@
 // GAMMA_LUT takes one 8-byte drm_color_lut per entry: the pure part checks the
 // classification and that conversion. On a host card the gamma-size query is
 // cross-checked against the kernel's own values (GAMMA_LUT_SIZE property, else the
-// legacy gamma_size), and the GAMMA_LUT blob lifecycle (create, replace, destroy) is
-// driven through the real TEST_ONLY commit path — blob create/destroy needs no master,
-// so the rounds run everywhere; a legacy SETGAMMA attempt runs only masterless (it would
-// touch a real screen otherwise). Soft-skips like the unit's other card tests when no
-// card is openable.
+// legacy gamma_size), and the gamma application — the GAMMA_LUT blob lifecycle (create,
+// replace, destroy) and a legacy SETGAMMA attempt — is driven by real masterless
+// commits on a second fd of the card, masterless by construction (the first open, or
+// the seat's compositor, holds master): blob create/destroy is unprivileged and
+// precedes the ATOMIC ioctl's EACCES, so the application code runs and nothing applies.
+// Soft-skips like the unit's other card tests when no card is openable.
 #include <stdio.h>
 
 #ifdef LUMEN_HAS_DRM
@@ -199,42 +200,68 @@ int check_host_gamma() {
             }
         }
 
-        // The lifecycle rounds. Atomic card: TEST_ONLY applies nothing (by definition and
-        // by the DRM_MASTER gate on ATOMIC itself), so they are safe everywhere — the
-        // blob create/replace/destroy around them is unprivileged and real. Legacy card:
-        // SETGAMMA would touch a real screen once master, so only masterless fds drive it
-        // (the ioctl is refused for them before it applies).
-        if (asked == 0 || (atomic_gamma == false && drmIsMaster(fd)))
+        // The lifecycle rounds, on a second fd of the same card opened masterless by
+        // construction: the first open (or the seat's compositor) holds master, so this
+        // one never does. Real (non-test_only) commits there drive the ramp hand-off —
+        // blob create/replace/destroy on an atomic card, the SETGAMMA attempt on a
+        // legacy one — unprivileged and for real, while the ATOMIC ioctl itself is
+        // refused (EACCES) before anything applies; committing through the master fd
+        // would modeset a live screen instead.
+        if (asked == 0)
             continue;
+        auto rounds_opened = lx::drm::kms_device::open(path);
+        if (!rounds_opened) {
+            std::printf("gamma: card%d: second fd unavailable: lifecycle rounds skipped\n", n);
+            continue;
+        }
+        auto rounds_dev = static_cast<decltype(rounds_opened)&&>(rounds_opened).value();
+        auto rounds_desc = rounds_dev.pipeline_desc_for(0);
+        bool rounds_atomic = false;
+        if (!rounds_desc || rounds_desc.value().crtc_id != crtc ||
+            drmIsMaster(rounds_dev.card_fd()) ||
+            raw_gamma_size(rounds_dev.card_fd(), crtc, rounds_atomic) != asked ||
+            rounds_atomic != atomic_gamma) {
+            std::printf("gamma: card%d: second fd disagrees: lifecycle rounds skipped\n", n);
+            continue;
+        }
+        const lx::drm::kms_mode* rounds_mode = rounds_dev.last_scan().entries[0].preferred_mode();
+        if (!rounds_mode) {
+            std::printf("gamma: card%d: second fd has no mode: lifecycle rounds skipped\n", n);
+            continue;
+        }
+        lx::drm::kms_pipeline rounds_pipe{rounds_dev, rounds_desc.value(), false};
+        rounds_pipe.set_mode(*rounds_mode);
         auto wire = identity_wire(asked);
 
-        const bool masterless = !drmIsMaster(fd);
+        // Masterless, the application block runs before the ATOMIC ioctl is refused:
+        // every round must fail as lost master (EACCES/EPERM), never commit.
         const auto round = [&](unsigned entries, const char* what) {
             lx::drm::atomic_commit_request req{};
-            req.framebuffer_id = 1; // TEST_ONLY never consumes it; uncommitted on every path
-            req.test_only = true;
+            req.framebuffer_id = 1; // never consumed: the commit is refused at the ioctl gate
+            req.test_only = false;
             req.gamma_ramp = wire.get();
             req.gamma_entries = entries;
-            auto committed = pipe.commit(req);
+            auto committed = rounds_pipe.commit(req);
             if (committed) {
                 std::fprintf(stderr, "FAIL: card%d: %s unexpectedly committed\n", n, what);
                 ++failures;
-            } else if (masterless && !pipe.last_failure_lost_master()) {
-                // Masterless, ATOMIC is refused at the ioctl gate before anything else.
+            } else if (!rounds_pipe.last_failure_lost_master()) {
                 std::fprintf(stderr, "FAIL: card%d: %s failed as %s, not EACCES/EPERM\n", n, what,
                              lx::format_error(committed.get_error()));
                 ++failures;
             }
         };
         if (atomic_gamma) {
-            round(asked, "first ramp (blob create)");   // blob lives in the pipeline
+            round(asked, "first ramp (blob create, stated in the modeset)");
             round(asked, "second ramp (blob replace)"); // first blob destroyed here
-            round(0, "clear (blob destroy, GAMMA_LUT=0 stated)");
+            round(0, "clear (blob destroy, GAMMA_LUT=0 in the modeset's neutrals)");
+            round(asked, "ramp again (blob create; destroyed with the pipeline)");
         } else {
-            round(asked, "legacy ramp (SETGAMMA refused masterless)");
+            round(asked, "legacy ramp (held; SETGAMMA deferred to the modeset)");
+            round(0, "legacy clear (identity SETGAMMA refused masterless)");
         }
-        // The pipeline ends here: a still-held blob is destroyed with it (ASAN builds
-        // count the create/destroy pairs).
+        // The pipeline ends here holding a blob: destroyed with it (ASAN builds count
+        // the create/destroy pairs).
         any_rounds = true;
         break;
     }
