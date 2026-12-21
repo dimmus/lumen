@@ -8,7 +8,8 @@
 //   (c) a v6-bound surface's get_release is the wire's invalid-version error (fail closed
 //       exactly as before the bump);
 //   (d) a client disconnecting with live release callbacks — one pending, one committed
-//       and unread — leaves the compositor healthy: the next client maps a window clean;
+//       and unread, one handed off to a dma-buf's buffer object — leaves the compositor
+//       healthy: the next client maps a window clean;
 //   (e) the tracker leg: a committed dma-buf (a real one — a dumb buffer exported from the
 //       test render node, through zwp_linux_dmabuf_v1) holds its callback while it is on
 //       screen; when an shm commit supersedes it, the done(0) answers once, in the same
@@ -656,8 +657,8 @@ void no_buffer_error_case() {
 }
 
 /// (d) A client disconnecting with live release callbacks — one pending, one committed and
-/// never read back — must leave the compositor healthy: the next client maps a window and
-/// leaves without a protocol error.
+/// never read back, and one handed off to a dma-buf's buffer object — must leave the
+/// compositor healthy: the next client maps a window and leaves without a protocol error.
 void disconnect_with_live_release_case() {
     {
         client c{};
@@ -675,6 +676,45 @@ void disconnect_with_live_release_case() {
         // No round trips, no dispatch: the client goes mid-flight.
         disconnect(c);
     }
+#ifdef LUMEN_TEST_DMABUF_RELEASE
+    // The hand-off leg: a committed dma-buf holds its callback while on screen; the next
+    // commit moves it onto the dma-buf's buffer object (apply_core's hand-off — no staged
+    // shm path executes that: an shm buffer is released at its own commit). One flush
+    // delivers both commits — queued requests without a flush point never leave the
+    // client, so this is what makes the disconnect real — and the close right after
+    // hands the compositor a mid-flight teardown with that hand-off in place. Whatever
+    // answers the callback first, the tracker's retire or destroy_buffer inside
+    // wl_client_destroy's map iteration, runs with a live handed-off list, and the
+    // case's tail check holds the compositor healthy afterwards.
+    {
+        client c{};
+        if (!connect(c)) {
+            check("disconnect-live-release", false, "could not connect (hand-off leg)");
+            return;
+        }
+        auto* dmabuf =
+            static_cast<zwp_linux_dmabuf_v1*>(bind_global(c, &zwp_linux_dmabuf_v1_interface, 5));
+        wl_surface* s = (dmabuf && global_version(c, zwp_linux_dmabuf_v1_interface.name) >= 2)
+                            ? map_window(c, 320, 200)
+                            : nullptr;
+        wl_buffer* d = s ? make_dmabuf_buffer(c, dmabuf, 128, 128) : nullptr;
+        if (!s || !d) {
+            std::printf("  SKIP disconnect-handoff — %s\n",
+                        !s ? "no zwp_linux_dmabuf_v1 or the window did not map"
+                           : "no dma-buf on this host");
+            disconnect(c);
+        } else {
+            (void)get_release(c, s);
+            wl_surface_attach(s, d, 0, 0);
+            wl_surface_commit(s);
+            wl_surface_attach(s, make_buffer(c, 64, 64), 0, 0);
+            wl_surface_commit(s);
+            (void)wl_display_flush(c.display);
+            // No round trips, no dispatch: the client goes mid-flight.
+            disconnect(c);
+        }
+    }
+#endif
     // The compositor took the teardown (destructor hooks dropped every reference); a
     // second client still works whole.
     client b{};
