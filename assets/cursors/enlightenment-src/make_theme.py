@@ -334,7 +334,10 @@ def write_xcursor(path, size, rgba, hot_x, hot_y, nominal=SIZE, delay=50):
     blob += struct.pack("<9I", 36, XCUR_IMAGE, nominal, 1, w, h, hot_x, hot_y, delay)
     for i in range(w * h):
         r, g, b, a = rgba[i * 4:i * 4 + 4]
-        blob += struct.pack("<BBBB", b, g, r, a)  # little-endian ARGB8888
+        # Xcursor pixels are premultiplied ARGB8888 (the compositor reads them
+        # as such); the PNG sources and the compositing above are straight.
+        blob += struct.pack("<BBBB", min(255, b * a // 255), min(255, g * a // 255),
+                            min(255, r * a // 255), a)
     Path(path).write_bytes(bytes(blob))
 
 
