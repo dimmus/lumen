@@ -409,6 +409,11 @@ private:
     unsigned gamma_blob_id_ = 0;
     unsigned gamma_held_ = 0;
     std::unique_ptr<unsigned short[]> gamma_ramp_held_{};
+    /// A clear that has not landed yet: GAMMA_LUT=0 rides every commit (a modeset
+    /// carries it in the neutral list) until one succeeds, so a clear refused at the
+    /// kernel — EACCES now, success later — cannot leave the previous ramp live under
+    /// a pipeline that believes the output neutral.
+    bool gamma_cleared_ = false;
 
     /// Neutral values a modeset writes (see `commit_modeset`), resolved at the first
     /// modeset — the cursor plane's when it is first part of one.

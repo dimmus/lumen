@@ -1685,7 +1685,6 @@ lx::result<void> lx::drm::kms_pipeline::commit(atomic_commit_request& request) {
     // a first commit is the modeset above, whose atomic request carries the held GAMMA_LUT
     // (a modeset would zero it), and a legacy store is re-applied once the modeset
     // succeeded. A wrong size is refused before anything is touched.
-    bool gamma_cleared = false;
     if (request.gamma_ramp) {
         const unsigned entries = request.gamma_entries;
         const gamma_action action = gamma_action_of(request.gamma_ramp, entries, gamma_size());
@@ -1729,12 +1728,14 @@ lx::result<void> lx::drm::kms_pipeline::commit(atomic_commit_request& request) {
                     }
                 }
                 gamma_held_ = entries;
+                gamma_cleared_ = false;
             } else if (action == gamma_action::clear) {
                 if (gamma_blob_id_)
                     drmModeDestroyPropertyBlob(fd, gamma_blob_id_);
                 gamma_blob_id_ = 0;
                 gamma_held_ = 0;
                 gamma_ramp_held_ = nullptr;
+                gamma_cleared_ = true;
                 if (!prop_crtc_gamma_) {
                     // The legacy store has no "off": the neutral is the identity ramp
                     // (16-bit values that a hardware LUT reads as pass-through).
@@ -1753,7 +1754,6 @@ lx::result<void> lx::drm::kms_pipeline::commit(atomic_commit_request& request) {
                                               atomic_commit_message(err));
                     }
                 }
-                gamma_cleared = true;
             }
         }
     }
@@ -1817,12 +1817,12 @@ lx::result<void> lx::drm::kms_pipeline::commit(atomic_commit_request& request) {
 
     // The gamma a control holds rides every commit (cursor-only ones included): the
     // kernel compares blob ids, so an unchanged table costs no color-state reprogram,
-    // and a commit that failed is re-stated by the next. A clear rides this one commit
-    // — nothing is held any more.
+    // and a commit that failed is re-stated by the next. A clear that has not landed
+    // yet rides them the same way (GAMMA_LUT=0), until one commit succeeds.
     if (prop_crtc_gamma_) {
         if (gamma_blob_id_)
             drmModeAtomicAddProperty(req, crtc, prop_crtc_gamma_, gamma_blob_id_);
-        else if (gamma_cleared)
+        else if (gamma_cleared_)
             drmModeAtomicAddProperty(req, crtc, prop_crtc_gamma_, 0);
     }
 
@@ -1863,6 +1863,12 @@ lx::result<void> lx::drm::kms_pipeline::commit(atomic_commit_request& request) {
     last_lost_master_ = false;
     if (request.test_only)
         return {};
+
+    // This commit stated GAMMA_LUT=0 whenever a clear was pending, so it has landed —
+    // no re-statement rides the next one. A modeset is deliberately not trusted for
+    // this: its retry-without-neutral path can succeed without the neutral GAMMA_LUT=0,
+    // and the plain commit after it clears the flag instead.
+    gamma_cleared_ = false;
 
     if (with_cursor)
         request.cursor->on_committed();
