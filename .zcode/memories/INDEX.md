@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (120 records, generated 2026-12-19)
+# Memory index by module (122 records, generated 2026-12-21)
 
 ## (general)
 
@@ -152,6 +152,8 @@
 
 ## lx.drm
 
+- **drm gamma commit path closeout** (2026-12-21) — close-out: gamma task's 5 confirmed findings fixed (48a0e16..5fef3d5) + gate-blocker chronology — exit-2 smokes mislabeled FAIL, no ticket, sway held seat; rule proposal inside  [topics: review-noise, seat-smoke, gate, evidence-provenance]
+- **drm gamma commit path** (2026-12-21) — lx.drm gamma-LUT commit path + gamma_size (6 commits to 5fef3d5); noise 5/5/0 fixed; ctest 164/165 known-red; gate BLOCKED — seat smokes COULD-NOT-RUN unticketed, recipe inside  [topics: gamma, drm, atomic-commit, seat-smoke, gate, review-noise]
 - **t2 render wake and micro closeout** (2026-12-08) — t2 closeout: drag 8/8 in band (reversal collapses position artifact), GL flag = unheld host mode, arm unexposed, 159/160, READY c34a291, 160/161, review noise 4/4/0+0, fix set fe4b94e TODO-only.  [topics: drag-smoke, ui-bench, interleaved-ab, evidence-currency, landing, render-wake, review-noise, evidence-attribution]
 - **t2 render wake and micro** (2026-12-08) — t2 render-wake+micro (b56293a..1c51bbd, 15 commits): pairing counter, bounded wake, O(1) needs_tick, blob reuse, 2 memos; drag 11.9→11.6 ms; noise 5/5/0; BLOCKED: seat evidence ≤5c47be2, GL hover flag  [topics: render-wake, pairing-counter, memoization, damage-blob, frame-pacing, drag-smoke, ui-bench, review-noise, evidence-currency]
 - **kernel features branch** (2026-10-28) — PSI + fence deadlines + pidfd + fdinfo + CLOSEFB shipped b4550d3; EEVDF/RT scheduling REVERTED (cursor p95 25.5→35.2 ms); expect drm_timeline_ops::query caller updates on merge  [topics: kernel, psi]
