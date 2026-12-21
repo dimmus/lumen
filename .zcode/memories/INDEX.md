@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (122 records, generated 2026-12-21)
+# Memory index by module (123 records, generated 2026-12-21)
 
 ## (general)
 
@@ -28,6 +28,7 @@
 
 ## cmake
 
+- **soname brick** (2026-12-21) — 2026-12-21 iritur: libdisplay-info .so.3→.so.4 bricked the /usr Lumen stack (lumen-dm greeter silent status=127); fix = rebuild main + cmake --install /usr; diagnose via prev-boot journal + ldd  [topics: environment, lumen-dm, packaging, install, soname, pacman, systemd, host-iritur]
 - **compositor tablet wire** (2026-12-10) — compositor tablet-v2 wire 3e64392..ec706cf READY: 8 interfaces, 32-case suite, 3 review fixes, bench A/B noise-dispositioned; live-seat wire run still open; merge pending; noise 5/5/0  [topics: tablet, tablet-v2, wayland-protocol, wire, gate-ready, review-noise, evidence-provenance]
 - **wlr virtual pointer port** (2026-12-10) — wlr-virtual-pointer ported onto main (586d982..9bbb502): conflicts semantic, guarantees counterfactualed, 3 review fixes, 61/0 ctest; BLOCKED on dead-rig smokes, seat run owed; unmerged; noise 3/3/0  [topics: virtual-pointer, wlr-protocol, cherry-pick, idle-wake, review-noise, gate-blocked, seat-smoke, injection]
 - **lx input tablet capture** (2026-12-09) — lx.input tablet/pad capture e4874fd..3e64392 READY: 3 sync null-default sinks, libinput has no TOOL DOWN/UP/MODE-SWITCH; uinput probe + brokered smokes PASS; merge pending; noise 5/5/0+1  [topics: tablet, libinput, uinput, event-sink, seat-smoke, gate-ready, review-noise, evidence-provenance]
@@ -39,6 +40,7 @@
 
 ## deploy
 
+- **soname brick** (2026-12-21) — 2026-12-21 iritur: libdisplay-info .so.3→.so.4 bricked the /usr Lumen stack (lumen-dm greeter silent status=127); fix = rebuild main + cmake --install /usr; diagnose via prev-boot journal + ldd  [topics: environment, lumen-dm, packaging, install, soname, pacman, systemd, host-iritur]
 - **adr014 phase4 mgates landing** (2026-12-07) — Phase-4 M1–M6 notebook PASS (M2 p50 0.48–0.49 ms, M6 AE 0 vs baseline); one-config A/B vs recorded numbers; M6 cross-day clock-pin + DND controls; landing 33e35e0; review 5/5/0; VM legs owed.  [topics: m-gates, seat, pixel-parity, landing]
 - **adr014 phase4 service flip** (2026-12-07) — ADR-014 service flip 2026-12-07: 4b9c834..d6f4f09 Wants= lumen-panel (default shape), optin kept, monitor-smoke VM-owed, ctest 160/160, 6 seat runs PASS, READY, landing owed; noise 8/8/0+6  [topics: adr014, phase-4, systemd, service-flip, panel, review-noise, seat-smoke, monitor-smoke]
 - **panel executable tests deploy** (2026-12-04) — ADR-014 p2 lumen-panel bin+unit+tests (1641c20..c4ccfa3) NOT_READY 2026-12-04: ctest 159→162 green, smokes PASS, seat probe blank (set_global_handler after connect); noise 3/3/0+2  [topics: adr014, panel, dbus, systemd, wayland-client, seat-probe, review-noise]
