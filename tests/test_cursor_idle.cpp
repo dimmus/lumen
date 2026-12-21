@@ -616,6 +616,129 @@ LUMEN_TEST(cursor_glow_switch_is_live_and_a_missing_asset_means_no_glow) {
     LUMEN_CHECK(!bare.frames.fresh());
 }
 
+// A grab override (interactive move/resize, dnd) appearing mid-breath ends the glow at
+// once: idle_glow_tick wants `override_ == none`, so glow_stop runs and the overridden
+// shape goes out plain — exactly the theme's image, no bake. Nothing breathes while the
+// grab holds (it pauses the hide deadline too), and released, still idle past the delay,
+// the glow arms again.
+LUMEN_TEST(cursor_glow_stops_when_a_grab_override_appears_during_a_breath) {
+    rig r(true, true);
+    r.m.set_idle_hide_ms(1000); // glow delay 400 ms; hide deadline 1000 ms
+    clock_ns t = 1'000'000'000;
+    r.m.note_activity(t);
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.frames.take() && r.frames.front().visible);
+    (void)r.images.take();
+
+    t += 500_ms; // past the delay: breathing
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.images.take());
+    const std::size_t probe = 20u * 24u + 20u;
+    const lx::compositor::cursor_plane_image* img = r.shown_image();
+    LUMEN_CHECK(img != nullptr && img->pixels[probe] != 0u);
+
+    // The override resolves to its own shape and glow_stop runs on the same tick: what
+    // goes out is the theme's move image, no glow under it.
+    r.m.set_override(cursor_shape::move);
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.images.take());
+    img = r.shown_image();
+    const auto plain = r.theme.image(cursor_shape::move);
+    LUMEN_CHECK(img != nullptr && img->width == plain.width && img->height == plain.height);
+    LUMEN_CHECK(pixels_equal(img->pixels.data(), plain.pixels, plain.width, plain.height));
+
+    // Nothing breathes while the grab holds (and the pointer stays: the grab pauses the
+    // hide deadline).
+    for (int i = 0; i < 20; ++i) {
+        t += 16_ms;
+        r.m.on_tick(t);
+        LUMEN_CHECK(!r.images.fresh());
+        LUMEN_CHECK(r.frames.front().visible);
+    }
+
+    // Released: still idle and past the delay — the glow arms again.
+    r.m.clear_override();
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.images.take());
+    img = r.shown_image();
+    LUMEN_CHECK(img != nullptr && img->pixels[probe] != 0u);
+}
+
+// The software path composes the glow through the same branches the plane path has,
+// staging instead of publishing: the breath bakes into the scratch in place
+// (`update_software` reads the bake view), input kills it (the plain image is staged
+// once), and the exit fade composes it while shrinking (`idle_render_frame`'s scratch
+// branch) until the hidden gate stops everything.
+LUMEN_TEST(cursor_glow_composes_through_the_software_path) {
+    rig r(false, true);         // software: every stage lands in `r.staged`
+    r.m.set_idle_hide_ms(1000); // glow delay 400 ms; hide deadline 1000 ms
+    clock_ns t = 1'000'000'000;
+    r.m.note_activity(t);
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.frames.take() && r.frames.front().visible);
+    LUMEN_CHECK(r.staged.size() == 1); // the resolved image, staged once — no glow yet
+    const std::size_t probe = 20u * 24u + 20u;
+    LUMEN_CHECK(r.staged.back().pixels[probe] == 0u);
+
+    // Past the delay the bake is staged in place: full size, glow under the arrow.
+    t += 416_ms;
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.staged.size() == 2);
+    const staged_image& bake = r.staged.back();
+    LUMEN_CHECK(bake.width == 24 && bake.height == 24);
+    LUMEN_CHECK(bake.pixels[probe] != 0u);
+
+    // The breath stays quantized on the software path too: a handful of stages over
+    // 544 ms (just before the hide deadline), never one per tick.
+    const std::size_t breath_start = r.staged.size();
+    const clock_ns count_end = t + 544_ms;
+    while (t < count_end) {
+        t += 16_ms;
+        r.m.on_tick(t);
+    }
+    const std::size_t breath_stages = r.staged.size() - breath_start;
+    LUMEN_CHECK(breath_stages >= 3 && breath_stages <= 12);
+
+    // Input kills it: the very next stage is the plain resolved image again.
+    r.m.note_activity(t);
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.staged.size() == breath_start + breath_stages + 1);
+    const auto full = r.theme.image(cursor_shape::default_);
+    const staged_image& plain = r.staged.back();
+    LUMEN_CHECK(plain.width == full.width && plain.height == full.height);
+    LUMEN_CHECK(pixels_equal(plain.pixels.data(), full.pixels, full.width, full.height));
+
+    // Idle again past the delay: the glow re-arms; then the hide deadline passes and the
+    // exit fade carries the glow (the arm tick itself stages nothing).
+    t += 500_ms;
+    r.m.on_tick(t);
+    LUMEN_CHECK(r.staged.size() == breath_start + breath_stages + 2);
+    LUMEN_CHECK(r.staged.back().width == 24 && r.staged.back().pixels[probe] != 0u);
+    t += 600_ms;
+    r.m.on_tick(t); // the deadline has passed; the exit arms
+    const std::size_t exit_start = r.staged.size();
+    std::vector<bool> visible;
+    std::vector<unsigned> gens;
+    std::vector<unsigned> widths;
+    r.run_frames(t, visible, gens, widths);
+    LUMEN_CHECK(!visible.empty() && visible.front() && !visible.back());
+    LUMEN_CHECK(r.staged.size() >= exit_start + 3); // an animated exit, not a flip
+    const staged_image& first_fade = r.staged[exit_start];
+    LUMEN_CHECK(first_fade.width == 24 && first_fade.pixels[probe] != 0u); // the glow rides
+    bool shrank = false;
+    for (std::size_t i = exit_start + 1; i < r.staged.size(); ++i)
+        shrank = shrank || r.staged[i].width < r.staged[i - 1].width;
+    LUMEN_CHECK(shrank);
+
+    // Steady hidden: nothing further is staged.
+    const std::size_t landed = r.staged.size();
+    for (int i = 0; i < 5; ++i) {
+        t += 16_ms;
+        r.m.on_tick(t);
+    }
+    LUMEN_CHECK(r.staged.size() == landed);
+}
+
 int main(int argc, char** argv) {
     return lumen_test::run_all(argc, argv);
 }
