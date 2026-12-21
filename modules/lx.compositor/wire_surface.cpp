@@ -198,6 +198,26 @@ void fire_frame_callback_now(wl_resource* cb) {
     wl_resource_destroy(cb);
 }
 
+/// Answers a get_release callback now. The payload is fixed by wayland.xml's get_release:
+/// "The callback_data passed in the wl_callback.done event is unused and is always zero."
+void fire_release_callback_now(wl_resource* cb) {
+    if (!cb)
+        return;
+    wl_callback_send_done(cb, 0);
+    wl_resource_destroy(cb);
+}
+
+/// The overflow fire of the shared callback lists (push eviction, node-pool exhaustion,
+/// splice trim): done rather than dropped — a callback that is never answered stalls its
+/// client for good — with the payload of the list's kind: the time for a frame callback,
+/// fixed zero for a release callback.
+void cb_list_fire_now(wl_resource* cb, bool release) {
+    if (release)
+        fire_release_callback_now(cb);
+    else
+        fire_frame_callback_now(cb);
+}
+
 void queue_frame_callback(wl_resource* cb, lx::surface_id surface) {
     if (!cb)
         return;
@@ -262,14 +282,14 @@ wl_resource* cb_list_pop(frame_cb_list& l) {
     return cb;
 }
 
-void cb_list_push(frame_cb_list& l, wl_resource* cb) {
+void cb_list_push(frame_cb_list& l, wl_resource* cb, bool release) {
     // Full: the oldest is answered now rather than dropped (a dropped callback stalls the
-    // client for good).
+    // client for good), with its kind's payload.
     if (l.count >= k_max_frame_cbs)
-        fire_frame_callback_now(cb_list_pop(l));
+        cb_list_fire_now(cb_list_pop(l), release);
     const unsigned n = cb_node_alloc();
     if (!n) {
-        fire_frame_callback_now(cb);
+        cb_list_fire_now(cb, release);
         return;
     }
     g_cb_nodes[n - 1].resource = cb;
@@ -284,7 +304,7 @@ void cb_list_push(frame_cb_list& l, wl_resource* cb) {
 }
 
 /// Appends `from` to `into` (callbacks of an update that never applied accumulate).
-void cb_list_splice(frame_cb_list& into, frame_cb_list& from) {
+void cb_list_splice(frame_cb_list& into, frame_cb_list& from, bool release) {
     if (!from.head)
         return;
     if (into.tail)
@@ -295,7 +315,7 @@ void cb_list_splice(frame_cb_list& into, frame_cb_list& from) {
     into.count += from.count;
     from = {};
     while (into.count > k_max_frame_cbs)
-        fire_frame_callback_now(cb_list_pop(into));
+        cb_list_fire_now(cb_list_pop(into), release);
 }
 
 /// Frees the nodes without answering (a surface going away, its client torn down).
@@ -329,15 +349,6 @@ void frame_cbs_fire_now(frame_cb_list& list) {
 
 namespace {
 
-/// Answers a get_release callback now. The payload is fixed by wayland.xml's get_release:
-/// "The callback_data passed in the wl_callback.done event is unused and is always zero."
-void fire_release_callback_now(wl_resource* cb) {
-    if (!cb)
-        return;
-    wl_callback_send_done(cb, 0);
-    wl_resource_destroy(cb);
-}
-
 /// An applied update's get_release callbacks for a buffer the surface stops showing: they
 /// move onto the buffer, whose lifecycle retires it later — its release, or its going
 /// (destroy_buffer), answers them. A live client never loses one: whatever happens to the
@@ -346,7 +357,7 @@ void hand_release_cbs_to_buffer(frame_cb_list& cbs, wl_resource* buffer) {
     if (!cbs.head)
         return;
     if (buffer_obj* b = find_buffer(buffer)) {
-        cb_list_splice(b->release_cbs, cbs);
+        cb_list_splice(b->release_cbs, cbs, true);
         return;
     }
     release_cbs_fire_now(cbs);
@@ -639,7 +650,7 @@ void surface_frame(struct wl_client* client, struct wl_resource* resource, uint3
     if (!cb)
         return;
     wl_resource_set_implementation(cb, nullptr, nullptr, frame_callback_destroy_resource);
-    cb_list_push(s->pending.frame_cbs, cb);
+    cb_list_push(s->pending.frame_cbs, cb, false);
 }
 
 void surface_set_opaque_region(struct wl_client*, struct wl_resource* resource,
@@ -1262,9 +1273,9 @@ void merge_state(surface_obj* s, surface_pending& p, surface_pending& c) {
     // converting at apply time uses the geometry of the state that is finally applied.
     c.damage_surface.add_region(p.damage_surface);
     c.damage_buffer.add_region(p.damage_buffer);
-    cb_list_splice(c.frame_cbs, p.frame_cbs);
+    cb_list_splice(c.frame_cbs, p.frame_cbs, false);
     // The release callbacks travel with the buffer they were committed against.
-    cb_list_splice(c.release_cbs, p.release_cbs);
+    cb_list_splice(c.release_cbs, p.release_cbs, true);
     // Presentation feedback moves with the update; a cached update it replaces is discarded.
     presentation_merge_lists(p.feedback, c.feedback);
     if (p.input_set) {
@@ -1588,7 +1599,7 @@ void apply_core(surface_obj* s) {
     // The update's get_release callbacks become the applied state's: they answer when
     // this buffer is released — at once (a straight-back import below) or when its
     // lifecycle retires it (handed to the buffer at the next buffer change).
-    cb_list_splice(s->current.release_cbs, c.release_cbs);
+    cb_list_splice(s->current.release_cbs, c.release_cbs, true);
     // The commit-path add-ons: the alpha multiplier and content type reach the scene, the
     // tearing hint the output policy; set_barrier raises the fifo barrier, dated with the
     // frame that first shows this update.
@@ -2687,7 +2698,7 @@ const struct wl_surface_interface surface_impl = {
             if (!cb)
                 return;
             wl_resource_set_implementation(cb, nullptr, nullptr, frame_callback_destroy_resource);
-            cb_list_push(s->pending.release_cbs, cb);
+            cb_list_push(s->pending.release_cbs, cb, true);
         },
 #endif
 };
