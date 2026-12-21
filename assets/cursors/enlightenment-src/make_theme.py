@@ -255,7 +255,8 @@ def px_rect(rel_x0, rel_y0, rel_x1, rel_y1):
 # rel rect of the mini_box_glow box per resize group (default state).
 RESIZE_BOX = {
     "resize_br": (0.3, 0.3, 0.7, 0.7),
-    "resize_tr": (0.3, 0.3, 1.0, 0.7),
+    "resize_tr": (0.3, 0.3, 0.7, 0.7),  # E's resting state (p1 is 0.3,0.0-1.0,0.7):
+                                        # statically identical to resize_br, as in E
     "resize_tl": (0.6, 0.6, 1.0, 1.0),
     "resize_bl": (0.7, 0.3, 1.0, 0.7),
     "resize_b": (0.3, 0.3, 1.0, 0.7),
