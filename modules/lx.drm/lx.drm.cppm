@@ -1301,6 +1301,23 @@ const char* atomic_commit_message(int err) {
     }
 }
 
+/// SETGAMMA failures — same table as the atomic one, the ioctl's own name: a
+/// drmModeCrtcSetGamma errno must not be diagnosed as an atomic-commit failure.
+const char* crtc_set_gamma_message(int err) {
+    switch (err) {
+    case EACCES:
+        return "drmModeCrtcSetGamma rejected: DRM master lost (EACCES)";
+    case EPERM:
+        return "drmModeCrtcSetGamma rejected: not permitted (EPERM)";
+    case EINVAL:
+        return "drmModeCrtcSetGamma rejected: invalid gamma (EINVAL)";
+    case ENOMEM:
+        return "drmModeCrtcSetGamma rejected: out of memory (ENOMEM)";
+    default:
+        return "drmModeCrtcSetGamma failed";
+    }
+}
+
 unsigned find_object_prop(int fd, unsigned object_id, unsigned object_type, const char* name) {
     drmModeObjectProperties* props = drmModeObjectGetProperties(fd, object_id, object_type);
     if (!props)
@@ -1723,7 +1740,7 @@ lx::result<void> lx::drm::kms_pipeline::commit(atomic_commit_request& request) {
                             const int err = errno;
                             set_failure(err);
                             return lx::make_error(lx::drm_err::page_flip_failed,
-                                                  atomic_commit_message(err));
+                                                  crtc_set_gamma_message(err));
                         }
                     }
                 }
@@ -1751,7 +1768,7 @@ lx::result<void> lx::drm::kms_pipeline::commit(atomic_commit_request& request) {
                         const int err = errno;
                         set_failure(err);
                         return lx::make_error(lx::drm_err::page_flip_failed,
-                                              atomic_commit_message(err));
+                                              crtc_set_gamma_message(err));
                     }
                 }
             }
