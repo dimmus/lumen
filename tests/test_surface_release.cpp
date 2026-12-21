@@ -14,9 +14,10 @@
 //       screen; when an shm commit supersedes it, the done(0) answers once, in the same
 //       dispatch batch as the dma-buf's wl_buffer.release, when the lifecycle tracker
 //       retires it (release_wl_buffer_resource);
-//   (f) a cached update that re-attaches the dma-buf on screen and is superseded by an shm
-//       update in the same burst: its callback answers at that dma-buf's retirement — with
-//       its release — not at the superseding update's straight-back moment;
+//   (f) a cached update that re-attaches the dma-buf on screen and is superseded before it
+//       can apply (a synchronized subsurface's cached state, merged over by a newer
+//       commit): its callback answers at that dma-buf's retirement — with its release —
+//       not at the superseding update's straight-back moment;
 //   plus the request's own protocol error: a release callback committed without a
 //   non-null buffer in the same content update is wl_surface.no_buffer.
 #include <stdio.h>
@@ -282,6 +283,29 @@ void on_buffer_release(void* data, wl_buffer*) {
 }
 const wl_buffer_listener buffer_listener = {on_buffer_release};
 
+/// A release callback with its own event-log tag (the shared listener tags by dones
+/// index, which does not tell one callback from another when several answer).
+struct cb_watch {
+    client* c;
+    int tag;
+};
+
+void on_tagged_done(void* data, wl_callback*, uint32_t callback_data) {
+    auto* w = static_cast<cb_watch*>(data);
+    w->c->dones.push_back(callback_data);
+    w->c->events.push_back({0, w->tag});
+}
+const wl_callback_listener tagged_cb_listener = {on_tagged_done};
+
+wl_callback* get_release_tagged(client& c, wl_surface* s, cb_watch& w) {
+    wl_callback* cb = wl_surface_get_release(s);
+    if (cb) {
+        wl_callback_add_listener(cb, &tagged_cb_listener, &w);
+        c.created.push_back(reinterpret_cast<wl_proxy*>(cb));
+    }
+    return cb;
+}
+
 void on_wm_ping(void*, xdg_wm_base* b, uint32_t serial) {
     xdg_wm_base_pong(b, serial);
 }
@@ -440,80 +464,87 @@ void dmabuf_released_at_tracker_retire_case() {
           std::format("final error {}/{}", o.interface, o.code));
 }
 
-/// (f) A cached update that re-attaches the dma-buf on screen, superseded before it could
-/// apply by an shm update committed in the same burst: its release callback answers at
-/// that dma-buf's retirement — together with the applied update's own, in the same batch
-/// as the dma-buf's wl_buffer.release — not at the superseding update's straight-back
-/// moment (that one belongs to the shm buffer and carries only its own callback).
+/// (f) A cached update that re-attaches the dma-buf on screen, superseded before it can
+/// apply: on a synchronized subsurface the update stays cached (surface_commit's sync
+/// branch) until the parent's next commit, so a newer commit of the same surface merges
+/// over a non-empty cached through merge_state. The re-attach's release callback must
+/// answer at that dma-buf's retirement — with its release — not at the superseding
+/// update's straight-back moment (which carries only its own callback).
 void dmabuf_cached_reattach_superseded_case() {
     client c{};
     if (!connect(c)) {
         check("cached-reattach-superseded", false, "could not connect");
         return;
     }
+    auto* subco = static_cast<wl_subcompositor*>(bind_global(c, &wl_subcompositor_interface, 1));
     auto* dmabuf =
         static_cast<zwp_linux_dmabuf_v1*>(bind_global(c, &zwp_linux_dmabuf_v1_interface, 5));
-    if (!dmabuf || global_version(c, zwp_linux_dmabuf_v1_interface.name) < 2) {
-        std::printf("  SKIP cached-reattach-superseded — no zwp_linux_dmabuf_v1\n");
+    if (!subco || !dmabuf || global_version(c, zwp_linux_dmabuf_v1_interface.name) < 2) {
+        std::printf("  SKIP cached-reattach-superseded — no wl_subcompositor or dmabuf\n");
         disconnect(c);
         return;
     }
-    wl_surface* s = map_window(c, 320, 200);
-    wl_buffer* d1 = s ? make_dmabuf_buffer(c, dmabuf, 96, 96) : nullptr;
-    wl_buffer* d2 = s ? make_dmabuf_buffer(c, dmabuf, 96, 96) : nullptr;
-    if (!s || !d1 || !d2) {
+    wl_surface* parent = map_window(c, 320, 200);
+    wl_buffer* d1 = parent ? make_dmabuf_buffer(c, dmabuf, 96, 96) : nullptr;
+    if (!parent || !d1) {
         std::printf("  SKIP cached-reattach-superseded — %s\n",
-                    !s ? "the window did not map" : "no dma-buf on this host");
+                    !parent ? "the window did not map" : "no dma-buf on this host");
         disconnect(c);
         return;
     }
-    buffer_watch w1{&c, 1};
-    buffer_watch w2{&c, 2};
-    wl_buffer_add_listener(d1, &buffer_listener, &w1);
-    wl_buffer_add_listener(d2, &buffer_listener, &w2);
+    buffer_watch wd{&c, 1};
+    wl_buffer_add_listener(d1, &buffer_listener, &wd);
+    wl_surface* child = make_surface(c);
+    wl_subsurface* sub = wl_subcompositor_get_subsurface(subco, child, parent);
+    c.created.push_back(reinterpret_cast<wl_proxy*>(sub));
+    wl_subsurface_set_sync(sub);
+    wl_surface_commit(child); // no content yet: cached, applied with the parent
 
-    (void)get_release(c, s);
-    wl_surface_attach(s, d1, 0, 0);
-    wl_surface_damage(s, 0, 0, 96, 96);
-    wl_surface_commit(s);
+    cb_watch cw1{&c, 1};
+    cb_watch cw2{&c, 2};
+    cb_watch cw3{&c, 3};
+    // (1) The child commits the dma-buf; it applies with the parent's next update —
+    // d1 on screen, cb1 in the applied state.
+    (void)get_release_tagged(c, child, cw1);
+    wl_surface_attach(child, d1, 0, 0);
+    wl_surface_damage(child, 0, 0, 96, 96);
+    wl_surface_commit(child);
+    wl_surface_attach(parent, make_buffer(c, 320, 200), 0, 0);
+    wl_surface_damage(parent, 0, 0, 320, 200);
+    wl_surface_commit(parent);
     pump_roundtrips(c, 8);
-    // Supersede d1 with d2: d1's applied callback answers at d1's tracker retire.
-    (void)get_release(c, s);
-    wl_surface_attach(s, d2, 0, 0);
-    wl_surface_damage(s, 0, 0, 96, 96);
-    wl_surface_commit(s);
-    const unsigned seen1 = pump_for_dones(c, 1);
-    check("dmabuf-superseded-in-flight", seen1 == 1 && c.dones[0] == 0,
-          std::format("done events at d1's retire: {}, payload {}", seen1, seen1 ? c.dones[0] : 0));
-
-    // The cached-reattach burst, one write so one dispatch pass stages both: d2 again
-    // (cached), then shm over it (the supersede).
-    (void)get_release(c, s);
-    wl_surface_attach(s, d2, 0, 0);
-    wl_surface_commit(s);
-    (void)get_release(c, s);
-    wl_surface_attach(s, make_buffer(c, 64, 64), 0, 0);
-    wl_surface_damage(s, 0, 0, 64, 64);
-    wl_surface_commit(s);
-    (void)wl_display_flush(c.display);
-    const unsigned seen = pump_for_dones(c, 4);
+    // (2) The child re-attaches the dma-buf on screen; sync keeps the update cached.
+    // (3) A newer update supersedes it before any apply: merge_state moves the
+    // re-attach's callback onto the dma-buf — not into the superseding update.
+    (void)get_release_tagged(c, child, cw2);
+    wl_surface_attach(child, d1, 0, 0);
+    wl_surface_commit(child);
+    (void)get_release_tagged(c, child, cw3);
+    wl_surface_attach(child, make_buffer(c, 64, 64), 0, 0);
+    wl_surface_damage(child, 0, 0, 64, 64);
+    wl_surface_commit(child);
+    // The parent's next update applies the superseding cached state (cb3 straight-back
+    // at that apply) and retires d1 afterwards (cb2, then cb1, then d1's release).
+    wl_surface_attach(parent, make_buffer(c, 320, 200), 0, 0);
+    wl_surface_damage(parent, 0, 0, 320, 200);
+    wl_surface_commit(parent);
+    const unsigned seen = pump_for_dones(c, 3);
     pump_roundtrips(c, 3); // late repeats or second releases would show here
     const unsigned d1_releases = count_events(c, 1, 1);
-    const unsigned d2_releases = count_events(c, 1, 2);
-    // Order: the shm's own callback (dones[1]) first — its straight-back at the apply;
-    // the re-attached update's callback (dones[2]) after it — the re-attach answers at
-    // d2's retirement, not before it at the shm's; and d2's release is the last event.
-    const size_t done_d = event_index(c, 0, 1);
-    const size_t done_reattach = event_index(c, 0, 2);
-    const size_t rel_d2 = event_index(c, 1, 2);
-    const bool at_its_retire = done_d != std::string::npos && done_reattach != std::string::npos &&
-                               rel_d2 != std::string::npos && done_d < done_reattach &&
-                               done_reattach < rel_d2 && c.events.back().kind == 1 &&
-                               c.events.back().tag == 2;
+    // cb3 (the superseding shm's own callback) first; the re-attach's cb2 answered at
+    // d1's retirement, after it — not at the shm's apply; cb1 with it, d1's release last.
+    const size_t done3 = event_index(c, 0, 3);
+    const size_t done2 = event_index(c, 0, 2);
+    const size_t done1 = event_index(c, 0, 1);
+    const size_t rel1 = event_index(c, 1, 1);
+    const bool at_its_retire = done3 != std::string::npos && done2 != std::string::npos &&
+                               done1 != std::string::npos && rel1 != std::string::npos &&
+                               done3 < done2 && done2 < done1 && done2 < rel1 &&
+                               c.events.back().kind == 1 && c.events.back().tag == 1;
     check("cached-reattach-answered-at-its-buffer",
-          seen == 4 && c.dones.size() == 4 && d1_releases == 1 && d2_releases == 1 && at_its_retire,
-          std::format("done events {}, releases d1/d2 {}/{}, reattach-done-then-release {}",
-                      c.dones.size(), d1_releases, d2_releases, at_its_retire ? 1 : 0));
+          seen == 3 && c.dones.size() == 3 && d1_releases == 1 && at_its_retire,
+          std::format("done events {}, d1 releases {}, supersede-then-reattach-then-release {}",
+                      c.dones.size(), d1_releases, at_its_retire ? 1 : 0));
     const outcome o = finish(c);
     check("cached-reattach-no-error", std::strcmp(o.interface, "none") == 0,
           std::format("final error {}/{}", o.interface, o.code));
