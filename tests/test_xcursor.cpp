@@ -215,6 +215,30 @@ LUMEN_TEST(xcursor_enlightenment_package_pins_the_arrow_and_the_inheritance) {
 #endif
 }
 
+// The glow asset the package ships beside its cursors: found through the build tree's
+// staged icons dir (lx.compositor's LUMEN_CURSOR_ICONS_BUILD — the same lookup the
+// compositor's idle glow uses), parsed, premultiplied; a theme without the asset is
+// no glow and no error.
+LUMEN_TEST(xcursor_load_cursor_asset_finds_the_packaged_glow_and_misses_cleanly) {
+#ifdef LUMEN_CURSOR_THEME_STAGE
+    std::vector<std::uint32_t> px;
+    unsigned w = 0, h = 0;
+    int hx = 0, hy = 0;
+    LUMEN_CHECK(lx::compositor::load_cursor_asset("Enlightenment", "pointer_glow.xcur", 32, px, w,
+                                                  h, hx, hy));
+    LUMEN_CHECK(w == 32 && h == 32 && hx == 5 && hy == 5);
+    LUMEN_CHECK(px.size() == 32u * 32u);
+    for (const auto p : px) { // premultiplied, ready for the compose
+        const unsigned a = p >> 24;
+        LUMEN_CHECK(((p >> 16) & 0xFF) <= a && ((p >> 8) & 0xFF) <= a && (p & 0xFF) <= a);
+    }
+    LUMEN_CHECK(!lx::compositor::load_cursor_asset("no-such-theme", "pointer_glow.xcur", 32, px, w,
+                                                   h, hx, hy));
+#else
+    LUMEN_CHECK(false); // the build did not stage the theme
+#endif
+}
+
 LUMEN_TEST(xcursor_builtins_are_crisp_at_every_size) {
     for (unsigned s = 1; s < lx::compositor::k_cursor_shape_count; ++s) {
         std::vector<std::uint32_t> small, large;
