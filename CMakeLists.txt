@@ -1249,6 +1249,13 @@ if(LUMEN_BUILD_TESTS)
     target_include_directories(test_xcursor PRIVATE tests)
     add_test(NAME test_xcursor COMMAND test_xcursor)
 
+    add_executable(test_cursor_idle tests/test_cursor_idle.cpp)
+    target_link_libraries(test_cursor_idle PRIVATE lx.compositor)
+    lumen_apply_module_properties(test_cursor_idle)
+    lumen_link_platform(test_cursor_idle)
+    target_include_directories(test_cursor_idle PRIVATE tests)
+    add_test(NAME test_cursor_idle COMMAND test_cursor_idle)
+
     add_executable(test_runtime_memory tests/test_runtime_memory.cpp)
     target_link_libraries(test_runtime_memory PRIVATE lx.runtime)
     lumen_apply_module_properties(test_runtime_memory)
