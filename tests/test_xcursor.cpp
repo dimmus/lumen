@@ -158,6 +158,63 @@ LUMEN_TEST(xcursor_theme_follows_inherits_and_falls_back_to_builtins) {
     rmdir(dir.c_str());
 }
 
+// The packaged Enlightenment theme (assets/cursors/enlightenment, staged to
+// <build>/icons by the build): E's 32x32 arrow is the default with the theme's
+// swallow hotspot at (5, 5), the resize family and the other packaged shapes
+// resolve, and a shape the package does not carry (wait) comes through
+// Inherits=default — red if the package loses the arrow or the inheritance.
+LUMEN_TEST(xcursor_enlightenment_package_pins_the_arrow_and_the_inheritance) {
+#ifdef LUMEN_CURSOR_THEME_STAGE
+    // A synthetic theme named "default" — what the package inherits and what
+    // hosts carry — provides `wait`; its 24 px magenta mark cannot be confused
+    // with the built-in vector (32 px) the loader would draw without the chain.
+    char tmpl[] = "/tmp/lumen-xcursor-enlightenment-XXXXXX";
+    const char* root = mkdtemp(tmpl);
+    LUMEN_CHECK(root != nullptr);
+    const std::string dir{root};
+    LUMEN_CHECK(mkdir((dir + "/default").c_str(), 0700) == 0);
+    LUMEN_CHECK(mkdir((dir + "/default/cursors").c_str(), 0700) == 0);
+    LUMEN_CHECK(write_text(dir + "/default/index.theme", "[Icon Theme]\nName=default\n"));
+    LUMEN_CHECK(
+        write_file(dir + "/default/cursors/wait", make_xcursor({{24, 24, 24, 1, 2, 0xFF00FF00u}})));
+
+    lx::compositor::xcursor_theme theme;
+    const std::string path = std::string{dir} + ":" + LUMEN_CURSOR_THEME_STAGE;
+    theme.set_search_path(path.c_str());
+    theme.load("Enlightenment", 32);
+
+    // The arrow: 32x32, the swallow's (5/32, 5/32) of the base.
+    const auto def = theme.image(cursor_shape::default_);
+    LUMEN_CHECK(def.width == 32 && def.height == 32);
+    LUMEN_CHECK(def.hot_x == 5 && def.hot_y == 5);
+    LUMEN_CHECK(!def.empty());
+    // The inherited shapes the package does not carry resolve through the chain
+    // (a 24 px image, the synthetic one — not the built-in vector).
+    const auto wait = theme.image(cursor_shape::wait);
+    LUMEN_CHECK(wait.width == 24 && wait.height == 24);
+    LUMEN_CHECK(wait.hot_x == 1 && wait.hot_y == 2);
+    LUMEN_CHECK(wait.pixels[0] == 0xFF00FF00u);
+    // The packaged resize family keeps the same swallow hotspot, and the entry
+    // shape's is the bar's centre.
+    const auto se = theme.image(cursor_shape::se_resize);
+    LUMEN_CHECK(se.width == 32 && se.hot_x == 5 && se.hot_y == 5);
+    const auto text = theme.image(cursor_shape::text);
+    LUMEN_CHECK(text.width == 32 && text.hot_x == 16 && text.hot_y == 16);
+    // default, pointer, move, copy, text + the eight resizes come from the
+    // package (the alias files serve the legacy names); wait from the parent.
+    LUMEN_CHECK(theme.from_theme() >= 14);
+    LUMEN_CHECK(theme.max_dimension() >= 32);
+
+    std::remove((dir + "/default/cursors/wait").c_str());
+    std::remove((dir + "/default/index.theme").c_str());
+    rmdir((dir + "/default/cursors").c_str());
+    rmdir((dir + "/default").c_str());
+    rmdir(dir.c_str());
+#else
+    LUMEN_CHECK(false); // the build did not stage the theme
+#endif
+}
+
 LUMEN_TEST(xcursor_builtins_are_crisp_at_every_size) {
     for (unsigned s = 1; s < lx::compositor::k_cursor_shape_count; ++s) {
         std::vector<std::uint32_t> small, large;

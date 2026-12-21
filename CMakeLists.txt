@@ -178,6 +178,25 @@ add_custom_command(
     VERBATIM)
 add_custom_target(lumen-themes ALL DEPENDS ${LUMEN_THEME_OUTPUTS})
 
+# The Enlightenment cursor theme (assets/cursors/enlightenment, the default
+# [cursor] theme) staged into the build tree's icons dir: the compositor's glow
+# asset lookup and the tests read it there, `cmake --install` puts it on the
+# Xcursor search path.
+set(LUMEN_CURSOR_THEME_DIR "${CMAKE_BINARY_DIR}/icons/Enlightenment")
+file(GLOB LUMEN_CURSOR_THEME_FILES CONFIGURE_DEPENDS
+    "${CMAKE_SOURCE_DIR}/assets/cursors/enlightenment/*"
+    "${CMAKE_SOURCE_DIR}/assets/cursors/enlightenment/cursors/*")
+add_custom_command(
+    OUTPUT "${LUMEN_CURSOR_THEME_DIR}/index.theme"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_SOURCE_DIR}/assets/cursors/enlightenment"
+            "${LUMEN_CURSOR_THEME_DIR}"
+    DEPENDS ${LUMEN_CURSOR_THEME_FILES}
+    COMMENT "Staging the Enlightenment cursor theme"
+    VERBATIM)
+add_custom_target(lumen-cursor-theme ALL
+    DEPENDS "${LUMEN_CURSOR_THEME_DIR}/index.theme")
+
 # ── Desktop ──────────────────────────────────────────────────────────────────
 lumen_add_module_library(lx.shell.policy modules/lx.shell.policy
     DEPENDS lx.foundation lx.wayland.protocols)
@@ -695,6 +714,11 @@ install(FILES ${LUMEN_THEME_OUTPUTS} DESTINATION ${CMAKE_INSTALL_DATADIR}/lumen/
 install(FILES assets/themes/one/LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/lumen/themes
     RENAME LICENSE-one)
 install(DIRECTORY assets/icons/ DESTINATION ${CMAKE_INSTALL_DATADIR}/lumen/icons)
+# The Enlightenment cursor theme, on the standard Xcursor search path (the
+# loader's default_search_path: XDG data home, then the data dirs' icons); its
+# LICENSE carries the EFL BSD-2-Clause notice the images come under.
+install(DIRECTORY assets/cursors/enlightenment/
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/Enlightenment)
 if(LUMEN_PORTAL_BUILT)
     install(TARGETS xdg-desktop-portal-lumen RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
     install(FILES deploy/portal/lumen.portal
@@ -1247,6 +1271,11 @@ if(LUMEN_BUILD_TESTS)
     lumen_apply_module_properties(test_xcursor)
     lumen_link_platform(test_xcursor)
     target_include_directories(test_xcursor PRIVATE tests)
+    # The packaged Enlightenment theme, staged to <build>/icons (the pin test
+    # puts the icons root on the loader's search path).
+    target_compile_definitions(test_xcursor PRIVATE
+        LUMEN_CURSOR_THEME_STAGE="${CMAKE_BINARY_DIR}/icons")
+    add_dependencies(test_xcursor lumen-cursor-theme)
     add_test(NAME test_xcursor COMMAND test_xcursor)
 
     add_executable(test_cursor_idle tests/test_cursor_idle.cpp)

@@ -1,0 +1,4 @@
+[Icon Theme]
+Name=Enlightenment
+Comment=The Enlightenment cursor look, from the EFL v1.25.0 pointer theme (BSD-2-Clause)
+Inherits=default
