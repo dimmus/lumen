@@ -255,8 +255,14 @@ void install_core(protocol_context& ctx) {
         if (ctx.cursor)
             ctx.cursor->set_texture_ops(ops);
     }
+#ifdef WL_SURFACE_GET_RELEASE_SINCE_VERSION
+    // v7: wl_surface.get_release — the release callback for the committed buffer.
+    constexpr int k_compositor_version = 7;
+#else
+    constexpr int k_compositor_version = 6;
+#endif
     ctx.server->add_global({.interface_name = "wl_compositor",
-                            .version = 6,
+                            .version = k_compositor_version,
                             .privileged = false,
                             .interface_desc = &wl_compositor_interface},
                            &bind_compositor);
@@ -965,6 +971,9 @@ void lx::compositor::release_wl_buffer_resource(void* resource, void*) {
     // Explicit sync first: the release point carries the composite fence, so a client
     // waiting on it rather than on the event still never reuses a buffer the GPU reads.
     wire::syncobj_buffer_released(static_cast<wl_resource*>(resource));
+    // The surface's get_release callbacks answer exactly here — the same moment
+    // wl_buffer.release goes out.
+    wire::fire_release_callbacks_for_buffer(static_cast<wl_resource*>(resource));
     wl_buffer_send_release(static_cast<wl_resource*>(resource));
 }
 

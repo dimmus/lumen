@@ -327,6 +327,51 @@ void frame_cbs_fire_now(frame_cb_list& list) {
         fire_frame_callback_now(cb_list_pop(list));
 }
 
+namespace {
+
+/// Answers a get_release callback now. The payload is fixed by wayland.xml's get_release:
+/// "The callback_data passed in the wl_callback.done event is unused and is always zero."
+void fire_release_callback_now(wl_resource* cb) {
+    if (!cb)
+        return;
+    wl_callback_send_done(cb, 0);
+    wl_resource_destroy(cb);
+}
+
+/// An applied update's get_release callbacks for a buffer the surface stops showing: they
+/// move onto the buffer, whose lifecycle retires it later — its release, or its going
+/// (destroy_buffer), answers them. A live client never loses one: whatever happens to the
+/// buffer first answers it, and a surface being torn down forgets its lists instead.
+void hand_release_cbs_to_buffer(frame_cb_list& cbs, wl_resource* buffer) {
+    if (!cbs.head)
+        return;
+    if (buffer_obj* b = find_buffer(buffer)) {
+        cb_list_splice(b->release_cbs, cbs);
+        return;
+    }
+    release_cbs_fire_now(cbs);
+}
+
+} // namespace
+
+void release_cbs_fire_now(frame_cb_list& list) {
+    while (list.head)
+        if (wl_resource* cb = cb_list_pop(list))
+            fire_release_callback_now(cb);
+}
+
+void fire_release_callbacks_for_buffer(wl_resource* buffer) {
+    if (!buffer)
+        return;
+    // The applied state still names it, or a superseded one handed its callbacks to the
+    // buffer when the surface stopped showing it.
+    for (auto& s : surfaces)
+        if (s.used && s.current.buffer == buffer)
+            release_cbs_fire_now(s.current.release_cbs);
+    if (buffer_obj* b = find_buffer(buffer))
+        release_cbs_fire_now(b->release_cbs);
+}
+
 // ── wl_surface ─────────────────────────────────────────────────────────────
 
 namespace {
@@ -371,6 +416,7 @@ lx::compositor::surface_geometry_in current_geometry(const surface_obj* s) {
 void discard_cached(surface_obj* s) {
     presentation_drop_cached(s);
     cb_list_forget(s->cached.frame_cbs);
+    cb_list_forget(s->cached.release_cbs);
     sync_point_drop(s->cached.acquire);
     sync_point_drop(s->cached.release);
     s->cached = {};
@@ -400,15 +446,26 @@ void surface_destroy_resource(struct wl_resource* resource) {
         --g_barriers;
     }
     cb_list_forget(s->pending.frame_cbs);
+    cb_list_forget(s->pending.release_cbs);
     sync_point_drop(s->pending.acquire);
     sync_point_drop(s->pending.release);
     if (s->has_cached) {
         cb_list_forget(s->cached.frame_cbs);
+        cb_list_forget(s->cached.release_cbs);
         sync_point_drop(s->cached.acquire);
         if (dying)
             sync_point_drop(s->cached.release);
         else
             sync_point_signal_now(s->cached.release);
+    }
+    // The shown buffer outlives the surface: its get_release callbacks go with it (the
+    // lifecycle answers them when it retires the buffer), unless the client is being torn
+    // down — libwayland destroys its callbacks regardless.
+    if (s->current.release_cbs.head) {
+        if (dying)
+            cb_list_forget(s->current.release_cbs);
+        else
+            hand_release_cbs_to_buffer(s->current.release_cbs, s->current.buffer);
     }
     // Its pointer constraints go inert first (an active one is told it ended), so the focus
     // change below re-evaluates without them.
@@ -660,8 +717,10 @@ void commit_cursor_surface(surface_obj* s) {
     auto* cursor = s->ctx ? s->ctx->cursor : nullptr;
     wl_resource* buffer = s->current.buffer;
     if (!cursor) {
-        if (buffer)
+        if (buffer) {
+            fire_release_callbacks_for_buffer(buffer);
             wl_buffer_send_release(buffer);
+        }
         return;
     }
     if (!buffer) {
@@ -680,8 +739,8 @@ void commit_cursor_surface(surface_obj* s) {
             cursor->on_client_surface_commit(
                 s->id, static_cast<const uint32_t*>(wl_shm_buffer_get_data(shm)),
                 static_cast<unsigned>(width), static_cast<unsigned>(height),
-                static_cast<unsigned>(stride) / 4u, format == WL_SHM_FORMAT_XRGB8888,
-                s->current.dx, s->current.dy, s->surface_size.width, s->surface_size.height);
+                static_cast<unsigned>(stride) / 4u, format == WL_SHM_FORMAT_XRGB8888, s->current.dx,
+                s->current.dy, s->surface_size.width, s->surface_size.height);
             wl_shm_buffer_end_access(shm);
         }
     } else {
@@ -694,6 +753,7 @@ void commit_cursor_surface(surface_obj* s) {
                              "keeping the previous image");
         }
     }
+    fire_release_callbacks_for_buffer(buffer);
     wl_buffer_send_release(buffer);
 }
 
@@ -1104,6 +1164,12 @@ void apply_role_pending(surface_obj* s) {
         s->ctx->layers->apply_pending(s->id);
 }
 
+#ifdef WL_SURFACE_GET_RELEASE_SINCE_VERSION
+/// The wl_compositor v7 commit precheck of `release_cbs_precheck` (defined with the
+/// wl_surface interface below): the pending release callbacks need their buffer.
+bool release_cbs_precheck(surface_obj* s);
+#endif
+
 /// The xdg-shell rules that reject a whole commit, checked on the pending state before
 /// anything moves. Validation only: the role state moves with the update (applied now on
 /// the fast path, or snapshotted with a queued update). False when an error was posted.
@@ -1151,8 +1217,13 @@ void merge_state(surface_obj* s, surface_pending& p, surface_pending& c) {
         // the lifecycle tracker releases it. An shm buffer was copied and released at its
         // own commit, so a re-attach of it is owed a release of its own.
         if (c.buffer_set && c.buffer && c.buffer != p.buffer &&
-            (c.buffer != s->current.buffer || wl_shm_buffer_get(c.buffer)))
+            (c.buffer != s->current.buffer || wl_shm_buffer_get(c.buffer))) {
+            // The superseded update's get_release callbacks answer with its buffer — as
+            // does anything another surface still holds for it.
+            release_cbs_fire_now(c.release_cbs);
+            fire_release_callbacks_for_buffer(c.buffer);
             wl_buffer_send_release(c.buffer);
+        }
         c.buffer = p.buffer;
         c.buffer_set = true;
         // Explicit sync: the superseded buffer was never sampled, so its release point is
@@ -1186,6 +1257,8 @@ void merge_state(surface_obj* s, surface_pending& p, surface_pending& c) {
     c.damage_surface.add_region(p.damage_surface);
     c.damage_buffer.add_region(p.damage_buffer);
     cb_list_splice(c.frame_cbs, p.frame_cbs);
+    // The release callbacks travel with the buffer they were committed against.
+    cb_list_splice(c.release_cbs, p.release_cbs);
     // Presentation feedback moves with the update; a cached update it replaces is discarded.
     presentation_merge_lists(p.feedback, c.feedback);
     if (p.input_set) {
@@ -1242,6 +1315,7 @@ void import_current_buffer(surface_obj* s, const update_damage& damage,
         buf = track_shm_buffer(s->current.buffer, shm);
     if (!buf) {
         // Not a buffer kind this compositor can show; nothing will ever sample it.
+        fire_release_callbacks_for_buffer(s->current.buffer);
         wl_buffer_send_release(s->current.buffer);
         return;
     }
@@ -1260,6 +1334,7 @@ void import_current_buffer(surface_obj* s, const update_damage& damage,
                 s->id.id(), buf->solid.r, buf->solid.g, buf->solid.b, buf->solid.a, geo.size.width,
                 geo.size.height, content_opaque(s) ? 1 : 0);
         }
+        fire_release_callbacks_for_buffer(s->current.buffer);
         wl_buffer_send_release(s->current.buffer);
         return;
     }
@@ -1459,6 +1534,7 @@ void import_current_buffer(surface_obj* s, const update_damage& damage,
     } else if (buf->is_shm && !shm_direct) {
         // Copied, so the client may have it back. A direct upload releases it once the
         // render thread has read it (`shm_direct_uploads::retire`).
+        fire_release_callbacks_for_buffer(s->current.buffer);
         wl_buffer_send_release(s->current.buffer);
     }
 }
@@ -1476,6 +1552,10 @@ void apply_core(surface_obj* s) {
         if (s->has_content && !s->current.buffer && s->current_texture)
             retire_texture(s->current_texture);
         if (!s->current.buffer || s->current.buffer != c.buffer) {
+            // The buffer it stops showing keeps its get_release callbacks: its lifecycle
+            // retires it later (the tracker's release, or the buffer's going), and that
+            // answers them.
+            hand_release_cbs_to_buffer(s->current.release_cbs, s->current.buffer);
             s->current_texture = 0;
             // The dma-buf it showed is superseded: released once the frames that sample it
             // have completed (a re-commit of the same buffer keeps it current).
@@ -1499,6 +1579,10 @@ void apply_core(surface_obj* s) {
     while (c.frame_cbs.head)
         if (wl_resource* cb = cb_list_pop(c.frame_cbs))
             queue_frame_callback(cb, s->id);
+    // The update's get_release callbacks become the applied state's: they answer when
+    // this buffer is released — at once (a straight-back import below) or when its
+    // lifecycle retires it (handed to the buffer at the next buffer change).
+    cb_list_splice(s->current.release_cbs, c.release_cbs);
     // The commit-path add-ons: the alpha multiplier and content type reach the scene, the
     // tearing hint the output policy; set_barrier raises the fifo barrier, dated with the
     // frame that first shows this update.
@@ -2459,7 +2543,11 @@ void surface_commit(struct wl_client*, struct wl_resource* resource) {
     // the geometry the commit would produce (D5: checked here, at the client's commit, as
     // wlroots does — the values are fixed by now).
     if (!role_prechecks(s) || !geometry_prechecks(s) || !viewport_precheck(s) ||
-        !syncobj_precheck(s))
+        !syncobj_precheck(s)
+#ifdef WL_SURFACE_GET_RELEASE_SINCE_VERSION
+        || !release_cbs_precheck(s)
+#endif
+    )
         return;
     // xdg-toplevel-icon-v1: a staged icon is "applied on the next wl_surface.commit of the
     // toplevel". It only reaches the shell's panel, so it goes now rather than riding a queued
@@ -2539,6 +2627,22 @@ void surface_offset(struct wl_client*, struct wl_resource* resource, int32_t x, 
            (s->xdg && (s->xdg->toplevel || s->xdg->popup));
 }
 
+/// wl_surface.commit precheck of wl_compositor v7's get_release: a release callback
+/// commits only with a buffer — wayland.xml's get_release: "Sending this request without
+/// attaching a non-null buffer in the same content update is a protocol error. The
+/// compositor will send the no_buffer error in this case." False when one was posted.
+#ifdef WL_SURFACE_GET_RELEASE_SINCE_VERSION
+bool release_cbs_precheck(surface_obj* s) {
+    if (!s->pending.release_cbs.count)
+        return true;
+    if (s->pending.buffer_set && s->pending.buffer)
+        return true;
+    wl_resource_post_error(s->resource, WL_SURFACE_ERROR_NO_BUFFER,
+                           "release callback without a buffer attached");
+    return false;
+}
+#endif
+
 const struct wl_surface_interface surface_impl = {
     .destroy =
         [](struct wl_client*, struct wl_resource* resource) {
@@ -2565,13 +2669,19 @@ const struct wl_surface_interface surface_impl = {
     .offset = surface_offset,
 #ifdef WL_SURFACE_GET_RELEASE_SINCE_VERSION
     .get_release =
-        [](struct wl_client* client, struct wl_resource*, uint32_t callback) {
-            // Optional v7 release callback — create and immediately complete unused.
+        [](struct wl_client* client, struct wl_resource* resource, uint32_t callback) {
+            // wl_compositor v7: a release callback for the buffer the next commit
+            // attaches. Double-buffered like a frame callback — it rides the pending
+            // state into the content update and answers (done 0) at the same moment
+            // that buffer's wl_buffer.release goes out.
+            auto* s = surface_from(resource);
+            if (!s)
+                return;
             wl_resource* cb = wl_resource_create(client, &wl_callback_interface, 1, callback);
-            if (cb) {
-                wl_callback_send_done(cb, 0);
-                wl_resource_destroy(cb);
-            }
+            if (!cb)
+                return;
+            wl_resource_set_implementation(cb, nullptr, nullptr, frame_callback_destroy_resource);
+            cb_list_push(s->pending.release_cbs, cb);
         },
 #endif
 };
@@ -2812,8 +2922,18 @@ void drop_state(surface_obj* s, surface_pending& st, bool dying) {
         sync_point_signal_now(st.release);
     // Same rule as a superseded cached buffer: not the dma-buf on screen (the lifecycle
     // releases that one), and an shm buffer is owed a release of its own.
-    if (!dying && st.buffer_set && st.buffer &&
-        (st.buffer != s->current.buffer || wl_shm_buffer_get(st.buffer)))
+    const bool released = !dying && st.buffer_set && st.buffer &&
+                          (st.buffer != s->current.buffer || wl_shm_buffer_get(st.buffer));
+    // The update's get_release callbacks answer with its buffer: now when it goes back
+    // here, later when the lifecycle retires the one still on screen, or never (the
+    // client is being torn down — libwayland destroys its callbacks regardless).
+    if (dying)
+        cb_list_forget(st.release_cbs);
+    else if (released || !st.buffer_set || !st.buffer)
+        release_cbs_fire_now(st.release_cbs);
+    else
+        hand_release_cbs_to_buffer(st.release_cbs, st.buffer);
+    if (released)
         wl_buffer_send_release(st.buffer);
     st = {};
 }
@@ -2982,7 +3102,9 @@ void cu_buffer_gone(wl_resource* buffer) {
         if (st.buffer != buffer)
             continue;
         // As for a cached attach: its contents are undefined now, the update keeps the rest
-        // of its state and shows the previous content.
+        // of its state and shows the previous content. Nothing will ever sample that
+        // buffer, so its get_release callbacks answer now.
+        release_cbs_fire_now(st.release_cbs);
         st.buffer = nullptr;
         st.buffer_set = false;
         sync_point_drop(st.acquire);

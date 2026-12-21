@@ -189,6 +189,9 @@ bool buffer_is_displayed(struct wl_resource* buffer_resource) {
 void destroy_buffer(buffer_obj* b) {
     if (!b || !b->used)
         return;
+    // The buffer object is going: the get_release callbacks handed to it answer now —
+    // nothing will ever retire it again (done rather than never).
+    release_cbs_fire_now(b->release_cbs);
 
     // Destroying a wl_buffer does not take the content off the screen. The protocol is
     // explicit that a surface keeps displaying what it was given until a new buffer is
@@ -383,7 +386,10 @@ void bind_shm_direct(protocol_context& ctx) {
     shm_direct_uploads::hooks h{};
     h.begin_access = [](void* shm) { wl_shm_buffer_begin_access(static_cast<wl_shm_buffer*>(shm)); };
     h.end_access = [](void* shm) { wl_shm_buffer_end_access(static_cast<wl_shm_buffer*>(shm)); };
-    h.release = [](void* buffer) { wl_buffer_send_release(static_cast<wl_resource*>(buffer)); };
+    h.release = [](void* buffer) {
+        fire_release_callbacks_for_buffer(static_cast<wl_resource*>(buffer));
+        wl_buffer_send_release(static_cast<wl_resource*>(buffer));
+    };
     h.unref_pool = [](void* pool) { wl_shm_pool_unref(static_cast<wl_shm_pool*>(pool)); };
     ctx.shm_direct->bind(h, ctx.shm_pool);
 }
@@ -565,6 +571,7 @@ void retire_image(void*, unsigned texture_id) { retire_texture(texture_id); }
 void buffer_release_now(wl_resource* buffer) {
     if (!buffer)
         return;
+    fire_release_callbacks_for_buffer(buffer);
     if (buffer_obj* b = find_buffer(buffer))
         sync_point_signal_now(b->release);
     wl_buffer_send_release(buffer);

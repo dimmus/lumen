@@ -1847,6 +1847,18 @@ if(LUMEN_BUILD_TESTS)
     add_test(NAME test_virtual_pointer COMMAND test_virtual_pointer)
     set_tests_properties(test_virtual_pointer PROPERTIES TIMEOUT 60)
 
+    # wl_compositor v7: wl_surface.get_release — the global advertised at 7, the release
+    # callback answered with the buffer's release (never before its commit), two objects
+    # per two requests, the v6 bind still failing closed, the no_buffer error, and a
+    # disconnect with live callbacks — in-process on a virtual output.
+    add_executable(test_surface_release tests/test_surface_release.cpp)
+    target_link_libraries(test_surface_release PRIVATE lx.compositor)
+    lumen_apply_module_properties(test_surface_release)
+    lumen_link_platform(test_surface_release)
+    target_include_directories(test_surface_release PRIVATE tests "${LUMEN_GENERATED_DIR}")
+    add_test(NAME test_surface_release COMMAND test_surface_release)
+    set_tests_properties(test_surface_release PROPERTIES TIMEOUT 60)
+
     # Part D (design-app-compat-capture): screen capture — the toplevel list, output and
     # window capture, every error, the lock, wlr-screencopy — in-process on a virtual output
     # composited on the CPU (frames go only into the capture clients' buffers).

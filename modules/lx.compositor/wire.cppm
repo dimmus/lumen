@@ -106,6 +106,10 @@ struct surface_pending {
     sync_point release{};
     /// wl_surface.frame callbacks of this update.
     frame_cb_list frame_cbs{};
+    /// wl_surface.get_release callbacks of this update (wl_compositor v7): created by the
+    /// request, associated with the pending buffer at commit, and answered (done 0) at the
+    /// same moment that buffer's wl_buffer.release goes out.
+    frame_cb_list release_cbs{};
     /// wp_presentation_feedback objects of this update: a list in the compositor's
     /// `presentation_feedback_table` (0: none). Moved with the update — merged into the
     /// cached state, queued when applied — like frame callbacks.
@@ -335,6 +339,10 @@ struct buffer_obj {
     /// re-commit of the buffer signals the older point at once: the spec lets a client reuse
     /// a buffer only once no commit holds it, so the newer one still guards it.
     sync_point release{};
+    /// wl_surface.get_release callbacks of the commits that applied this buffer: handed
+    /// over when the surface stops showing it (still sampled by frames in flight), and
+    /// answered when its lifecycle retires it — or now, if the buffer object goes first.
+    frame_cb_list release_cbs{};
     lx::buffer_id id{};
     unsigned width = 0;
     unsigned height = 0;
@@ -638,6 +646,14 @@ void discard_cached(surface_obj* s);
 /// Answers every frame callback of `list` now and empties it (a dropped update's: "done"
 /// rather than never, which would stall the client).
 void frame_cbs_fire_now(frame_cb_list& list);
+/// Answers every get_release callback of `list` now and empties it (payload always 0,
+/// wayland.xml's get_release: "The callback_data passed in the wl_callback.done event is
+/// unused and is always zero").
+void release_cbs_fire_now(frame_cb_list& list);
+/// Answers the get_release callbacks of `buffer`'s commits — the ones an applied state
+/// still names, and the ones a superseded state handed to the buffer — at the moment
+/// wl_buffer.release goes out for it.
+void fire_release_callbacks_for_buffer(wl_resource* buffer);
 /// Drops the update-scoped references a state holds without applying it: its frame
 /// callbacks (answered unless `dying`), presentation feedback (discarded), sync points
 /// (released points signalled at once: the buffer was never sampled) and its buffer
