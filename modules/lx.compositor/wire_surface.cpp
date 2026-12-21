@@ -1229,10 +1229,11 @@ void merge_state(surface_obj* s, surface_pending& p, surface_pending& c) {
         // own commit, so a re-attach of it is owed a release of its own.
         if (c.buffer_set && c.buffer && c.buffer != p.buffer &&
             (c.buffer != s->current.buffer || wl_shm_buffer_get(c.buffer))) {
-            // The superseded update's get_release callbacks answer with its buffer — as
-            // does anything another surface still holds for it.
+            // The superseded update's own get_release callbacks answer here, with the
+            // wl_buffer.release that sends its buffer back — drop_state's rule: only the
+            // dropped update's own list. Callbacks another surface (or a buffer's own
+            // hand-off) holds for the buffer answer when its lifecycle retires it.
             release_cbs_fire_now(c.release_cbs);
-            fire_release_callbacks_for_buffer(c.buffer);
             wl_buffer_send_release(c.buffer);
         } else if (c.buffer_set && c.buffer && c.buffer != p.buffer &&
                    c.buffer == s->current.buffer && !wl_shm_buffer_get(c.buffer)) {
