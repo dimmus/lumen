@@ -1,0 +1,3 @@
+greeter session: 11 active=yes
+drm master: /dev/dri/card1: root 1 F.... systemd
+loadavg: 1.97 1.71 1.19 1/391 485164
