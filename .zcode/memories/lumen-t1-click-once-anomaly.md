@@ -1,7 +1,7 @@
 ---
 name: lumen-t1-click-once-anomaly
-description: "Verified 2026-12-22 on the iritur notebook (scale-2 seat): the once-per-control click anomaly was each relabeled toggle resizing under a resting pointer (Pause 47→Play 35 px, Fullscreen 74↔Exit fullscreen 98 px) — wire, lx.ui.host router and lx.ui pointer state exonerated; fixed by fixed-width cells in lumen-video's bar (task branch zcode/task/t1-click-once-anomaly, commits 4387dad + 9bb5215)."
-summary: "Once-per-control click anomaly root-caused 2026-12-22: relabeled toggles resize at activation under a resting pointer; delivery exonerated; fixed-width cells fix it; test_ui_host_click fails pre-fix."
+description: "Verified 2026-12-22 on the iritur notebook (scale-2 seat): the once-per-control click anomaly was each relabeled toggle resizing under a resting pointer (Pause 47→Play 35 px, Fullscreen 74↔Exit fullscreen 98 px) — wire, lx.ui.host router and lx.ui pointer state exonerated; fixed by fixed-width cells in lumen-video's bar (4387dad + 9bb5215, merged to main as 65fd857); review round re-shaped the test's click() to the seat's no-move repeat (cc67084, branch-only at record time); noise 5/5/0+1."
+summary: "Once-per-control click anomaly root-caused 2026-12-22: relabeled toggles resize under a resting pointer; delivery exonerated; fixed-width cells fix it; main 65fd857; noise 5/5/0+1"
 modules: executables/lumen-video, lx.ui, lx.ui.host
 topics: input, pointer, click, repro, seat
 metadata:
@@ -68,3 +68,21 @@ counters disprove); hover state stale after re-describe (the router re-resolves 
 press); multi-click timing (clicks were >1 s apart); tooltip/hover-intent overlays
 swallowing presses (tooltips are opt-in, the player sets none); scale-2 hit-test drift
 (the headless wire repro passes at scale 2 with real clicks at the centre).
+
+**Gate + review close-out (2026-12-22, later the same day).** Review noise **5/5/0+1**
+(raised/confirmed/refuted+preexisting; all five confirmed, none refuted). Confirmed: the
+push gap (resolved — origin/main = 65fd857, mine); the test's click() sending a
+same-position move before every press pair (fixed shape-only by cc67084 on the task
+branch: click() moves only on position change, a repeat is the bare press pair, the
+injector's exact shape, no assertion touched — mine: read the full hunk); diagnostic-run/'s
+uncaptured ticket (README states it; final-verification.log:1 is the ticketed proof); the
+authorized scope deviation (holds). The pre-fix discriminator's 4-FAIL numbers are now
+captured twice independently (reviewer rebuild + analyst scratch worktree at base b5b865c
+with the final test), including the first-ever scale-2 pre-fix run; gate READY re-proven on
+cc67084 (99%, 1/169, sole red the known #114 test_protocol_conformance — same session-lock
+sub-rows at base 1/167; ctest -N 174; classification [build, logic] → ctest only).
+Corrections to the bullets above: "two consecutive brokered PASS runs" and "baseline
+green" overstated their captures — per-finding disposition, the corrections in full and
+the Rule proposal live in [[lumen-t1-click-once-anomaly-closeout]]. Landing state at
+record time (mine): main = origin/main = 65fd857; the gated candidate cc67084 sits on
+zcode/task/t1-click-once-anomaly only — landing = merge + push + merged-tree re-gate.

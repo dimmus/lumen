@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (130 records, generated 2026-12-22)
+# Memory index by module (131 records, generated 2026-12-22)
 
 ## (general)
 
@@ -96,7 +96,8 @@
 
 ## executables/lumen-video
 
-- **t1 click once anomaly** (2026-12-22) — Once-per-control click anomaly root-caused 2026-12-22: relabeled toggles resize at activation under a resting pointer; delivery exonerated; fixed-width cells fix it; test_ui_host_click fails pre-fix.  [topics: input, pointer, click, repro, seat]
+- **t1 click once anomaly closeout** (2026-12-22) — Detail for lumen-t1-click-once-anomaly: review 5/5/0+1 disposition, cc67084, captured pre-fix A/B at both scales, provenance corrections, landing state 65fd857+cc67084  [topics: review-noise, gate, evidence-provenance, click]
+- **t1 click once anomaly** (2026-12-22) — Once-per-control click anomaly root-caused 2026-12-22: relabeled toggles resize under a resting pointer; delivery exonerated; fixed-width cells fix it; main 65fd857; noise 5/5/0+1  [topics: input, pointer, click, repro, seat]
 
 ## harness
 
@@ -324,7 +325,7 @@
 
 ## lx.ui
 
-- **t1 click once anomaly** (2026-12-22) — Once-per-control click anomaly root-caused 2026-12-22: relabeled toggles resize at activation under a resting pointer; delivery exonerated; fixed-width cells fix it; test_ui_host_click fails pre-fix.  [topics: input, pointer, click, repro, seat]
+- **t1 click once anomaly** (2026-12-22) — Once-per-control click anomaly root-caused 2026-12-22: relabeled toggles resize under a resting pointer; delivery exonerated; fixed-width cells fix it; main 65fd857; noise 5/5/0+1  [topics: input, pointer, click, repro, seat]
 - **panel buildui hover split** (2026-12-05) — FOUND AND FIXED: build_ui's in-flow 100%-width group wrappers flex-split the root row and re-anchored the cells' absolute insets (+W/2); fixed by strip_group absolute at (0,0).  [topics: hover, panel, m2, flex, geometry, repro, absolute-positioning]
 - **panel m2 regate postfix** (2026-12-05) — M2 re-gate FAIL post-fix: 0/240 hover commits ×3; starvation refuted (post-fix cpu probe); press probe pins the live hover resolve — paint walk ≠ hit walk; next: build_ui in the hermetic repro.  [topics: hover, panel, m2, resolve, cursor-shape, press-probe]
 - **panel core module** (2026-12-03) — ADR-014 phase 2 panel core: lx.shell.panel facade+8 partitions, 7d1cad4..8e1de0b READY 2026-12-03; ctest 156→159 green, smokes brokered PASS; noise 11/10/1+0; not merged at record time  [topics: adr014, panel, foreign-toplevel, dbus, review-noise]
@@ -335,7 +336,8 @@
 
 ## lx.ui.host
 
-- **t1 click once anomaly** (2026-12-22) — Once-per-control click anomaly root-caused 2026-12-22: relabeled toggles resize at activation under a resting pointer; delivery exonerated; fixed-width cells fix it; test_ui_host_click fails pre-fix.  [topics: input, pointer, click, repro, seat]
+- **t1 click once anomaly closeout** (2026-12-22) — Detail for lumen-t1-click-once-anomaly: review 5/5/0+1 disposition, cc67084, captured pre-fix A/B at both scales, provenance corrections, landing state 65fd857+cc67084  [topics: review-noise, gate, evidence-provenance, click]
+- **t1 click once anomaly** (2026-12-22) — Once-per-control click anomaly root-caused 2026-12-22: relabeled toggles resize under a resting pointer; delivery exonerated; fixed-width cells fix it; main 65fd857; noise 5/5/0+1  [topics: input, pointer, click, repro, seat]
 - **panel m2 regate postfix** (2026-12-05) — M2 re-gate FAIL post-fix: 0/240 hover commits ×3; starvation refuted (post-fix cpu probe); press probe pins the live hover resolve — paint walk ≠ hit walk; next: build_ui in the hermetic repro.  [topics: hover, panel, m2, resolve, cursor-shape, press-probe]
 - **panel hover m2 stall** (2026-12-04) — M2 stall: two complementary wire-silent legs — the missing tick wake (fixed, panel-hover-tick-fix d721a3d) and explicit-sync release starvation; probe A (cpu lumen-panel) decides on the seat.  [topics: hover, panel, syncobj, frame-loop]
 - **tray menu uaf** (2026-11-24) — Tray-menu UAF fixed (a89cbad..63941df): close_from() freed ui_context inside its own key delivery; ASan seat repro 1/1, post-fix 30/30; injection dead-window 10:01-10:52; noise 5/5/0/1  [topics: asan, use-after-free, menu, tray, popup, seat]
@@ -418,6 +420,7 @@
 
 - **gamma delivery trunk** (2026-12-22) — gamma-delivery-trunk 2026-12-22: e10833b=092c2ff×086fb85 byte-identical carry; A/B 1/167≡1/166 no new failure; BLOCKED, no ticketed smokes; packet phantom-capture 3rd strike; noise 4/4/0+2  [topics: gamma, delivery-trunk, gate, review-noise, evidence-provenance, suite-known-red, build-tree]
 - **gamma integrate** (2026-12-22) — gamma-integrate 2026-12-22: t1 merged onto main 26c14df as 086fb85, byte-identical (0-line diff); A/B 4/167≡4/166 no new failure; gate BLOCKED on ticketed smokes; noise 3/3/0+3  [topics: gamma, integration, gate, review-noise, suite-known-red, evidence-provenance]
+- **t1 click once anomaly closeout** (2026-12-22) — Detail for lumen-t1-click-once-anomaly: review 5/5/0+1 disposition, cc67084, captured pre-fix A/B at both scales, provenance corrections, landing state 65fd857+cc67084  [topics: review-noise, gate, evidence-provenance, click]
 - **video egl probe** (2026-12-22) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0  [topics: video, libmpv, egl, vaapi, dmabuf, seat, hermetic-tests, review-noise, evidence-provenance]
 - **video executable** (2026-12-22) — lumen-video 2026-12-22: libmpv/EGL subsurface + lx.ui overlay, gate READY (unmerged); 8 LIVE-session smokes → PASS (vaapi-copy, 5 controls), 3 smoke-found defects fixed; A/B 1/164≡1/165; noise 6/6/0+1  [topics: video, libmpv, egl, vaapi, seat, uinput, review-noise, evidence-provenance]
 - **refresh and regate unit** (2026-12-18) — refresh-and-regate: merged main at f180c79 (0 conflicts), READY unlanded — ctest only-known-red, counterfactual 15/61→61/0 fixer-run, bench 0 FAIL; owner compositor left dead; noise 3/3/0+1  [topics: virtual-pointer, regate, counterfactual, ui-bench, seat-broker, review-noise, gate-landing, contention]
