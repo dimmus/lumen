@@ -302,11 +302,14 @@ private:
     // tick the first measured run never resized the video into a fullscreen configure
     // (the window kept its windowed size on screen) and emitted no stats at all. The
     // timer is the only periodic waker the player owns; playback rendering stays
-    // event-driven (mpv's update callback → the eventfd → dispatch).
+    // event-driven (mpv's update callback → the eventfd → dispatch). A resize that
+    // lands while paused re-renders here — mpv has nothing to react to, and the only
+    // commit is render_frame's swap.
     void ui_tick() {
         mirror_state();
         stats_line();
-        sync_geometry();
+        if (sync_geometry() && !ui_state().playing)
+            render_frame(); // mpv re-renders the current frame on demand
         input_probe();
     }
 
@@ -371,7 +374,7 @@ private:
         if (egl_dpy_ == EGL_NO_DISPLAY || !egl_surf_ || !mpv_gl_)
             return;
         eglMakeCurrent(egl_dpy_, egl_surf_, egl_surf_, egl_ctx_);
-        sync_geometry(); // the fbo must match what this swap will commit
+        (void)sync_geometry(); // the fbo must match what this swap will commit
         mpv_opengl_fbo fbo{0, attached_w_, attached_h_, 0};
         int flip = 1; // window surface: GL's y axis is inverted
         mpv_render_param rp[] = {{MPV_RENDER_PARAM_OPENGL_FBO, &fbo},
@@ -494,21 +497,26 @@ private:
     }
 
     // ── geometry: the video follows the window's size and scale, logical px ──
-    void sync_geometry() {
+    /// Returns true when a resize or a scale flip landed this call.
+    [[nodiscard]] bool sync_geometry() {
         if (!win_ || !egl_window_ || !video_surface_)
-            return;
+            return false;
         const lx::size2i logical = win_->logical_size();
         const int scale = std::max(win_->buffer_scale(), 1);
+        bool resized = false;
         if (logical.width > 0 && logical.height > 0 &&
             (logical.width != logical_w_ || logical.height != logical_h_)) {
             logical_w_ = logical.width;
             logical_h_ = logical.height;
             wl_egl_window_resize(egl_window_, logical_w_, logical_h_, 0, 0);
+            resized = true;
         }
         if (scale != synced_scale_) {
             synced_scale_ = scale;
             wl_surface_set_buffer_scale(video_surface_, scale);
+            resized = true;
         }
+        return resized;
     }
 
     void done(const char* why, int code) {
