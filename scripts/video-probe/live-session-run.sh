@@ -26,8 +26,12 @@
 set -u
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-COMP_BIN=/usr/bin/lumen-compositor
-SHELL_BIN=/usr/bin/lumen-shell
+# Default: the owner's installed stack (the phase-0 shape). A run that verifies a
+# WORKTREE stack against the seat — the acceptance half of a render-path task — sets
+# LUMEN_PROBE_COMPOSITOR / LUMEN_PROBE_SHELL; the deviation note below records which
+# stack ran so the evidence is self-describing.
+COMP_BIN="${LUMEN_PROBE_COMPOSITOR:-/usr/bin/lumen-compositor}"
+SHELL_BIN="${LUMEN_PROBE_SHELL:-/usr/bin/lumen-shell}"
 SOCKET_NAME=lumen-0
 
 usage() { sed -n '2,/^set -u$/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit "${1:-0}"; }
@@ -66,14 +70,24 @@ case "$cmd" in
     printf 'seat_session=%s tty=%s scope=%s greeter_session=%s\n' "$SEAT" "$TTY" "$SEAT_SCOPE" "$GREETER" >"$RUN_DIR/session.txt"
 
     {
-      echo "DEVIATION from the phase-0 card (owner-authorized via escalation, 2026-12-21):"
-      echo "the card's 'join the owner's LIVE session' line predates the owner freeing the"
-      echo "seat for this run — no live session exists by design. This evidence comes from"
-      echo "the owner's INSTALLED /usr stack (lumen-compositor/lumen-shell from /usr/bin,"
-      echo "their login's own binaries, rebuilt+installed 2026-12-21) on the real seat"
-      echo "(session $SEAT, $TTY), exec'd into the session cgroup; the probe CLIENT is the"
-      echo "worktree build. Constraints honored: brokered bench ticket, real seat0 DRM"
-      echo "master, greeter restored on stop."
+      if [[ -n "${LUMEN_PROBE_COMPOSITOR:-}${LUMEN_PROBE_SHELL:-}" ]]; then
+        echo "COMPOSITOR UNDER TEST (the task's acceptance run, not the phase-0 deviation):"
+        echo "this run verifies the WORKTREE stack against the seat —"
+        echo "  compositor: $COMP_BIN"
+        echo "  shell:      $SHELL_BIN"
+        echo "Same constraints as the phase-0 run: brokered bench ticket, real seat0 DRM"
+        echo "master, exec'd into the dimmus seat session's cgroup (session $SEAT, $TTY),"
+        echo "greeter restored on stop. The probe CLIENT is the worktree build."
+      else
+        echo "DEVIATION from the phase-0 card (owner-authorized via escalation, 2026-12-21):"
+        echo "the card's 'join the owner's LIVE session' line predates the owner freeing the"
+        echo "seat for this run — no live session exists by design. This evidence comes from"
+        echo "the owner's INSTALLED /usr stack (lumen-compositor/lumen-shell from /usr/bin,"
+        echo "their login's own binaries, rebuilt+installed 2026-12-21) on the real seat"
+        echo "(session $SEAT, $TTY), exec'd into the session cgroup; the probe CLIENT is the"
+        echo "worktree build. Constraints honored: brokered bench ticket, real seat0 DRM"
+        echo "master, greeter restored on stop."
+      fi
     } >"$RUN_DIR/deviation.txt"
 
     sudo -n loginctl activate "$SEAT" || { say "loginctl activate $SEAT failed"; exit 2; }

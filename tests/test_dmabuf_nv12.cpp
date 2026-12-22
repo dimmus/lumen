@@ -247,6 +247,17 @@ bool fill_nv12(nv12_dmabuf&) {
 
 #endif // LUMEN_HAS_VULKAN
 
+#ifdef LUMEN_HAS_VULKAN
+nv12_dmabuf nv12_source_for(gpu_fixture& gpu) {
+    return make_nv12_dmabuf(static_cast<VkDevice>(gpu.device.vk_device()),
+                            static_cast<VkPhysicalDevice>(gpu.device.vk_physical_device()));
+}
+#else
+nv12_dmabuf nv12_source_for(gpu_fixture&) {
+    return {};
+}
+#endif
+
 } // namespace
 
 // The map every import goes through. These values are the acceptance pins for
@@ -323,8 +334,7 @@ LUMEN_TEST(nv12_import_needs_exactly_two_planes) {
     gpu_fixture gpu{};
     if (!setup_gpu(gpu))
         return;
-    auto source = make_nv12_dmabuf(static_cast<VkDevice>(gpu.device.vk_device()),
-                                   static_cast<VkPhysicalDevice>(gpu.device.vk_physical_device()));
+    auto source = nv12_source_for(gpu);
     if (!source.valid) {
         std::printf("SKIP: no i915 render node / GBM NV12 allocation here\n");
         return;
@@ -356,8 +366,7 @@ LUMEN_TEST(nv12_import_without_modifier_extension_is_not_implemented) {
     gpu_fixture gpu{};
     if (!setup_gpu(gpu))
         return;
-    auto source = make_nv12_dmabuf(static_cast<VkDevice>(gpu.device.vk_device()),
-                                   static_cast<VkPhysicalDevice>(gpu.device.vk_physical_device()));
+    auto source = nv12_source_for(gpu);
     if (!source.valid) {
         std::printf("SKIP: no i915 render node / GBM NV12 allocation here\n");
         return;
@@ -396,8 +405,7 @@ LUMEN_TEST(nv12_dmabuf_imports_on_hardware) {
     gpu_fixture gpu{};
     if (!setup_gpu(gpu))
         return;
-    auto source = make_nv12_dmabuf(static_cast<VkDevice>(gpu.device.vk_device()),
-                                   static_cast<VkPhysicalDevice>(gpu.device.vk_physical_device()));
+    auto source = nv12_source_for(gpu);
     if (!source.valid) {
         std::printf("SKIP: no i915 render node / GBM NV12 allocation here\n");
         return;
@@ -447,8 +455,7 @@ LUMEN_TEST(nv12_dmabuf_composites_to_its_pixels) {
     gpu_fixture gpu{};
     if (!setup_gpu(gpu))
         return;
-    auto source = make_nv12_dmabuf(static_cast<VkDevice>(gpu.device.vk_device()),
-                                   static_cast<VkPhysicalDevice>(gpu.device.vk_physical_device()));
+    auto source = nv12_source_for(gpu);
     if (!source.valid) {
         std::printf("SKIP: NV12 source allocation refused here\n");
         return;
