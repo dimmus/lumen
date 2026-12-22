@@ -10,7 +10,8 @@ session's installed lumen-compositor as the display server, eDP-1
 
 - Cells: 4 players x 2 clips x >=3 repeats, interleaved rep-major; each
   cell launches the player as an ordinary client, settles 6 s, samples
-  60 s at 1 Hz, pauses the player, grabs, fullscreens, grabs again, quits.
+  60 s at 1 Hz, fullscreens while still PLAYING and grabs, restores
+  windowed, pauses, grabs again, quits.
 - CPU%: /proc/<pid>/stat utime+stime deltas over the window (steady-state
   = mean of samples 5..60 s; per-repeat values in the table, median across
   repeats is the headline).
