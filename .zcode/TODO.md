@@ -19,6 +19,30 @@ current when an item closes.
   no concurrent tooling): full-suite run 1 failed test_panel_buildui_hover_repro (test #127);
   it passed standalone in that tree, in the base tree, at base under load, and in full-suite
   run 2 — plain parallel ctest load suffices. Source: `.zcode/memories/lumen-gamma-integrate.md`.
+- [ ] **The gamma delivery trunk's lx.drm gamma commit path lands without its doc rows —
+  ADR-007 Part 7 + protocols/README + manifest updates ride the wire-layer unit and must
+  not be forgotten** (found 2026-12-22 in the review of `zcode/task/gamma-delivery-trunk`;
+  low; source: the trunk review, merge commit `e10833b`): the trunk (merge `e10833b` —
+  gamma-integrate `086fb85` re-merged onto main `092c2ff`) carries the gamma API extension
+  (`atomic_commit_request::gamma_ramp`/`gamma_entries`, `modules/lx.drm/atomic.cppm:162`;
+  public `kms_pipeline::gamma_size()`, `modules/lx.drm/lx.drm.cppm:1629`; the GAMMA_LUT
+  blob hold and modeset re-apply, `lx.drm.cppm:1705-1736`) with its test
+  (`tests/test_drm_gamma.cpp`) but no documentation — `git diff --stat 092c2ff..HEAD`
+  touches only CMakeLists.txt, `modules/lx.drm/atomic.cppm`, `modules/lx.drm/lx.drm.cppm`
+  and `tests/test_drm_gamma.cpp`; ADR-007 stands at Parts 1–6 (no Part 7 section) and
+  `protocols/README.md` has no gamma row. This is the plan's deliberate deferral — the
+  merge commit: "Deliberately NOT pushed: the trunk lands only together with the
+  zwlr_gamma_control_manager_v1 wire layer, ADR-007 Part 7 + protocols/README + manifest
+  updates, and brokered seat evidence (lumen-probe gamma client), as one gated delivery"
+  — acceptable only while the trunk is unpushed/unmerged. Fix shape (AGENTS.md §9, owed
+  by the wire-layer unit of this same delivery): that unit adds ADR-007 Part 7 (the
+  gamma-control protocol and the compositor's gamma commit path), the protocols/README
+  row and whatever manifest update the wire layer needs in the same change, and the
+  trunk merges/pushes only with those rows present. Note: `protocols/manifest.toml`
+  already registers the wire protocol itself
+  (`wlr-gamma-control-unstable-v1` → `lx.wayland.protocols.gamma_control`, pre-existing
+  at base `092c2ff`, manifest.toml:352-357) — the unit verifies whether the manifest
+  still needs a change rather than re-adding the row.
 - [ ] **Restart the owner's desktop compositor — `lumen-compositor.service` was stopped
   2026-12-18 22:10:27 to free the seat for the refresh-and-regate-unit brokered bench/smokes
   and left inactive (dead)** (still down 2026-12-19, `systemctl --user is-active`; the seat
