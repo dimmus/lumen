@@ -535,6 +535,12 @@ private:
             synced_scale_ = scale;
             wl_surface_set_buffer_scale(video_surface_, scale);
             resized = true;
+            // Known caveat: the fbo learns the new buffer size only from the next
+            // successful swap (wl_egl_window_get_attached_size in render_frame), so
+            // the transition frame may render into the previous scale's dims —
+            // self-correcting after that swap (a paused flip re-renders on the next
+            // tick; a playing one on mpv's next frame). Verified at scale 2
+            // fullscreen on this host only; unverified for other scales.
         }
         return resized;
     }
