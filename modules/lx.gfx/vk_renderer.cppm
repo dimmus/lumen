@@ -1858,8 +1858,9 @@ lx::result<void> lx::gfx::vulkan_compositor::initialize(const vk_context& ctx,
     VkDescriptorPoolCreateInfo dpci{};
     dpci.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
     dpci.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
-    // + the encode pass's sets, + blur levels' (made on first use).
-    dpci.maxSets = k_max_textures + k_linear_targets + k_blur_sets;
+    // + the encode and blur-source sets (each k_linear_targets, held from initialize),
+    // + blur levels' (made on first use).
+    dpci.maxSets = k_max_textures + 2u * k_linear_targets + k_blur_sets;
     dpci.poolSizeCount = 1;
     dpci.pPoolSizes = &pool_size;
 
