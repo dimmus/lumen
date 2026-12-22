@@ -1,0 +1,15 @@
+Aborted first attempt (2026-12-22 06:56, bench ticket ticket-20261222065646-478670-23561).
+
+Findings it produced, both fixed before attempt 2:
+1. mpv 0.42 does not accept --hwdec=vaauto: "Unsupported hwdec: vaauto"
+   in mpv-h264-gpu.log — the alias is gone, auto/auto-safe/vaapi are the
+   valid spellings (mpv --hwdec=help). run-probe.sh now probes the flag at
+   runtime and falls back to --hwdec=auto; probe.c sets hwdec=auto too.
+2. --input-ipc-server sockets cannot live in the evidence dir: the path is
+   ~108 bytes and unix sockets cap at 107 ("[ipc] Could not create IPC
+   socket"). Sockets moved to $XDG_RUNTIME_DIR/video-probe-ipc-*.sock.
+
+The run was interrupted deliberately (TaskStop) when both defects were
+visible; teardown was done by hand: compositor gone (process-group kill),
+orphan mpv killed, greeter session 11 re-activated (Active=yes, DRM master
+back with lumen-dm — verified via loginctl + fuser).

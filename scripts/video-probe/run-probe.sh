@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Phase-0 video probe: the evidence run. Plays both clips in standalone mpv
-# (gpu-context=wayland + hwdec=vaauto, and vo=dmabuf-wayland), queries
-# hwdec-current over mpv's IPC while playing, then runs the libmpv/EGL probe
-# client (probe.c) — all against the Wayland compositor of the session this
-# run JOINS. No compositor is started here.
+# (--gpu-context=wayland and --vo=dmabuf-wayland, with the hardware-decode
+# flag), queries hwdec-current over mpv's IPC while playing, then runs the
+# libmpv/EGL probe client (probe.c) — all against the Wayland compositor of
+# the session this run JOINS. No compositor is started here.
 #
 # MUST run under the seat broker (unbrokered seat evidence is INVALID):
 #
@@ -70,6 +70,17 @@ say "wayland:      XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR WAYLAND_DISPLAY=$WAYLAND_DIS
 say "mpv:          $(mpv --version | head -1)"
 say "libmpv API:   $(pkg-config --modversion mpv)"
 say "vaapi:        $(vainfo 2>&1 | grep -m1 'Driver version' || echo 'n/a')"
+# The card says --hwdec=vaauto; mpv 0.42 dropped that alias ("Unsupported
+# hwdec: vaauto", probed in the aborted first attempt). Probe it at runtime
+# and fall back to the equivalent modern spelling, recording the choice.
+HWDEC=auto
+if mpv --no-config --hwdec=vaauto --vo=null --frames=1 "$CLIP_H264" 2>&1 |
+  grep -q 'Unsupported hwdec'; then
+  say "hwdec flag:   vaauto unsupported by this mpv — using --hwdec=auto (auto == vaapi here; ipc hwdec-current is the recorded evidence)"
+else
+  HWDEC=vaauto
+  say "hwdec flag:   vaauto accepted — using --hwdec=vaauto"
+fi
 say ""
 
 # --- mpv IPC sampling ----------------------------------------------------------
@@ -94,10 +105,13 @@ PYEOF
 }
 
 # Full-length playback (the clips are 2 min); exit code 0 == played to EOF.
+# The IPC socket lives in XDG_RUNTIME_DIR: unix socket paths cap at 107
+# bytes, and the evidence dir's path alone already reaches that.
 run_mpv() { # NAME CLIP [extra mpv args...]
   local name=$1 clip=$2
   shift 2
-  local sock="$EVID/$name.sock" ipc="$EVID/mpv-$name-ipc.txt"
+  local sock="${XDG_RUNTIME_DIR}/video-probe-ipc-$name.sock"
+  local ipc="$EVID/mpv-$name-ipc.txt"
   local log="$EVID/mpv-$name.log" rc
   rm -f "$sock"
   : >"$ipc"
@@ -116,10 +130,10 @@ run_mpv() { # NAME CLIP [extra mpv args...]
   rm -f "$sock"
 }
 
-run_mpv h264-gpu "$CLIP_H264" --gpu-context=wayland --hwdec=vaauto
-run_mpv h264-dmabuf "$CLIP_H264" --vo=dmabuf-wayland --hwdec=vaauto
-run_mpv hevc-gpu "$CLIP_HEVC" --gpu-context=wayland --hwdec=vaauto
-run_mpv hevc-dmabuf "$CLIP_HEVC" --vo=dmabuf-wayland --hwdec=vaauto
+run_mpv h264-gpu "$CLIP_H264" --gpu-context=wayland "--hwdec=$HWDEC"
+run_mpv h264-dmabuf "$CLIP_H264" --vo=dmabuf-wayland "--hwdec=$HWDEC"
+run_mpv hevc-gpu "$CLIP_HEVC" --gpu-context=wayland "--hwdec=$HWDEC"
+run_mpv hevc-dmabuf "$CLIP_HEVC" --vo=dmabuf-wayland "--hwdec=$HWDEC"
 
 # --- the probe client ----------------------------------------------------------
 say "== probe.c: libmpv render API on Lumen-provided EGL surface =="

@@ -1,0 +1,1 @@
+t=06:57:44 hwdec-current= time-pos=

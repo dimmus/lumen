@@ -1,0 +1,21 @@
+host drivers: i915 nouveau 
+seat ticket:  ticket-20261222065646-478670-23561 (class bench)
+wayland:      XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=lumen-0
+mpv:          mpv v0.42.0 Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+libmpv API:   2.6.0
+vaapi:        vainfo: Driver version: Intel i965 driver for Intel(R) Broadwell - 2.4.5
+
+== mpv h264-gpu: probe-h264-1080p60.mp4 --gpu-context=wayland --hwdec=vaauto ==
+   exit=0  ipc_samples=27  hwdec_seen: hwdec-current= 
+   verdict=PLAYED
+== mpv h264-dmabuf: probe-h264-1080p60.mp4 --vo=dmabuf-wayland --hwdec=vaauto ==
+   exit=2  ipc_samples=1  hwdec_seen: hwdec-current= 
+   verdict=FAILED
+== mpv hevc-gpu: probe-hevc-1080p.mp4 --gpu-context=wayland --hwdec=vaauto ==
+   exit=4  ipc_samples=16  hwdec_seen: hwdec-current= 
+   verdict=FAILED
+== mpv hevc-dmabuf: probe-hevc-1080p.mp4 --vo=dmabuf-wayland --hwdec=vaauto ==
+   exit=2  ipc_samples=1  hwdec_seen: hwdec-current= 
+   verdict=FAILED
+== probe.c: libmpv render API on Lumen-provided EGL surface ==
+   exit=2

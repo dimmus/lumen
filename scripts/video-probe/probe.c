@@ -159,7 +159,10 @@ int main(int argc, char** argv) {
     if (!mpv)
         die("mpv_create");
     mpv_set_option_string(mpv, "vo", "libmpv");
-    mpv_set_option_string(mpv, "hwdec", "vaauto");
+    /* vaauto was the classic alias; mpv 0.42 only takes auto/auto-safe/vaapi
+     * ("Unsupported hwdec: vaauto", probed empirically) and auto picks vaapi
+     * on this host. */
+    mpv_set_option_string(mpv, "hwdec", "auto");
     if (mpv_initialize(mpv) < 0)
         die("mpv_initialize");
 
@@ -176,7 +179,7 @@ int main(int argc, char** argv) {
     const char* cmd[] = {"loadfile", clip, NULL};
     if (mpv_command(mpv, cmd) < 0)
         die("loadfile");
-    printf("PROBE: loadfile %s (hwdec=vaauto)\n", clip);
+    printf("PROBE: loadfile %s (hwdec=auto)\n", clip);
 
     long frames = 0;
     double t0 = now_s(), last_log = t0, hwdec_logged = 0;
