@@ -2076,6 +2076,22 @@ if(LUMEN_BUILD_TESTS)
     add_test(NAME test_dmabuf_composite COMMAND test_dmabuf_composite)
     set_tests_properties(test_dmabuf_composite PROPERTIES TIMEOUT 60)
 
+    # NV12 zero-copy dmabuf import: the fourcc→VkFormat map, the hardware import, the
+    # derived advertisement. The mapping pins run everywhere; the GPU cases on real Vulkan.
+    add_executable(test_dmabuf_nv12 tests/test_dmabuf_nv12.cpp)
+    target_link_libraries(test_dmabuf_nv12 PRIVATE lx.gfx gbm)
+    lumen_apply_module_properties(test_dmabuf_nv12)
+    lumen_link_platform(test_dmabuf_nv12)
+    target_include_directories(test_dmabuf_nv12 PRIVATE tests)
+    add_test(NAME test_dmabuf_nv12 COMMAND test_dmabuf_nv12)
+    set_tests_properties(test_dmabuf_nv12 PROPERTIES TIMEOUT 60)
+    if(LUMEN_VK_VALIDATION_LAYER)
+        # The import path again under VK_LAYER_KHRONOS_validation, which must log nothing.
+        add_test(NAME test_dmabuf_nv12_vk_validation COMMAND test_dmabuf_nv12)
+        set_tests_properties(test_dmabuf_nv12_vk_validation PROPERTIES TIMEOUT 60 ENVIRONMENT
+            "LUMEN_VULKAN_VALIDATION=1;LUMEN_VK_VALIDATION_LAYER=${LUMEN_VK_VALIDATION_LAYER}")
+    endif()
+
     # ADR-010 §4.8, §5: the theme compiler over the bundled Zed themes, the .lxtheme format,
     # styles, styled boxes, the theme watcher and Lucide icons (SKIP without librsvg).
     add_executable(test_ui_theme tests/test_ui_theme.cpp)
@@ -2319,9 +2335,9 @@ if(LUMEN_BUILD_TESTS)
         endif()
     endif()
 
-    set_tests_properties(test_dmabuf_composite test_kms_vulkan_scanout test_downsample
+    set_tests_properties(test_dmabuf_composite test_dmabuf_nv12 test_kms_vulkan_scanout test_downsample
         PROPERTIES ENVIRONMENT "${LUMEN_SANITIZER_ENV_VULKAN_ICD}")
-    list(APPEND LUMEN_SANITIZER_EXCLUDES test_dmabuf_composite test_kms_vulkan_scanout test_downsample)
+    list(APPEND LUMEN_SANITIZER_EXCLUDES test_dmabuf_composite test_dmabuf_nv12 test_kms_vulkan_scanout test_downsample)
     # It brings up a Vulkan device for its semaphore pool: the ICD's teardown needs the same
     # settings, and a wedged driver must not hang the suite.
     set_tests_properties(test_gpu_pools PROPERTIES TIMEOUT 120
