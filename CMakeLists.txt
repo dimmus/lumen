@@ -1921,6 +1921,13 @@ if(LUMEN_BUILD_TESTS)
     target_include_directories(test_kms_device PRIVATE tests)
     add_test(NAME test_kms_device COMMAND test_kms_device)
 
+    add_executable(test_drm_gamma tests/test_drm_gamma.cpp)
+    target_link_libraries(test_drm_gamma PRIVATE lx.drm)
+    lumen_apply_module_properties(test_drm_gamma)
+    lumen_link_platform(test_drm_gamma)
+    target_include_directories(test_drm_gamma PRIVATE tests)
+    add_test(NAME test_drm_gamma COMMAND test_drm_gamma)
+
     add_executable(test_crtc_alloc tests/test_crtc_alloc.cpp)
     target_link_libraries(test_crtc_alloc PRIVATE lx.drm)
     lumen_apply_module_properties(test_crtc_alloc)
