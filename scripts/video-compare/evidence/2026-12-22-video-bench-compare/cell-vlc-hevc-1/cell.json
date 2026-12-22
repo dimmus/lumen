@@ -1,0 +1,10 @@
+{
+ "player": "vlc",
+ "clip": "hevc",
+ "rep": 1,
+ "verdict": "startup-failed",
+ "exit_code": 1,
+ "t0_ns": 1797922915741466170,
+ "window": null,
+ "scale": null
+}

@@ -1,0 +1,142 @@
+[DEBUG] wayland.client.dmabuf: feedback 1: main device 0xe280, 2 table entries, 1 tranches
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[DEBUG] ui.host.surface: pixel path: vulkan in 122442 µs
+[INFO] video: video path up: subsurface below the UI, hwdec=auto, file=/var/tmp/lumen-video-probe/probe-hevc-1080p.mp4
+[DEBUG] ui.host.surface: first frame 1920×1080 (vulkan): geometry+swapchain+acquire 10040 µs, tick 1723 µs (describe 41 reconcile 132 layout 1125 emit 384), render+present 2359 µs
+[INFO] video: file loaded, playback started
+[ERROR] video: mpv[ffmpeg] CUDA: Cannot load libcuda.so.1
+[ERROR] video: mpv[ffmpeg] CUDA: Could not dynamically load CUDA
+[ERROR] video: mpv[ffmpeg/video] hevc: No support for codec hevc profile 1.
+[ERROR] video: mpv[ffmpeg/video] hevc: Failed setup for format vaapi: hwaccel initialisation returned error.
+[WARN] video: mpv[ffmpeg/video] hevc: Error parsing NAL unit #0.
+[ERROR] video: mpv[ffmpeg/video] hevc: No support for codec hevc profile 1.
+[ERROR] video: mpv[ffmpeg/video] hevc: Failed setup for format vaapi: hwaccel initialisation returned error.
+[WARN] video: mpv[ffmpeg/video] hevc: Error parsing NAL unit #0.
+[INFO] video: t=0.0s/2:00 hwdec=no drop=0+0 fps=-1.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=1.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=2.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=3.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=4.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=5.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=7.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=8.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=10.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=11.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=12.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=14.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=15.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=16.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=18.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=19.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=20.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=21.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=22.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=24.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=25.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=26.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=27.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=28.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=30.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=31.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=33.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=34.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=35.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=36.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=38.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=39.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=40.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=41.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=43.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=44.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=45.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=47.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=48.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=49.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=50.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=51.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=53.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=54.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=56.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=57.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=58.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=59.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=60.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=61.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=63.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=64.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=66.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=67.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=69.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=70.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: t=71.3s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=1 motions=1 hit_tests=1 buttons=0 coalesced=0
+[INFO] video: t=72.8s/2:00 hwdec=no drop=0+0 fps=30.0
+[INFO] video: paused (mpv)
+[INFO] video: t=72.9s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=3 motions=1 hit_tests=1 buttons=2 coalesced=0
+[INFO] video: t=72.9s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] video: input frames=4 motions=1 hit_tests=1 buttons=2 coalesced=0
+[INFO] video: t=72.9s/2:00 hwdec=no drop=0+0 fps=30.0
+[DEBUG] wayland.client.dmabuf: feedback 1: main device 0xe280, 2 table entries, 1 tranches
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[DEBUG] ui.host.surface: pixel path: vulkan in 109701 µs
+[INFO] video: video path up: subsurface below the UI, hwdec=auto, file=/var/tmp/lumen-video-probe/probe-hevc-1080p.mp4
+[DEBUG] ui.host.surface: first frame 1920×1080 (vulkan): geometry+swapchain+acquire 9081 µs, tick 1775 µs (describe 19 reconcile 136 layout 1242 emit 339), render+present 2265 µs
+[INFO] video: file loaded, playback started
+[ERROR] video: mpv[ffmpeg] CUDA: Cannot load libcuda.so.1
+[ERROR] video: mpv[ffmpeg] CUDA: Could not dynamically load CUDA
+[ERROR] video: mpv[ffmpeg/video] hevc: No support for codec hevc profile 1.
+[ERROR] video: mpv[ffmpeg/video] hevc: Failed setup for format vaapi: hwaccel initialisation returned error.
+[WARN] video: mpv[ffmpeg/video] hevc: Error parsing NAL unit #0.
+[ERROR] video: mpv[ffmpeg/video] hevc: No support for codec hevc profile 1.
+[ERROR] video: mpv[ffmpeg/video] hevc: Failed setup for format vaapi: hwaccel initialisation returned error.
+[WARN] video: mpv[ffmpeg/video] hevc: Error parsing NAL unit #0.
+[INFO] video: t=0.0s/2:00 hwdec=no drop=1+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=1.2s/2:00 hwdec=no drop=2+0 fps=30.0
+[INFO] video: t=2.2s/2:00 hwdec=no drop=2+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=3.3s/2:00 hwdec=no drop=2+0 fps=30.0
+[INFO] video: t=4.2s/2:00 hwdec=no drop=2+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=5.3s/2:00 hwdec=no drop=2+0 fps=30.0
+[INFO] video: t=6.3s/2:00 hwdec=no drop=2+0 fps=30.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=7.7s/2:00 hwdec=no drop=2+0 fps=30.0
+[DEBUG] video: input frames=2 motions=1 hit_tests=1 buttons=0 coalesced=0
+[INFO] video: t=9.3s/2:00 hwdec=no drop=2+0 fps=30.0
+[INFO] video: t=10.2s/2:00 hwdec=no drop=2+0 fps=30.0

@@ -6,6 +6,21 @@ current when an item closes.
 
 ## Now
 
+- [ ] **Compositor output wedges under a video workload after `window.fullscreen-toggle` —
+  missed-page-flip cascade, frozen framebuffer** (found 2026-12-22 in `zcode/task/video-bench-compare`,
+  evidence `scripts/video-compare/evidence/2026-12-22-video-bench-compare/notes/compositor-wedge/`,
+  `notes/grab-protocol/NOTE.md`, `diag-grab/`, and the ghosted grabs committed in df14907):
+  on the installed 0.3.0 compositor (pid 509228, vulkan composite, up 6h28m), after the bench's
+  fullscreen-toggle + video-client churn the health report goes `eDP-1 critical — 41103 missed
+  presents, 116 of the last 128 flips missed` and wlr-screencopy captures a stale corrupted
+  framebuffer (stacked ghost title bars, byte-identical grabs across minutes) while clients
+  keep rendering normally (lumen-video logged 7198 swaps; /proc stats clean). Client-initiated
+  fullscreen transitions grab black too; only pre-wedge grabs carry video. A compositor restart
+  recovers it (NOT exercised — the owner's active session, owner decision pending). Repro
+  sketch: play a 1080p60 video, toggle `lumen-ctl action window.fullscreen-toggle` twice,
+  grab with grim; verify against `lumen-ctl health` presentation counters. Display-path class
+  ⇒ fix in the compositor's present/presentation path; re-gate with the video-compare harness
+  grabs + health counters on a recovered seat.
 - [ ] **NV12/YCbCr dmabuf import for zero-copy video — the phase-0 video probe's NO-GO
   root cause** (found 2026-12-22 in `zcode/task/video-egl-probe` attempt 3, ticket
   `ticket-20261222070118-480946-14621`, evidence `scripts/video-probe/evidence/2026-12-22-video-egl-probe-attempt3-rootcause/`):

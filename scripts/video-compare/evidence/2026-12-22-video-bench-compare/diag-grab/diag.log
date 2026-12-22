@@ -1,0 +1,5 @@
+diag: compositor=509228 scale=2
+diag: pointer=/dev/input/event16
+diag: mpv window at 432,291 800x450
+diag: A playing: luma=38.0
+diag: B paused+2s: luma=38.0

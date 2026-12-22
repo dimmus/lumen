@@ -1,0 +1,157 @@
+[DEBUG] wayland.client.dmabuf: feedback 1: main device 0xe280, 2 table entries, 1 tranches
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[DEBUG] ui.host.surface: pixel path: vulkan in 367358 µs
+[INFO] video: video path up: subsurface below the UI, hwdec=auto, file=/var/tmp/lumen-video-probe/probe-h264-1080p60.mp4
+[DEBUG] ui.host.surface: first frame 1920×1080 (vulkan): geometry+swapchain+acquire 12738 µs, tick 1460 µs (describe 18 reconcile 124 layout 997 emit 283), render+present 2392 µs
+[INFO] video: file loaded, playback started
+[ERROR] video: mpv[ffmpeg] CUDA: Cannot load libcuda.so.1
+[ERROR] video: mpv[ffmpeg] CUDA: Could not dynamically load CUDA
+[INFO] video: hwdec active: vaapi-copy
+[INFO] video: t=0.0s/2:00 hwdec=vaapi-copy drop=1+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=1.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=2.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=4.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=5.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=6.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=7.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=9.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=10.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=11.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=12.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=14.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=15.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=16.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=18.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=19.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=21.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=22.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=23.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=24.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=25.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=26.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=28.3s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=29.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=30.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=32.3s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=33.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=34.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=36.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=37.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=38.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=39.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=41.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=42.3s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=43.3s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=44.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=46.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=47.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=49.3s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=50.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=51.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=53.3s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=54.3s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=55.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=56.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=57.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=59.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=60.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=61.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=63.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=64.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=65.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=66.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=67.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=68.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=70.3s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=71.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=73.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=74.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=75.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=76.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=77.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=78.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=79.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=80.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=81.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=82.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=84.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=85.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=86.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=87.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=88.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=90.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=91.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=92.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=94.3s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=95.3s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=96.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=98.3s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=99.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=101.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=102.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=103.3s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=104.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=106.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=107.3s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=108.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=110.3s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=111.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=113.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=114.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=116.2s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: t=117.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[INFO] video: t=118.8s/2:00 hwdec=vaapi-copy drop=5+0 fps=60.0
+[DEBUG] video: input frames=0 motions=0 hit_tests=0 buttons=0 coalesced=0
+[INFO] video: done frames=7198 elapsed=120.3s (eof)

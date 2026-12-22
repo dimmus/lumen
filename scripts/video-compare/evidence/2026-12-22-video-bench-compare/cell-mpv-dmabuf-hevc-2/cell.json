@@ -1,0 +1,10 @@
+{
+ "player": "mpv-dmabuf",
+ "clip": "hevc",
+ "rep": 2,
+ "verdict": "startup-failed",
+ "exit_code": 2,
+ "t0_ns": 1797923544744239509,
+ "window": null,
+ "scale": null
+}

@@ -1,0 +1,10 @@
+{
+ "player": "mpv-dmabuf",
+ "clip": "h264",
+ "rep": 1,
+ "verdict": "startup-failed",
+ "exit_code": 2,
+ "t0_ns": 1797922916508518072,
+ "window": null,
+ "scale": null
+}

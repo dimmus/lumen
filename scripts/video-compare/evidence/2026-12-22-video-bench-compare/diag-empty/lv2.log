@@ -1,0 +1,24 @@
+[INFO] wayland.client: connected: wl_compositor v6 xdg_wm_base v6 wl_seat×1 wl_output×1 linux-dmabuf v5 syncobj v1 fractional-scale v1 presentation v2 text-input v2; absent: none
+[INFO] gfx.swapchain: client tier vulkan: Intel(R) HD Graphics 5500 (BDW GT2) on /dev/dri/renderD128 (the device asked for) — vulkan: taken gl: not tried explicit sync: timeline syncobjs
+[INFO] video: video path up: subsurface below the UI, hwdec=auto, file=/var/tmp/lumen-video-probe/probe-h264-1080p60.mp4
+[INFO] video: file loaded, playback started
+[ERROR] video: mpv[ffmpeg] CUDA: Cannot load libcuda.so.1
+[ERROR] video: mpv[ffmpeg] CUDA: Could not dynamically load CUDA
+[INFO] video: t=0.0s/2:00 hwdec=? drop=0+0 fps=-1.0
+[INFO] video: hwdec active: vaapi-copy
+[INFO] video: t=1.4s/2:00 hwdec=vaapi-copy drop=0+0 fps=60.0
+[INFO] video: t=2.4s/2:00 hwdec=vaapi-copy drop=0+0 fps=60.0
+[INFO] video: t=3.4s/2:00 hwdec=vaapi-copy drop=0+0 fps=60.0
+[INFO] video: t=4.9s/2:00 hwdec=vaapi-copy drop=0+0 fps=60.0
+[INFO] video: t=6.4s/2:00 hwdec=vaapi-copy drop=0+0 fps=60.0
+[INFO] video: t=7.9s/2:00 hwdec=vaapi-copy drop=0+0 fps=60.0
+[INFO] video: t=8.9s/2:00 hwdec=vaapi-copy drop=0+0 fps=60.0
+[INFO] video: t=9.9s/2:00 hwdec=vaapi-copy drop=0+0 fps=60.0
+[INFO] video: t=11.4s/2:00 hwdec=vaapi-copy drop=0+0 fps=60.0
+[INFO] video: t=12.4s/2:00 hwdec=vaapi-copy drop=0+0 fps=60.0
+[INFO] video: t=13.9s/2:00 hwdec=vaapi-copy drop=0+0 fps=60.0
+[INFO] video: t=15.4s/2:00 hwdec=vaapi-copy drop=0+0 fps=60.0
+[INFO] video: t=16.9s/2:00 hwdec=vaapi-copy drop=0+0 fps=60.0
+[INFO] video: t=18.4s/2:00 hwdec=vaapi-copy drop=0+0 fps=60.0
+[INFO] video: t=19.9s/2:00 hwdec=vaapi-copy drop=0+0 fps=60.0
+[INFO] video: t=21.4s/2:00 hwdec=vaapi-copy drop=0+0 fps=60.0

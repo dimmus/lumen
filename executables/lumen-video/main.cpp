@@ -48,7 +48,6 @@ import std;
 
 import lx.app;
 import lx.foundation;
-import lx.gfx;
 import lx.runtime;
 import lx.trace;
 import lx.ui;
