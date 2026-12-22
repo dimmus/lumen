@@ -1,7 +1,7 @@
 ---
 name: lumen-video-bench-compare
-description: "2026-12-22 notebook: video-bench-compare delivered the measured lumen-video vs mpv vs vlc matrix — lumen loses speed 59% vs 16% CPU (H264) and 94.7% vs 60.7% (HEVC), memory ~90 vs ~77 MB, pacing tie; lumen SSIM 0.6947 pre-freeze; mpv dmabuf N/A (NV12 gap), VLC unplayable on host; compositor wedge found (116/128 missed flips)"
-summary: "video-bench-compare 2026-12-22: lumen-video loses to mpv gpu-next 59 vs 16% CPU (H264), 94.7 vs 60.7% (HEVC), +13 MB; SSIM 0.6947 pre-freeze; found compositor flip-miss wedge + VLC host breakage"
+description: "2026-12-22 notebook: video-bench-compare delivered the measured lumen-video vs mpv vs vlc matrix — lumen loses speed 59% vs 16% CPU (H264) and 94.7% vs 60.7% (HEVC), memory ~90 vs ~77 MB, pacing tie; lumen SSIM 0.6947 pre-freeze; mpv dmabuf N/A (NV12 gap), VLC unplayable on host; compositor wedge found (116/128 missed flips); review 10/10/0+0 all fixed, gate READY ffbbe19 (no new failure 1/165≡1/165)"
+summary: "video-bench-compare 2026-12-22: lumen-video loses to mpv gpu-next 59 vs 16% CPU H264, 94.7 vs 60.7% HEVC, +13 MB; SSIM 0.6947; wedge + VLC host breakage; gate READY ffbbe19; noise 10/10/0+0"
 modules: scripts, executables
 topics: video, bench, mpv, vlc, seat, compositor-wedge, evidence-provenance
 metadata:
@@ -11,7 +11,7 @@ metadata:
 
 Verified 2026-12-22 on the **notebook** ([[lumen-notebook-hw]]; mpv 0.42.0, VLC 3.0.24-7,
 ffmpeg 9.1). Task `video-bench-compare` (branch `zcode/task/video-bench-compare`, commits
-9183b45 → 994ee8a over video-egl-probe/lumen-video-executable) delivered
+9183b45 → ffbbe19 over video-egl-probe/lumen-video-executable) delivered
 `scripts/video-compare/` (run-cell.sh, measure.sh, score_ssim.py, report.py, diag-grab.sh)
 and the measured seat matrix: 24 cells = 4 players × 2 clips (the phase-0 probe clips,
 reused unchanged) × 3 reps, one brokered bench ticket per cell (`--no-preflight`, the
@@ -25,7 +25,7 @@ regardless of display state).
   gpu-next 16.0% of one core (3.7×); HEVC 1080p30 software-by-design: 94.7% vs 60.7%
   (1.6×). Premium = vaapi-copy (standalone mpv picks vaapi direct) + the render-API →
   EGL-subsurface round trip. Pacing tied in the final pass: fps nominal 60/30 everywhere,
-  cumulative drops at window end 0-8 (lumen) vs 0-3 (mpv).
+  cumulative drops at window end 0-8 (lumen) vs 0-2 (mpv).
 - **Memory: loses modestly.** RssAnon 90 vs 77 MB (H264), 108 vs 105 MB (HEVC); Pss 157
   vs 130 MB, 168 vs 158 MB.
 - **Quality: lumen SSIM 0.6947** on the only pre-freeze grab (native-res H264, paused,
@@ -80,6 +80,31 @@ broker-idle gap. **Rule proposal:** measure.sh should record `sha256sum` of ever
 script at start and re-verify before each cell launch, aborting the matrix on mismatch
 ("harness changed mid-run — rerun the matrix"); a reviewer checklist line "no edits to
 scripts a running driver executes" would have caught both.
+
+**Gate + review close-out (2026-12-22, same day):** review noise **10/10/0+0** (raised/
+confirmed/refuted+preexisting); all 10 confirmed findings fixed in `ca28db5..ffbbe19` on the
+task branch — the report's uncitable "first pass is in git df14907^" replaced with "left no
+committed artifact"; the Method bullet matches run-cell.sh (fullscreen grabbed while PLAYING,
+then pause + windowed grab); unmeasured SSIM pairs print "unmeasured — not comparable"
+(report.py's None→tie coercion gone); the VLC finding separates the two harness `--log-file`
+rejection cells (h264-1/hevc-1) from the four host-breakage cells; drop counters sample on
+the last window iteration and "mpv 0-3" is corrected to 0-2; report.py appends the
+hand-written tail (RUN-REPORT.tail.md) instead of destroying it on re-run (regeneration
+reproduces RUN-REPORT.md byte-for-byte); stray `.gitignore` blank line and lumen-video's
+unused `import lx.gfx` removed. Gate **READY** at `ffbbe19` (classes {build,
+harness-scripts, logic} → ctest only): **no new failure** 1/165 ≡ 1/165 — sole red
+`test_protocol_conformance` fails byte-identically on the untouched base 9902e4e, so
+"green" would be false; the packet's two drag/app-smoke "exit 2" seat rows are INVALID (no
+capture, no ticket anywhere on disk; the derivation requires no smokes, so the gate does not
+rest on them). The wedge + NV12 TODO rows ride the task branch's `.zcode/TODO.md` and land
+with its merge (absent from main's copy at record time; preexistingFindings was empty — no
+new rows owed here). **Rule proposal:** 4th strike of the gate-packet transcription class
+([[lumen-gamma-integrate]] 2nd, [[lumen-gamma-delivery-trunk]] + [[lumen-video-executable]]
+3rd) — the validator proposal (checks a–e) is still unbuilt and the same failures recurred
+("green" claims vs captures, capture-less seat rows, classes []/host "unknown" not computed
+from scripts/classify-change.py); add check (f): a packet's cited after-fix capture must
+postdate the fix commits (ctest-round1.log 14:15 was cited while the fixes landed
+14:33–14:37; the real regate capture ctest-fix-regate-r1.log sat uncited).
 
 **How to apply:** rerun the bench with
 `scripts/video-compare/measure.sh` (resumes by cell.json; `measure.sh DIR P C R` reruns
