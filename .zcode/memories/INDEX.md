@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (132 records, generated 2026-12-22)
+# Memory index by module (133 records, generated 2026-12-22)
 
 ## (general)
 
@@ -135,7 +135,8 @@
 
 ## lx.compositor
 
-- **nv12 dmabuf import** (2026-12-22) — NV12 zero-copy landed 2026-12-22: modifier-ext import, dual-plane k_ycbcr sampling, derived advertisement; mpv dmabuf-wayland H.264 exit-2 to PLAYED hwdec=vaapi; bench_ab clean; 4 Vulkan traps.  [topics: dmabuf, nv12, vulkan, ycbcr, wayland, video, validation]
+- **nv12 dmabuf import closeout** (2026-12-22) — t2 close-out 2026-12-22: review 5/5/0+0; fixes 1b4d778/f2eefcc/11d2f13 branch-only (main has the maxSets 324<328 bug); BLOCKED: post-fix smokes died on a dead uinput holder; bench predates fixes.  [topics: review-noise, gate, landing, uinput, seat-smoke, evidence-currency, descriptor-pool, nv12, dmabuf]
+- **nv12 dmabuf import** (2026-12-22) — NV12 zero-copy 2026-12-22: modifier-ext import, k_ycbcr dual-plane sampling, derived advertisement; mpv H.264 hwdec=vaapi; 4 Vulkan traps; review 5/5/0 fixes on branch; landing BLOCKED.  [topics: dmabuf, nv12, vulkan, ycbcr, wayland, video, validation]
 - **video egl probe** (2026-12-22) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0  [topics: video, libmpv, egl, vaapi, dmabuf, seat, hermetic-tests, review-noise, evidence-provenance]
 - **refresh and regate unit** (2026-12-18) — refresh-and-regate: merged main at f180c79 (0 conflicts), READY unlanded — ctest only-known-red, counterfactual 15/61→61/0 fixer-run, bench 0 FAIL; owner compositor left dead; noise 3/3/0+1  [topics: virtual-pointer, regate, counterfactual, ui-bench, seat-broker, review-noise, gate-landing, contention]
 - **compositor tablet wire** (2026-12-10) — compositor tablet-v2 wire 3e64392..ec706cf READY: 8 interfaces, 32-case suite, 3 review fixes, bench A/B noise-dispositioned; live-seat wire run still open; merge pending; noise 5/5/0  [topics: tablet, tablet-v2, wayland-protocol, wire, gate-ready, review-noise, evidence-provenance]
@@ -191,7 +192,8 @@
 
 ## lx.gfx
 
-- **nv12 dmabuf import** (2026-12-22) — NV12 zero-copy landed 2026-12-22: modifier-ext import, dual-plane k_ycbcr sampling, derived advertisement; mpv dmabuf-wayland H.264 exit-2 to PLAYED hwdec=vaapi; bench_ab clean; 4 Vulkan traps.  [topics: dmabuf, nv12, vulkan, ycbcr, wayland, video, validation]
+- **nv12 dmabuf import closeout** (2026-12-22) — t2 close-out 2026-12-22: review 5/5/0+0; fixes 1b4d778/f2eefcc/11d2f13 branch-only (main has the maxSets 324<328 bug); BLOCKED: post-fix smokes died on a dead uinput holder; bench predates fixes.  [topics: review-noise, gate, landing, uinput, seat-smoke, evidence-currency, descriptor-pool, nv12, dmabuf]
+- **nv12 dmabuf import** (2026-12-22) — NV12 zero-copy 2026-12-22: modifier-ext import, k_ycbcr dual-plane sampling, derived advertisement; mpv H.264 hwdec=vaapi; 4 Vulkan traps; review 5/5/0 fixes on branch; landing BLOCKED.  [topics: dmabuf, nv12, vulkan, ycbcr, wayland, video, validation]
 - **video egl probe** (2026-12-22) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0  [topics: video, libmpv, egl, vaapi, dmabuf, seat, hermetic-tests, review-noise, evidence-provenance]
 - **t3 unit2 find texture discard** (2026-12-08) — t3 unit2 find_texture cache (8f1fdaf+e2df6ce on bdc02bc): A/B call −9.35% 6/8 overlapping, reversal −2.72% 2/3, GPU flat, 7 hashes identical → DISCARD per §1.2; review noise 0/0/0+0  [topics: bench-ab, vulkan, hasvk, texture-cache, noise-floor, discard, review-noise, ui-bench, evidence-provenance]
 - **t3 vk single pass identity** (2026-12-08) — t3 vk single-pass identity (483759f..d777315): pixel-exact, +33–37% GPU on hasvk + 22–27x ctest startup; review 5/5/0+0 fixed; NEEDS_REDESIGN, unmerged, t4 skips; Unit 2 needs split A/B  [topics: vulkan, composite, encode, f16, damage, bench-ab, color, review-noise, evidence-provenance]
@@ -372,7 +374,8 @@
 
 - **gamma delivery trunk** (2026-12-22) — gamma-delivery-trunk 2026-12-22: e10833b=092c2ff×086fb85 byte-identical carry; A/B 1/167≡1/166 no new failure; BLOCKED, no ticketed smokes; packet phantom-capture 3rd strike; noise 4/4/0+2  [topics: gamma, delivery-trunk, gate, review-noise, evidence-provenance, suite-known-red, build-tree]
 - **gamma integrate** (2026-12-22) — gamma-integrate 2026-12-22: t1 merged onto main 26c14df as 086fb85, byte-identical (0-line diff); A/B 4/167≡4/166 no new failure; gate BLOCKED on ticketed smokes; noise 3/3/0+3  [topics: gamma, integration, gate, review-noise, suite-known-red, evidence-provenance]
-- **nv12 dmabuf import** (2026-12-22) — NV12 zero-copy landed 2026-12-22: modifier-ext import, dual-plane k_ycbcr sampling, derived advertisement; mpv dmabuf-wayland H.264 exit-2 to PLAYED hwdec=vaapi; bench_ab clean; 4 Vulkan traps.  [topics: dmabuf, nv12, vulkan, ycbcr, wayland, video, validation]
+- **nv12 dmabuf import closeout** (2026-12-22) — t2 close-out 2026-12-22: review 5/5/0+0; fixes 1b4d778/f2eefcc/11d2f13 branch-only (main has the maxSets 324<328 bug); BLOCKED: post-fix smokes died on a dead uinput holder; bench predates fixes.  [topics: review-noise, gate, landing, uinput, seat-smoke, evidence-currency, descriptor-pool, nv12, dmabuf]
+- **nv12 dmabuf import** (2026-12-22) — NV12 zero-copy 2026-12-22: modifier-ext import, k_ycbcr dual-plane sampling, derived advertisement; mpv H.264 hwdec=vaapi; 4 Vulkan traps; review 5/5/0 fixes on branch; landing BLOCKED.  [topics: dmabuf, nv12, vulkan, ycbcr, wayland, video, validation]
 - **video bench compare** (2026-12-22) — video-bench-compare 2026-12-22: lumen-video loses to mpv gpu-next 59 vs 16% CPU H264, 94.7 vs 60.7% HEVC, +13 MB; SSIM 0.6947; wedge + VLC host breakage; gate READY ffbbe19; noise 10/10/0+0  [topics: video, bench, mpv, vlc, seat, compositor-wedge, evidence-provenance]
 - **video egl probe** (2026-12-22) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0  [topics: video, libmpv, egl, vaapi, dmabuf, seat, hermetic-tests, review-noise, evidence-provenance]
 - **video executable closeout** (2026-12-22) — lumen-video-executable closeout 2026-12-22: smoke chronology attempts 1-8, five review fixes, not-proven list, gate-record-accuracy fuckups (green/exit-2/stale-count/ticket-cite)  [topics: video, seat, uinput, review-noise, evidence-provenance]

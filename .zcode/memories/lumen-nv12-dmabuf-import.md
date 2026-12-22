@@ -1,7 +1,7 @@
 ---
 name: lumen-nv12-dmabuf-import
-description: "2026-12-22 notebook: NV12 zero-copy dmabuf import landed (t2-nv12-dmabuf-import, merge 76668d5) — mpv dmabuf-wayland H.264 exit-2→PLAYED hwdec=vaapi, NV12 X-tiled 0x0100000000000002 matched from the derived advertisement; 4 spec traps hit under validation."
-summary: "NV12 zero-copy landed 2026-12-22: modifier-ext import, dual-plane k_ycbcr sampling, derived advertisement; mpv dmabuf-wayland H.264 exit-2 to PLAYED hwdec=vaapi; bench_ab clean; 4 Vulkan traps."
+description: "2026-12-22 notebook: NV12 zero-copy dmabuf import landed (t2-nv12-dmabuf-import, merge 76668d5) — mpv dmabuf-wayland H.264 exit-2→PLAYED hwdec=vaapi, NV12 X-tiled 0x0100000000000002 matched from the derived advertisement; 4 spec traps hit under validation. Review round 5/5/0: fixes 1b4d778/f2eefcc/11d2f13 branch-only, landing BLOCKED — see the closeout."
+summary: "NV12 zero-copy 2026-12-22: modifier-ext import, k_ycbcr dual-plane sampling, derived advertisement; mpv H.264 hwdec=vaapi; 4 Vulkan traps; review 5/5/0 fixes on branch; landing BLOCKED."
 modules: lx.gfx, lx.compositor, scripts
 topics: dmabuf, nv12, vulkan, ycbcr, wayland, video, validation
 metadata:
@@ -92,5 +92,15 @@ identity and binding-validity breaks fail the gate instead of surfacing as a
 driver crash or a black frame in a seat session. Registered this round for
 test_dmabuf_nv12; the composite/backdrop/color suites carry theirs; sweep the
 rest when a change next touches a shared layout.
+
+2026-12-22 close-out (review/gate round — full chronology in
+[[lumen-nv12-dmabuf-import-closeout]]): review noise 5/5/0+0, all five
+confirmed findings fixed by 1b4d778/f2eefcc/11d2f13 — but those sit
+branch-only on `zcode/task/t2-nv12-dmabuf-import`; main (through d523dd0)
+still carries the pre-fix tree with the descriptor-pool maxSets 324<328
+bug live. Gate BLOCKED: both post-fix seat smokes failed environmentally
+(broker uinput holder gone, injection fell back to event2/event3), and
+the bench A/B + pre-fix smoke PASS predate the fixes. Landing = holder
+restart + smokes + bench on 11d2f13 + merge + merged-tree re-gate.
 
 Cross-reference: [[lumen-video-executable]], [[lumen-host-build-run-env]].
