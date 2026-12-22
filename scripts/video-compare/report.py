@@ -236,9 +236,15 @@ def main(evid_dir: str) -> int:
             A(f"- RssAnon: lumen-video {fmt(lu[1], 0)} kB vs mpv gpu-next {fmt(mn[1], 0)} kB — "
               + ("lumen-video LOWER (wins)" if (lu[1] or 0) < (mn[1] or 0) else
                  "lumen-video HIGHER — loses on memory" if (lu[1] or 0) > (mn[1] or 0) else "tie"))
-            A(f"- SSIM (window): lumen-video {fmt(lu[3], 4)} vs mpv gpu-next {fmt(mn[3], 4)} — "
-              + ("lumen-video HIGHER (wins)" if (lu[3] or 0) > (mn[3] or 0) else
-                 "lumen-video LOWER — loses on quality" if (lu[3] or 0) < (mn[3] or 0) else "tie"))
+            # no SSIM on either side is "unmeasured", never a tie — a tie
+            # would claim the comparison was run and came out equal
+            if lu[3] is None or mn[3] is None:
+                ssim_v = "unmeasured — not comparable"
+            else:
+                ssim_v = ("lumen-video HIGHER (wins)" if lu[3] > mn[3] else
+                          "lumen-video LOWER — loses on quality" if lu[3] < mn[3]
+                          else "tie")
+            A(f"- SSIM (window): lumen-video {fmt(lu[3], 4)} vs mpv gpu-next {fmt(mn[3], 4)} — {ssim_v}")
         A("")
     A("## Verdict")
     A("")

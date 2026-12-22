@@ -123,7 +123,7 @@ session's installed lumen-compositor as the display server, eDP-1
 
 - CPU: lumen-video 59.00% vs mpv gpu-next 16.00% — lumen-video HIGHER — lumen-video loses to mpv gpu-next on CPU
 - RssAnon: lumen-video 92248 kB vs mpv gpu-next 78488 kB — lumen-video HIGHER — loses on memory
-- SSIM (window): lumen-video n/a vs mpv gpu-next n/a — tie
+- SSIM (window): lumen-video n/a vs mpv gpu-next n/a — unmeasured — not comparable
 
 ### HEVC 1080p30 (software decode)
 
@@ -136,7 +136,7 @@ session's installed lumen-compositor as the display server, eDP-1
 
 - CPU: lumen-video 94.73% vs mpv gpu-next 60.71% — lumen-video HIGHER — lumen-video loses to mpv gpu-next on CPU
 - RssAnon: lumen-video 110680 kB vs mpv gpu-next 107164 kB — lumen-video HIGHER — loses on memory
-- SSIM (window): lumen-video n/a vs mpv gpu-next n/a — tie
+- SSIM (window): lumen-video n/a vs mpv gpu-next n/a — unmeasured — not comparable
 
 ## Verdict
 
