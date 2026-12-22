@@ -73,9 +73,12 @@ say "vaapi:        $(vainfo 2>&1 | grep -m1 'Driver version' || echo 'n/a')"
 # The card says --hwdec=vaauto; mpv 0.42 dropped that alias ("Unsupported
 # hwdec: vaauto", probed in the aborted first attempt). Probe it at runtime
 # and fall back to the equivalent modern spelling, recording the choice.
+# Capture-then-grep: grep -q + pipefail would turn a matched pipeline into
+# a failure (mpv's SIGPIPE on the early-exiting grep) and misdetect — that
+# exact bug chose vaauto in the aborted second attempt.
 HWDEC=auto
-if mpv --no-config --hwdec=vaauto --vo=null --frames=1 "$CLIP_H264" 2>&1 |
-  grep -q 'Unsupported hwdec'; then
+probe_out=$(mpv --no-config --hwdec=vaauto --vo=null --frames=1 "$CLIP_H264" 2>&1 || true)
+if grep -q 'Unsupported hwdec' <<<"$probe_out"; then
   say "hwdec flag:   vaauto unsupported by this mpv — using --hwdec=auto (auto == vaapi here; ipc hwdec-current is the recorded evidence)"
 else
   HWDEC=vaauto

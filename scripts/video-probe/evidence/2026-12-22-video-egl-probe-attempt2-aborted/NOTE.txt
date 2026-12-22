@@ -1,0 +1,23 @@
+Aborted second attempt (2026-12-22 06:59, bench ticket ticket-20261222065955-479915-31139).
+
+The IPC socket fix worked (mpv-*-ipc.txt now carry real
+hwdec-current/time-pos replies) and the /usr compositor came up on the
+hardware Vulkan path (compositor.log: Vulkan device "Intel(R) HD Graphics
+5500 (BDW GT2)", output eDP-1 3200x1800@60 scale 2, "compositor.wm: map
+id=1 app_id=mpv", "compositor.texture: texture import id=1").
+
+Aborted for one defect: the runtime vaauto detection in run-probe.sh used
+`mpv ... | grep -q "Unsupported hwdec"` under pipefail — grep -q exits at
+the first match, mpv gets SIGPIPE, pipefail fails the whole pipeline, the
+if-branch is skipped and the script wrongly reported "vaauto accepted".
+Playback therefore again ran --hwdec=vaauto -> "Unsupported hwdec:
+vaauto" -> hwdec-current=no (software decode), defeating the hardware
+case. Fixed by capture-then-grep (command substitution, mpv exit ignored);
+validated off-seat: the snippet now picks auto, and mpv --hwdec=auto
+--vo=null reports "Using hardware decoding (vaapi-copy)".
+
+The "client removed during hook handling" line in the log is mpv-internal
+(cplayer, auto_profiles hook), not compositor output.
+
+Teardown verified by hand: orphan mpv killed, compositor gone (group
+kill), greeter session 11 Active=yes, active VT tty1.
