@@ -1741,6 +1741,22 @@ current when an item closes.
   re-run the §10 recipe (`cmake --preset release -B build/test -DLUMEN_BUILD_TESTS=ON` +
   build); until repaired, treat the main checkout's build/test as untrusted for
   currentness checks. Source: `.zcode/memories/lumen-gamma-delivery-trunk.md`.
+- [ ] **A button's click-activation works exactly once per button per run on the live seat —
+  every later click on the same button is delivered but never activates** (found
+  2026-12-22 in lumen-video-executable's seat smokes, attempts 2–8 of
+  `/home/dimmus/lumen-wt/lumen-video-executable/evidence/2026-12-22-lumen-video-executable/`;
+  pre-existing in lx.ui.host/compositor code the task did not touch; medium): release-over-pressed
+  activation fires once, then the same button dead-ends while the wire keeps delivering
+  (host router counted buttons=22 = 11 clicks × press+release at LUMEN_LOG=debug, attempt 5);
+  sliders (press-driven) keep working, and the headless repro over the real tree PASSES
+  (tests/test_video_ui.cpp `second_click_on_the_relabeled_button_activates_headless`), so the
+  gap sits between `input_router::on_pointer`'s `root_->pointer_button()` and the engine's
+  release-over-pressed activation on the seat path — lx.ui.host or the compositor. lumen-video
+  shipped with it worked around (first click per control, pause last, exit via
+  `lumen-ctl action window.close`); fixing it requires a modules/ change. Repro instruments:
+  the player's 2 s input-stats debug lines + the headless repro test as the engine-innocence
+  pin. Source: `.zcode/memories/lumen-video-executable.md` +
+  `lumen-video-executable-closeout.md`.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 

@@ -119,6 +119,8 @@
 - [unit pair green closeout](lumen-unit-pair-green-closeout.md) — Close-out chronology split from [[lumen-unit-pair-green]] —
 - [unit pair green](lumen-unit-pair-green.md) — Tolerated {ui_gallery, test_task_model} pair retired with zero production code: stale expectations from a65d06b + goldens predating the chevron fix; cross-host claim retracted; 133/133
 - [video egl probe](lumen-video-egl-probe.md) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0
+- [video executable closeout](lumen-video-executable-closeout.md) — lumen-video-executable closeout 2026-12-22: smoke chronology attempts 1-8, five review fixes, not-proven list, gate-record-accuracy fuckups (green/exit-2/stale-count/ticket-cite)
+- [video executable](lumen-video-executable.md) — lumen-video 2026-12-22: libmpv/EGL subsurface + lx.ui overlay, gate READY (unmerged); 8 LIVE-session smokes → PASS (vaapi-copy, 5 controls), 3 smoke-found defects fixed; A/B 1/164≡1/165; noise 6/6/0+1
 - [vulkan 13 floor](lumen-vulkan-13-floor.md) — Vulkan 1.3 floor + dynamic rendering/sync2 + shared pipeline cache + host_image_copy/memory_budget/memory_priority, 2026-10-28 merged to main as PR #57 (bf1cdc0);
 - [vulkan capture green rounds](lumen-vulkan-capture-green-rounds.md) — Close-out chronology split from [[lumen-vulkan-capture-green]] —
 - [vulkan capture green](lumen-vulkan-capture-green.md) — Vulkan capture parity: SIGUSR1 read-back 3.33 ms, window capture + capture-dmabuf in lx.gfx behind void*; Z7 root-caused to fence-fd reuse; app-smoke 176/0/1 with all backend rows PASS

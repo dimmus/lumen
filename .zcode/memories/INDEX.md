@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (126 records, generated 2026-12-22)
+# Memory index by module (128 records, generated 2026-12-22)
 
 ## (general)
 
@@ -34,6 +34,7 @@
 
 ## cmake
 
+- **video executable** (2026-12-22) — lumen-video 2026-12-22: libmpv/EGL subsurface + lx.ui overlay, gate READY (unmerged); 8 LIVE-session smokes → PASS (vaapi-copy, 5 controls), 3 smoke-found defects fixed; A/B 1/164≡1/165; noise 6/6/0+1  [topics: video, libmpv, egl, vaapi, seat, uinput, review-noise, evidence-provenance]
 - **soname brick** (2026-12-21) — 2026-12-21 iritur: libdisplay-info .so.3→.so.4 bricked the /usr Lumen stack (lumen-dm greeter silent status=127); fix = rebuild main + cmake --install /usr; diagnose via prev-boot journal + ldd  [topics: environment, lumen-dm, packaging, install, soname, pacman, systemd, host-iritur]
 - **compositor tablet wire** (2026-12-10) — compositor tablet-v2 wire 3e64392..ec706cf READY: 8 interfaces, 32-case suite, 3 review fixes, bench A/B noise-dispositioned; live-seat wire run still open; merge pending; noise 5/5/0  [topics: tablet, tablet-v2, wayland-protocol, wire, gate-ready, review-noise, evidence-provenance]
 - **wlr virtual pointer port** (2026-12-10) — wlr-virtual-pointer ported onto main (586d982..9bbb502): conflicts semantic, guarantees counterfactualed, 3 review fixes, 61/0 ctest; BLOCKED on dead-rig smokes, seat run owed; unmerged; noise 3/3/0  [topics: virtual-pointer, wlr-protocol, cherry-pick, idle-wake, review-noise, gate-blocked, seat-smoke, injection]
@@ -54,6 +55,7 @@
 
 ## docs
 
+- **video executable** (2026-12-22) — lumen-video 2026-12-22: libmpv/EGL subsurface + lx.ui overlay, gate READY (unmerged); 8 LIVE-session smokes → PASS (vaapi-copy, 5 controls), 3 smoke-found defects fixed; A/B 1/164≡1/165; noise 6/6/0+1  [topics: video, libmpv, egl, vaapi, seat, uinput, review-noise, evidence-provenance]
 - **adr007 part6 closeout** (2026-12-18) — ADR-007 Part 6 + README/manifest closeout docs = fc57292 on the BLOCKED port branch (9bbb502→fc57292); empty-diff READY, unmerged; noise 4/3/1/1; gate's fix-round claim has no artifact  [topics: virtual-pointer, adr-007, documentation, empty-diff, review-noise]
 - **adr014 phase4 service flip** (2026-12-07) — ADR-014 service flip 2026-12-07: 4b9c834..d6f4f09 Wants= lumen-panel (default shape), optin kept, monitor-smoke VM-owed, ctest 160/160, 6 seat runs PASS, READY, landing owed; noise 8/8/0+6  [topics: adr014, phase-4, systemd, service-flip, panel, review-noise, seat-smoke, monitor-smoke]
 - **cmake45 drop std shim** (2026-12-02) — CMake 4.5.1 builds std itself (@cmake_cxx_std@synth_N), colliding with lumen-std; shim dropped (a24e7a2, merge 2fe0d85), floor 4.5; 652/652 build, 150/151 ctest (session-lock pre-existing A/B)  [topics: cmake, cxx-modules, std-module, build, presets, session-lock]
@@ -70,6 +72,11 @@
 - **adr014 phase4 mgates landing closeout** (2026-12-07) — Phase-4 mgates records pass 2026-12-07: review 5/5/0 all low fixed; M1 row quoted the superseded set → corrected 12.15–12.18 MB idle +0/+0.2/+0 (fix b71f5eb); b71f5eb landing owed.  [topics: review-noise, m-gates, pixel-parity, landing, ticket-loss]
 - **adr014 phase4 mgates landing** (2026-12-07) — Phase-4 M1–M6 notebook PASS (M2 p50 0.48–0.49 ms, M6 AE 0 vs baseline); one-config A/B vs recorded numbers; M6 cross-day clock-pin + DND controls; landing 33e35e0; review 5/5/0; VM legs owed.  [topics: m-gates, seat, pixel-parity, landing]
 - **adr skill** (2026-11-17) — When an ADR is required (cross-module/protocol, weighed alternatives, supersede) and the corpus conventions; ADR=decision, decisions=measured, TODO=open  [topics: adr, authoring]
+
+## executables
+
+- **video executable closeout** (2026-12-22) — lumen-video-executable closeout 2026-12-22: smoke chronology attempts 1-8, five review fixes, not-proven list, gate-record-accuracy fuckups (green/exit-2/stale-count/ticket-cite)  [topics: video, seat, uinput, review-noise, evidence-provenance]
+- **video executable** (2026-12-22) — lumen-video 2026-12-22: libmpv/EGL subsurface + lx.ui overlay, gate READY (unmerged); 8 LIVE-session smokes → PASS (vaapi-copy, 5 controls), 3 smoke-found defects fixed; A/B 1/164≡1/165; noise 6/6/0+1  [topics: video, libmpv, egl, vaapi, seat, uinput, review-noise, evidence-provenance]
 
 ## executables.lumen-shell
 
@@ -355,6 +362,7 @@
 - **gamma delivery trunk** (2026-12-22) — gamma-delivery-trunk 2026-12-22: e10833b=092c2ff×086fb85 byte-identical carry; A/B 1/167≡1/166 no new failure; BLOCKED, no ticketed smokes; packet phantom-capture 3rd strike; noise 4/4/0+2  [topics: gamma, delivery-trunk, gate, review-noise, evidence-provenance, suite-known-red, build-tree]
 - **gamma integrate** (2026-12-22) — gamma-integrate 2026-12-22: t1 merged onto main 26c14df as 086fb85, byte-identical (0-line diff); A/B 4/167≡4/166 no new failure; gate BLOCKED on ticketed smokes; noise 3/3/0+3  [topics: gamma, integration, gate, review-noise, suite-known-red, evidence-provenance]
 - **video egl probe** (2026-12-22) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0  [topics: video, libmpv, egl, vaapi, dmabuf, seat, hermetic-tests, review-noise, evidence-provenance]
+- **video executable closeout** (2026-12-22) — lumen-video-executable closeout 2026-12-22: smoke chronology attempts 1-8, five review fixes, not-proven list, gate-record-accuracy fuckups (green/exit-2/stale-count/ticket-cite)  [topics: video, seat, uinput, review-noise, evidence-provenance]
 - **refresh and regate unit** (2026-12-18) — refresh-and-regate: merged main at f180c79 (0 conflicts), READY unlanded — ctest only-known-red, counterfactual 15/61→61/0 fixer-run, bench 0 FAIL; owner compositor left dead; noise 3/3/0+1  [topics: virtual-pointer, regate, counterfactual, ui-bench, seat-broker, review-noise, gate-landing, contention]
 - **notebook tablet seat evidence closeout** (2026-12-10) — close-out: uinput-tablet rig forensics — serial-0 was the rig's MSC_SCAN bug (corrigendum), probe logs overwritten once, drag/app smoke FAILs staged rig-less, 2 defects declared unfixed  [topics: tablet, uinput, evidence-provenance, seat-smoke]
 - **notebook tablet seat evidence** (2026-12-10) — notebook uinput-tablet.py rig 3378a32..75e4980 READY: live-seat probe 25/25+30/30, MSC_SERIAL=0x00 fuckup fixed + corrigendum, A/B clean, wire-on-seat TODO closed; noise 5/5/0+1; merge pending  [topics: tablet, uinput, injection, seat-smoke, libinput, gate-ready, review-noise, evidence-provenance]
@@ -403,6 +411,7 @@
 - **gamma delivery trunk** (2026-12-22) — gamma-delivery-trunk 2026-12-22: e10833b=092c2ff×086fb85 byte-identical carry; A/B 1/167≡1/166 no new failure; BLOCKED, no ticketed smokes; packet phantom-capture 3rd strike; noise 4/4/0+2  [topics: gamma, delivery-trunk, gate, review-noise, evidence-provenance, suite-known-red, build-tree]
 - **gamma integrate** (2026-12-22) — gamma-integrate 2026-12-22: t1 merged onto main 26c14df as 086fb85, byte-identical (0-line diff); A/B 4/167≡4/166 no new failure; gate BLOCKED on ticketed smokes; noise 3/3/0+3  [topics: gamma, integration, gate, review-noise, suite-known-red, evidence-provenance]
 - **video egl probe** (2026-12-22) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0  [topics: video, libmpv, egl, vaapi, dmabuf, seat, hermetic-tests, review-noise, evidence-provenance]
+- **video executable** (2026-12-22) — lumen-video 2026-12-22: libmpv/EGL subsurface + lx.ui overlay, gate READY (unmerged); 8 LIVE-session smokes → PASS (vaapi-copy, 5 controls), 3 smoke-found defects fixed; A/B 1/164≡1/165; noise 6/6/0+1  [topics: video, libmpv, egl, vaapi, seat, uinput, review-noise, evidence-provenance]
 - **refresh and regate unit** (2026-12-18) — refresh-and-regate: merged main at f180c79 (0 conflicts), READY unlanded — ctest only-known-red, counterfactual 15/61→61/0 fixer-run, bench 0 FAIL; owner compositor left dead; noise 3/3/0+1  [topics: virtual-pointer, regate, counterfactual, ui-bench, seat-broker, review-noise, gate-landing, contention]
 - **compositor tablet wire** (2026-12-10) — compositor tablet-v2 wire 3e64392..ec706cf READY: 8 interfaces, 32-case suite, 3 review fixes, bench A/B noise-dispositioned; live-seat wire run still open; merge pending; noise 5/5/0  [topics: tablet, tablet-v2, wayland-protocol, wire, gate-ready, review-noise, evidence-provenance]
 - **wlr virtual pointer port** (2026-12-10) — wlr-virtual-pointer ported onto main (586d982..9bbb502): conflicts semantic, guarantees counterfactualed, 3 review fixes, 61/0 ctest; BLOCKED on dead-rig smokes, seat run owed; unmerged; noise 3/3/0  [topics: virtual-pointer, wlr-protocol, cherry-pick, idle-wake, review-noise, gate-blocked, seat-smoke, injection]
