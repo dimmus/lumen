@@ -25,7 +25,8 @@
 //   t=<time-pos>s/<duration> hwdec=<hwdec-current> drop=<vo>+<decoder> fps=<estimated-vf-fps>
 //
 // plus one "hwdec active" line when hardware decoding resolves, state lines on
-// pause/play/volume/seek/fullscreen, and a final "done" line with the presented-frame
+// pause/play/volume/seek/fullscreen, mpv's own warn+ diagnostics ("mpv[<prefix>] …",
+// requested via mpv_request_log_messages), and a final "done" line with the presented-frame
 // count. No config keys, no env vars, no files: everything above is the program's own
 // stdout/stderr (LUMEN_LOG governs the level, like every Lumen executable).
 //
@@ -185,6 +186,11 @@ public:
         mpv_set_option_string(mpv_, "osc", "no");
         mpv_set_option_string(mpv_, "input-default-bindings", "no");
         mpv_set_option_string(mpv_, "input-vo-keyboard", "no");
+        // mpv's own diagnostics: the terminal stays off, but warn+ reaches us as
+        // MPV_EVENT_LOG_MESSAGE events (pump_events → log_video), so a mid-play
+        // decode/demux failure is grep-able like every other failure here. The
+        // default delivery level is "no" — without this call nothing is sent.
+        mpv_request_log_messages(mpv_, "warn");
         if (mpv_initialize(mpv_) < 0)
             return lx::make_error(lx::gl_err::no_context, "mpv_initialize failed");
 
@@ -355,6 +361,20 @@ private:
                 }
                 done("eof", 0);
                 return;
+            }
+            case MPV_EVENT_LOG_MESSAGE: {
+                const auto* msg = static_cast<const mpv_event_log_message*>(ev->data);
+                if (!msg || !msg->text)
+                    break;
+                // mpv delivers each message newline-terminated; the logger adds its own.
+                std::string_view text{msg->text};
+                if (!text.empty() && text.back() == '\n')
+                    text.remove_suffix(1);
+                if (msg->log_level <= MPV_LOG_LEVEL_ERROR) // fatal, error
+                    log_video.error("mpv[{}] {}", msg->prefix, text);
+                else
+                    log_video.warn("mpv[{}] {}", msg->prefix, text);
+                break;
             }
             case MPV_EVENT_SHUTDOWN:
                 log_video.warn("mpv core shut down");
