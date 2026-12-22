@@ -296,6 +296,7 @@ int main() {
     lx::compositor::config cfg{};
     cfg.socket_name = k_socket;
     cfg.target_fps = 30.0;
+    cfg.virtual_outputs = "1600x900";
     cfg.shell_binary_path = "/proc/self/exe"; // resolved: this test binary
     lx::compositor::compositor comp{cfg};
     if (auto started = comp.start(); !started) {

@@ -1,0 +1,40 @@
+Attempt 3 (2026-12-22 07:01, bench ticket ticket-20261222070118-480946-14621) — the COMPLETE matrix run and the root-cause evidence for the dmabuf-wayland NO-GO. Teardown verified (compositor down, greeter session 11 Active=yes, active VT tty1).
+
+GATE (phase-0 question: libmpv/EGL/Wayland clients render on lumen-compositor):
+  GO — h264-gpu PLAYED full 120 s, IPC hwdec-current=vaapi (hardware decode);
+  hevc-gpu PLAYED, hwdec-current=no (Broadwell i965 has no HEVC — software
+  decode by design); probe.c RENDERED: "MPV_RENDER_API_OPENGL initialized on
+  Lumen-provided EGL surface", 4017 frames over 120.1 s (117 per-second
+  frames= lines), libmpv hwdec-current=vaapi-copy (hardware decode, one
+  GPU-side copy); compositor.log shows import-cache texture imports cycling
+  (id=1,2,3) for the clients. Compositor = /usr stack, hardware Vulkan
+  (BDW GT2), output eDP-1 3200x1800@60 scale 2, session 7 (tty2), deviation
+  per deviation.txt (owner-authorized; no live session exists by design).
+
+dmabuf-wayland baseline: 0/2. Root cause (mpv-h264-dmabuf.log lines
+207-260): mpv binds zwp_linux_dmabuf_v1 v5, receives the preferred-surface
+feedback (srgb/bt.709, device 57984), reads the tranche — which advertises
+ONLY AR24/XR24 at modifier 0 (wire_dmabuf.cpp:170-173 k_dmabuf_formats) —
+and rejects every vaapi surface format ("Mapped surface with format nv12;
+drm format NV12(0x0100000000000002 = INTEL X-tiled) is not supported by
+compositor and GPU combination"). The wire is COMPLETE (v4/v5 + feedback;
+wl_drm NOT needed — Mesa and mpv both bind the standard global): the gap
+is the import capability behind the advertisement — lx.gfx/dmabuf_import
+cppm:129-139 maps only ARGB/XRGB/RGBA8888 (NV12 -> VK_FORMAT_UNDEFINED ->
+"unsupported dmabuf format"), no YCbCr sampler in the composite path.
+Fix = render-path work (lx.gfx NV12 import + composite YCbCr sampling +
+feedback derived from the renderer import set) — follow-up row in
+.zcode/TODO.md, NOT this phase. hevc-dmabuf additionally cannot work by
+mpv VO design on Broadwell (software-decoded frames have no dmabuf path:
+hwupload->drm_prime failed) even with NV12 advertised.
+
+mpv status lines in the -gpu logs also record startup drops (1080p60,
+compositor+mpv cold start) — no dropped-frame gate exists in phase 0;
+the compare phase measures properly.
+
+Path note: run-probe.sh's default EVIDENCE_DIR embeds $(date +%Y-%m-%d)
+evaluated in an environment whose calendar date differed from the run's
+local date, so every mpv log's --log-file= line records the ORIGINAL write
+path evidence/2026-12-21-video-egl-probe/mpv-*.log; these copies were
+archived under the 2026-12-22-video-egl-probe-attempt3-rootcause/ name
+afterwards. Run identity: run.log line 1's seat ticket.

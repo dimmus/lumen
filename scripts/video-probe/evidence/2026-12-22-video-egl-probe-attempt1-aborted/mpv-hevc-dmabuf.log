@@ -1,0 +1,215 @@
+[   0.001][v][cplayer] mpv v0.42.0 Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.001][v][cplayer]  built on Dec 19 2026 11:18:00
+[   0.001][v][cplayer] libplacebo version: v7.387.0
+[   0.001][v][cplayer] FFmpeg version: n9.1
+[   0.001][v][cplayer] FFmpeg library versions:
+[   0.001][v][cplayer]    libavcodec      63.24.100
+[   0.001][v][cplayer]    libavdevice     63.5.100
+[   0.001][v][cplayer]    libavfilter     12.8.100
+[   0.001][v][cplayer]    libavformat     63.16.100
+[   0.001][v][cplayer]    libavutil       61.19.100
+[   0.001][v][cplayer]    libswresample   7.6.100
+[   0.001][v][cplayer]    libswscale      10.5.100
+[   0.001][v][cplayer] Configuration: -Dbuildtype=plain -Dprefix=/usr -Dlibexecdir=lib -Dsbindir=bin -Dauto_features=auto -Dwrap_mode=nodownload -Db_pie=true -Dpython.bytecompile=1 -Dlibmpv=true -Dgl-x11=enabled -Dcaca=disabled -Dcdda=enabled -Ddrm=enabled -Ddvbin=enabled -Ddvdnav=enabled -Dlibarchive=enabled -Dopenal=enabled -Dsdl2-audio=enabled -Dsdl2-video=enabled -Dsdl2-gamepad=enabled
+[   0.001][v][cplayer] List of enabled features: alsa build-date cdda clone cplugins cuda-hwaccel cuda-interop dmabuf-interop-gl dmabuf-wayland drm dvbin dvda dvdnav egl egl-drm egl-wayland egl-x11 ffmpeg ffnvcodec gbm gl gl-x11 glibc-thread-name glob glob-posix gpl iconv jack javascript jpeg lcms2 libarchive libass libavdevice libbluray libcurl libdl libplacebo linux-fstatfs luajit memfd-create memrchr openal pipe2 pipewire posix posix-shm ppoll pthread-condattr-setclock pulse rubberband rubberband-3 sdl2-audio sdl2-gamepad sdl2-video sixel sndio sndio-1-9 uchardet vaapi vaapi-drm vaapi-wayland vaapi-x11 vapoursynth vdpau vdpau-gl-x11 vector vk-khr-display vt.h vulkan wayland wayland-protocols-1-39 wayland-protocols-1-41 wayland-protocols-1-44 wayland-protocols-1-47 wayland-protocols-1-48 x11 x11-clipboard xv zimg zimg-st428 zlib
+[   0.001][v][cplayer] Command line options: '--no-config' '--input-ipc-server=/home/dimmus/lumen-wt/video-egl-probe/scripts/video-probe/evidence/2026-12-21-video-egl-probe/hevc-dmabuf.sock' '--log-file=/home/dimmus/lumen-wt/video-egl-probe/scripts/video-probe/evidence/2026-12-21-video-egl-probe/mpv-hevc-dmabuf.log' '--vo=dmabuf-wayland' '--hwdec=vaauto' '/var/tmp/lumen-video-probe/probe-hevc-1080p.mp4'
+[   0.001][v][cplayer] mpv v0.42.0 Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.001][v][cplayer]  built on Dec 19 2026 11:18:00
+[   0.001][v][cplayer] libplacebo version: v7.387.0
+[   0.001][v][cplayer] FFmpeg version: n9.1
+[   0.001][v][cplayer] FFmpeg library versions:
+[   0.001][v][cplayer]    libavcodec      63.24.100
+[   0.001][v][cplayer]    libavdevice     63.5.100
+[   0.001][v][cplayer]    libavfilter     12.8.100
+[   0.001][v][cplayer]    libavformat     63.16.100
+[   0.001][v][cplayer]    libavutil       61.19.100
+[   0.001][v][cplayer]    libswresample   7.6.100
+[   0.001][v][cplayer]    libswscale      10.5.100
+[   0.001][v][cplayer] Configuration: -Dbuildtype=plain -Dprefix=/usr -Dlibexecdir=lib -Dsbindir=bin -Dauto_features=auto -Dwrap_mode=nodownload -Db_pie=true -Dpython.bytecompile=1 -Dlibmpv=true -Dgl-x11=enabled -Dcaca=disabled -Dcdda=enabled -Ddrm=enabled -Ddvbin=enabled -Ddvdnav=enabled -Dlibarchive=enabled -Dopenal=enabled -Dsdl2-audio=enabled -Dsdl2-video=enabled -Dsdl2-gamepad=enabled
+[   0.001][v][cplayer] List of enabled features: alsa build-date cdda clone cplugins cuda-hwaccel cuda-interop dmabuf-interop-gl dmabuf-wayland drm dvbin dvda dvdnav egl egl-drm egl-wayland egl-x11 ffmpeg ffnvcodec gbm gl gl-x11 glibc-thread-name glob glob-posix gpl iconv jack javascript jpeg lcms2 libarchive libass libavdevice libbluray libcurl libdl libplacebo linux-fstatfs luajit memfd-create memrchr openal pipe2 pipewire posix posix-shm ppoll pthread-condattr-setclock pulse rubberband rubberband-3 sdl2-audio sdl2-gamepad sdl2-video sixel sndio sndio-1-9 uchardet vaapi vaapi-drm vaapi-wayland vaapi-x11 vapoursynth vdpau vdpau-gl-x11 vector vk-khr-display vt.h vulkan wayland wayland-protocols-1-39 wayland-protocols-1-41 wayland-protocols-1-44 wayland-protocols-1-47 wayland-protocols-1-48 x11 x11-clipboard xv zimg zimg-st428 zlib
+[   0.001][d][global] home path: '' -> '-'
+[   0.001][d][global] user path: '~~home/' -> ''
+[   0.001][d][global] user path: '~~old_home/' -> ''
+[   0.001][v][cplayer] Setting option 'config' = 'no' (flags = 8)
+[   0.001][v][cplayer] Setting option 'input-ipc-server' = '/home/dimmus/lumen-wt/video-egl-probe/scripts/video-probe/evidence/2026-12-21-video-egl-probe/hevc-dmabuf.sock' (flags = 8)
+[   0.001][v][cplayer] Setting option 'log-file' = '/home/dimmus/lumen-wt/video-egl-probe/scripts/video-probe/evidence/2026-12-21-video-egl-probe/mpv-hevc-dmabuf.log' (flags = 8)
+[   0.001][v][cplayer] Setting option 'vo' = 'dmabuf-wayland' (flags = 8)
+[   0.001][v][cplayer] Setting option 'hwdec' = 'vaauto' (flags = 8)
+[   0.002][d][osc] Loading lua script @osc.lua...
+[   0.002][d][ytdl_hook] Loading lua script @ytdl_hook.lua...
+[   0.003][d][stats] Loading lua script @stats.lua...
+[   0.003][d][console] Loading lua script @console.lua...
+[   0.004][d][auto_profiles] Loading lua script @auto_profiles.lua...
+[   0.004][d][osc] loading mp.defaults
+[   0.004][d][select] Loading lua script @select.lua...
+[   0.004][d][ytdl_hook] loading mp.defaults
+[   0.004][d][positioning] Loading lua script @positioning.lua...
+[   0.004][d][stats] loading mp.defaults
+[   0.004][d][commands] Loading lua script @commands.lua...
+[   0.004][d][context_menu] Loading lua script @context_menu.lua...
+[   0.004][d][context_menu] loading mp.defaults
+[   0.004][d][osc] loading @osc.lua
+[   0.004][d][auto_profiles] loading mp.defaults
+[   0.004][d][select] loading mp.defaults
+[   0.004][v][clipboard/x11] Stopping init due to suspected wayland environment
+[   0.004][v][clipboard] Initialized vo clipboard backend.
+[   0.005][d][stats] loading @stats.lua
+[   0.005][v][cplayer] Waiting for scripts...
+[   0.005][d][auto_profiles] loading @auto_profiles.lua
+[   0.005][d][context_menu] loading @context_menu.lua
+[   0.005][d][console] loading mp.defaults
+[   0.007][d][ytdl_hook] loading @ytdl_hook.lua
+[   0.007][d][console] loading @console.lua
+[   0.007][d][context_menu] reading options for context_menu
+[   0.007][d][context_menu] script-opts/context_menu.conf not found.
+[   0.007][d][ytdl_hook] reading options for ytdl_hook
+[   0.007][d][ytdl_hook] script-opts/ytdl_hook.conf not found.
+[   0.008][d][positioning] loading mp.defaults
+[   0.008][d][select] loading @select.lua
+[   0.008][d][stats] reading options for stats
+[   0.008][d][stats] script-opts/stats.conf not found.
+[   0.008][d][positioning] loading @positioning.lua
+[   0.008][d][positioning] reading options for positioning
+[   0.008][d][positioning] script-opts/positioning.conf not found.
+[   0.009][d][commands] loading mp.defaults
+[   0.009][v][ipc] Starting IPC master
+[   0.009][e][ipc] Could not create IPC socket
+[   0.009][d][select] reading options for select
+[   0.009][d][select] script-opts/select.conf not found.
+[   0.009][d][cplayer] Run command: define-section, flags=64, args=[name="input_positioning", contents="", flags="default"]
+[   0.009][d][cplayer] Run command: enable-section, flags=64, args=[name="input_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.010][d][commands] loading @commands.lua
+[   0.010][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_positioning", contents="", flags="force"]
+[   0.010][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.010][d][auto_profiles] Destroying client handle...
+[   0.010][d][cplayer] Run command: define-section, flags=64, args=[name="input_stats", contents="", flags="default"]
+[   0.010][d][commands] reading options for commands
+[   0.010][d][commands] script-opts/commands.conf not found.
+[   0.010][d][cplayer] Run command: enable-section, flags=64, args=[name="input_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.011][d][cplayer] Run command: define-section, flags=64, args=[name="input_commands", contents="", flags="default"]
+[   0.011][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_stats", contents="", flags="force"]
+[   0.011][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.011][d][cplayer] Run command: enable-section, flags=64, args=[name="input_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.011][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_commands", contents="", flags="force"]
+[   0.011][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.011][d][cplayer] Run command: define-section, flags=64, args=[name="input_select", contents="", flags="default"]
+[   0.011][d][cplayer] Run command: enable-section, flags=64, args=[name="input_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.011][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_select", contents="", flags="force"]
+[   0.011][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.011][d][console] reading options for console
+[   0.011][d][console] script-opts/console.conf not found.
+[   0.012][d][cplayer] Run command: define-section, flags=64, args=[name="input_console", contents="", flags="default"]
+[   0.012][d][cplayer] Run command: enable-section, flags=64, args=[name="input_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.012][d][cplayer] Run command: define-section, flags=64, args=[name="showhide", contents="mouse_move script-binding osc/__keybinding1\nmouse_leave script-binding osc/__keybinding2\n", flags="force"]
+[   0.012][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_console", contents="", flags="force"]
+[   0.012][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.012][d][cplayer] Run command: define-section, flags=64, args=[name="showhide_wc", contents="mouse_move script-binding osc/__keybinding3\nmouse_leave script-binding osc/__keybinding4\n", flags="force"]
+[   0.012][d][cplayer] Run command: enable-section, flags=64, args=[name="showhide", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.012][d][cplayer] Run command: enable-section, flags=64, args=[name="showhide_wc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.013][d][cplayer] Run command: define-section, flags=64, args=[name="input", contents="mbtn_left script-binding osc/__keybinding5\nmbtn_mid script-binding osc/__keybinding6\nmbtn_right script-binding osc/__keybinding7\nshift+mbtn_left script-binding osc/__keybinding8\nwheel_up script-binding osc/__keybinding9\nwheel_down script-binding osc/__keybinding10\nmbtn_left_dbl ignore\nshift+mbtn_left_dbl ignore\nmbtn_right_dbl ignore\n", flags="force"]
+[   0.013][d][cplayer] Run command: enable-section, flags=64, args=[name="input", flags=""]
+[   0.013][d][cplayer] Run command: define-section, flags=64, args=[name="window-controls", contents="mbtn_left script-binding osc/__keybinding11\n", flags="force"]
+[   0.013][d][cplayer] Run command: enable-section, flags=64, args=[name="window-controls", flags=""]
+[   0.013][d][osc] reading options for osc
+[   0.013][d][osc] script-opts/osc.conf not found.
+[   0.013][v][cplayer] Set property: user-data/osc/visibility="auto" -> 1
+[   0.013][d][cplayer] Run command: disable-section, flags=64, args=[name="input"]
+[   0.013][d][cplayer] Run command: disable-section, flags=64, args=[name="window-controls"]
+[   0.013][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.013][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.013][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.013][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.013][v][cplayer] Set property: user-data/osc/margins={"t":0,"b":0,"l":0,"r":0} -> 1
+[   0.013][v][cplayer] Done loading scripts.
+[   0.013][d][global] state path: 'watch_later' -> '-'
+[   0.013][v][cplayer] Running hook: auto_profiles/on_before_start_file
+[   0.013][v][cplayer] Failed sending hook command auto_profiles/on_before_start_file. Removing hook.
+[   0.013][d][global] state path: 'watch_later' -> '-'
+[   0.013][v][cplayer] Running hook: auto_profiles/on_load
+[   0.013][v][cplayer] Failed sending hook command auto_profiles/on_load. Removing hook.
+[   0.013][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.013][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.013][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.013][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.013][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.013][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.013][v][ytdl_hook] playlist hook
+[   0.014][v][cplayer] Set property: user-data/osc/margins={"t":0,"b":0,"l":0,"r":0} -> 1
+[   0.014][d][osc] osc_init
+[   0.014][v][ifo_dvda] Opening /var/tmp/lumen-video-probe/probe-hevc-1080p.mp4
+[   0.014][v][ifo_dvdnav] Opening /var/tmp/lumen-video-probe/probe-hevc-1080p.mp4
+[   0.014][v][bdmv/bluray] Opening /var/tmp/lumen-video-probe/probe-hevc-1080p.mp4
+[   0.014][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.014][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.014][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.014][v][file] Opening /var/tmp/lumen-video-probe/probe-hevc-1080p.mp4
+[   0.014][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.014][d][file] resize stream to 131072 bytes, drop 0 bytes
+[   0.014][d][file] Stream opened successfully.
+[   0.014][v][demux] Trying demuxers for level=normal.
+[   0.014][d][demux] Trying demuxer: directory (force-level: normal)
+[   0.014][v][cplayer] Set property: user-data/osc/margins={"t":0,"b":0,"l":0,"r":0} -> 1
+[   0.014][d][cplayer] Run command: disable-section, flags=64, args=[name="window-controls-title"]
+[   0.014][d][osd/libass] ASS library version: 0x1705000 (runtime 0x1705000)
+[   0.014][v][osd/libass] libass API version: 0x1705000
+[   0.014][v][osd/libass] libass source: commit: 0.17.5-0-g4a05d8127f525943ebf45fdc6497c9e665947f0d
+[   0.014][d][demux] Trying demuxer: disc (force-level: normal)
+[   0.014][d][demux] Trying demuxer: edl (force-level: normal)
+[   0.014][d][demux] Trying demuxer: cue (force-level: normal)
+[   0.014][d][demux] Trying demuxer: rawaudio (force-level: normal)
+[   0.014][d][demux] Trying demuxer: rawvideo (force-level: normal)
+[   0.014][d][demux] Trying demuxer: mkv (force-level: normal)
+[   0.014][d][demux] Trying demuxer: libarchive (force-level: normal)
+[   0.014][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 15.2.0 (COMPLEX)
+[   0.014][v][osd/libass] Setting up fonts...
+[   0.015][d][demux] Trying demuxer: lavf (force-level: normal)
+[   0.015][v][lavf] Found 'mov,mp4,m4a,3gp,3g2,mj2' at score=100 size=2048.
+[   0.015][v][file] stream level seek from 131072 to 74603193
+[   0.016][v][lavf] Could not set AVOption http_persistent='0'
+[   0.016][v][lavf] Could not set AVOption http_multiple='1'
+[   0.016][v][demux] Detected file format: mov,mp4,m4a,3gp,3g2,mj2 (libavformat)
+[   0.016][v][cplayer] Opening done: /var/tmp/lumen-video-probe/probe-hevc-1080p.mp4
+[   0.021][v][osd/libass] Using font provider fontconfig
+[   0.021][v][osd/libass] Done.
+[   0.022][d][osc] osc_init
+[   0.022][v][find_files] Loading external files in /var/tmp/lumen-video-probe/
+[   0.022][v][cplayer] Running hook: auto_profiles/on_preloaded
+[   0.022][v][cplayer] Failed sending hook command auto_profiles/on_preloaded. Removing hook.
+[   0.022][v][cplayer] Running hook: ytdl_hook/on_preloaded
+[   0.022][v][cplayer] Running hook: auto_profiles/on_loaded
+[   0.022][v][cplayer] Failed sending hook command auto_profiles/on_loaded. Removing hook.
+[   0.022][v][lavf] select track 0
+[   0.022][i][cplayer] ● Video  --vid=1  (hevc 1920x1080 30 fps 4974 kbps) [default]
+[   0.022][v][vo/dmabuf-wayland/none] Initializing GPU context 'wldmabuf'
+[   0.022][f][vo/dmabuf-wayland/wayland] Couldn't connect to Wayland display: Connection refused
+[   0.022][f][cplayer] Error opening/initializing the selected video_out (--vo) device.
+[   0.022][v][lavf] deselect track 0
+[   0.022][i][cplayer] Video: no video
+[   0.022][f][cplayer] No video or audio streams selected.
+[   0.022][v][cplayer] Running hook: osc/on_unload
+[   0.022][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.022][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.022][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.022][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.022][v][cplayer] Set property: user-data/osc/margins={"t":0,"b":0,"l":0,"r":0} -> 1
+[   0.022][d][cplayer] Run command: define-section, flags=64, args=[name="input_osc", contents="", flags="default"]
+[   0.022][d][cplayer] Run command: enable-section, flags=64, args=[name="input_osc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.022][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_osc", contents="", flags="force"]
+[   0.022][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_osc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.023][v][cplayer] finished playback, no audio or video data played (reason 4)
+[   0.023][v][cplayer] Running hook: ytdl_hook/on_after_end_file
+[   0.023][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/ytdl/json-subprocess-result"]
+[   0.023][i][cplayer] Exiting... (Errors when loading file)
+[   0.023][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.023][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.023][d][cplayer] Run command: del, flags=64, args=[name="user-data/osc"]
+[   0.023][d][dnd] Destroying client handle...
+[   0.023][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/console"]
+[   0.023][d][ytdl_hook] Destroying client handle...
+[   0.023][d][context_menu] Destroying client handle...
+[   0.023][d][positioning] Destroying client handle...
+[   0.024][d][select] Destroying client handle...
+[   0.024][d][osc] Destroying client handle...
+[   0.024][d][console] Destroying client handle...
+[   0.024][d][commands] Destroying client handle...
+[   0.024][d][stats] Destroying client handle...

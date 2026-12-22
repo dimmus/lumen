@@ -1,0 +1,3 @@
+t=07:00:41 hwdec-current= time-pos=
+t=07:00:43 hwdec-current={"data":"no","request_id":0,"error":"success"} time-pos={"data":1.800000,"request_id":0,"error":"success"}
+t=07:00:45 hwdec-current={"data":"no","request_id":0,"error":"success"} time-pos={"data":3.900000,"request_id":0,"error":"success"}

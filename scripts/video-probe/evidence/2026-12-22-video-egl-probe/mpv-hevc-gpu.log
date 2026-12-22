@@ -1,0 +1,1779 @@
+[   0.002][v][cplayer] mpv v0.42.0 Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.002][v][cplayer]  built on Dec 19 2026 11:18:00
+[   0.003][v][cplayer] libplacebo version: v7.387.0
+[   0.003][v][cplayer] FFmpeg version: n9.1
+[   0.003][v][cplayer] FFmpeg library versions:
+[   0.003][v][cplayer]    libavcodec      63.24.100
+[   0.003][v][cplayer]    libavdevice     63.5.100
+[   0.003][v][cplayer]    libavfilter     12.8.100
+[   0.003][v][cplayer]    libavformat     63.16.100
+[   0.003][v][cplayer]    libavutil       61.19.100
+[   0.003][v][cplayer]    libswresample   7.6.100
+[   0.003][v][cplayer]    libswscale      10.5.100
+[   0.003][v][cplayer] Configuration: -Dbuildtype=plain -Dprefix=/usr -Dlibexecdir=lib -Dsbindir=bin -Dauto_features=auto -Dwrap_mode=nodownload -Db_pie=true -Dpython.bytecompile=1 -Dlibmpv=true -Dgl-x11=enabled -Dcaca=disabled -Dcdda=enabled -Ddrm=enabled -Ddvbin=enabled -Ddvdnav=enabled -Dlibarchive=enabled -Dopenal=enabled -Dsdl2-audio=enabled -Dsdl2-video=enabled -Dsdl2-gamepad=enabled
+[   0.003][v][cplayer] List of enabled features: alsa build-date cdda clone cplugins cuda-hwaccel cuda-interop dmabuf-interop-gl dmabuf-wayland drm dvbin dvda dvdnav egl egl-drm egl-wayland egl-x11 ffmpeg ffnvcodec gbm gl gl-x11 glibc-thread-name glob glob-posix gpl iconv jack javascript jpeg lcms2 libarchive libass libavdevice libbluray libcurl libdl libplacebo linux-fstatfs luajit memfd-create memrchr openal pipe2 pipewire posix posix-shm ppoll pthread-condattr-setclock pulse rubberband rubberband-3 sdl2-audio sdl2-gamepad sdl2-video sixel sndio sndio-1-9 uchardet vaapi vaapi-drm vaapi-wayland vaapi-x11 vapoursynth vdpau vdpau-gl-x11 vector vk-khr-display vt.h vulkan wayland wayland-protocols-1-39 wayland-protocols-1-41 wayland-protocols-1-44 wayland-protocols-1-47 wayland-protocols-1-48 x11 x11-clipboard xv zimg zimg-st428 zlib
+[   0.003][v][cplayer] Command line options: '--no-config' '--input-ipc-server=/run/user/1000/video-probe-ipc-hevc-gpu.sock' '--log-file=/home/dimmus/lumen-wt/video-egl-probe/scripts/video-probe/evidence/2026-12-21-video-egl-probe/mpv-hevc-gpu.log' '--gpu-context=wayland' '--hwdec=auto' '/var/tmp/lumen-video-probe/probe-hevc-1080p.mp4'
+[   0.003][v][cplayer] mpv v0.42.0 Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.003][v][cplayer]  built on Dec 19 2026 11:18:00
+[   0.003][v][cplayer] libplacebo version: v7.387.0
+[   0.003][v][cplayer] FFmpeg version: n9.1
+[   0.003][v][cplayer] FFmpeg library versions:
+[   0.003][v][cplayer]    libavcodec      63.24.100
+[   0.003][v][cplayer]    libavdevice     63.5.100
+[   0.003][v][cplayer]    libavfilter     12.8.100
+[   0.003][v][cplayer]    libavformat     63.16.100
+[   0.003][v][cplayer]    libavutil       61.19.100
+[   0.003][v][cplayer]    libswresample   7.6.100
+[   0.003][v][cplayer]    libswscale      10.5.100
+[   0.003][v][cplayer] Configuration: -Dbuildtype=plain -Dprefix=/usr -Dlibexecdir=lib -Dsbindir=bin -Dauto_features=auto -Dwrap_mode=nodownload -Db_pie=true -Dpython.bytecompile=1 -Dlibmpv=true -Dgl-x11=enabled -Dcaca=disabled -Dcdda=enabled -Ddrm=enabled -Ddvbin=enabled -Ddvdnav=enabled -Dlibarchive=enabled -Dopenal=enabled -Dsdl2-audio=enabled -Dsdl2-video=enabled -Dsdl2-gamepad=enabled
+[   0.003][v][cplayer] List of enabled features: alsa build-date cdda clone cplugins cuda-hwaccel cuda-interop dmabuf-interop-gl dmabuf-wayland drm dvbin dvda dvdnav egl egl-drm egl-wayland egl-x11 ffmpeg ffnvcodec gbm gl gl-x11 glibc-thread-name glob glob-posix gpl iconv jack javascript jpeg lcms2 libarchive libass libavdevice libbluray libcurl libdl libplacebo linux-fstatfs luajit memfd-create memrchr openal pipe2 pipewire posix posix-shm ppoll pthread-condattr-setclock pulse rubberband rubberband-3 sdl2-audio sdl2-gamepad sdl2-video sixel sndio sndio-1-9 uchardet vaapi vaapi-drm vaapi-wayland vaapi-x11 vapoursynth vdpau vdpau-gl-x11 vector vk-khr-display vt.h vulkan wayland wayland-protocols-1-39 wayland-protocols-1-41 wayland-protocols-1-44 wayland-protocols-1-47 wayland-protocols-1-48 x11 x11-clipboard xv zimg zimg-st428 zlib
+[   0.003][d][global] home path: '' -> '-'
+[   0.003][d][global] user path: '~~home/' -> ''
+[   0.003][d][global] user path: '~~old_home/' -> ''
+[   0.003][v][cplayer] Setting option 'config' = 'no' (flags = 8)
+[   0.003][v][cplayer] Setting option 'input-ipc-server' = '/run/user/1000/video-probe-ipc-hevc-gpu.sock' (flags = 8)
+[   0.003][v][cplayer] Setting option 'log-file' = '/home/dimmus/lumen-wt/video-egl-probe/scripts/video-probe/evidence/2026-12-21-video-egl-probe/mpv-hevc-gpu.log' (flags = 8)
+[   0.003][v][cplayer] Setting option 'gpu-context' = 'wayland' (flags = 8)
+[   0.003][v][cplayer] Setting option 'hwdec' = 'auto' (flags = 8)
+[   0.004][d][osc] Loading lua script @osc.lua...
+[   0.004][d][ytdl_hook] Loading lua script @ytdl_hook.lua...
+[   0.004][d][stats] Loading lua script @stats.lua...
+[   0.004][d][console] Loading lua script @console.lua...
+[   0.005][d][auto_profiles] Loading lua script @auto_profiles.lua...
+[   0.007][d][select] Loading lua script @select.lua...
+[   0.007][d][positioning] Loading lua script @positioning.lua...
+[   0.007][d][commands] Loading lua script @commands.lua...
+[   0.007][d][stats] loading mp.defaults
+[   0.007][d][context_menu] Loading lua script @context_menu.lua...
+[   0.007][d][select] loading mp.defaults
+[   0.007][d][stats] loading @stats.lua
+[   0.007][d][positioning] loading mp.defaults
+[   0.007][d][osc] loading mp.defaults
+[   0.007][d][ytdl_hook] loading mp.defaults
+[   0.008][d][commands] loading mp.defaults
+[   0.008][d][auto_profiles] loading mp.defaults
+[   0.008][d][ytdl_hook] loading @ytdl_hook.lua
+[   0.009][d][context_menu] loading mp.defaults
+[   0.009][d][auto_profiles] loading @auto_profiles.lua
+[   0.011][v][clipboard/wayland] Registered interface wl_seat at version 8
+[   0.011][v][clipboard/wayland] Registered interface ext_data_control_manager_v1 at version 1
+[   0.011][d][console] loading mp.defaults
+[   0.011][d][positioning] loading @positioning.lua
+[   0.011][d][positioning] reading options for positioning
+[   0.011][d][positioning] script-opts/positioning.conf not found.
+[   0.012][d][ytdl_hook] reading options for ytdl_hook
+[   0.012][d][ytdl_hook] script-opts/ytdl_hook.conf not found.
+[   0.012][d][osc] loading @osc.lua
+[   0.013][d][commands] loading @commands.lua
+[   0.013][v][clipboard] Initialized wayland clipboard backend.
+[   0.013][v][cplayer] Waiting for scripts...
+[   0.013][d][console] loading @console.lua
+[   0.013][v][ipc] Starting IPC master
+[   0.014][v][ipc] Listening to IPC socket.
+[   0.014][d][select] loading @select.lua
+[   0.015][d][cplayer] Run command: define-section, flags=64, args=[name="input_positioning", contents="", flags="default"]
+[   0.015][d][cplayer] Run command: enable-section, flags=64, args=[name="input_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.015][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_positioning", contents="", flags="force"]
+[   0.015][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.017][d][stats] reading options for stats
+[   0.017][d][stats] script-opts/stats.conf not found.
+[   0.017][d][context_menu] loading @context_menu.lua
+[   0.017][d][commands] reading options for commands
+[   0.017][d][commands] script-opts/commands.conf not found.
+[   0.018][d][select] reading options for select
+[   0.018][d][select] script-opts/select.conf not found.
+[   0.018][d][context_menu] reading options for context_menu
+[   0.018][d][context_menu] script-opts/context_menu.conf not found.
+[   0.018][d][cplayer] Run command: define-section, flags=64, args=[name="input_commands", contents="", flags="default"]
+[   0.018][d][cplayer] Run command: enable-section, flags=64, args=[name="input_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.018][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_commands", contents="", flags="force"]
+[   0.019][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.019][d][cplayer] Run command: define-section, flags=64, args=[name="input_select", contents="", flags="default"]
+[   0.019][d][cplayer] Run command: enable-section, flags=64, args=[name="input_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.019][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_select", contents="", flags="force"]
+[   0.019][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.020][d][auto_profiles] Destroying client handle...
+[   0.021][d][cplayer] Run command: define-section, flags=64, args=[name="input_stats", contents="", flags="default"]
+[   0.021][d][cplayer] Run command: enable-section, flags=64, args=[name="input_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.021][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_stats", contents="", flags="force"]
+[   0.021][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.021][d][console] reading options for console
+[   0.021][d][console] script-opts/console.conf not found.
+[   0.022][d][cplayer] Run command: define-section, flags=64, args=[name="input_console", contents="", flags="default"]
+[   0.022][d][cplayer] Run command: enable-section, flags=64, args=[name="input_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.022][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_console", contents="", flags="force"]
+[   0.022][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.024][d][cplayer] Run command: define-section, flags=64, args=[name="showhide", contents="mouse_move script-binding osc/__keybinding1\nmouse_leave script-binding osc/__keybinding2\n", flags="force"]
+[   0.024][d][cplayer] Run command: define-section, flags=64, args=[name="showhide_wc", contents="mouse_move script-binding osc/__keybinding3\nmouse_leave script-binding osc/__keybinding4\n", flags="force"]
+[   0.024][d][cplayer] Run command: enable-section, flags=64, args=[name="showhide", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.024][d][cplayer] Run command: enable-section, flags=64, args=[name="showhide_wc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.024][d][cplayer] Run command: define-section, flags=64, args=[name="input", contents="mbtn_left script-binding osc/__keybinding5\nmbtn_mid script-binding osc/__keybinding6\nmbtn_right script-binding osc/__keybinding7\nshift+mbtn_left script-binding osc/__keybinding8\nwheel_up script-binding osc/__keybinding9\nwheel_down script-binding osc/__keybinding10\nmbtn_left_dbl ignore\nshift+mbtn_left_dbl ignore\nmbtn_right_dbl ignore\n", flags="force"]
+[   0.024][d][cplayer] Run command: enable-section, flags=64, args=[name="input", flags=""]
+[   0.024][d][cplayer] Run command: define-section, flags=64, args=[name="window-controls", contents="mbtn_left script-binding osc/__keybinding11\n", flags="force"]
+[   0.024][d][cplayer] Run command: enable-section, flags=64, args=[name="window-controls", flags=""]
+[   0.024][d][osc] reading options for osc
+[   0.024][d][osc] script-opts/osc.conf not found.
+[   0.025][v][cplayer] Set property: user-data/osc/visibility="auto" -> 1
+[   0.025][d][cplayer] Run command: disable-section, flags=64, args=[name="input"]
+[   0.025][d][cplayer] Run command: disable-section, flags=64, args=[name="window-controls"]
+[   0.025][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.025][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.025][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.025][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.025][v][cplayer] Set property: user-data/osc/margins={"t":0,"b":0,"l":0,"r":0} -> 1
+[   0.025][v][cplayer] Done loading scripts.
+[   0.025][d][global] state path: 'watch_later' -> '-'
+[   0.025][v][cplayer] Running hook: auto_profiles/on_before_start_file
+[   0.025][v][cplayer] Failed sending hook command auto_profiles/on_before_start_file. Removing hook.
+[   0.025][d][global] state path: 'watch_later' -> '-'
+[   0.025][v][cplayer] Running hook: auto_profiles/on_load
+[   0.025][v][cplayer] Failed sending hook command auto_profiles/on_load. Removing hook.
+[   0.025][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.025][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.025][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.025][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.025][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.025][v][cplayer] Set property: user-data/osc/margins={"t":0,"b":0,"l":0,"r":0} -> 1
+[   0.025][d][osc] osc_init
+[   0.026][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.026][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.026][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.026][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.027][v][cplayer] Set property: user-data/osc/margins={"t":0,"b":0,"l":0,"r":0} -> 1
+[   0.027][d][cplayer] Run command: disable-section, flags=64, args=[name="window-controls-title"]
+[   0.027][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.027][v][ytdl_hook] playlist hook
+[   0.027][d][osd/libass] ASS library version: 0x1705000 (runtime 0x1705000)
+[   0.027][v][osd/libass] libass API version: 0x1705000
+[   0.027][v][osd/libass] libass source: commit: 0.17.5-0-g4a05d8127f525943ebf45fdc6497c9e665947f0d
+[   0.027][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 15.2.0 (COMPLEX)
+[   0.027][v][osd/libass] Setting up fonts...
+[   0.040][v][osd/libass] Using font provider fontconfig
+[   0.041][v][osd/libass] Done.
+[   0.041][v][ifo_dvda] Opening /var/tmp/lumen-video-probe/probe-hevc-1080p.mp4
+[   0.042][v][ifo_dvdnav] Opening /var/tmp/lumen-video-probe/probe-hevc-1080p.mp4
+[   0.042][v][bdmv/bluray] Opening /var/tmp/lumen-video-probe/probe-hevc-1080p.mp4
+[   0.042][v][file] Opening /var/tmp/lumen-video-probe/probe-hevc-1080p.mp4
+[   0.042][d][file] resize stream to 131072 bytes, drop 0 bytes
+[   0.042][d][file] Stream opened successfully.
+[   0.042][v][demux] Trying demuxers for level=normal.
+[   0.042][d][demux] Trying demuxer: directory (force-level: normal)
+[   0.042][d][osc] osc_init
+[   0.042][d][demux] Trying demuxer: disc (force-level: normal)
+[   0.042][d][demux] Trying demuxer: edl (force-level: normal)
+[   0.042][d][demux] Trying demuxer: cue (force-level: normal)
+[   0.042][d][demux] Trying demuxer: rawaudio (force-level: normal)
+[   0.042][d][demux] Trying demuxer: rawvideo (force-level: normal)
+[   0.042][d][demux] Trying demuxer: mkv (force-level: normal)
+[   0.042][d][demux] Trying demuxer: libarchive (force-level: normal)
+[   0.043][d][demux] Trying demuxer: lavf (force-level: normal)
+[   0.043][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.043][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.043][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.043][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.043][v][cplayer] Set property: user-data/osc/margins={"t":0,"b":0,"l":0,"r":0} -> 1
+[   0.043][d][cplayer] Run command: define-section, flags=64, args=[name="input_osc", contents="", flags="default"]
+[   0.043][d][cplayer] Run command: enable-section, flags=64, args=[name="input_osc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.043][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_osc", contents="", flags="force"]
+[   0.043][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_osc", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.043][v][lavf] Found 'mov,mp4,m4a,3gp,3g2,mj2' at score=100 size=2048.
+[   0.043][v][file] stream level seek from 131072 to 74603193
+[   0.044][v][lavf] Could not set AVOption http_persistent='0'
+[   0.044][v][lavf] Could not set AVOption http_multiple='1'
+[   0.044][v][demux] Detected file format: mov,mp4,m4a,3gp,3g2,mj2 (libavformat)
+[   0.044][v][cplayer] Opening done: /var/tmp/lumen-video-probe/probe-hevc-1080p.mp4
+[   0.045][v][find_files] Loading external files in /var/tmp/lumen-video-probe/
+[   0.045][v][cplayer] Running hook: auto_profiles/on_preloaded
+[   0.045][v][cplayer] Failed sending hook command auto_profiles/on_preloaded. Removing hook.
+[   0.045][v][cplayer] Running hook: ytdl_hook/on_preloaded
+[   0.045][v][cplayer] Running hook: auto_profiles/on_loaded
+[   0.045][v][cplayer] Failed sending hook command auto_profiles/on_loaded. Removing hook.
+[   0.045][v][lavf] select track 0
+[   0.045][i][cplayer] ● Video  --vid=1  (hevc 1920x1080 30 fps 4974 kbps) [default]
+[   0.045][v][vo/gpu-next/opengl] Initializing GPU context 'wayland'
+[   0.045][v][vo/gpu-next/wayland] Registered interface wl_shm at version 2
+[   0.045][v][vo/gpu-next/wayland] Registered interface wl_compositor at version 6
+[   0.045][v][vo/gpu-next/wayland] Registered interface wl_subcompositor at version 1
+[   0.045][v][vo/gpu-next/wayland] Registered interface wl_seat at version 8
+[   0.045][v][vo/gpu-next/wayland] Registered interface wl_output at version 4
+[   0.045][v][vo/gpu-next/wayland] Registered interface wl_data_device_manager at version 3
+[   0.045][v][vo/gpu-next/wayland] Registered interface xdg_wm_base at version 6
+[   0.045][v][vo/gpu-next/wayland] Registered interface zxdg_decoration_manager_v1 at version 1
+[   0.045][v][vo/gpu-next/wayland] Registered interface wp_cursor_shape_manager_v1 at version 2
+[   0.045][v][vo/gpu-next/wayland] Registered interface zwp_linux_dmabuf_v1 at version 5
+[   0.045][v][vo/gpu-next/wayland] Registered interface xdg_activation_v1 at version 1
+[   0.045][v][vo/gpu-next/wayland] Registered interface wp_viewporter at version 1
+[   0.045][v][vo/gpu-next/wayland] Registered interface wp_fractional_scale_manager_v1 at version 1
+[   0.045][v][vo/gpu-next/wayland] Registered interface wp_presentation at version 2
+[   0.045][v][vo/gpu-next/wayland] Registered interface zwp_idle_inhibit_manager_v1 at version 1
+[   0.045][v][vo/gpu-next/wayland] Registered interface wp_fifo_manager_v1 at version 1
+[   0.045][v][vo/gpu-next/wayland] Registered interface wp_content_type_manager_v1 at version 1
+[   0.045][v][vo/gpu-next/wayland] Registered interface wp_single_pixel_buffer_manager_v1 at version 1
+[   0.045][v][vo/gpu-next/wayland] Registered interface wp_color_manager_v1 at version 2
+[   0.045][v][vo/gpu-next/wayland] Registered interface zwp_text_input_manager_v3 at version 1
+[   0.045][v][vo/gpu-next/wayland] Registered interface zwp_tablet_manager_v2 at version 1
+[   0.046][v][vo/gpu-next/wayland] Preferred surface feedback received:
+[   0.046][v][vo/gpu-next/wayland] transfer: srgb, primaries: bt.709
+[   0.046][v][vo/gpu-next/wayland]           min_luma=0.200000, max_luma=80.000000, ref_luma=80.000000
+[   0.046][v][vo/gpu-next/wayland]           raw prims: red.x=0.640000,   red.y=0.330000,
+[   0.046][v][vo/gpu-next/wayland]                      green.x=0.300000, green.y=0.600000,
+[   0.046][v][vo/gpu-next/wayland]                      blue.x=0.150000,  blue.y=0.060000,
+[   0.046][v][vo/gpu-next/wayland]                      white.x=0.312700, white.y=0.329000
+[   0.046][v][vo/gpu-next/wayland] target: min_luma=0.200000, max_luma=80.000000, max_cll=0.000000, max_fall=0.000000
+[   0.046][v][vo/gpu-next/wayland]         raw prims: red.x=0.640000,   red.y=0.330000,
+[   0.046][v][vo/gpu-next/wayland]                    green.x=0.300000, green.y=0.600000,
+[   0.046][v][vo/gpu-next/wayland]                    blue.x=0.150000,  blue.y=0.060000,
+[   0.046][v][vo/gpu-next/wayland]                    white.x=0.312700, white.y=0.329000
+[   0.046][v][vo/gpu-next/wayland] Compositor doesn't support the wp_color_representation_surface_v1 protocol!
+[   0.046][v][vo/gpu-next/wayland] Registered output Sharp Corporation 0x141C (eDP-1) (0x5):
+[   0.046][v][vo/gpu-next/wayland] 	x: 0px, y: 0px
+[   0.046][v][vo/gpu-next/wayland] 	w: 3200px (350mm), h: 1800px (190mm)
+[   0.046][v][vo/gpu-next/wayland] 	transform: 0
+[   0.046][v][vo/gpu-next/wayland] 	scale: 2.000000
+[   0.046][v][vo/gpu-next/wayland] 	Hz: 59.982000
+[   0.046][d][vo/gpu-next/wayland] Querying available drm format and modifier pairs from tranche on device '57984'
+[   0.046][d][vo/gpu-next/wayland] Compositor supports drm format: 'AR24(0000000000000000)'
+[   0.046][d][vo/gpu-next/wayland] Compositor supports drm format: 'XR24(0000000000000000)'
+[   0.046][v][vo/gpu-next/wayland] Obtained preferred fractional scale, 2.000000, from the compositor.
+[   0.046][v][vo/gpu-next/wayland] Enabling server decorations
+[   0.122][v][vo/gpu-next/opengl] EGL_VERSION=1.5
+[   0.122][v][vo/gpu-next/opengl] EGL_VENDOR=Mesa Project
+[   0.122][v][vo/gpu-next/opengl] EGL_CLIENT_APIS=OpenGL OpenGL_ES 
+[   0.122][v][vo/gpu-next/opengl] Trying to create Desktop OpenGL context.
+[   0.122][d][vo/gpu-next/opengl] Chosen EGLConfig:
+[   0.122][d][vo/gpu-next/opengl]   EGL_CONFIG_ID=0x15
+[   0.122][d][vo/gpu-next/opengl]   EGL_RED_SIZE=0x8
+[   0.122][d][vo/gpu-next/opengl]   EGL_GREEN_SIZE=0x8
+[   0.122][d][vo/gpu-next/opengl]   EGL_BLUE_SIZE=0x8
+[   0.122][d][vo/gpu-next/opengl]   EGL_ALPHA_SIZE=0x0
+[   0.122][d][vo/gpu-next/opengl]   EGL_COLOR_BUFFER_TYPE=0x308e
+[   0.122][d][vo/gpu-next/opengl]   EGL_CONFIG_CAVEAT=0x3038
+[   0.122][d][vo/gpu-next/opengl]   EGL_CONFORMANT=0x4d
+[   0.122][d][vo/gpu-next/opengl]   EGL_NATIVE_VISUAL_ID=0x34325258
+[   0.125][v][vo/gpu-next/wayland] GL_VERSION='4.6 (Core Profile) Mesa 26.3.2-arch1.2'
+[   0.126][v][vo/gpu-next/wayland] Detected desktop OpenGL 4.6.
+[   0.126][v][vo/gpu-next/wayland] GL_VENDOR='Intel'
+[   0.126][v][vo/gpu-next/wayland] GL_RENDERER='Mesa Intel(R) HD Graphics 5500 (BDW GT2)'
+[   0.126][v][vo/gpu-next/wayland] GL_SHADING_LANGUAGE_VERSION='4.60'
+[   0.126][d][vo/gpu-next/wayland] Combined OpenGL extensions string:
+[   0.126][d][vo/gpu-next/wayland] EGL_ANDROID_blob_cache EGL_ANDROID_native_fence_sync EGL_EXT_buffer_age EGL_EXT_config_select_group EGL_EXT_create_context_robustness EGL_EXT_image_dma_buf_import EGL_EXT_image_dma_buf_import_modifiers EGL_EXT_present_opaque EGL_EXT_query_reset_notification_strategy EGL_EXT_surface_compression EGL_EXT_swap_buffers_with_damage EGL_IMG_context_priority EGL_KHR_cl_event2 EGL_KHR_config_attribs EGL_KHR_context_flush_control EGL_KHR_create_context EGL_KHR_create_context_no_error EGL_KHR_fence_sync EGL_KHR_get_all_proc_addresses EGL_KHR_gl_colorspace EGL_KHR_gl_renderbuffer_image EGL_KHR_gl_texture_2D_image EGL_KHR_gl_texture_3D_image EGL_KHR_gl_texture_cubemap_image EGL_KHR_image_base EGL_KHR_no_config_context EGL_KHR_partial_update EGL_KHR_reusable_sync EGL_KHR_surfaceless_context EGL_KHR_swap_buffers_with_damage EGL_EXT_pixel_format_float EGL_KHR_wait_sync EGL_MESA_configless_context EGL_MESA_gl_interop EGL_MESA_image_dma_buf_export EGL_MESA_query_driver EGL_MESA_x11_native_visual_id  GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_performance_monitor GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_compute_variable_group_size GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_ARB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_program_interface_query GL_ARB_provoking_vertex GL_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_border_clamp GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_texture_buffer_range GL_ARB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ATI_blend_equation_separate GL_ATI_texture_float GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_demote_to_helper_invocation GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_semaphore GL_EXT_semaphore_fd GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_integer_mix GL_EXT_shader_samples_identical GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_integer GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_blackhole_render GL_INTEL_performance_query GL_INTEL_shader_integer_functions2 GL_KHR_blend_equation_advanced GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_const_bandwidth GL_MESA_texture_signed_rgba GL_NV_alpha_to_coverage_dither_control GL_NV_compute_shader_derivatives GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_texture_barrier GL_OES_EGL_image GL_S3_s3tc
+[   0.126][v][vo/gpu-next/wayland] Loaded extension GL_KHR_debug.
+[   0.126][v][vo/gpu-next/libplacebo] Initialized libplacebo v7.387.0 (API v387)
+[   0.127][v][vo/gpu-next/libplacebo] Detected OpenGL version strings:
+[   0.127][v][vo/gpu-next/libplacebo]     GL_VERSION:  4.6 (Core Profile) Mesa 26.3.2-arch1.2
+[   0.127][v][vo/gpu-next/libplacebo]     GL_VENDOR:   Intel
+[   0.127][v][vo/gpu-next/libplacebo]     GL_RENDERER: Mesa Intel(R) HD Graphics 5500 (BDW GT2)
+[   0.127][d][vo/gpu-next/libplacebo]     GL_EXTENSIONS:
+[   0.127][d][vo/gpu-next/libplacebo]         GL_3DFX_texture_compression_FXT1
+[   0.127][d][vo/gpu-next/libplacebo]         GL_AMD_conservative_depth
+[   0.127][d][vo/gpu-next/libplacebo]         GL_AMD_draw_buffers_blend
+[   0.127][d][vo/gpu-next/libplacebo]         GL_AMD_gpu_shader_int64
+[   0.127][d][vo/gpu-next/libplacebo]         GL_AMD_multi_draw_indirect
+[   0.127][d][vo/gpu-next/libplacebo]         GL_AMD_performance_monitor
+[   0.127][d][vo/gpu-next/libplacebo]         GL_AMD_pinned_memory
+[   0.127][d][vo/gpu-next/libplacebo]         GL_AMD_query_buffer_object
+[   0.127][d][vo/gpu-next/libplacebo]         GL_AMD_seamless_cubemap_per_texture
+[   0.127][d][vo/gpu-next/libplacebo]         GL_AMD_shader_trinary_minmax
+[   0.127][d][vo/gpu-next/libplacebo]         GL_AMD_texture_texture4
+[   0.127][d][vo/gpu-next/libplacebo]         GL_AMD_vertex_shader_layer
+[   0.127][d][vo/gpu-next/libplacebo]         GL_AMD_vertex_shader_viewport_index
+[   0.127][d][vo/gpu-next/libplacebo]         GL_ANGLE_texture_compression_dxt3
+[   0.127][d][vo/gpu-next/libplacebo]         GL_ANGLE_texture_compression_dxt5
+[   0.127][d][vo/gpu-next/libplacebo]         GL_ARB_ES2_compatibility
+[   0.127][d][vo/gpu-next/libplacebo]         GL_ARB_ES3_1_compatibility
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_ES3_2_compatibility
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_ES3_compatibility
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_arrays_of_arrays
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_base_instance
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_blend_func_extended
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_buffer_storage
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_clear_buffer_object
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_clear_texture
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_clip_control
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_compressed_texture_pixel_storage
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_compute_shader
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_compute_variable_group_size
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_conditional_render_inverted
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_conservative_depth
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_copy_buffer
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_copy_image
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_cull_distance
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_debug_output
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_depth_buffer_float
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_depth_clamp
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_derivative_control
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_direct_state_access
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_draw_buffers
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_draw_buffers_blend
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_draw_elements_base_vertex
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_draw_indirect
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_draw_instanced
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_enhanced_layouts
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_explicit_attrib_location
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_explicit_uniform_location
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_fragment_coord_conventions
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_fragment_layer_viewport
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_fragment_shader
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_framebuffer_no_attachments
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_framebuffer_object
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_framebuffer_sRGB
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_get_program_binary
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_get_texture_sub_image
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_gl_spirv
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_gpu_shader5
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_gpu_shader_fp64
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_gpu_shader_int64
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_half_float_pixel
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_half_float_vertex
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_indirect_parameters
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_instanced_arrays
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_internalformat_query
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_internalformat_query2
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_invalidate_subdata
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_map_buffer_alignment
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_map_buffer_range
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_multi_bind
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_multi_draw_indirect
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_occlusion_query2
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_parallel_shader_compile
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_pipeline_statistics_query
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_pixel_buffer_object
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_point_sprite
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_polygon_offset_clamp
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_program_interface_query
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_provoking_vertex
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_query_buffer_object
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_robust_buffer_access_behavior
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_robustness
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_sample_shading
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_sampler_objects
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_seamless_cube_map
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_seamless_cubemap_per_texture
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_separate_shader_objects
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shader_atomic_counter_ops
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shader_atomic_counters
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shader_ballot
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shader_bit_encoding
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shader_clock
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shader_draw_parameters
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shader_group_vote
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shader_image_load_store
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shader_image_size
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shader_objects
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shader_precision
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shader_storage_buffer_object
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shader_subroutine
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shader_texture_image_samples
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shader_texture_lod
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shader_viewport_layer_array
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shading_language_420pack
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shading_language_include
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_shading_language_packing
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_spirv_extensions
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_stencil_texturing
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_sync
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_tessellation_shader
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_barrier
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_border_clamp
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_buffer_object
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_buffer_object_rgb32
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_buffer_range
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_compression_bptc
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_compression_rgtc
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_cube_map_array
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_filter_anisotropic
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_float
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_gather
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_mirror_clamp_to_edge
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_multisample
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_non_power_of_two
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_query_levels
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_query_lod
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_rectangle
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_rg
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_rgb10_a2ui
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_stencil8
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_storage
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_storage_multisample
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_swizzle
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_texture_view
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_timer_query
+[   0.128][d][vo/gpu-next/libplacebo]         GL_ARB_transform_feedback2
+[   0.129][d][vo/gpu-next/libplacebo]         GL_ARB_transform_feedback3
+[   0.129][d][vo/gpu-next/libplacebo]         GL_ARB_transform_feedback_instanced
+[   0.129][d][vo/gpu-next/libplacebo]         GL_ARB_transform_feedback_overflow_query
+[   0.129][d][vo/gpu-next/libplacebo]         GL_ARB_uniform_buffer_object
+[   0.129][d][vo/gpu-next/libplacebo]         GL_ARB_vertex_array_bgra
+[   0.129][d][vo/gpu-next/libplacebo]         GL_ARB_vertex_array_object
+[   0.129][d][vo/gpu-next/libplacebo]         GL_ARB_vertex_attrib_64bit
+[   0.129][d][vo/gpu-next/libplacebo]         GL_ARB_vertex_attrib_binding
+[   0.129][d][vo/gpu-next/libplacebo]         GL_ARB_vertex_buffer_object
+[   0.129][d][vo/gpu-next/libplacebo]         GL_ARB_vertex_shader
+[   0.129][d][vo/gpu-next/libplacebo]         GL_ARB_vertex_type_10f_11f_11f_rev
+[   0.129][d][vo/gpu-next/libplacebo]         GL_ARB_vertex_type_2_10_10_10_rev
+[   0.129][d][vo/gpu-next/libplacebo]         GL_ARB_viewport_array
+[   0.129][d][vo/gpu-next/libplacebo]         GL_ATI_blend_equation_separate
+[   0.129][d][vo/gpu-next/libplacebo]         GL_ATI_texture_float
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_EGL_image_storage
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_EGL_image_storage_compression
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_EGL_sync
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_abgr
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_blend_equation_separate
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_debug_label
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_demote_to_helper_invocation
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_draw_buffers2
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_draw_instanced
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_framebuffer_blit
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_framebuffer_multisample
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_framebuffer_multisample_blit_scaled
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_framebuffer_object
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_framebuffer_sRGB
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_memory_object
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_memory_object_fd
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_packed_depth_stencil
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_packed_float
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_pixel_buffer_object
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_polygon_offset_clamp
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_provoking_vertex
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_semaphore
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_semaphore_fd
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_shader_clock
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_shader_framebuffer_fetch_non_coherent
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_shader_integer_mix
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_shader_samples_identical
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_texture_array
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_texture_compression_dxt1
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_texture_compression_rgtc
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_texture_compression_s3tc
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_texture_filter_anisotropic
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_texture_integer
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_texture_sRGB
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_texture_sRGB_R8
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_texture_sRGB_decode
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_texture_shadow_lod
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_texture_shared_exponent
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_texture_snorm
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_texture_storage
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_texture_swizzle
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_timer_query
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_transform_feedback
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_vertex_array_bgra
+[   0.129][d][vo/gpu-next/libplacebo]         GL_EXT_vertex_attrib_64bit
+[   0.129][d][vo/gpu-next/libplacebo]         GL_IBM_multimode_draw_arrays
+[   0.129][d][vo/gpu-next/libplacebo]         GL_INTEL_blackhole_render
+[   0.129][d][vo/gpu-next/libplacebo]         GL_INTEL_performance_query
+[   0.129][d][vo/gpu-next/libplacebo]         GL_INTEL_shader_integer_functions2
+[   0.129][d][vo/gpu-next/libplacebo]         GL_KHR_blend_equation_advanced
+[   0.129][d][vo/gpu-next/libplacebo]         GL_KHR_context_flush_control
+[   0.129][d][vo/gpu-next/libplacebo]         GL_KHR_debug
+[   0.129][d][vo/gpu-next/libplacebo]         GL_KHR_no_error
+[   0.129][d][vo/gpu-next/libplacebo]         GL_KHR_parallel_shader_compile
+[   0.129][d][vo/gpu-next/libplacebo]         GL_KHR_robust_buffer_access_behavior
+[   0.129][d][vo/gpu-next/libplacebo]         GL_KHR_robustness
+[   0.129][d][vo/gpu-next/libplacebo]         GL_KHR_texture_compression_astc_ldr
+[   0.129][d][vo/gpu-next/libplacebo]         GL_KHR_texture_compression_astc_sliced_3d
+[   0.129][d][vo/gpu-next/libplacebo]         GL_MESA_framebuffer_flip_y
+[   0.129][d][vo/gpu-next/libplacebo]         GL_MESA_pack_invert
+[   0.129][d][vo/gpu-next/libplacebo]         GL_MESA_shader_integer_functions
+[   0.129][d][vo/gpu-next/libplacebo]         GL_MESA_texture_const_bandwidth
+[   0.129][d][vo/gpu-next/libplacebo]         GL_MESA_texture_signed_rgba
+[   0.129][d][vo/gpu-next/libplacebo]         GL_NV_alpha_to_coverage_dither_control
+[   0.129][d][vo/gpu-next/libplacebo]         GL_NV_compute_shader_derivatives
+[   0.129][d][vo/gpu-next/libplacebo]         GL_NV_conditional_render
+[   0.129][d][vo/gpu-next/libplacebo]         GL_NV_copy_image
+[   0.129][d][vo/gpu-next/libplacebo]         GL_NV_depth_clamp
+[   0.129][d][vo/gpu-next/libplacebo]         GL_NV_packed_depth_stencil
+[   0.129][d][vo/gpu-next/libplacebo]         GL_NV_texture_barrier
+[   0.129][d][vo/gpu-next/libplacebo]         GL_OES_EGL_image
+[   0.129][d][vo/gpu-next/libplacebo]         GL_S3_s3tc
+[   0.129][d][vo/gpu-next/libplacebo]     EGL_EXTENSIONS:
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_ANDROID_blob_cache
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_ANDROID_native_fence_sync
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_EXT_buffer_age
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_EXT_config_select_group
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_EXT_create_context_robustness
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_EXT_image_dma_buf_import
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_EXT_image_dma_buf_import_modifiers
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_EXT_present_opaque
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_EXT_query_reset_notification_strategy
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_EXT_surface_compression
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_EXT_swap_buffers_with_damage
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_IMG_context_priority
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_cl_event2
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_config_attribs
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_context_flush_control
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_create_context
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_create_context_no_error
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_fence_sync
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_get_all_proc_addresses
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_gl_colorspace
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_gl_renderbuffer_image
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_gl_texture_2D_image
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_gl_texture_3D_image
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_gl_texture_cubemap_image
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_image_base
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_no_config_context
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_partial_update
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_reusable_sync
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_surfaceless_context
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_swap_buffers_with_damage
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_EXT_pixel_format_float
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_KHR_wait_sync
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_MESA_configless_context
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_MESA_gl_interop
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_MESA_image_dma_buf_export
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_MESA_query_driver
+[   0.129][d][vo/gpu-next/libplacebo]         EGL_MESA_x11_native_visual_id
+[   0.129][v][vo/gpu-next/libplacebo]     GL_SHADING_LANGUAGE_VERSION: 4.60
+[   0.129][d][vo/gpu-next/libplacebo] EGL formats supported:
+[   0.129][d][vo/gpu-next/libplacebo]     0x48344241(AB4H)
+[   0.129][d][vo/gpu-next/libplacebo]     0x48344258(XB4H)
+[   0.129][d][vo/gpu-next/libplacebo]     0x38344241(AB48)
+[   0.130][d][vo/gpu-next/libplacebo]     0x38344258(XB48)
+[   0.130][d][vo/gpu-next/libplacebo]     0x30335241(AR30)
+[   0.130][d][vo/gpu-next/libplacebo]     0x30335258(XR30)
+[   0.130][d][vo/gpu-next/libplacebo]     0x30334241(AB30)
+[   0.130][d][vo/gpu-next/libplacebo]     0x30334258(XB30)
+[   0.130][d][vo/gpu-next/libplacebo]     0x34325241(AR24)
+[   0.130][d][vo/gpu-next/libplacebo]     0x34324241(AB24)
+[   0.130][d][vo/gpu-next/libplacebo]     0x34325258(XR24)
+[   0.130][d][vo/gpu-next/libplacebo]     0x34324258(XB24)
+[   0.130][d][vo/gpu-next/libplacebo]     0x35315241(AR15)
+[   0.130][d][vo/gpu-next/libplacebo]     0x32315241(AR12)
+[   0.130][d][vo/gpu-next/libplacebo]     0x36314752(RG16)
+[   0.130][d][vo/gpu-next/libplacebo]     0x20203852(R8  )
+[   0.130][d][vo/gpu-next/libplacebo]     0x20363152(R16 )
+[   0.130][d][vo/gpu-next/libplacebo]     0x38385247(GR88)
+[   0.130][d][vo/gpu-next/libplacebo]     0x32335247(GR32)
+[   0.130][d][vo/gpu-next/libplacebo]     0x48202052(R  H)
+[   0.130][d][vo/gpu-next/libplacebo]     0x46202052(R  F)
+[   0.130][d][vo/gpu-next/libplacebo]     0x48205247(GR H)
+[   0.130][d][vo/gpu-next/libplacebo]     0x46205247(GR F)
+[   0.130][d][vo/gpu-next/libplacebo]     0x46384241(AB8F)
+[   0.130][d][vo/gpu-next/libplacebo]     0x39565559(YUV9)
+[   0.130][d][vo/gpu-next/libplacebo]     0x31315559(YU11)
+[   0.130][d][vo/gpu-next/libplacebo]     0x32315559(YU12)
+[   0.130][d][vo/gpu-next/libplacebo]     0x36315559(YU16)
+[   0.130][d][vo/gpu-next/libplacebo]     0x34325559(YU24)
+[   0.130][d][vo/gpu-next/libplacebo]     0x39555659(YVU9)
+[   0.130][d][vo/gpu-next/libplacebo]     0x31315659(YV11)
+[   0.130][d][vo/gpu-next/libplacebo]     0x32315659(YV12)
+[   0.130][d][vo/gpu-next/libplacebo]     0x36315659(YV16)
+[   0.130][d][vo/gpu-next/libplacebo]     0x34325659(YV24)
+[   0.130][d][vo/gpu-next/libplacebo]     0x30313053(S010)
+[   0.130][d][vo/gpu-next/libplacebo]     0x30313253(S210)
+[   0.130][d][vo/gpu-next/libplacebo]     0x30313453(S410)
+[   0.130][d][vo/gpu-next/libplacebo]     0x32313053(S012)
+[   0.130][d][vo/gpu-next/libplacebo]     0x32313253(S212)
+[   0.130][d][vo/gpu-next/libplacebo]     0x32313453(S412)
+[   0.130][d][vo/gpu-next/libplacebo]     0x36313053(S016)
+[   0.130][d][vo/gpu-next/libplacebo]     0x36313253(S216)
+[   0.130][d][vo/gpu-next/libplacebo]     0x36313453(S416)
+[   0.130][d][vo/gpu-next/libplacebo]     0x3231564e(NV12)
+[   0.130][d][vo/gpu-next/libplacebo]     0x3132564e(NV21)
+[   0.130][d][vo/gpu-next/libplacebo]     0x30313050(P010)
+[   0.130][d][vo/gpu-next/libplacebo]     0x32313050(P012)
+[   0.130][d][vo/gpu-next/libplacebo]     0x36313050(P016)
+[   0.130][d][vo/gpu-next/libplacebo]     0x30333050(P030)
+[   0.130][d][vo/gpu-next/libplacebo]     0x3631564e(NV16)
+[   0.130][d][vo/gpu-next/libplacebo]     0x3136564e(NV61)
+[   0.130][d][vo/gpu-next/libplacebo]     0x3432564e(NV24)
+[   0.130][d][vo/gpu-next/libplacebo]     0x3234564e(NV42)
+[   0.130][d][vo/gpu-next/libplacebo]     0x56555941(AYUV)
+[   0.130][d][vo/gpu-next/libplacebo]     0x56555958(XYUV)
+[   0.130][d][vo/gpu-next/libplacebo]     0x30313459(Y410)
+[   0.130][d][vo/gpu-next/libplacebo]     0x32313459(Y412)
+[   0.130][d][vo/gpu-next/libplacebo]     0x36313459(Y416)
+[   0.130][d][vo/gpu-next/libplacebo]     0x56595559(YUYV)
+[   0.130][d][vo/gpu-next/libplacebo]     0x55595659(YVYU)
+[   0.130][d][vo/gpu-next/libplacebo]     0x59565955(UYVY)
+[   0.130][d][vo/gpu-next/libplacebo]     0x59555956(VYUY)
+[   0.130][d][vo/gpu-next/libplacebo]     0x30313259(Y210)
+[   0.130][d][vo/gpu-next/libplacebo]     0x32313259(Y212)
+[   0.130][d][vo/gpu-next/libplacebo]     0x36313259(Y216)
+[   0.130][v][vo/gpu-next/libplacebo] GPU information:
+[   0.130][v][vo/gpu-next/libplacebo]     GLSL version: 460
+[   0.130][v][vo/gpu-next/libplacebo]       max_shmem_size:            65536
+[   0.130][v][vo/gpu-next/libplacebo]       max_group_threads:         1024
+[   0.130][v][vo/gpu-next/libplacebo]       max_group_size[0]:         1024
+[   0.130][v][vo/gpu-next/libplacebo]       max_group_size[1]:         1024
+[   0.130][v][vo/gpu-next/libplacebo]       max_group_size[2]:         1024
+[   0.130][v][vo/gpu-next/libplacebo]       subgroup_size:             0
+[   0.130][v][vo/gpu-next/libplacebo]       min_gather_offset:         -32
+[   0.130][v][vo/gpu-next/libplacebo]       max_gather_offset:         31
+[   0.130][v][vo/gpu-next/libplacebo]     Limits:
+[   0.130][v][vo/gpu-next/libplacebo]       thread_safe:               0
+[   0.130][v][vo/gpu-next/libplacebo]       callbacks:                 1
+[   0.130][v][vo/gpu-next/libplacebo]       max_buf_size:              18446744073709551615
+[   0.130][v][vo/gpu-next/libplacebo]       max_ubo_size:              65536
+[   0.130][v][vo/gpu-next/libplacebo]       max_ssbo_size:             1073741824
+[   0.130][v][vo/gpu-next/libplacebo]       max_vbo_size:              18446744073709551615
+[   0.130][v][vo/gpu-next/libplacebo]       max_mapped_size:           18446744073709551615
+[   0.130][v][vo/gpu-next/libplacebo]       max_buffer_texels:         0
+[   0.130][v][vo/gpu-next/libplacebo]       align_host_ptr:            4096
+[   0.130][v][vo/gpu-next/libplacebo]       host_cached:               0
+[   0.130][v][vo/gpu-next/libplacebo]       max_tex_1d_dim:            16384
+[   0.130][v][vo/gpu-next/libplacebo]       max_tex_2d_dim:            16384
+[   0.130][v][vo/gpu-next/libplacebo]       max_tex_3d_dim:            2048
+[   0.130][v][vo/gpu-next/libplacebo]       blittable_1d_3d:           0
+[   0.130][v][vo/gpu-next/libplacebo]       buf_transfer:              1
+[   0.130][v][vo/gpu-next/libplacebo]       align_tex_xfer_pitch:      4
+[   0.130][v][vo/gpu-next/libplacebo]       align_tex_xfer_offset:     32
+[   0.130][v][vo/gpu-next/libplacebo]       max_variable_comps:        16384
+[   0.130][v][vo/gpu-next/libplacebo]       max_constants:             0
+[   0.130][v][vo/gpu-next/libplacebo]       max_pushc_size:            0
+[   0.130][v][vo/gpu-next/libplacebo]       align_vertex_stride:       1
+[   0.130][v][vo/gpu-next/libplacebo]       max_dispatch[0]:           2147483646
+[   0.130][v][vo/gpu-next/libplacebo]       max_dispatch[1]:           2147483646
+[   0.130][v][vo/gpu-next/libplacebo]       max_dispatch[2]:           2147483646
+[   0.130][v][vo/gpu-next/libplacebo]       fragment_queues:           1
+[   0.130][v][vo/gpu-next/libplacebo]       compute_queues:            1
+[   0.130][v][vo/gpu-next/libplacebo]     External API interop:
+[   0.130][v][vo/gpu-next/libplacebo]       UUID: 00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00
+[   0.130][v][vo/gpu-next/libplacebo]       PCI: 0000:00:00:0
+[   0.130][v][vo/gpu-next/libplacebo]       buf export caps: 0x0
+[   0.130][v][vo/gpu-next/libplacebo]       buf import caps: 0x10
+[   0.130][v][vo/gpu-next/libplacebo]       tex export caps: 0x8
+[   0.130][v][vo/gpu-next/libplacebo]       tex import caps: 0x8
+[   0.130][v][vo/gpu-next/libplacebo]       sync export caps: 0x0
+[   0.130][v][vo/gpu-next/libplacebo]       sync import caps: 0x0
+[   0.130][d][vo/gpu-next/libplacebo] GPU texture formats:
+[   0.130][d][vo/gpu-next/libplacebo]     NAME                 TYPE   SIZE COMP CAPS         EMU DEPTH         HOST_BITS     GLSL_TYPE  GLSL_FMT   FOURCC
+[   0.130][d][vo/gpu-next/libplacebo]     r8                   UNORM  1    R    SsLRbBV--HWG n   {8  0  0  0 } {8  0  0  0 } float      r8         R8    
+[   0.130][d][vo/gpu-next/libplacebo]     rg8                  UNORM  2    RG   SsLRbBV--HWG n   {8  8  0  0 } {8  8  0  0 } vec2       rg8        GR88  
+[   0.130][d][vo/gpu-next/libplacebo]     rgba8                UNORM  4    RGBA SsLRbBV--HWG n   {8  8  8  8 } {8  8  8  8 } vec4       rgba8      AB24  
+[   0.130][d][vo/gpu-next/libplacebo]     r16                  UNORM  2    R    SsLRbBV--HWG n   {16 0  0  0 } {16 0  0  0 } float      r16        R16   
+[   0.130][d][vo/gpu-next/libplacebo]     r16hf                FLOAT  2    R    SsLRbB---HWG n   {16 0  0  0 } {16 0  0  0 } float      r16f             
+[   0.130][d][vo/gpu-next/libplacebo]     rg16                 UNORM  4    RG   SsLRbBV--HWG n   {16 16 0  0 } {16 16 0  0 } vec2       rg16       GR32  
+[   0.130][d][vo/gpu-next/libplacebo]     rg16hf               FLOAT  4    RG   SsLRbB---HWG n   {16 16 0  0 } {16 16 0  0 } vec2       rg16f            
+[   0.130][d][vo/gpu-next/libplacebo]     rgba16               UNORM  8    RGBA SsLRbBV--HWG n   {16 16 16 16} {16 16 16 16} vec4       rgba16     AB48  
+[   0.130][d][vo/gpu-next/libplacebo]     rgba16hf             FLOAT  8    RGBA SsLRbB---HWG n   {16 16 16 16} {16 16 16 16} vec4       rgba16f    AB4H  
+[   0.130][d][vo/gpu-next/libplacebo]     r32f                 FLOAT  4    R    SsLRbBV--HWG n   {32 0  0  0 } {32 0  0  0 } float      r32f             
+[   0.130][d][vo/gpu-next/libplacebo]     rg32f                FLOAT  8    RG   SsLRbBV--HWG n   {32 32 0  0 } {32 32 0  0 } vec2       rg32f            
+[   0.130][d][vo/gpu-next/libplacebo]     rgba32f              FLOAT  16   RGBA SsLRbBV--HWG n   {32 32 32 32} {32 32 32 32} vec4       rgba32f          
+[   0.130][d][vo/gpu-next/libplacebo]     bgra8                UNORM  4    BGRA S-LRbBV--H-G n   {8  8  8  8 } {8  8  8  8 } vec4                  AR24  
+[   0.130][d][vo/gpu-next/libplacebo]     r8u                  UINT   1    R    Ss-R-BV--HWG n   {8  0  0  0 } {8  0  0  0 } uint       r8ui             
+[   0.130][d][vo/gpu-next/libplacebo]     rg8u                 UINT   2    RG   Ss-R-BV--HWG n   {8  8  0  0 } {8  8  0  0 } uvec2      rg8ui            
+[   0.130][d][vo/gpu-next/libplacebo]     rgba8u               UINT   4    RGBA Ss-R-BV--HWG n   {8  8  8  8 } {8  8  8  8 } uvec4      rgba8ui          
+[   0.130][d][vo/gpu-next/libplacebo]     r16u                 UINT   2    R    Ss-R-BV--HWG n   {16 0  0  0 } {16 0  0  0 } uint       r16ui            
+[   0.130][d][vo/gpu-next/libplacebo]     rg16u                UINT   4    RG   Ss-R-BV--HWG n   {16 16 0  0 } {16 16 0  0 } uvec2      rg16ui           
+[   0.130][d][vo/gpu-next/libplacebo]     rgba16u              UINT   8    RGBA Ss-R-BV--HWG n   {16 16 16 16} {16 16 16 16} uvec4      rgba16ui         
+[   0.130][d][vo/gpu-next/libplacebo]     r16f                 FLOAT  4    R    SsLRbB---HWG y   {16 0  0  0 } {32 0  0  0 } float      r16f             
+[   0.130][d][vo/gpu-next/libplacebo]     rg16f                FLOAT  8    RG   SsLRbB---HWG y   {16 16 0  0 } {32 32 0  0 } vec2       rg16f            
+[   0.130][d][vo/gpu-next/libplacebo]     rgba16f              FLOAT  16   RGBA SsLRbB---HWG y   {16 16 16 16} {32 32 32 32} vec4       rgba16f          
+[   0.130][d][vo/gpu-next/libplacebo]     rgb8                 UNORM  3    RGB  S-LRbBV--H-G y   {8  8  8  0 } {8  8  8  0 } vec3                  BG24  
+[   0.130][d][vo/gpu-next/libplacebo]     rgb16                UNORM  6    RGB  S-LRbBV--H-G y   {16 16 16 0 } {16 16 16 0 } vec3                        
+[   0.130][d][vo/gpu-next/libplacebo]     rgb16hf              FLOAT  6    RGB  S-LRbB---H-G y   {16 16 16 0 } {16 16 16 0 } vec3                        
+[   0.130][d][vo/gpu-next/libplacebo]     rgb16f               FLOAT  12   RGB  S-LRbB---H-G y   {16 16 16 0 } {32 32 32 0 } vec3                        
+[   0.130][d][vo/gpu-next/libplacebo]     rgb32f               FLOAT  12   RGB  S-LRbBV--H-G y   {32 32 32 0 } {32 32 32 0 } vec3                        
+[   0.130][d][vo/gpu-next/libplacebo]     rgb8u                UINT   3    RGB  S-----V--H-G y   {8  8  8  0 } {8  8  8  0 } uvec3                       
+[   0.130][d][vo/gpu-next/libplacebo]     rgb16u               UINT   6    RGB  S-----V--H-G y   {16 16 16 0 } {16 16 16 0 } uvec3                       
+[   0.130][d][global] cache path: '' -> '-'
+[   0.130][d][global] cache path: '' -> '-'
+[   0.130][d][vo/gpu-next] Render options updated, flushing renderer cache.
+[   0.130][v][vo/gpu-next] Assuming 59.982000 FPS for display sync.
+[   0.131][v][vd] Container reported FPS: 30.000000
+[   0.131][v][vd] Codec list:
+[   0.131][v][vd]     hevc - HEVC (High Efficiency Video Coding)
+[   0.131][v][vd]     hevc_qsv (hevc) - HEVC video (Intel Quick Sync Video acceleration)
+[   0.131][v][vd]     hevc_v4l2m2m (hevc) - V4L2 mem2mem HEVC decoder wrapper
+[   0.131][v][vd]     hevc_amf (hevc) - HEVC AMD AMF video decoder
+[   0.131][v][vd]     hevc_cuvid (hevc) - Nvidia CUVID HEVC decoder
+[   0.131][v][vd] Opening decoder hevc
+[   0.131][v][vd] Looking at hwdec hevc-nvdec...
+[   0.131][v][vo/gpu-next] Loading hwdec drivers for format: 'cuda'
+[   0.131][v][vo/gpu-next] Loading hwdec driver 'cuda'
+[   0.131][v][vo/gpu-next/cuda] Cannot load libcuda.so.1
+[   0.131][v][vo/gpu-next/cuda] Failed to load CUDA symbols
+[   0.131][v][vo/gpu-next] Loading failed.
+[   0.131][v][vd] Could not create device.
+[   0.131][d][vd] Skipping previously attempted hwdec: hevc-nvdec
+[   0.131][v][vd] Looking at hwdec hevc-vaapi...
+[   0.131][v][vo/gpu-next] Loading hwdec drivers for format: 'vaapi'
+[   0.131][v][vo/gpu-next] Loading hwdec driver 'vaapi'
+[   0.131][v][vo/gpu-next/vaapi] Using EGL dmabuf interop via GL_EXT_EGL_image_storage
+[   0.131][v][vo/gpu-next/vaapi] Trying to open a x11 VA display...
+[   0.131][v][vo/gpu-next/vaapi] Trying to open a wayland VA display...
+[   0.133][v][vo/gpu-next/vaapi/vaapi] libva: VA-API version 1.24.0
+[   0.133][v][vo/gpu-next/vaapi/vaapi] libva: Trying to open /usr/lib/dri/iHD_drv_video.so
+[   0.133][v][vo/gpu-next/vaapi/vaapi] libva: va_openDriver() returns -1
+[   0.133][v][vo/gpu-next/vaapi/vaapi] libva: Trying to open /usr/lib/dri/i965_drv_video.so
+[   0.135][v][vo/gpu-next/vaapi/vaapi] libva: Found init function __vaDriverInit_1_23
+[   0.136][v][vo/gpu-next/vaapi/vaapi] libva: va_openDriver() returns 0
+[   0.136][v][vo/gpu-next/vaapi/vaapi] Initialized VAAPI: version 1.24
+[   0.136][d][ffmpeg] VAAPI: VAAPI driver: Intel i965 driver for Intel(R) Broadwell - 2.4.5.
+[   0.136][d][ffmpeg] VAAPI: Driver not found in known nonstandard list, using standard behaviour.
+[   0.136][v][vo/gpu-next/vaapi] Going to probe surface formats (may log bogus errors)...
+[   0.136][d][vo/gpu-next/vaapi] Failed to create mapper
+[   0.136][d][vo/gpu-next/vaapi] Unsupported format: yuyv422
+[   0.136][d][vo/gpu-next/vaapi] Failed to create mapper
+[   0.136][d][vo/gpu-next/vaapi] Unsupported format: uyvy422
+[   0.137][d][vo/gpu-next/vaapi] Failed to import surface in EGL: 12291
+[   0.137][d][vo/gpu-next/vaapi] Unsupported format: bgr0
+[   0.137][d][vo/gpu-next/vaapi] Failed to import surface in EGL: 12291
+[   0.137][d][vo/gpu-next/vaapi] Unsupported format: rgb0
+[   0.137][d][vo/gpu-next/vaapi] Supported formats:
+[   0.137][d][vo/gpu-next/vaapi]  nv12
+[   0.137][d][vo/gpu-next/vaapi]  yuv420p
+[   0.137][d][vo/gpu-next/vaapi]  yuv422p
+[   0.137][d][vo/gpu-next/vaapi]  p010
+[   0.137][d][vo/gpu-next/vaapi]  bgra
+[   0.137][d][vo/gpu-next/vaapi]  rgba
+[   0.137][v][vo/gpu-next/vaapi] Done probing surface formats.
+[   0.137][v][vd] Trying hardware decoding via hevc-vaapi.
+[   0.137][v][vd] Requesting 4 threads for decoding.
+[   0.138][v][vd] Selected decoder: hevc - HEVC (High Efficiency Video Coding)
+[   0.138][v][vf] User filter list:
+[   0.138][v][vf]   (empty)
+[   0.138][v][cplayer] Starting playback...
+[   0.138][v][file] stream level seek from 74648540 to 44
+[   0.139][d][osc] osc_init
+[   0.139][d][osd/libass] ASS library version: 0x1705000 (runtime 0x1705000)
+[   0.139][v][osd/libass] libass API version: 0x1705000
+[   0.139][v][osd/libass] libass source: commit: 0.17.5-0-g4a05d8127f525943ebf45fdc6497c9e665947f0d
+[   0.139][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 15.2.0 (COMPLEX)
+[   0.139][v][osd/libass] Setting up fonts...
+[   0.146][v][osd/libass] Using font provider fontconfig
+[   0.146][v][osd/libass] Done.
+[   0.147][v][vd] Pixel formats supported by decoder: vaapi vdpau cuda cuarray vulkan yuv420p
+[   0.147][v][vd] Codec profile: Main (0x1)
+[   0.147][d][ffmpeg/video] hevc: HEVC profile Main is found.
+[   0.147][d][ffmpeg/video] hevc: HEVC profile Main is found.
+[   0.147][e][ffmpeg/video] hevc: No support for codec hevc profile 1.
+[   0.147][v][vd] Hardware decoding of this stream is unsupported?
+[   0.147][v][vd] Requesting pixfmt '-' from decoder.
+[   0.147][w][ffmpeg/video] hevc: Error parsing NAL unit #0.
+[   0.148][v][vd] Pixel formats supported by decoder: vaapi vdpau cuda cuarray vulkan yuv420p
+[   0.148][v][vd] Codec profile: Main (0x1)
+[   0.148][d][ffmpeg/video] hevc: HEVC profile Main is found.
+[   0.148][d][ffmpeg/video] hevc: HEVC profile Main is found.
+[   0.148][e][ffmpeg/video] hevc: No support for codec hevc profile 1.
+[   0.148][v][vd] Hardware decoding of this stream is unsupported?
+[   0.148][v][vd] Requesting pixfmt '-' from decoder.
+[   0.148][w][ffmpeg/video] hevc: Error parsing NAL unit #0.
+[   0.148][v][vd] Attempting next decoding method after failure of hevc-vaapi.
+[   0.148][d][vd] Skipping previously attempted hwdec: hevc-nvdec
+[   0.148][d][vd] Skipping previously attempted hwdec: hevc-nvdec
+[   0.148][d][vd] Skipping previously attempted hwdec: hevc-vaapi
+[   0.148][v][vd] Looking at hwdec hevc-nvdec-copy...
+[   0.149][e][ffmpeg] CUDA: Cannot load libcuda.so.1
+[   0.149][e][ffmpeg] CUDA: Could not dynamically load CUDA
+[   0.149][v][vd] Could not create device.
+[   0.149][d][vd] Skipping previously attempted hwdec: hevc-nvdec-copy
+[   0.149][v][vd] Looking at hwdec hevc-vaapi-copy...
+[   0.149][v][vaapi] libva: VA-API version 1.24.0
+[   0.149][v][vaapi] libva: Trying to open /usr/lib/dri/iHD_drv_video.so
+[   0.149][v][vaapi] libva: va_openDriver() returns -1
+[   0.149][v][vaapi] libva: Trying to open /usr/lib/dri/i965_drv_video.so
+[   0.149][v][vaapi] libva: Found init function __vaDriverInit_1_23
+[   0.149][v][vaapi] libva: va_openDriver() returns 0
+[   0.149][v][vaapi] Initialized VAAPI: version 1.24
+[   0.149][d][ffmpeg] VAAPI: VAAPI driver: Intel i965 driver for Intel(R) Broadwell - 2.4.5.
+[   0.149][d][ffmpeg] VAAPI: Driver not found in known nonstandard list, using standard behaviour.
+[   0.149][v][vd] Trying hardware decoding via hevc-vaapi-copy.
+[   0.149][v][vd] Requesting 4 threads for decoding.
+[   0.150][v][vd] Pixel formats supported by decoder: vaapi vdpau cuda cuarray vulkan yuv420p
+[   0.150][v][vd] Codec profile: Main (0x1)
+[   0.150][v][vd] Requesting pixfmt 'vaapi' from decoder.
+[   0.150][d][ffmpeg/video] hevc: HEVC profile Main is found.
+[   0.150][d][ffmpeg/video] hevc: HEVC profile Main is found.
+[   0.150][e][ffmpeg/video] hevc: No support for codec hevc profile 1.
+[   0.150][e][ffmpeg/video] hevc: Failed setup for format vaapi: hwaccel initialisation returned error.
+[   0.150][v][vd] Pixel formats supported by decoder: vdpau cuda cuarray vulkan yuv420p yuv420p
+[   0.150][v][vd] Codec profile: Main (0x1)
+[   0.150][v][vd] Requesting pixfmt '-' from decoder.
+[   0.150][w][ffmpeg/video] hevc: Error parsing NAL unit #0.
+[   0.151][v][vd] Pixel formats supported by decoder: vaapi vdpau cuda cuarray vulkan yuv420p
+[   0.151][v][vd] Codec profile: Main (0x1)
+[   0.151][v][vd] Requesting pixfmt 'vaapi' from decoder.
+[   0.151][d][ffmpeg/video] hevc: HEVC profile Main is found.
+[   0.151][d][ffmpeg/video] hevc: HEVC profile Main is found.
+[   0.151][e][ffmpeg/video] hevc: No support for codec hevc profile 1.
+[   0.151][e][ffmpeg/video] hevc: Failed setup for format vaapi: hwaccel initialisation returned error.
+[   0.151][v][vd] Pixel formats supported by decoder: vdpau cuda cuarray vulkan yuv420p yuv420p
+[   0.151][v][vd] Codec profile: Main (0x1)
+[   0.151][v][vd] Requesting pixfmt '-' from decoder.
+[   0.151][w][ffmpeg/video] hevc: Error parsing NAL unit #0.
+[   0.151][v][vd] Attempting next decoding method after failure of hevc-vaapi-copy.
+[   0.151][d][vd] Skipping previously attempted hwdec: hevc-nvdec
+[   0.151][d][vd] Skipping previously attempted hwdec: hevc-nvdec
+[   0.151][d][vd] Skipping previously attempted hwdec: hevc-vaapi
+[   0.151][d][vd] Skipping previously attempted hwdec: hevc-nvdec-copy
+[   0.151][d][vd] Skipping previously attempted hwdec: hevc-nvdec-copy
+[   0.151][d][vd] Skipping previously attempted hwdec: hevc-vaapi-copy
+[   0.151][v][vd] Looking at hwdec hevc-vdpau-copy...
+[   0.151][v][vd] Could not create device.
+[   0.151][v][vd] Using software decoding.
+[   0.151][v][vd] Detected 4 logical cores.
+[   0.151][v][vd] Requesting 5 threads for decoding.
+[   0.152][d][vd] DR parameter change to 1920x1088 yuv420p align=64
+[   0.152][d][vd] Allocating new (host-cached) DR image...
+[   0.152][d][vd] ...failed..
+[   0.152][v][vd] DR failed - disabling.
+[   0.202][v][vd] Using software decoding.
+[   0.202][v][vd] Decoder format: 1920x1080 yuv420p auto/auto/auto/limited/auto CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.202][v][vd] Using container aspect ratio.
+[   0.202][v][vf] [in] 1920x1080 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.202][v][vf] [userdeint] 1920x1080 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.202][v][vf] [userdeint] (disabled)
+[   0.202][v][vf] [autovflip] 1920x1080 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.202][v][vf] [autovflip] (disabled)
+[   0.202][v][vf] [autorotate] 1920x1080 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.202][v][vf] [autorotate] (disabled)
+[   0.202][v][vf] [convert] 1920x1080 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.203][v][vf] [convert] (disabled)
+[   0.203][v][vf] [out] 1920x1080 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.204][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.207][i][cplayer] VO: [gpu-next] 1920x1080 yuv420p
+[   0.207][v][cplayer] VO: Description: Video output based on libplacebo
+[   0.207][v][vo/gpu-next] reconfig to 1920x1080 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.207][v][vo/gpu-next/wayland] Reconfiguring!
+[   0.207][d][vo/gpu-next] max content size: 3200x1800
+[   0.207][d][vo/gpu-next] monitor size: 3200x1800
+[   0.219][v][vo/gpu-next] Window size: 1920x1080 (Borders: l=0 t=0 r=0 b=0)
+[   0.219][v][vo/gpu-next] Video source: 1920x1080 (1:1)
+[   0.219][v][vo/gpu-next] Video display: (0, 0) 1920x1080 -> (0, 0) 1920x1080
+[   0.219][v][vo/gpu-next] Video scale: 1.000000/1.000000
+[   0.219][v][vo/gpu-next] OSD borders: l=0 t=0 r=0 b=0
+[   0.219][v][vo/gpu-next] Video borders: l=0 t=0 r=0 b=0
+[   0.219][v][vo/gpu-next/wayland] Handling resize on the egl side
+[   0.219][v][vo/gpu-next] Window size: 1920x1080 (Borders: l=0 t=0 r=0 b=0)
+[   0.219][v][vo/gpu-next] Video source: 1920x1080 (1:1)
+[   0.219][v][vo/gpu-next] Video display: (0, 0) 1920x1080 -> (0, 0) 1920x1080
+[   0.219][v][vo/gpu-next] Video scale: 1.000000/1.000000
+[   0.219][v][vo/gpu-next] OSD borders: l=0 t=0 r=0 b=0
+[   0.219][v][vo/gpu-next] Video borders: l=0 t=0 r=0 b=0
+[   0.220][d][vo/gpu-next/libplacebo] (Re)creating 1920x1080x0 texture with format r8: ../src/utils/upload.c:250
+[   0.222][d][vo/gpu-next/libplacebo] Imported host pointer is not page-aligned. This should normally be fine on most platforms, but may cause issues in some rare circumstances.
+[   0.227][d][vo/gpu-next/libplacebo] (Re)creating 960x540x0 texture with format r8: ../src/utils/upload.c:250
+[   0.229][d][vo/gpu-next/libplacebo] (Re)creating 960x540x0 texture with format r8: ../src/utils/upload.c:250
+[   0.229][d][vo/gpu-next/libplacebo] (Re)creating 960x540x0 texture with format rg8: src/renderer.c:1869
+[   0.229][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.229][d][vo/gpu-next/libplacebo] [  1] #version 460
+[   0.230][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_texture_gather : enable
+[   0.230][d][vo/gpu-next/libplacebo] [  3] #define PRECISE precise 
+[   0.230][d][vo/gpu-next/libplacebo] [  4] uniform  sampler2D _2;
+[   0.230][d][vo/gpu-next/libplacebo] [  5] uniform  sampler2D _8002;
+[   0.230][d][vo/gpu-next/libplacebo] [  6] layout(location=0) in vec2 _7;
+[   0.230][d][vo/gpu-next/libplacebo] [  7] layout(location=0) out vec2 _3;
+[   0.230][d][vo/gpu-next/libplacebo] [  8] layout(location=1) in vec2 _8;
+[   0.230][d][vo/gpu-next/libplacebo] [  9] layout(location=1) out vec2 _8003;
+[   0.230][d][vo/gpu-next/libplacebo] [ 10] layout(location=2) in vec2 _9;
+[   0.230][d][vo/gpu-next/libplacebo] [ 11] void main() {
+[   0.230][d][vo/gpu-next/libplacebo] [ 12] _3 = _7;
+[   0.230][d][vo/gpu-next/libplacebo] [ 13] _8003 = _8;
+[   0.230][d][vo/gpu-next/libplacebo] [ 14] vec2 va_pos = _9; 
+[   0.230][d][vo/gpu-next/libplacebo] [ 15] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.230][d][vo/gpu-next/libplacebo] [ 16] }
+[   0.230][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.230][d][vo/gpu-next/libplacebo] [  1] #version 460
+[   0.230][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_texture_gather : enable
+[   0.230][d][vo/gpu-next/libplacebo] [  3] #define PRECISE precise 
+[   0.230][d][vo/gpu-next/libplacebo] [  4] uniform  sampler2D _2;
+[   0.230][d][vo/gpu-next/libplacebo] [  5] uniform  sampler2D _8002;
+[   0.230][d][vo/gpu-next/libplacebo] [  6] layout(location=0) in vec2 _3;
+[   0.230][d][vo/gpu-next/libplacebo] [  7] layout(location=1) in vec2 _8003;
+[   0.230][d][vo/gpu-next/libplacebo] [  8] layout(location=0) out vec4 out_color;
+[   0.230][d][vo/gpu-next/libplacebo] [  9] 
+[   0.230][d][vo/gpu-next/libplacebo] [ 10] const float _4 = float(1.0); 
+[   0.230][d][vo/gpu-next/libplacebo] [ 11] const float _8004 = float(1.0); 
+[   0.230][d][vo/gpu-next/libplacebo] [ 12] vec4 _8001() {
+[   0.230][d][vo/gpu-next/libplacebo] [ 13] // pl_shader_sample_direct                                  
+[   0.230][d][vo/gpu-next/libplacebo] [ 14] vec4 color = vec4(_8004) * vec4(textureLod(_8002, _8003, 0.0));   
+[   0.230][d][vo/gpu-next/libplacebo] [ 15] return color;
+[   0.230][d][vo/gpu-next/libplacebo] [ 16] }
+[   0.230][d][vo/gpu-next/libplacebo] [ 17] 
+[   0.230][d][vo/gpu-next/libplacebo] [ 18] vec4 _1() {
+[   0.230][d][vo/gpu-next/libplacebo] [ 19] // pl_shader_sample_direct                                  
+[   0.230][d][vo/gpu-next/libplacebo] [ 20] vec4 color = vec4(_4) * vec4(textureLod(_2, _3, 0.0));   
+[   0.230][d][vo/gpu-next/libplacebo] [ 21] {                 
+[   0.230][d][vo/gpu-next/libplacebo] [ 22] vec4 tmp = _8001(); 
+[   0.230][d][vo/gpu-next/libplacebo] [ 23] color[1] = tmp[0]; 
+[   0.230][d][vo/gpu-next/libplacebo] [ 24] } 
+[   0.230][d][vo/gpu-next/libplacebo] [ 25] return color;
+[   0.230][d][vo/gpu-next/libplacebo] [ 26] }
+[   0.230][d][vo/gpu-next/libplacebo] [ 27] 
+[   0.230][d][vo/gpu-next/libplacebo] [ 28] void main() {
+[   0.230][d][vo/gpu-next/libplacebo] [ 29] out_color = _1();
+[   0.230][d][vo/gpu-next/libplacebo] [ 30] }
+[   0.241][d][vo/gpu-next/libplacebo] shader compile log (status=1): 
+[   0.241][d][vo/gpu-next/libplacebo] shader compile log (status=1): 
+[   0.242][d][vo/gpu-next/libplacebo] shader link log (status=1): 
+[   0.242][v][vo/gpu-next/libplacebo] Spent 12.026 ms compiling shader
+[   0.242][d][vo/gpu-next/libplacebo] LUT invalidated, regenerating..
+[   0.242][d][vo/gpu-next/libplacebo] Spent 0.006 ms generating shader LUT
+[   0.242][d][vo/gpu-next/libplacebo] (Re)creating 960x1080x0 texture with format rg16hf: src/renderer.c:800
+[   0.244][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.244][d][vo/gpu-next/libplacebo] [  1] #version 460
+[   0.244][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_uniform_buffer_object : enable
+[   0.244][d][vo/gpu-next/libplacebo] [  3] #extension GL_ARB_texture_gather : enable
+[   0.244][d][vo/gpu-next/libplacebo] [  4] #define PRECISE precise 
+[   0.244][d][vo/gpu-next/libplacebo] [  5] uniform  sampler2D _2;
+[   0.244][d][vo/gpu-next/libplacebo] [  6] uniform  sampler2D _6;
+[   0.244][d][vo/gpu-next/libplacebo] [  7] layout(std140) uniform _11 {
+[   0.244][d][vo/gpu-next/libplacebo] [  8]     layout(offset=0) vec2 _4;
+[   0.244][d][vo/gpu-next/libplacebo] [  9] };
+[   0.244][d][vo/gpu-next/libplacebo] [ 10] layout(location=0) in vec2 _12;
+[   0.244][d][vo/gpu-next/libplacebo] [ 11] layout(location=0) out vec2 _3;
+[   0.244][d][vo/gpu-next/libplacebo] [ 12] layout(location=1) in vec2 _13;
+[   0.244][d][vo/gpu-next/libplacebo] [ 13] void main() {
+[   0.244][d][vo/gpu-next/libplacebo] [ 14] _3 = _12;
+[   0.244][d][vo/gpu-next/libplacebo] [ 15] vec2 va_pos = _13; 
+[   0.244][d][vo/gpu-next/libplacebo] [ 16] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.244][d][vo/gpu-next/libplacebo] [ 17] }
+[   0.244][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.244][d][vo/gpu-next/libplacebo] [  1] #version 460
+[   0.244][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_uniform_buffer_object : enable
+[   0.244][d][vo/gpu-next/libplacebo] [  3] #extension GL_ARB_texture_gather : enable
+[   0.244][d][vo/gpu-next/libplacebo] [  4] #define PRECISE precise 
+[   0.244][d][vo/gpu-next/libplacebo] [  5] uniform  sampler2D _2;
+[   0.244][d][vo/gpu-next/libplacebo] [  6] uniform  sampler2D _6;
+[   0.244][d][vo/gpu-next/libplacebo] [  7] layout(std140) uniform _11 {
+[   0.244][d][vo/gpu-next/libplacebo] [  8]     layout(offset=0) vec2 _4;
+[   0.244][d][vo/gpu-next/libplacebo] [  9] };
+[   0.244][d][vo/gpu-next/libplacebo] [ 10] layout(location=0) in vec2 _3;
+[   0.244][d][vo/gpu-next/libplacebo] [ 11] layout(location=0) out vec4 out_color;
+[   0.244][d][vo/gpu-next/libplacebo] [ 12] 
+[   0.244][d][vo/gpu-next/libplacebo] [ 13] const float _8 = float(0.25); 
+[   0.244][d][vo/gpu-next/libplacebo] [ 14] const float _9 = float(0.5); 
+[   0.244][d][vo/gpu-next/libplacebo] [ 15] #define _7(x) (_9 * (x) + _8) 
+[   0.244][d][vo/gpu-next/libplacebo] [ 16] const float _b = float(0.001953125); 
+[   0.244][d][vo/gpu-next/libplacebo] [ 17] const float _c = float(0.99609375); 
+[   0.244][d][vo/gpu-next/libplacebo] [ 18] #define _a(x) (_c * (x) + _b) 
+[   0.244][d][vo/gpu-next/libplacebo] [ 19] #define _5(pos) (textureLod(_6, vec2(\
+[   0.244][d][vo/gpu-next/libplacebo] [ 20]     _7(vec2(pos).x)\
+[   0.244][d][vo/gpu-next/libplacebo] [ 21]    ,_a(vec2(pos).y)\
+[   0.244][d][vo/gpu-next/libplacebo] [ 22]   ), 0.0).xyzw)
+[   0.244][d][vo/gpu-next/libplacebo] [ 23] const uint _d = uint(6); 
+[   0.244][d][vo/gpu-next/libplacebo] [ 24] const float _e = float(0.0); 
+[   0.244][d][vo/gpu-next/libplacebo] [ 25] const float _f = float(1.0); 
+[   0.244][d][vo/gpu-next/libplacebo] [ 26] vec4 _1() {
+[   0.244][d][vo/gpu-next/libplacebo] [ 27] 
+[   0.244][d][vo/gpu-next/libplacebo] [ 28] vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+[   0.244][d][vo/gpu-next/libplacebo] [ 29] {
+[   0.244][d][vo/gpu-next/libplacebo] [ 30] vec2 pos = _3, pt = _4;
+[   0.244][d][vo/gpu-next/libplacebo] [ 31] vec2 size = vec2(textureSize(_2, 0));
+[   0.244][d][vo/gpu-next/libplacebo] [ 32] vec2 dir = vec2(float(0), float(1));
+[   0.244][d][vo/gpu-next/libplacebo] [ 33] pt *= dir;
+[   0.244][d][vo/gpu-next/libplacebo] [ 34] vec2 fcoord2 = fract(pos * size - vec2(0.5));
+[   0.244][d][vo/gpu-next/libplacebo] [ 35] float fcoord = dot(fcoord2, dir);
+[   0.244][d][vo/gpu-next/libplacebo] [ 36] vec2 base = pos - fcoord * pt - pt * vec2(float(2));
+[   0.244][d][vo/gpu-next/libplacebo] [ 37] vec4 ws;
+[   0.244][d][vo/gpu-next/libplacebo] [ 38] float off;
+[   0.244][d][vo/gpu-next/libplacebo] [ 39] vec2 c;
+[   0.244][d][vo/gpu-next/libplacebo] [ 40] 
+[   0.244][d][vo/gpu-next/libplacebo] [ 41] PRECISE float wsum = 0.0;
+[   0.244][d][vo/gpu-next/libplacebo] [ 42] PRECISE vec2 ca = vec2(0.0);
+[   0.244][d][vo/gpu-next/libplacebo] [ 43] #pragma unroll 4
+[   0.244][d][vo/gpu-next/libplacebo] [ 44] for (uint n = 0u; n < _d; n += uint(1)) {
+[   0.244][d][vo/gpu-next/libplacebo] [ 45] if (n % 4u == 0u)
+[   0.244][d][vo/gpu-next/libplacebo] [ 46] ws = _5(vec2(float(n / 4u) / float(1), fcoord));
+[   0.244][d][vo/gpu-next/libplacebo] [ 47] off = float(n);
+[   0.244][d][vo/gpu-next/libplacebo] [ 48] c = textureLod(_2, base + pt * off, 0.0).rg;
+[   0.244][d][vo/gpu-next/libplacebo] [ 49] ca += ws[n % 4u] * c;
+[   0.244][d][vo/gpu-next/libplacebo] [ 50] wsum += ws[n % 4u];
+[   0.244][d][vo/gpu-next/libplacebo] [ 51] }
+[   0.244][d][vo/gpu-next/libplacebo] [ 52] 
+[   0.244][d][vo/gpu-next/libplacebo] [ 53] ca /= wsum;
+[   0.244][d][vo/gpu-next/libplacebo] [ 54] color.rg = _f * ca;
+[   0.244][d][vo/gpu-next/libplacebo] [ 55] }
+[   0.244][d][vo/gpu-next/libplacebo] [ 56] return color;
+[   0.244][d][vo/gpu-next/libplacebo] [ 57] }
+[   0.244][d][vo/gpu-next/libplacebo] [ 58] 
+[   0.244][d][vo/gpu-next/libplacebo] [ 59] void main() {
+[   0.244][d][vo/gpu-next/libplacebo] [ 60] out_color = _1();
+[   0.244][d][vo/gpu-next/libplacebo] [ 61] }
+[   0.244][d][vo/gpu-next/libplacebo] shader compile log (status=1): 
+[   0.244][d][vo/gpu-next/libplacebo] shader compile log (status=1): 
+[   0.245][d][vo/gpu-next/libplacebo] shader link log (status=1): 
+[   0.245][d][vo/gpu-next/libplacebo] Spent 1.124 ms compiling shader
+[   0.246][d][vo/gpu-next/libplacebo] LUT invalidated, regenerating..
+[   0.246][d][vo/gpu-next/libplacebo] Spent 0.003 ms generating shader LUT
+[   0.246][d][vo/gpu-next/libplacebo] LUT invalidated, regenerating..
+[   0.290][v][vo/gpu-next/libplacebo] Spent 44.224 ms generating shader LUT
+[   0.290][v][vo/gpu-next/libplacebo] Dithering to 8 bit depth
+[   0.290][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.290][d][vo/gpu-next/libplacebo] [  1] #version 460
+[   0.290][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_uniform_buffer_object : enable
+[   0.290][d][vo/gpu-next/libplacebo] [  3] #extension GL_ARB_texture_gather : enable
+[   0.290][d][vo/gpu-next/libplacebo] [  4] #define PRECISE precise 
+[   0.290][d][vo/gpu-next/libplacebo] [  5] uniform  sampler2D _c002;
+[   0.290][d][vo/gpu-next/libplacebo] [  6] uniform  sampler2D _2002;
+[   0.290][d][vo/gpu-next/libplacebo] [  7] uniform  sampler2D _2006;
+[   0.290][d][vo/gpu-next/libplacebo] [  8] uniform  sampler2D _4009;
+[   0.290][d][vo/gpu-next/libplacebo] [  9] layout(std140) uniform _4017 {
+[   0.290][d][vo/gpu-next/libplacebo] [ 10]     layout(offset=0) vec2 _2004;
+[   0.290][d][vo/gpu-next/libplacebo] [ 11]     layout(offset=16) mat3 _4006;
+[   0.290][d][vo/gpu-next/libplacebo] [ 12]     layout(offset=64) vec3 _4007;
+[   0.290][d][vo/gpu-next/libplacebo] [ 13] };
+[   0.290][d][vo/gpu-next/libplacebo] [ 14] layout(location=0) in vec2 _4018;
+[   0.290][d][vo/gpu-next/libplacebo] [ 15] layout(location=0) out vec2 _c003;
+[   0.290][d][vo/gpu-next/libplacebo] [ 16] layout(location=1) in vec2 _4019;
+[   0.290][d][vo/gpu-next/libplacebo] [ 17] layout(location=1) out vec2 _2003;
+[   0.290][d][vo/gpu-next/libplacebo] [ 18] layout(location=2) in vec2 _401a;
+[   0.290][d][vo/gpu-next/libplacebo] [ 19] void main() {
+[   0.290][d][vo/gpu-next/libplacebo] [ 20] _c003 = _4018;
+[   0.290][d][vo/gpu-next/libplacebo] [ 21] _2003 = _4019;
+[   0.290][d][vo/gpu-next/libplacebo] [ 22] vec2 va_pos = _401a; 
+[   0.290][d][vo/gpu-next/libplacebo] [ 23] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.290][d][vo/gpu-next/libplacebo] [ 24] }
+[   0.290][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.290][d][vo/gpu-next/libplacebo] [  1] #version 460
+[   0.290][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_uniform_buffer_object : enable
+[   0.290][d][vo/gpu-next/libplacebo] [  3] #extension GL_ARB_texture_gather : enable
+[   0.290][d][vo/gpu-next/libplacebo] [  4] #define PRECISE precise 
+[   0.290][d][vo/gpu-next/libplacebo] [  5] uniform  sampler2D _c002;
+[   0.290][d][vo/gpu-next/libplacebo] [  6] uniform  sampler2D _2002;
+[   0.290][d][vo/gpu-next/libplacebo] [  7] uniform  sampler2D _2006;
+[   0.290][d][vo/gpu-next/libplacebo] [  8] uniform  sampler2D _4009;
+[   0.290][d][vo/gpu-next/libplacebo] [  9] layout(std140) uniform _4017 {
+[   0.290][d][vo/gpu-next/libplacebo] [ 10]     layout(offset=0) vec2 _2004;
+[   0.290][d][vo/gpu-next/libplacebo] [ 11]     layout(offset=16) mat3 _4006;
+[   0.291][d][vo/gpu-next/libplacebo] [ 12]     layout(offset=64) vec3 _4007;
+[   0.291][d][vo/gpu-next/libplacebo] [ 13] };
+[   0.291][d][vo/gpu-next/libplacebo] [ 14] layout(location=0) in vec2 _c003;
+[   0.291][d][vo/gpu-next/libplacebo] [ 15] layout(location=1) in vec2 _2003;
+[   0.291][d][vo/gpu-next/libplacebo] [ 16] layout(location=0) out vec4 out_color;
+[   0.291][d][vo/gpu-next/libplacebo] [ 17] 
+[   0.291][d][vo/gpu-next/libplacebo] [ 18] const float _4002 = float(0.501960813999176); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 19] const float _4003 = float(0.062745101749897); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 20] const float _c004 = float(1.0); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 21] vec4 _c001() {
+[   0.291][d][vo/gpu-next/libplacebo] [ 22] // pl_shader_sample_direct                                  
+[   0.291][d][vo/gpu-next/libplacebo] [ 23] vec4 color = vec4(_c004) * vec4(textureLod(_c002, _c003, 0.0));   
+[   0.291][d][vo/gpu-next/libplacebo] [ 24] return color;
+[   0.291][d][vo/gpu-next/libplacebo] [ 25] }
+[   0.291][d][vo/gpu-next/libplacebo] [ 26] 
+[   0.291][d][vo/gpu-next/libplacebo] [ 27] const float _4004 = float(1.0); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 28] const float _2008 = float(0.25); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 29] const float _2009 = float(0.5); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 30] #define _2007(x) (_2009 * (x) + _2008) 
+[   0.291][d][vo/gpu-next/libplacebo] [ 31] const float _200b = float(0.001953125); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 32] const float _200c = float(0.99609375); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 33] #define _200a(x) (_200c * (x) + _200b) 
+[   0.291][d][vo/gpu-next/libplacebo] [ 34] #define _2005(pos) (textureLod(_2006, vec2(\
+[   0.291][d][vo/gpu-next/libplacebo] [ 35]     _2007(vec2(pos).x)\
+[   0.291][d][vo/gpu-next/libplacebo] [ 36]    ,_200a(vec2(pos).y)\
+[   0.291][d][vo/gpu-next/libplacebo] [ 37]   ), 0.0).xyzw)
+[   0.291][d][vo/gpu-next/libplacebo] [ 38] const uint _200d = uint(6); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 39] const float _200e = float(0.0); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 40] const float _200f = float(1.0); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 41] vec4 _2001() {
+[   0.291][d][vo/gpu-next/libplacebo] [ 42] 
+[   0.291][d][vo/gpu-next/libplacebo] [ 43] vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+[   0.291][d][vo/gpu-next/libplacebo] [ 44] {
+[   0.291][d][vo/gpu-next/libplacebo] [ 45] vec2 pos = _2003, pt = _2004;
+[   0.291][d][vo/gpu-next/libplacebo] [ 46] vec2 size = vec2(textureSize(_2002, 0));
+[   0.291][d][vo/gpu-next/libplacebo] [ 47] vec2 dir = vec2(float(1), float(0));
+[   0.291][d][vo/gpu-next/libplacebo] [ 48] pt *= dir;
+[   0.291][d][vo/gpu-next/libplacebo] [ 49] vec2 fcoord2 = fract(pos * size - vec2(0.5));
+[   0.291][d][vo/gpu-next/libplacebo] [ 50] float fcoord = dot(fcoord2, dir);
+[   0.291][d][vo/gpu-next/libplacebo] [ 51] vec2 base = pos - fcoord * pt - pt * vec2(float(2));
+[   0.291][d][vo/gpu-next/libplacebo] [ 52] vec4 ws;
+[   0.291][d][vo/gpu-next/libplacebo] [ 53] float off;
+[   0.291][d][vo/gpu-next/libplacebo] [ 54] vec2 c;
+[   0.291][d][vo/gpu-next/libplacebo] [ 55] 
+[   0.291][d][vo/gpu-next/libplacebo] [ 56] PRECISE float wsum = 0.0;
+[   0.291][d][vo/gpu-next/libplacebo] [ 57] PRECISE vec2 ca = vec2(0.0);
+[   0.291][d][vo/gpu-next/libplacebo] [ 58] #pragma unroll 4
+[   0.291][d][vo/gpu-next/libplacebo] [ 59] for (uint n = 0u; n < _200d; n += uint(1)) {
+[   0.291][d][vo/gpu-next/libplacebo] [ 60] if (n % 4u == 0u)
+[   0.291][d][vo/gpu-next/libplacebo] [ 61] ws = _2005(vec2(float(n / 4u) / float(1), fcoord));
+[   0.291][d][vo/gpu-next/libplacebo] [ 62] off = float(n);
+[   0.291][d][vo/gpu-next/libplacebo] [ 63] c = textureLod(_2002, base + pt * off, 0.0).rg;
+[   0.291][d][vo/gpu-next/libplacebo] [ 64] ca += ws[n % 4u] * c;
+[   0.291][d][vo/gpu-next/libplacebo] [ 65] wsum += ws[n % 4u];
+[   0.291][d][vo/gpu-next/libplacebo] [ 66] }
+[   0.291][d][vo/gpu-next/libplacebo] [ 67] 
+[   0.291][d][vo/gpu-next/libplacebo] [ 68] ca /= wsum;
+[   0.291][d][vo/gpu-next/libplacebo] [ 69] color.rg = _200f * ca;
+[   0.291][d][vo/gpu-next/libplacebo] [ 70] }
+[   0.291][d][vo/gpu-next/libplacebo] [ 71] return color;
+[   0.291][d][vo/gpu-next/libplacebo] [ 72] }
+[   0.291][d][vo/gpu-next/libplacebo] [ 73] 
+[   0.291][d][vo/gpu-next/libplacebo] [ 74] const float _4005 = float(1.0); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 75] #define _4008(pos) (texelFetch(_4009, ivec2(pos), 0).x)
+[   0.291][d][vo/gpu-next/libplacebo] [ 76] const float _400a = float(64.0); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 77] const float _400b = float(64.0); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 78] const float _400c = float(255.0); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 79] const float _400d = float(0.003921568859368563); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 80] const float _400e = float(255.0); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 81] const float _4010 = float(1.0); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 82] const float _4011 = float(0.0); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 83] const float _4012 = float(1.0); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 84] const float _4013 = float(0.0); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 85] const float _4014 = float(1.0); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 86] const float _4015 = float(0.0); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 87] vec4 _4001() {
+[   0.291][d][vo/gpu-next/libplacebo] [ 88] vec4 color = vec4(_4003, vec2(_4002), 1.0);   
+[   0.291][d][vo/gpu-next/libplacebo] [ 89] // pass_read_image                        
+[   0.291][d][vo/gpu-next/libplacebo] [ 90] {                                         
+[   0.291][d][vo/gpu-next/libplacebo] [ 91] vec4 tmp;                                 
+[   0.291][d][vo/gpu-next/libplacebo] [ 92] tmp = vec4(_4004) * _c001(); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 93] color[0] = tmp[0];
+[   0.291][d][vo/gpu-next/libplacebo] [ 94] tmp = vec4(_4005) * _2001(); 
+[   0.291][d][vo/gpu-next/libplacebo] [ 95] color[1] = tmp[0];
+[   0.291][d][vo/gpu-next/libplacebo] [ 96] color[2] = tmp[1];
+[   0.291][d][vo/gpu-next/libplacebo] [ 97] }
+[   0.291][d][vo/gpu-next/libplacebo] [ 98] // pl_shader_decode_color 
+[   0.291][d][vo/gpu-next/libplacebo] [ 99] { 
+[   0.291][d][vo/gpu-next/libplacebo] [100] color.rgb = _4006 * color.rgb + _4007; 
+[   0.291][d][vo/gpu-next/libplacebo] [101] }
+[   0.291][d][vo/gpu-next/libplacebo] [102] // pl_shader_encode_color 
+[   0.291][d][vo/gpu-next/libplacebo] [103] { 
+[   0.291][d][vo/gpu-next/libplacebo] [104] }
+[   0.291][d][vo/gpu-next/libplacebo] [105] // pl_shader_dither 
+[   0.291][d][vo/gpu-next/libplacebo] [106] {                    
+[   0.291][d][vo/gpu-next/libplacebo] [107] float bias;          
+[   0.291][d][vo/gpu-next/libplacebo] [108] vec2 pos = fract(gl_FragCoord.xy * 1.0/_400a); 
+[   0.291][d][vo/gpu-next/libplacebo] [109] bias = _4008(ivec2(pos * _400b));
+[   0.291][d][vo/gpu-next/libplacebo] [110] const float scale = _400c; 
+[   0.291][d][vo/gpu-next/libplacebo] [111] color = mix(color, vec4(0.0), lessThan(abs(color), vec4(1e-5))); 
+[   0.291][d][vo/gpu-next/libplacebo] [112] color = scale * color + vec4(bias);   
+[   0.291][d][vo/gpu-next/libplacebo] [113] color = floor(color) * (1.0 / scale); 
+[   0.291][d][vo/gpu-next/libplacebo] [114] } 
+[   0.291][d][vo/gpu-next/libplacebo] [115] color.rgba = round(color.rgba * _400e) * _400d; 
+[   0.291][d][vo/gpu-next/libplacebo] [116] vec4 _400f = color;                 
+[   0.291][d][vo/gpu-next/libplacebo] [117] color = vec4(0.0, 0.0, 0.0, 1.0); 
+[   0.291][d][vo/gpu-next/libplacebo] [118] color[0] = clamp(_400f[0], _4011, _4010); 
+[   0.291][d][vo/gpu-next/libplacebo] [119] color[1] = clamp(_400f[1], _4013, _4012); 
+[   0.291][d][vo/gpu-next/libplacebo] [120] color[2] = clamp(_400f[2], _4015, _4014); 
+[   0.291][d][vo/gpu-next/libplacebo] [121] return color;
+[   0.291][d][vo/gpu-next/libplacebo] [122] }
+[   0.291][d][vo/gpu-next/libplacebo] [123] 
+[   0.291][d][vo/gpu-next/libplacebo] [124] void main() {
+[   0.291][d][vo/gpu-next/libplacebo] [125] out_color = _4001();
+[   0.291][d][vo/gpu-next/libplacebo] [126] }
+[   0.291][d][vo/gpu-next/libplacebo] shader compile log (status=1): 
+[   0.291][d][vo/gpu-next/libplacebo] shader compile log (status=1): 
+[   0.292][d][vo/gpu-next/libplacebo] shader link log (status=1): 
+[   0.292][d][vo/gpu-next/libplacebo] Spent 1.354 ms compiling shader
+[   0.301][d][vo/gpu-next] max content size: 3200x1800
+[   0.301][d][vo/gpu-next] monitor size: 3200x1800
+[   0.301][v][vo/gpu-next/wayland] Surface entered output Sharp Corporation 0x141C (eDP-1) (0x5), scale = 2.000000, refresh rate = 59.982000 Hz
+[   0.310][v][cplayer] first video frame after restart shown
+[   0.310][d][cplayer] starting video playback
+[   0.310][v][cplayer] playback restart complete @ 0.000000, audio=eof, video=playing
+[   0.310][v][vo/gpu-next/wayland] Enabling idle inhibitor
+[   0.310][v][vo/gpu-next/wayland] Handling resize on the egl side
+[   0.310][v][vo/gpu-next] Window size: 1920x1080 (Borders: l=0 t=0 r=0 b=0)
+[   0.310][v][vo/gpu-next] Video source: 1920x1080 (1:1)
+[   0.310][v][vo/gpu-next] Video display: (0, 0) 1920x1080 -> (0, 0) 1920x1080
+[   0.310][v][vo/gpu-next] Video scale: 1.000000/1.000000
+[   0.310][v][vo/gpu-next] OSD borders: l=0 t=0 r=0 b=0
+[   0.310][v][vo/gpu-next] Video borders: l=0 t=0 r=0 b=0
+[   0.310][d][vo/gpu-next/libplacebo] (Re)creating 1920x1080x0 texture with format rgba16hf: src/renderer.c:4151
+[   0.319][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.319][d][vo/gpu-next/libplacebo] [  1] #version 460
+[   0.319][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_uniform_buffer_object : enable
+[   0.319][d][vo/gpu-next/libplacebo] [  3] #extension GL_ARB_texture_gather : enable
+[   0.319][d][vo/gpu-next/libplacebo] [  4] #define PRECISE precise 
+[   0.319][d][vo/gpu-next/libplacebo] [  5] uniform  sampler2D _c002;
+[   0.319][d][vo/gpu-next/libplacebo] [  6] uniform  sampler2D _2002;
+[   0.319][d][vo/gpu-next/libplacebo] [  7] uniform  sampler2D _2006;
+[   0.319][d][vo/gpu-next/libplacebo] [  8] layout(std140) uniform _4009 {
+[   0.319][d][vo/gpu-next/libplacebo] [  9]     layout(offset=0) vec2 _2004;
+[   0.319][d][vo/gpu-next/libplacebo] [ 10]     layout(offset=16) mat3 _4006;
+[   0.319][d][vo/gpu-next/libplacebo] [ 11]     layout(offset=64) vec3 _4007;
+[   0.319][d][vo/gpu-next/libplacebo] [ 12] };
+[   0.319][d][vo/gpu-next/libplacebo] [ 13] layout(location=0) in vec2 _400a;
+[   0.319][d][vo/gpu-next/libplacebo] [ 14] layout(location=0) out vec2 _c003;
+[   0.319][d][vo/gpu-next/libplacebo] [ 15] layout(location=1) in vec2 _400b;
+[   0.319][d][vo/gpu-next/libplacebo] [ 16] layout(location=1) out vec2 _2003;
+[   0.319][d][vo/gpu-next/libplacebo] [ 17] layout(location=2) in vec2 _400c;
+[   0.319][d][vo/gpu-next/libplacebo] [ 18] void main() {
+[   0.319][d][vo/gpu-next/libplacebo] [ 19] _c003 = _400a;
+[   0.319][d][vo/gpu-next/libplacebo] [ 20] _2003 = _400b;
+[   0.319][d][vo/gpu-next/libplacebo] [ 21] vec2 va_pos = _400c; 
+[   0.319][d][vo/gpu-next/libplacebo] [ 22] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.319][d][vo/gpu-next/libplacebo] [ 23] }
+[   0.319][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.319][d][vo/gpu-next/libplacebo] [  1] #version 460
+[   0.319][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_uniform_buffer_object : enable
+[   0.319][d][vo/gpu-next/libplacebo] [  3] #extension GL_ARB_texture_gather : enable
+[   0.319][d][vo/gpu-next/libplacebo] [  4] #define PRECISE precise 
+[   0.319][d][vo/gpu-next/libplacebo] [  5] uniform  sampler2D _c002;
+[   0.319][d][vo/gpu-next/libplacebo] [  6] uniform  sampler2D _2002;
+[   0.319][d][vo/gpu-next/libplacebo] [  7] uniform  sampler2D _2006;
+[   0.319][d][vo/gpu-next/libplacebo] [  8] layout(std140) uniform _4009 {
+[   0.319][d][vo/gpu-next/libplacebo] [  9]     layout(offset=0) vec2 _2004;
+[   0.319][d][vo/gpu-next/libplacebo] [ 10]     layout(offset=16) mat3 _4006;
+[   0.319][d][vo/gpu-next/libplacebo] [ 11]     layout(offset=64) vec3 _4007;
+[   0.319][d][vo/gpu-next/libplacebo] [ 12] };
+[   0.319][d][vo/gpu-next/libplacebo] [ 13] layout(location=0) in vec2 _c003;
+[   0.319][d][vo/gpu-next/libplacebo] [ 14] layout(location=1) in vec2 _2003;
+[   0.319][d][vo/gpu-next/libplacebo] [ 15] layout(location=0) out vec4 out_color;
+[   0.319][d][vo/gpu-next/libplacebo] [ 16] 
+[   0.319][d][vo/gpu-next/libplacebo] [ 17] const float _4002 = float(0.501960813999176); 
+[   0.319][d][vo/gpu-next/libplacebo] [ 18] const float _4003 = float(0.062745101749897); 
+[   0.319][d][vo/gpu-next/libplacebo] [ 19] const float _c004 = float(1.0); 
+[   0.319][d][vo/gpu-next/libplacebo] [ 20] vec4 _c001() {
+[   0.319][d][vo/gpu-next/libplacebo] [ 21] // pl_shader_sample_direct                                  
+[   0.319][d][vo/gpu-next/libplacebo] [ 22] vec4 color = vec4(_c004) * vec4(textureLod(_c002, _c003, 0.0));   
+[   0.319][d][vo/gpu-next/libplacebo] [ 23] return color;
+[   0.319][d][vo/gpu-next/libplacebo] [ 24] }
+[   0.320][d][vo/gpu-next/libplacebo] [ 25] 
+[   0.320][d][vo/gpu-next/libplacebo] [ 26] const float _4004 = float(1.0); 
+[   0.320][d][vo/gpu-next/libplacebo] [ 27] const float _2008 = float(0.25); 
+[   0.320][d][vo/gpu-next/libplacebo] [ 28] const float _2009 = float(0.5); 
+[   0.320][d][vo/gpu-next/libplacebo] [ 29] #define _2007(x) (_2009 * (x) + _2008) 
+[   0.320][d][vo/gpu-next/libplacebo] [ 30] const float _200b = float(0.001953125); 
+[   0.320][d][vo/gpu-next/libplacebo] [ 31] const float _200c = float(0.99609375); 
+[   0.320][d][vo/gpu-next/libplacebo] [ 32] #define _200a(x) (_200c * (x) + _200b) 
+[   0.320][d][vo/gpu-next/libplacebo] [ 33] #define _2005(pos) (textureLod(_2006, vec2(\
+[   0.320][d][vo/gpu-next/libplacebo] [ 34]     _2007(vec2(pos).x)\
+[   0.320][d][vo/gpu-next/libplacebo] [ 35]    ,_200a(vec2(pos).y)\
+[   0.320][d][vo/gpu-next/libplacebo] [ 36]   ), 0.0).xyzw)
+[   0.320][d][vo/gpu-next/libplacebo] [ 37] const uint _200d = uint(6); 
+[   0.320][d][vo/gpu-next/libplacebo] [ 38] const float _200e = float(0.0); 
+[   0.320][d][vo/gpu-next/libplacebo] [ 39] const float _200f = float(1.0); 
+[   0.320][d][vo/gpu-next/libplacebo] [ 40] vec4 _2001() {
+[   0.320][d][vo/gpu-next/libplacebo] [ 41] 
+[   0.320][d][vo/gpu-next/libplacebo] [ 42] vec4 color = vec4(0.0, 0.0, 0.0, 1.0);
+[   0.320][d][vo/gpu-next/libplacebo] [ 43] {
+[   0.320][d][vo/gpu-next/libplacebo] [ 44] vec2 pos = _2003, pt = _2004;
+[   0.320][d][vo/gpu-next/libplacebo] [ 45] vec2 size = vec2(textureSize(_2002, 0));
+[   0.320][d][vo/gpu-next/libplacebo] [ 46] vec2 dir = vec2(float(1), float(0));
+[   0.320][d][vo/gpu-next/libplacebo] [ 47] pt *= dir;
+[   0.320][d][vo/gpu-next/libplacebo] [ 48] vec2 fcoord2 = fract(pos * size - vec2(0.5));
+[   0.320][d][vo/gpu-next/libplacebo] [ 49] float fcoord = dot(fcoord2, dir);
+[   0.320][d][vo/gpu-next/libplacebo] [ 50] vec2 base = pos - fcoord * pt - pt * vec2(float(2));
+[   0.320][d][vo/gpu-next/libplacebo] [ 51] vec4 ws;
+[   0.320][d][vo/gpu-next/libplacebo] [ 52] float off;
+[   0.320][d][vo/gpu-next/libplacebo] [ 53] vec2 c;
+[   0.320][d][vo/gpu-next/libplacebo] [ 54] 
+[   0.320][d][vo/gpu-next/libplacebo] [ 55] PRECISE float wsum = 0.0;
+[   0.320][d][vo/gpu-next/libplacebo] [ 56] PRECISE vec2 ca = vec2(0.0);
+[   0.320][d][vo/gpu-next/libplacebo] [ 57] #pragma unroll 4
+[   0.320][d][vo/gpu-next/libplacebo] [ 58] for (uint n = 0u; n < _200d; n += uint(1)) {
+[   0.320][d][vo/gpu-next/libplacebo] [ 59] if (n % 4u == 0u)
+[   0.320][d][vo/gpu-next/libplacebo] [ 60] ws = _2005(vec2(float(n / 4u) / float(1), fcoord));
+[   0.320][d][vo/gpu-next/libplacebo] [ 61] off = float(n);
+[   0.320][d][vo/gpu-next/libplacebo] [ 62] c = textureLod(_2002, base + pt * off, 0.0).rg;
+[   0.320][d][vo/gpu-next/libplacebo] [ 63] ca += ws[n % 4u] * c;
+[   0.320][d][vo/gpu-next/libplacebo] [ 64] wsum += ws[n % 4u];
+[   0.320][d][vo/gpu-next/libplacebo] [ 65] }
+[   0.320][d][vo/gpu-next/libplacebo] [ 66] 
+[   0.320][d][vo/gpu-next/libplacebo] [ 67] ca /= wsum;
+[   0.320][d][vo/gpu-next/libplacebo] [ 68] color.rg = _200f * ca;
+[   0.320][d][vo/gpu-next/libplacebo] [ 69] }
+[   0.320][d][vo/gpu-next/libplacebo] [ 70] return color;
+[   0.320][d][vo/gpu-next/libplacebo] [ 71] }
+[   0.320][d][vo/gpu-next/libplacebo] [ 72] 
+[   0.320][d][vo/gpu-next/libplacebo] [ 73] const float _4005 = float(1.0); 
+[   0.320][d][vo/gpu-next/libplacebo] [ 74] vec4 _4001() {
+[   0.320][d][vo/gpu-next/libplacebo] [ 75] vec4 color = vec4(_4003, vec2(_4002), 1.0);   
+[   0.320][d][vo/gpu-next/libplacebo] [ 76] // pass_read_image                        
+[   0.320][d][vo/gpu-next/libplacebo] [ 77] {                                         
+[   0.320][d][vo/gpu-next/libplacebo] [ 78] vec4 tmp;                                 
+[   0.320][d][vo/gpu-next/libplacebo] [ 79] tmp = vec4(_4004) * _c001(); 
+[   0.320][d][vo/gpu-next/libplacebo] [ 80] color[0] = tmp[0];
+[   0.320][d][vo/gpu-next/libplacebo] [ 81] tmp = vec4(_4005) * _2001(); 
+[   0.320][d][vo/gpu-next/libplacebo] [ 82] color[1] = tmp[0];
+[   0.320][d][vo/gpu-next/libplacebo] [ 83] color[2] = tmp[1];
+[   0.320][d][vo/gpu-next/libplacebo] [ 84] }
+[   0.320][d][vo/gpu-next/libplacebo] [ 85] // pl_shader_decode_color 
+[   0.320][d][vo/gpu-next/libplacebo] [ 86] { 
+[   0.320][d][vo/gpu-next/libplacebo] [ 87] color.rgb = _4006 * color.rgb + _4007; 
+[   0.320][d][vo/gpu-next/libplacebo] [ 88] }
+[   0.320][d][vo/gpu-next/libplacebo] [ 89] return color;
+[   0.320][d][vo/gpu-next/libplacebo] [ 90] }
+[   0.320][d][vo/gpu-next/libplacebo] [ 91] 
+[   0.320][d][vo/gpu-next/libplacebo] [ 92] void main() {
+[   0.320][d][vo/gpu-next/libplacebo] [ 93] out_color = _4001();
+[   0.320][d][vo/gpu-next/libplacebo] [ 94] }
+[   0.320][d][vo/gpu-next/libplacebo] shader compile log (status=1): 
+[   0.320][d][vo/gpu-next/libplacebo] shader compile log (status=1): 
+[   0.321][d][vo/gpu-next/libplacebo] shader link log (status=1): 
+[   0.321][d][vo/gpu-next/libplacebo] Spent 1.256 ms compiling shader
+[   0.321][d][vo/gpu-next/libplacebo] vertex shader source:
+[   0.321][d][vo/gpu-next/libplacebo] [  1] #version 460
+[   0.321][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_texture_gather : enable
+[   0.321][d][vo/gpu-next/libplacebo] [  3] #define PRECISE precise 
+[   0.321][d][vo/gpu-next/libplacebo] [  4] uniform  sampler2D _2;
+[   0.321][d][vo/gpu-next/libplacebo] [  5] uniform  sampler2D _5;
+[   0.321][d][vo/gpu-next/libplacebo] [  6] layout(location=0) in vec2 _14;
+[   0.321][d][vo/gpu-next/libplacebo] [  7] layout(location=0) out vec2 _3;
+[   0.321][d][vo/gpu-next/libplacebo] [  8] layout(location=1) in vec2 _15;
+[   0.321][d][vo/gpu-next/libplacebo] [  9] void main() {
+[   0.321][d][vo/gpu-next/libplacebo] [ 10] _3 = _14;
+[   0.321][d][vo/gpu-next/libplacebo] [ 11] vec2 va_pos = _15; 
+[   0.321][d][vo/gpu-next/libplacebo] [ 12] gl_Position = vec4(va_pos, 0.0, 1.0); 
+[   0.321][d][vo/gpu-next/libplacebo] [ 13] }
+[   0.321][d][vo/gpu-next/libplacebo] fragment shader source:
+[   0.321][d][vo/gpu-next/libplacebo] [  1] #version 460
+[   0.321][d][vo/gpu-next/libplacebo] [  2] #extension GL_ARB_texture_gather : enable
+[   0.321][d][vo/gpu-next/libplacebo] [  3] #define PRECISE precise 
+[   0.321][d][vo/gpu-next/libplacebo] [  4] uniform  sampler2D _2;
+[   0.321][d][vo/gpu-next/libplacebo] [  5] uniform  sampler2D _5;
+[   0.321][d][vo/gpu-next/libplacebo] [  6] layout(location=0) in vec2 _3;
+[   0.321][d][vo/gpu-next/libplacebo] [  7] layout(location=0) out vec4 out_color;
+[   0.321][d][vo/gpu-next/libplacebo] [  8] 
+[   0.321][d][vo/gpu-next/libplacebo] [  9] #define _4(pos) (texelFetch(_5, ivec2(pos), 0).x)
+[   0.321][d][vo/gpu-next/libplacebo] [ 10] const float _6 = float(64.0); 
+[   0.321][d][vo/gpu-next/libplacebo] [ 11] const float _7 = float(64.0); 
+[   0.321][d][vo/gpu-next/libplacebo] [ 12] const float _8 = float(255.0); 
+[   0.321][d][vo/gpu-next/libplacebo] [ 13] const float _9 = float(0.003921568859368563); 
+[   0.321][d][vo/gpu-next/libplacebo] [ 14] const float _a = float(255.0); 
+[   0.321][d][vo/gpu-next/libplacebo] [ 15] const float _c = float(1.0); 
+[   0.321][d][vo/gpu-next/libplacebo] [ 16] const float _d = float(0.0); 
+[   0.321][d][vo/gpu-next/libplacebo] [ 17] const float _e = float(1.0); 
+[   0.321][d][vo/gpu-next/libplacebo] [ 18] const float _f = float(0.0); 
+[   0.321][d][vo/gpu-next/libplacebo] [ 19] const float _10 = float(1.0); 
+[   0.321][d][vo/gpu-next/libplacebo] [ 20] const float _11 = float(0.0); 
+[   0.321][d][vo/gpu-next/libplacebo] [ 21] vec4 _1() {
+[   0.321][d][vo/gpu-next/libplacebo] [ 22] vec4 color;                   
+[   0.321][d][vo/gpu-next/libplacebo] [ 23] // pl_render_image_mix        
+[   0.321][d][vo/gpu-next/libplacebo] [ 24] {                             
+[   0.321][d][vo/gpu-next/libplacebo] [ 25] color = textureLod(_2, _3, 0.0); 
+[   0.321][d][vo/gpu-next/libplacebo] [ 26] } 
+[   0.321][d][vo/gpu-next/libplacebo] [ 27] // pl_shader_encode_color 
+[   0.321][d][vo/gpu-next/libplacebo] [ 28] { 
+[   0.321][d][vo/gpu-next/libplacebo] [ 29] }
+[   0.321][d][vo/gpu-next/libplacebo] [ 30] // pl_shader_dither 
+[   0.321][d][vo/gpu-next/libplacebo] [ 31] {                    
+[   0.321][d][vo/gpu-next/libplacebo] [ 32] float bias;          
+[   0.321][d][vo/gpu-next/libplacebo] [ 33] vec2 pos = fract(gl_FragCoord.xy * 1.0/_6); 
+[   0.321][d][vo/gpu-next/libplacebo] [ 34] bias = _4(ivec2(pos * _7));
+[   0.321][d][vo/gpu-next/libplacebo] [ 35] const float scale = _8; 
+[   0.321][d][vo/gpu-next/libplacebo] [ 36] color = mix(color, vec4(0.0), lessThan(abs(color), vec4(1e-5))); 
+[   0.321][d][vo/gpu-next/libplacebo] [ 37] color = scale * color + vec4(bias);   
+[   0.322][d][vo/gpu-next/libplacebo] [ 38] color = floor(color) * (1.0 / scale); 
+[   0.322][d][vo/gpu-next/libplacebo] [ 39] } 
+[   0.322][d][vo/gpu-next/libplacebo] [ 40] color.rgba = round(color.rgba * _a) * _9; 
+[   0.322][d][vo/gpu-next/libplacebo] [ 41] vec4 _b = color;                 
+[   0.322][d][vo/gpu-next/libplacebo] [ 42] color = vec4(0.0, 0.0, 0.0, 1.0); 
+[   0.322][d][vo/gpu-next/libplacebo] [ 43] color[0] = clamp(_b[0], _d, _c); 
+[   0.322][d][vo/gpu-next/libplacebo] [ 44] color[1] = clamp(_b[1], _f, _e); 
+[   0.322][d][vo/gpu-next/libplacebo] [ 45] color[2] = clamp(_b[2], _11, _10); 
+[   0.322][d][vo/gpu-next/libplacebo] [ 46] return color;
+[   0.322][d][vo/gpu-next/libplacebo] [ 47] }
+[   0.322][d][vo/gpu-next/libplacebo] [ 48] 
+[   0.322][d][vo/gpu-next/libplacebo] [ 49] void main() {
+[   0.322][d][vo/gpu-next/libplacebo] [ 50] out_color = _1();
+[   0.322][d][vo/gpu-next/libplacebo] [ 51] }
+[   0.322][d][vo/gpu-next/libplacebo] shader compile log (status=1): 
+[   0.322][d][vo/gpu-next/libplacebo] shader compile log (status=1): 
+[   0.322][d][vo/gpu-next/libplacebo] shader link log (status=1): 
+[   0.322][d][vo/gpu-next/libplacebo] Spent 0.723 ms compiling shader
+[   0.330][d][vo/gpu-next/wayland] Presentation was done with a copy.
+[   0.331][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.331][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.331][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.331][v][cplayer] Set property: user-data/osc/margins={"t":0,"b":0,"l":0,"r":0} -> 1
+[   0.334][v][vo/gpu-next/libplacebo] Detected fps ratio 0.0000 below threshold 0.0100, disabling interpolation
+[   0.334][d][vo/gpu-next/libplacebo] (Re)creating 1920x1080x0 texture with format r8: ../src/utils/upload.c:250
+[   0.334][d][vo/gpu-next/libplacebo] (Re)creating 960x540x0 texture with format r8: ../src/utils/upload.c:250
+[   0.334][d][vo/gpu-next/libplacebo] (Re)creating 960x540x0 texture with format r8: ../src/utils/upload.c:250
+[   0.348][d][global] user path: '~~/menu.conf' -> 'menu.conf'
+[   0.348][d][osc] osc_init
+[   0.350][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.350][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.350][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[   0.350][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[   0.350][v][cplayer] Set property: user-data/osc/margins={"t":0,"b":0,"l":0,"r":0} -> 1
+[   0.353][d][vo/gpu-next/libplacebo] (Re)creating 1920x1080x0 texture with format r8: ../src/utils/upload.c:250
+[   0.354][d][vo/gpu-next/libplacebo] (Re)creating 960x540x0 texture with format r8: ../src/utils/upload.c:250
+[   0.355][d][vo/gpu-next/libplacebo] (Re)creating 960x540x0 texture with format r8: ../src/utils/upload.c:250
+[   0.369][v][ao/pipewire] Headers version: 1.6.12
+[   0.369][v][ao/pipewire] Library version: 1.6.12
+[   0.378][v][ao/pipewire] Core user: dimmus
+[   0.378][v][ao/pipewire] Core host: iritur
+[   0.378][v][ao/pipewire] Core version: 1.6.12
+[   0.378][v][ao/pipewire] Core name: pipewire-0
+[   0.378][v][ao/pipewire] PipeWire does not have any audio sinks, skipping
+[   0.383][v][ao/pulse] Library version: 17.0.0
+[   0.383][v][ao/pulse] Proto: 35
+[   0.414][v][vo/gpu-next/libplacebo] Estimated source FPS: 30.000, display FPS: 30.000
+[   2.070][v][ipc_0] Client connected
+[   2.073][v][ipc_0] Client disconnected
+[   2.073][d][ipc_0] Destroying client handle...
+[   2.118][v][ipc_1] Client connected
+[   2.122][v][ipc_1] Client disconnected
+[   2.122][d][ipc_1] Destroying client handle...
+[   4.169][v][ipc_2] Client connected
+[   4.171][v][ipc_2] Client disconnected
+[   4.171][d][ipc_2] Destroying client handle...
+[   4.213][v][ipc_3] Client connected
+[   4.215][v][ipc_3] Client disconnected
+[   4.215][d][ipc_3] Destroying client handle...
+[   6.282][v][ipc_4] Client connected
+[   6.286][v][ipc_4] Client disconnected
+[   6.287][d][ipc_4] Destroying client handle...
+[   6.328][v][ipc_5] Client connected
+[   6.331][v][ipc_5] Client disconnected
+[   6.331][d][ipc_5] Destroying client handle...
+[   8.376][v][ipc_6] Client connected
+[   8.378][v][ipc_6] Client disconnected
+[   8.378][d][ipc_6] Destroying client handle...
+[   8.419][v][ipc_7] Client connected
+[   8.421][v][ipc_7] Client disconnected
+[   8.421][d][ipc_7] Destroying client handle...
+[  10.470][v][ipc_8] Client connected
+[  10.472][v][ipc_8] Client disconnected
+[  10.473][d][ipc_8] Destroying client handle...
+[  10.518][v][ipc_9] Client connected
+[  10.520][v][ipc_9] Client disconnected
+[  10.520][d][ipc_9] Destroying client handle...
+[  12.575][v][ipc_10] Client connected
+[  12.577][v][ipc_10] Client disconnected
+[  12.577][d][ipc_10] Destroying client handle...
+[  12.621][v][ipc_11] Client connected
+[  12.625][v][ipc_11] Client disconnected
+[  12.625][d][ipc_11] Destroying client handle...
+[  14.672][v][ipc_12] Client connected
+[  14.674][v][ipc_12] Client disconnected
+[  14.674][d][ipc_12] Destroying client handle...
+[  14.722][v][ipc_13] Client connected
+[  14.724][v][ipc_13] Client disconnected
+[  14.724][d][ipc_13] Destroying client handle...
+[  16.779][v][ipc_14] Client connected
+[  16.781][v][ipc_14] Client disconnected
+[  16.781][d][ipc_14] Destroying client handle...
+[  16.824][v][ipc_15] Client connected
+[  16.827][v][ipc_15] Client disconnected
+[  16.827][d][ipc_15] Destroying client handle...
+[  18.878][v][ipc_16] Client connected
+[  18.880][v][ipc_16] Client disconnected
+[  18.880][d][ipc_16] Destroying client handle...
+[  18.948][v][ipc_17] Client connected
+[  18.954][v][ipc_17] Client disconnected
+[  18.954][d][ipc_17] Destroying client handle...
+[  21.003][v][ipc_18] Client connected
+[  21.006][v][ipc_18] Client disconnected
+[  21.006][d][ipc_18] Destroying client handle...
+[  21.059][v][ipc_19] Client connected
+[  21.061][v][ipc_19] Client disconnected
+[  21.061][d][ipc_19] Destroying client handle...
+[  23.110][v][ipc_20] Client connected
+[  23.113][v][ipc_20] Client disconnected
+[  23.113][d][ipc_20] Destroying client handle...
+[  23.158][v][ipc_21] Client connected
+[  23.160][v][ipc_21] Client disconnected
+[  23.160][d][ipc_21] Destroying client handle...
+[  25.209][v][ipc_22] Client connected
+[  25.211][v][ipc_22] Client disconnected
+[  25.211][d][ipc_22] Destroying client handle...
+[  25.277][v][ipc_23] Client connected
+[  25.279][v][ipc_23] Client disconnected
+[  25.279][d][ipc_23] Destroying client handle...
+[  27.331][v][ipc_24] Client connected
+[  27.333][v][ipc_24] Client disconnected
+[  27.333][d][ipc_24] Destroying client handle...
+[  27.396][v][ipc_25] Client connected
+[  27.399][v][ipc_25] Client disconnected
+[  27.399][d][ipc_25] Destroying client handle...
+[  29.528][v][ipc_26] Client connected
+[  29.533][v][ipc_26] Client disconnected
+[  29.533][d][ipc_26] Destroying client handle...
+[  29.662][v][ipc_27] Client connected
+[  29.666][v][ipc_27] Client disconnected
+[  29.666][d][ipc_27] Destroying client handle...
+[  31.790][v][ipc_28] Client connected
+[  31.794][v][ipc_28] Client disconnected
+[  31.794][d][ipc_28] Destroying client handle...
+[  31.841][v][ipc_29] Client connected
+[  31.844][v][ipc_29] Client disconnected
+[  31.844][d][ipc_29] Destroying client handle...
+[  33.895][v][ipc_30] Client connected
+[  33.897][v][ipc_30] Client disconnected
+[  33.897][d][ipc_30] Destroying client handle...
+[  33.942][v][ipc_31] Client connected
+[  33.945][v][ipc_31] Client disconnected
+[  33.945][d][ipc_31] Destroying client handle...
+[  36.007][v][ipc_32] Client connected
+[  36.010][v][ipc_32] Client disconnected
+[  36.010][d][ipc_32] Destroying client handle...
+[  36.065][v][ipc_33] Client connected
+[  36.065][v][ipc_33] Client disconnected
+[  36.065][d][ipc_33] Destroying client handle...
+[  38.126][v][ipc_34] Client connected
+[  38.130][v][ipc_34] Client disconnected
+[  38.130][d][ipc_34] Destroying client handle...
+[  38.182][v][ipc_35] Client connected
+[  38.185][v][ipc_35] Client disconnected
+[  38.185][d][ipc_35] Destroying client handle...
+[  40.246][v][ipc_36] Client connected
+[  40.247][v][ipc_36] Client disconnected
+[  40.248][d][ipc_36] Destroying client handle...
+[  40.291][v][ipc_37] Client connected
+[  40.294][v][ipc_37] Client disconnected
+[  40.294][d][ipc_37] Destroying client handle...
+[  42.350][v][ipc_38] Client connected
+[  42.354][v][ipc_38] Client disconnected
+[  42.355][d][ipc_38] Destroying client handle...
+[  42.413][v][ipc_39] Client connected
+[  42.418][v][ipc_39] Client disconnected
+[  42.418][d][ipc_39] Destroying client handle...
+[  44.472][v][ipc_40] Client connected
+[  44.477][v][ipc_40] Client disconnected
+[  44.477][d][ipc_40] Destroying client handle...
+[  44.526][v][ipc_41] Client connected
+[  44.531][v][ipc_41] Client disconnected
+[  44.531][d][ipc_41] Destroying client handle...
+[  46.595][v][ipc_42] Client connected
+[  46.598][v][ipc_42] Client disconnected
+[  46.598][d][ipc_42] Destroying client handle...
+[  46.667][v][ipc_43] Client connected
+[  46.669][v][ipc_43] Client disconnected
+[  46.669][d][ipc_43] Destroying client handle...
+[  48.730][v][ipc_44] Client connected
+[  48.732][v][ipc_44] Client disconnected
+[  48.732][d][ipc_44] Destroying client handle...
+[  48.777][v][ipc_45] Client connected
+[  48.779][v][ipc_45] Client disconnected
+[  48.779][d][ipc_45] Destroying client handle...
+[  50.850][v][ipc_46] Client connected
+[  50.852][v][ipc_46] Client disconnected
+[  50.852][d][ipc_46] Destroying client handle...
+[  50.906][v][ipc_47] Client connected
+[  50.906][v][ipc_47] Client disconnected
+[  50.908][d][ipc_47] Destroying client handle...
+[  52.958][v][ipc_48] Client connected
+[  52.960][v][ipc_48] Client disconnected
+[  52.960][d][ipc_48] Destroying client handle...
+[  53.012][v][ipc_49] Client connected
+[  53.014][v][ipc_49] Client disconnected
+[  53.014][d][ipc_49] Destroying client handle...
+[  55.067][v][ipc_50] Client connected
+[  55.069][v][ipc_50] Client disconnected
+[  55.069][d][ipc_50] Destroying client handle...
+[  55.126][v][ipc_51] Client connected
+[  55.129][v][ipc_51] Client disconnected
+[  55.129][d][ipc_51] Destroying client handle...
+[  57.202][v][ipc_52] Client connected
+[  57.205][v][ipc_52] Client disconnected
+[  57.205][d][ipc_52] Destroying client handle...
+[  57.263][v][ipc_53] Client connected
+[  57.265][v][ipc_53] Client disconnected
+[  57.265][d][ipc_53] Destroying client handle...
+[  59.344][v][ipc_54] Client connected
+[  59.348][v][ipc_54] Client disconnected
+[  59.348][d][ipc_54] Destroying client handle...
+[  59.431][v][ipc_55] Client connected
+[  59.437][v][ipc_55] Client disconnected
+[  59.437][d][ipc_55] Destroying client handle...
+[  61.485][v][ipc_56] Client connected
+[  61.487][v][ipc_56] Client disconnected
+[  61.487][d][ipc_56] Destroying client handle...
+[  61.535][v][ipc_57] Client connected
+[  61.536][v][ipc_57] Client disconnected
+[  61.536][d][ipc_57] Destroying client handle...
+[  63.594][v][ipc_58] Client connected
+[  63.597][v][ipc_58] Client disconnected
+[  63.598][d][ipc_58] Destroying client handle...
+[  63.641][v][ipc_59] Client connected
+[  63.643][v][ipc_59] Client disconnected
+[  63.643][d][ipc_59] Destroying client handle...
+[  65.694][v][ipc_60] Client connected
+[  65.697][v][ipc_60] Client disconnected
+[  65.697][d][ipc_60] Destroying client handle...
+[  65.750][v][ipc_61] Client connected
+[  65.752][v][ipc_61] Client disconnected
+[  65.752][d][ipc_61] Destroying client handle...
+[  67.817][v][ipc_62] Client connected
+[  67.819][v][ipc_62] Client disconnected
+[  67.819][d][ipc_62] Destroying client handle...
+[  67.876][v][ipc_63] Client connected
+[  67.879][v][ipc_63] Client disconnected
+[  67.879][d][ipc_63] Destroying client handle...
+[  69.933][v][ipc_64] Client connected
+[  69.937][v][ipc_64] Client disconnected
+[  69.937][d][ipc_64] Destroying client handle...
+[  69.986][v][ipc_65] Client connected
+[  69.988][v][ipc_65] Client disconnected
+[  69.989][d][ipc_65] Destroying client handle...
+[  72.058][v][ipc_66] Client connected
+[  72.060][v][ipc_66] Client disconnected
+[  72.060][d][ipc_66] Destroying client handle...
+[  72.111][v][ipc_67] Client connected
+[  72.114][v][ipc_67] Client disconnected
+[  72.114][d][ipc_67] Destroying client handle...
+[  74.169][v][ipc_68] Client connected
+[  74.171][v][ipc_68] Client disconnected
+[  74.171][d][ipc_68] Destroying client handle...
+[  74.215][v][ipc_69] Client connected
+[  74.217][v][ipc_69] Client disconnected
+[  74.217][d][ipc_69] Destroying client handle...
+[  76.283][v][ipc_70] Client connected
+[  76.285][v][ipc_70] Client disconnected
+[  76.285][d][ipc_70] Destroying client handle...
+[  76.327][v][ipc_71] Client connected
+[  76.330][v][ipc_71] Client disconnected
+[  76.330][d][ipc_71] Destroying client handle...
+[  78.382][v][ipc_72] Client connected
+[  78.385][v][ipc_72] Client disconnected
+[  78.385][d][ipc_72] Destroying client handle...
+[  78.438][v][ipc_73] Client connected
+[  78.440][v][ipc_73] Client disconnected
+[  78.440][d][ipc_73] Destroying client handle...
+[  80.499][v][ipc_74] Client connected
+[  80.503][v][ipc_74] Client disconnected
+[  80.503][d][ipc_74] Destroying client handle...
+[  80.552][v][ipc_75] Client connected
+[  80.555][v][ipc_75] Client disconnected
+[  80.555][d][ipc_75] Destroying client handle...
+[  82.608][v][ipc_76] Client connected
+[  82.611][v][ipc_76] Client disconnected
+[  82.611][d][ipc_76] Destroying client handle...
+[  82.663][v][ipc_77] Client connected
+[  82.665][v][ipc_77] Client disconnected
+[  82.665][d][ipc_77] Destroying client handle...
+[  84.718][v][ipc_78] Client connected
+[  84.721][v][ipc_78] Client disconnected
+[  84.721][d][ipc_78] Destroying client handle...
+[  84.780][v][ipc_79] Client connected
+[  84.782][v][ipc_79] Client disconnected
+[  84.783][d][ipc_79] Destroying client handle...
+[  86.839][v][ipc_80] Client connected
+[  86.842][v][ipc_80] Client disconnected
+[  86.842][d][ipc_80] Destroying client handle...
+[  86.902][v][ipc_81] Client connected
+[  86.904][v][ipc_81] Client disconnected
+[  86.904][d][ipc_81] Destroying client handle...
+[  88.982][v][ipc_82] Client connected
+[  88.989][v][ipc_82] Client disconnected
+[  88.989][d][ipc_82] Destroying client handle...
+[  89.065][v][ipc_83] Client connected
+[  89.067][v][ipc_83] Client disconnected
+[  89.067][d][ipc_83] Destroying client handle...
+[  91.132][v][ipc_84] Client connected
+[  91.136][v][ipc_84] Client disconnected
+[  91.136][d][ipc_84] Destroying client handle...
+[  91.204][v][ipc_85] Client connected
+[  91.208][v][ipc_85] Client disconnected
+[  91.208][d][ipc_85] Destroying client handle...
+[  93.267][v][ipc_86] Client connected
+[  93.268][v][ipc_86] Client disconnected
+[  93.269][d][ipc_86] Destroying client handle...
+[  93.308][v][ipc_87] Client connected
+[  93.311][v][ipc_87] Client disconnected
+[  93.311][d][ipc_87] Destroying client handle...
+[  95.363][v][ipc_88] Client connected
+[  95.365][v][ipc_88] Client disconnected
+[  95.366][d][ipc_88] Destroying client handle...
+[  95.413][v][ipc_89] Client connected
+[  95.415][v][ipc_89] Client disconnected
+[  95.415][d][ipc_89] Destroying client handle...
+[  97.469][v][ipc_90] Client connected
+[  97.472][v][ipc_90] Client disconnected
+[  97.472][d][ipc_90] Destroying client handle...
+[  97.516][v][ipc_91] Client connected
+[  97.518][v][ipc_91] Client disconnected
+[  97.518][d][ipc_91] Destroying client handle...
+[  99.577][v][ipc_92] Client connected
+[  99.579][v][ipc_92] Client disconnected
+[  99.579][d][ipc_92] Destroying client handle...
+[  99.625][v][ipc_93] Client connected
+[  99.627][v][ipc_93] Client disconnected
+[  99.627][d][ipc_93] Destroying client handle...
+[ 101.685][v][ipc_94] Client connected
+[ 101.687][v][ipc_94] Client disconnected
+[ 101.687][d][ipc_94] Destroying client handle...
+[ 101.727][v][ipc_95] Client connected
+[ 101.729][v][ipc_95] Client disconnected
+[ 101.729][d][ipc_95] Destroying client handle...
+[ 103.779][v][ipc_96] Client connected
+[ 103.782][v][ipc_96] Client disconnected
+[ 103.782][d][ipc_96] Destroying client handle...
+[ 103.843][v][ipc_97] Client connected
+[ 103.848][v][ipc_97] Client disconnected
+[ 103.848][d][ipc_97] Destroying client handle...
+[ 105.904][v][ipc_98] Client connected
+[ 105.907][v][ipc_98] Client disconnected
+[ 105.907][d][ipc_98] Destroying client handle...
+[ 105.968][v][ipc_99] Client connected
+[ 105.970][v][ipc_99] Client disconnected
+[ 105.970][d][ipc_99] Destroying client handle...
+[ 108.029][v][ipc_100] Client connected
+[ 108.031][v][ipc_100] Client disconnected
+[ 108.031][d][ipc_100] Destroying client handle...
+[ 108.086][v][ipc_101] Client connected
+[ 108.089][v][ipc_101] Client disconnected
+[ 108.089][d][ipc_101] Destroying client handle...
+[ 110.151][v][ipc_102] Client connected
+[ 110.153][v][ipc_102] Client disconnected
+[ 110.153][d][ipc_102] Destroying client handle...
+[ 110.208][v][ipc_103] Client connected
+[ 110.209][v][ipc_103] Client disconnected
+[ 110.209][d][ipc_103] Destroying client handle...
+[ 112.255][v][ipc_104] Client connected
+[ 112.261][v][ipc_104] Client disconnected
+[ 112.261][d][ipc_104] Destroying client handle...
+[ 112.307][v][ipc_105] Client connected
+[ 112.309][v][ipc_105] Client disconnected
+[ 112.309][d][ipc_105] Destroying client handle...
+[ 114.373][v][ipc_106] Client connected
+[ 114.375][v][ipc_106] Client disconnected
+[ 114.376][d][ipc_106] Destroying client handle...
+[ 114.432][v][ipc_107] Client connected
+[ 114.434][v][ipc_107] Client disconnected
+[ 114.434][d][ipc_107] Destroying client handle...
+[ 116.485][v][ipc_108] Client connected
+[ 116.486][v][ipc_108] Client disconnected
+[ 116.486][d][ipc_108] Destroying client handle...
+[ 116.531][v][ipc_109] Client connected
+[ 116.533][v][ipc_109] Client disconnected
+[ 116.533][d][ipc_109] Destroying client handle...
+[ 118.583][v][ipc_110] Client connected
+[ 118.585][v][ipc_110] Client disconnected
+[ 118.585][d][ipc_110] Destroying client handle...
+[ 118.636][v][ipc_111] Client connected
+[ 118.638][v][ipc_111] Client disconnected
+[ 118.638][d][ipc_111] Destroying client handle...
+[ 118.995][v][lavf] EOF reached.
+[ 120.195][v][vf] filter input EOF
+[ 120.195][v][vf] filter output EOF
+[ 120.245][v][cplayer] using demuxer frame duration for last frame
+[ 120.245][d][cplayer] video EOF (status=3)
+[ 120.261][d][cplayer] video EOF (status=3)
+[ 120.262][d][vo/gpu-next] Render queue underrun.
+[ 120.295][d][cplayer] video EOF (status=3)
+[ 120.295][d][cplayer] video EOF (status=3)
+[ 120.310][d][cplayer] video EOF (status=3)
+[ 120.310][v][cplayer] video EOF reached
+[ 120.310][d][cplayer] video EOF (status=4)
+[ 120.310][v][cplayer] EOF code: 1  
+[ 120.310][v][cplayer] Running hook: osc/on_unload
+[ 120.310][v][vo/gpu-next/wayland] Disabling the idle inhibitor
+[ 120.310][d][vd] Uninit decoder.
+[ 120.311][v][vd] dropping request due to pin disconnect
+[ 120.311][v][vd] dropping request due to pin disconnect
+[ 120.311][v][vf] dropping request due to pin disconnect
+[ 120.311][v][nop] dropping request due to pin disconnect
+[ 120.311][v][user_filter_wrapper] dropping request due to pin disconnect
+[ 120.311][v][user_filter_wrapper] dropping request due to pin disconnect
+[ 120.311][v][deint] dropping request due to pin disconnect
+[ 120.311][v][deint] dropping request due to pin disconnect
+[ 120.311][v][user_filter_wrapper] dropping request due to pin disconnect
+[ 120.311][v][autovflip] dropping request due to pin disconnect
+[ 120.311][v][autovflip] dropping request due to pin disconnect
+[ 120.311][v][user_filter_wrapper] dropping request due to pin disconnect
+[ 120.311][v][autorotate] dropping request due to pin disconnect
+[ 120.311][v][autorotate] dropping request due to pin disconnect
+[ 120.311][v][user_filter_wrapper] dropping request due to pin disconnect
+[ 120.311][v][autoconvert] dropping request due to pin disconnect
+[ 120.311][v][autoconvert] dropping request due to pin disconnect
+[ 120.311][v][user_filter_wrapper] dropping request due to pin disconnect
+[ 120.311][v][nop] dropping request due to pin disconnect
+[ 120.311][v][user_filter_wrapper] dropping request due to pin disconnect
+[ 120.311][v][vf] dropping request due to pin disconnect
+[ 120.311][v][cplayer] finished playback, success (reason 0)
+[ 120.311][v][cplayer] Running hook: ytdl_hook/on_after_end_file
+[ 120.312][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/ytdl/json-subprocess-result"]
+[ 120.312][i][cplayer] Exiting... (End of file)
+[ 120.313][v][cplayer] Set property: sub-margin-y-offset=0 -> 1
+[ 120.313][v][cplayer] Set property: osd-margin-y-offset=0 -> 1
+[ 120.313][d][cplayer] Run command: del, flags=64, args=[name="user-data/osc"]
+[ 120.313][d][positioning] Destroying client handle...
+[ 120.313][d][context_menu] Destroying client handle...
+[ 120.313][d][commands] Destroying client handle...
+[ 120.313][d][stats] Destroying client handle...
+[ 120.313][d][select] Destroying client handle...
+[ 120.313][d][ytdl_hook] Destroying client handle...
+[ 120.313][d][dnd] Destroying client handle...
+[ 120.313][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/console"]
+[ 120.314][d][console] Destroying client handle...
+[ 120.314][d][osc] Destroying client handle...
+[ 120.328][v][vo/gpu-next/wayland] Deregistering output Sharp Corporation 0x141C (eDP-1) (0x5)
+[ 120.328][v][vo/gpu-next/wayland] Deregistering seat 0x4

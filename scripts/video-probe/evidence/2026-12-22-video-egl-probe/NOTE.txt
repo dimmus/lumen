@@ -1,0 +1,38 @@
+FINAL phase-0 evidence (2026-12-22 07:12, bench ticket ticket-20261222071214-482961-24004).
+
+DECISION (run-owner split verdict, escalation 2026-12-22):
+  GO — phase-0 gate: libmpv/EGL/Wayland clients render on lumen-compositor.
+    probe.c: MPV_RENDER_API_OPENGL initialized on a Lumen-provided EGL
+    surface, 3796 frames / 120.1 s, per-second frames= lines advancing,
+    libmpv hwdec-current=vaapi-copy (hardware decode, one GPU-side copy).
+    standalone mpv h264-gpu: full 120 s playback, IPC hwdec-current=vaapi.
+    standalone mpv hevc-gpu: full 120 s playback, hwdec-current=no (Broadwell
+    i965 has no HEVC — software decode by design, 30 fps HEVC clip).
+    Compositor: /usr stack (owner-authorized deviation — no live session
+    exists by design; see deviation.txt), hardware Vulkan BDW GT2, eDP-1
+    3200x1800@60 scale 2, session 7 (tty2), import-cache texture imports
+    cycling (compositor.log).
+  NO-GO (compare-phase baseline, NOT the player path): --vo=dmabuf-wayland
+    0/2 — fails inside mpv at VO init; root cause, fix plan and class
+    implications in the follow-up row (.zcode/TODO.md "NV12/YCbCr dmabuf
+    import for zero-copy video") and in the attempt-3 archive NOTE
+    (evidence/2026-12-22-video-egl-probe-attempt3-rootcause/).
+
+Deliverables of the phase:
+  scripts/video-probe/gen-clips.sh   clips into /var/tmp/lumen-video-probe (never committed)
+  scripts/video-probe/build.sh       probe client vs system libs (no CMake)
+  scripts/video-probe/probe.c        libmpv render API on xdg/EGL (the GO proof)
+  scripts/video-probe/run-probe.sh   the brokered evidence run + split decision
+  scripts/video-probe/live-session-run.sh  seat session launch/finish (deviation mechanics)
+
+Teardown verified: compositor down (no lumen-composito comm), greeter
+session 11 Active=yes, active VT tty1, seat broker idle (holder none).
+Next phases unblocked: the player build (lx.ui shell + libmpv render API)
+and video-bench-compare run on the GO path.
+
+Path note: run-probe.sh's default EVIDENCE_DIR embeds $(date +%Y-%m-%d)
+evaluated in an environment whose calendar date differed from the run's
+local date, so every mpv log's --log-file= line records the ORIGINAL write
+path evidence/2026-12-21-video-egl-probe/mpv-*.log; these copies were
+archived under the 2026-12-22-video-egl-probe/ name afterwards. Run
+identity: run.log line 1's seat ticket.

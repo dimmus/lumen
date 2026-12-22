@@ -1,0 +1,1 @@
+PROBE: FAIL wl_display_connect (is WAYLAND_DISPLAY set / is the compositor up?)
