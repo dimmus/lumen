@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (128 records, generated 2026-12-22)
+# Memory index by module (129 records, generated 2026-12-22)
 
 ## (general)
 
@@ -75,6 +75,7 @@
 
 ## executables
 
+- **video bench compare** (2026-12-22) — video-bench-compare 2026-12-22: lumen-video loses to mpv gpu-next 59 vs 16% CPU (H264), 94.7 vs 60.7% (HEVC), +13 MB; SSIM 0.6947 pre-freeze; found compositor flip-miss wedge + VLC host breakage  [topics: video, bench, mpv, vlc, seat, compositor-wedge, evidence-provenance]
 - **video executable closeout** (2026-12-22) — lumen-video-executable closeout 2026-12-22: smoke chronology attempts 1-8, five review fixes, not-proven list, gate-record-accuracy fuckups (green/exit-2/stale-count/ticket-cite)  [topics: video, seat, uinput, review-noise, evidence-provenance]
 - **video executable** (2026-12-22) — lumen-video 2026-12-22: libmpv/EGL subsurface + lx.ui overlay, gate READY (unmerged); 8 LIVE-session smokes → PASS (vaapi-copy, 5 controls), 3 smoke-found defects fixed; A/B 1/164≡1/165; noise 6/6/0+1  [topics: video, libmpv, egl, vaapi, seat, uinput, review-noise, evidence-provenance]
 
@@ -361,6 +362,7 @@
 
 - **gamma delivery trunk** (2026-12-22) — gamma-delivery-trunk 2026-12-22: e10833b=092c2ff×086fb85 byte-identical carry; A/B 1/167≡1/166 no new failure; BLOCKED, no ticketed smokes; packet phantom-capture 3rd strike; noise 4/4/0+2  [topics: gamma, delivery-trunk, gate, review-noise, evidence-provenance, suite-known-red, build-tree]
 - **gamma integrate** (2026-12-22) — gamma-integrate 2026-12-22: t1 merged onto main 26c14df as 086fb85, byte-identical (0-line diff); A/B 4/167≡4/166 no new failure; gate BLOCKED on ticketed smokes; noise 3/3/0+3  [topics: gamma, integration, gate, review-noise, suite-known-red, evidence-provenance]
+- **video bench compare** (2026-12-22) — video-bench-compare 2026-12-22: lumen-video loses to mpv gpu-next 59 vs 16% CPU (H264), 94.7 vs 60.7% (HEVC), +13 MB; SSIM 0.6947 pre-freeze; found compositor flip-miss wedge + VLC host breakage  [topics: video, bench, mpv, vlc, seat, compositor-wedge, evidence-provenance]
 - **video egl probe** (2026-12-22) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0  [topics: video, libmpv, egl, vaapi, dmabuf, seat, hermetic-tests, review-noise, evidence-provenance]
 - **video executable closeout** (2026-12-22) — lumen-video-executable closeout 2026-12-22: smoke chronology attempts 1-8, five review fixes, not-proven list, gate-record-accuracy fuckups (green/exit-2/stale-count/ticket-cite)  [topics: video, seat, uinput, review-noise, evidence-provenance]
 - **refresh and regate unit** (2026-12-18) — refresh-and-regate: merged main at f180c79 (0 conflicts), READY unlanded — ctest only-known-red, counterfactual 15/61→61/0 fixer-run, bench 0 FAIL; owner compositor left dead; noise 3/3/0+1  [topics: virtual-pointer, regate, counterfactual, ui-bench, seat-broker, review-noise, gate-landing, contention]

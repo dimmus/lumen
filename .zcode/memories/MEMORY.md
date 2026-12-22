@@ -118,6 +118,7 @@
 - [umbriel scenefx review](lumen-umbriel-scenefx-review.md) — 2026-10-27 study of umbriel (noctalia) and scenefx for Lumen speed/memory ideas;
 - [unit pair green closeout](lumen-unit-pair-green-closeout.md) — Close-out chronology split from [[lumen-unit-pair-green]] —
 - [unit pair green](lumen-unit-pair-green.md) — Tolerated {ui_gallery, test_task_model} pair retired with zero production code: stale expectations from a65d06b + goldens predating the chevron fix; cross-host claim retracted; 133/133
+- [video bench compare](lumen-video-bench-compare.md) — video-bench-compare 2026-12-22: lumen-video loses to mpv gpu-next 59 vs 16% CPU (H264), 94.7 vs 60.7% (HEVC), +13 MB; SSIM 0.6947 pre-freeze; found compositor flip-miss wedge + VLC host breakage
 - [video egl probe](lumen-video-egl-probe.md) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0
 - [video executable closeout](lumen-video-executable-closeout.md) — lumen-video-executable closeout 2026-12-22: smoke chronology attempts 1-8, five review fixes, not-proven list, gate-record-accuracy fuckups (green/exit-2/stale-count/ticket-cite)
 - [video executable](lumen-video-executable.md) — lumen-video 2026-12-22: libmpv/EGL subsurface + lx.ui overlay, gate READY (unmerged); 8 LIVE-session smokes → PASS (vaapi-copy, 5 controls), 3 smoke-found defects fixed; A/B 1/164≡1/165; noise 6/6/0+1
