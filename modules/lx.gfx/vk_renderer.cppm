@@ -464,12 +464,19 @@ private:
         unsigned id = 0;
         void* image = nullptr;
         void* view = nullptr;
+        /// YCbCr draws only: the interleaved CbCr plane's second view (plane 1 of the
+        /// imported NV12 image; `view` is plane 0, the luma). Binding 1 of the set.
+        void* view2 = nullptr;
         void* memory = nullptr;
         void* descriptor_set = nullptr;
         unsigned width = 0;
         unsigned height = 0;
         bool owns_image = false;
         bool layout_ready = false;
+        /// The texture is a two-plane YCbCr image (NV12): `view`/`view2` are its plane
+        /// views and the descriptor set writes both bindings; draws take the `k_ycbcr`
+        /// pipelines.
+        bool ycbcr = false;
         bool used = false;
         /// Recorded by an external user since the last wait for them (`record_blits`).
         bool external_use = false;
@@ -644,6 +651,12 @@ private:
     /// `:ui_vk` draws the stream. `lowered_failed_`: making it failed (such draws skipped).
     void* lowered_pipeline_ = nullptr;
     bool lowered_failed_ = false;
+    /// composite.frag with `k_ycbcr` (blending, opaque): NV12 draws — the shader samples
+    /// the luma plane on binding 0, the interleaved CbCr plane on binding 1, and converts
+    /// full-range BT.601. Made on the first NV12 draw, never on a host without one.
+    void* ycbcr_pipeline_ = nullptr;
+    void* ycbcr_opaque_pipeline_ = nullptr;
+    bool ycbcr_failed_ = false;
     bool cm_push_ = false;
     bool cm_failed_ = false;
     /// The colour-managed pipeline pair for `format` (the linear format's own, or a pass
@@ -653,6 +666,12 @@ private:
     void* descriptor_layout_ = nullptr;
     void* descriptor_pool_ = nullptr;
     void* sampler_ = nullptr;
+    /// A 1x1 R8 image whose view fills binding 1 of every non-YCbCr descriptor set:
+    /// composite.frag declares the chroma binding in all its spec-constant variants, and
+    /// a declared-but-unwritten descriptor is invalid even for draws that never sample it.
+    void* null_image_ = nullptr;
+    void* null_memory_ = nullptr;
+    void* null_view_ = nullptr;
     void* command_buffers_[k_frame_slots]{};
     void* fences_[k_frame_slots]{};
     /// One binary semaphore per slot, signalled by that slot's submit and exported as a
@@ -710,6 +729,10 @@ private:
         /// The encode pass's set, pointed at `view`. Its own, allocated with the pool: a frame
         /// in flight for one size must not see it re-pointed at another's.
         void* encode_set = nullptr;
+        /// The blur passes' level-0 source set, from the composite layout (binding 0
+        /// `view`, binding 1 the dummy): the encode set's layout has one binding and no
+        /// longer matches the composite pipeline layout the blur pipelines share.
+        void* composite_set = nullptr;
         unsigned width = 0;
         unsigned height = 0;
         /// `linear_frame_` of the last frame drawn into it.
@@ -1151,11 +1174,12 @@ void begin_rendering(VkCommandBuffer cb, VkImageView view, VkRect2D area,
 /// attachment of `format` (dynamic rendering). Null on failure. `blur` makes the blur passes'
 /// pipeline instead (encode.vert's fullscreen triangle, blur.frag; pass `blend` false);
 /// `color` the colour-managed one (composite_cm.frag, `quad_push_cm`); `lowered` composite.frag
-/// with `k_lowered` set (coverage and rounded solid blits).
+/// with `k_lowered` set (coverage and rounded solid blits); `ycbcr` composite.frag with
+/// `k_ycbcr` set (dual-plane NV12 sampling and BT.601 conversion).
 VkPipeline create_composite_pipeline(VkDevice dev, VkPipelineLayout pipeline_layout,
-                                     VkFormat format, VkPipelineCache cache,
-                                     bool blend = true, bool blur = false, bool color = false,
-                                     bool lowered = false) {
+                                     VkFormat format, VkPipelineCache cache, bool blend = true,
+                                     bool blur = false, bool color = false, bool lowered = false,
+                                     bool ycbcr = false) {
     VkShaderModule vert =
         blur ? create_shader(dev, k_encode_vert_spv, sizeof(k_encode_vert_spv))
              : create_shader(dev, k_composite_vert_spv, sizeof(k_composite_vert_spv));
@@ -1181,15 +1205,16 @@ VkPipeline create_composite_pipeline(VkDevice dev, VkPipelineLayout pipeline_lay
     stages[1].module = frag;
     stages[1].pName = "main";
 
-    const VkBool32 lowered_value = VK_TRUE;
-    const VkSpecializationMapEntry lowered_entry{0, 0, sizeof(VkBool32)};
-    VkSpecializationInfo lowered_info{};
-    lowered_info.mapEntryCount = 1;
-    lowered_info.pMapEntries = &lowered_entry;
-    lowered_info.dataSize = sizeof(VkBool32);
-    lowered_info.pData = &lowered_value;
-    if (lowered && !blur && !color)
-        stages[1].pSpecializationInfo = &lowered_info;
+    VkBool32 spec_values[2] = {lowered ? VK_TRUE : VK_FALSE, ycbcr ? VK_TRUE : VK_FALSE};
+    const VkSpecializationMapEntry spec_entries[2] = {{0, 0, sizeof(VkBool32)},
+                                                      {1, sizeof(VkBool32), sizeof(VkBool32)}};
+    VkSpecializationInfo spec_info{};
+    spec_info.mapEntryCount = 2;
+    spec_info.pMapEntries = spec_entries;
+    spec_info.dataSize = sizeof(spec_values);
+    spec_info.pData = spec_values;
+    if ((lowered || ycbcr) && !blur && !color)
+        stages[1].pSpecializationInfo = &spec_info;
 
     // Quad corners come from gl_VertexIndex, so there is no vertex input state.
     VkPipelineVertexInputStateCreateInfo vertex_input{};
@@ -1610,6 +1635,8 @@ void lx::gfx::vulkan_compositor::destroy_texture(texture_slot& slot) {
         wait_all_slots_idle();
         if (slot.view)
             vkDestroyImageView(dev, static_cast<VkImageView>(slot.view), nullptr);
+        if (slot.view2)
+            vkDestroyImageView(dev, static_cast<VkImageView>(slot.view2), nullptr);
         if (slot.owns_image && slot.image)
             vkDestroyImage(dev, static_cast<VkImage>(slot.image), nullptr);
         if (slot.owns_image && slot.memory)
@@ -1800,16 +1827,21 @@ lx::result<void> lx::gfx::vulkan_compositor::initialize(const vk_context& ctx,
         return vk_error("vkCreateSampler failed");
     sampler_ = sampler;
 
-    VkDescriptorSetLayoutBinding binding{};
-    binding.binding = 0;
-    binding.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    binding.descriptorCount = 1;
-    binding.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+    // Binding 0: the sampled surface. Binding 1: a YCbCr draw's interleaved CbCr plane —
+    // written only for NV12 descriptor sets, and statically unused by every other
+    // pipeline's shader, so unwritten there is valid.
+    VkDescriptorSetLayoutBinding bindings[2]{};
+    bindings[0].binding = 0;
+    bindings[0].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+    bindings[0].descriptorCount = 1;
+    bindings[0].stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+    bindings[1] = bindings[0];
+    bindings[1].binding = 1;
 
     VkDescriptorSetLayoutCreateInfo dlci{};
     dlci.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-    dlci.bindingCount = 1;
-    dlci.pBindings = &binding;
+    dlci.bindingCount = 2;
+    dlci.pBindings = bindings;
 
     VkDescriptorSetLayout descriptor_layout = VK_NULL_HANDLE;
     if (vkCreateDescriptorSetLayout(dev, &dlci, nullptr, &descriptor_layout) != VK_SUCCESS)
@@ -1817,10 +1849,11 @@ lx::result<void> lx::gfx::vulkan_compositor::initialize(const vk_context& ctx,
     descriptor_layout_ = descriptor_layout;
 
     // One set per texture, allocated on registration and reused: the frame path must not
-    // create or destroy descriptor objects.
+    // create or destroy descriptor objects. Texture, blur and blur-source sets carry the
+    // two composite bindings; the encode sets one.
     VkDescriptorPoolSize pool_size{};
     pool_size.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    pool_size.descriptorCount = k_max_textures + k_linear_targets + k_blur_sets;
+    pool_size.descriptorCount = 2u * k_max_textures + 3u * k_linear_targets + 2u * k_blur_sets;
 
     VkDescriptorPoolCreateInfo dpci{};
     dpci.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
@@ -1835,9 +1868,59 @@ lx::result<void> lx::gfx::vulkan_compositor::initialize(const vk_context& ctx,
         return vk_error("vkCreateDescriptorPool failed");
     descriptor_pool_ = descriptor_pool;
 
+    // The binding-1 dummy: a tiny sampled R8 image, made once and never drawn from.
+    {
+        VkImageCreateInfo nici{};
+        nici.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+        nici.imageType = VK_IMAGE_TYPE_2D;
+        nici.format = VK_FORMAT_R8_UNORM;
+        nici.extent = {1, 1, 1};
+        nici.mipLevels = 1;
+        nici.arrayLayers = 1;
+        nici.samples = VK_SAMPLE_COUNT_1_BIT;
+        nici.tiling = VK_IMAGE_TILING_OPTIMAL;
+        nici.usage = VK_IMAGE_USAGE_SAMPLED_BIT;
+        nici.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+        VkImage image = VK_NULL_HANDLE;
+        if (vkCreateImage(dev, &nici, nullptr, &image) != VK_SUCCESS)
+            return vk_error("binding-1 dummy vkCreateImage failed");
+        null_image_ = image;
+        VkMemoryRequirements reqs{};
+        vkGetImageMemoryRequirements(dev, image, &reqs);
+        VkMemoryAllocateInfo mai{};
+        mai.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+        mai.allocationSize = reqs.size;
+        mai.memoryTypeIndex = 0;
+        for (uint32_t i = 0; i < 32; ++i) {
+            if (reqs.memoryTypeBits & (1u << i)) {
+                mai.memoryTypeIndex = i;
+                break;
+            }
+        }
+        VkDeviceMemory memory = VK_NULL_HANDLE;
+        if (vkAllocateMemory(dev, &mai, nullptr, &memory) != VK_SUCCESS)
+            return vk_error("binding-1 dummy vkAllocateMemory failed");
+        null_memory_ = memory;
+        if (vkBindImageMemory(dev, image, memory, 0) != VK_SUCCESS)
+            return vk_error("binding-1 dummy vkBindImageMemory failed");
+        VkImageViewCreateInfo nvci{};
+        nvci.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+        nvci.image = image;
+        nvci.viewType = VK_IMAGE_VIEW_TYPE_2D;
+        nvci.format = VK_FORMAT_R8_UNORM;
+        nvci.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        nvci.subresourceRange.levelCount = 1;
+        nvci.subresourceRange.layerCount = 1;
+        VkImageView nview = VK_NULL_HANDLE;
+        if (vkCreateImageView(dev, &nvci, nullptr, &nview) != VK_SUCCESS)
+            return vk_error("binding-1 dummy vkCreateImageView failed");
+        null_view_ = nview;
+    }
+
     // The encode pass samples one image — a linear intermediate — so it needs its own
     // layout and one set per intermediate, allocated once here and pointed at it when the
-    // intermediate is made.
+    // intermediate is made. Binding 0 only.
+    dlci.bindingCount = 1;
     VkDescriptorSetLayout encode_layout = VK_NULL_HANDLE;
     if (vkCreateDescriptorSetLayout(dev, &dlci, nullptr, &encode_layout) != VK_SUCCESS)
         return vk_error("encode vkCreateDescriptorSetLayout failed");
@@ -1857,6 +1940,18 @@ lx::result<void> lx::gfx::vulkan_compositor::initialize(const vk_context& ctx,
         return vk_error("encode vkAllocateDescriptorSets failed");
     for (unsigned i = 0; i < k_linear_targets; ++i)
         linear_targets_[i].encode_set = encode_sets[i];
+
+    // The blur passes' level-0 sources: sets from the composite layout, one per
+    // intermediate, pointed at it when the intermediate is made.
+    VkDescriptorSetLayout composite_layouts[k_linear_targets]{};
+    for (VkDescriptorSetLayout& l : composite_layouts)
+        l = descriptor_layout;
+    dsai.pSetLayouts = composite_layouts;
+    VkDescriptorSet composite_sets[k_linear_targets]{};
+    if (vkAllocateDescriptorSets(dev, &dsai, composite_sets) != VK_SUCCESS)
+        return vk_error("blur-source vkAllocateDescriptorSets failed");
+    for (unsigned i = 0; i < k_linear_targets; ++i)
+        linear_targets_[i].composite_set = composite_sets[i];
 
     // Room for a colour-managed draw's block (`quad_push_cm`) where the device has it: one
     // layout for both, so switching between the pipelines keeps sets and push state bound.
@@ -1987,6 +2082,29 @@ lx::result<void> lx::gfx::vulkan_compositor::initialize(const vk_context& ctx,
                                       VK_EXTERNAL_MEMORY_FEATURE_IMPORTABLE_BIT) != 0;
     }
 
+    // The binding-1 dummy starts UNDEFINED but its descriptors declare
+    // SHADER_READ_ONLY_OPTIMAL: draws that never sample it still meet the layout
+    // validation. One transition at startup, through the ordinary slot machinery.
+    {
+        auto cb = static_cast<VkCommandBuffer>(command_buffers_[submit_slot_]);
+        auto fence = static_cast<VkFence>(fences_[submit_slot_]);
+        if (vkWaitForFences(dev, 1, &fence, VK_TRUE, 1'000'000'000ull) != VK_SUCCESS)
+            return vk_error("vkWaitForFences timed out preparing the binding-1 dummy");
+        vkResetFences(dev, 1, &fence);
+        vkResetCommandBuffer(cb, 0);
+        slot_timed_[submit_slot_] = false;
+        VkCommandBufferBeginInfo begin{};
+        begin.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+        begin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+        vkBeginCommandBuffer(cb, &begin);
+        image_barrier(cb, static_cast<VkImage>(null_image_), VK_IMAGE_LAYOUT_UNDEFINED,
+                      VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_2_NONE,
+                      VK_ACCESS_2_NONE, VK_PIPELINE_STAGE_2_NONE, VK_ACCESS_2_NONE);
+        vkEndCommandBuffer(cb);
+        if (auto submitted = submit_current_slot(true); !submitted)
+            return submitted.get_error();
+    }
+
     return {};
 #else
     (void)ctx;
@@ -2086,6 +2204,7 @@ void lx::gfx::vulkan_compositor::shutdown() {
         for (linear_target& t : linear_targets_) {
             destroy_linear_target(t);
             t.encode_set = nullptr; // freed with the pool below
+            t.composite_set = nullptr;
         }
         linear_ = nullptr;
         if (encode_set_layout_)
@@ -2111,6 +2230,10 @@ void lx::gfx::vulkan_compositor::shutdown() {
             vkDestroyPipeline(dev, static_cast<VkPipeline>(lowered_pipeline_), nullptr);
         if (cm_pipeline_)
             vkDestroyPipeline(dev, static_cast<VkPipeline>(cm_pipeline_), nullptr);
+        if (ycbcr_pipeline_)
+            vkDestroyPipeline(dev, static_cast<VkPipeline>(ycbcr_pipeline_), nullptr);
+        if (ycbcr_opaque_pipeline_)
+            vkDestroyPipeline(dev, static_cast<VkPipeline>(ycbcr_opaque_pipeline_), nullptr);
         if (cm_opaque_pipeline_)
             vkDestroyPipeline(dev, static_cast<VkPipeline>(cm_opaque_pipeline_), nullptr);
         if (pipeline_layout_)
@@ -2124,6 +2247,15 @@ void lx::gfx::vulkan_compositor::shutdown() {
                 dev, static_cast<VkDescriptorSetLayout>(descriptor_layout_), nullptr);
         if (sampler_)
             vkDestroySampler(dev, static_cast<VkSampler>(sampler_), nullptr);
+        if (null_view_)
+            vkDestroyImageView(dev, static_cast<VkImageView>(null_view_), nullptr);
+        if (null_image_)
+            vkDestroyImage(dev, static_cast<VkImage>(null_image_), nullptr);
+        if (null_memory_)
+            vkFreeMemory(dev, static_cast<VkDeviceMemory>(null_memory_), nullptr);
+        null_view_ = nullptr;
+        null_image_ = nullptr;
+        null_memory_ = nullptr;
     }
 #endif
     for (target_slot& t : targets_)
@@ -2146,12 +2278,18 @@ void lx::gfx::vulkan_compositor::shutdown() {
     cm_opaque_pipeline_ = nullptr;
     cm_push_ = false;
     cm_failed_ = false;
+    ycbcr_pipeline_ = nullptr;
+    ycbcr_opaque_pipeline_ = nullptr;
+    ycbcr_failed_ = false;
     for (pass_pipeline& p : pass_pipelines_)
         p = {};
     pipeline_layout_ = nullptr;
     descriptor_pool_ = nullptr;
     descriptor_layout_ = nullptr;
     sampler_ = nullptr;
+    null_image_ = nullptr;
+    null_memory_ = nullptr;
+    null_view_ = nullptr;
     pipeline_cache_ = nullptr;
     host_copy_ = {};
     ctx_ = {};
@@ -2181,14 +2319,29 @@ lx::result<void> lx::gfx::vulkan_compositor::create_descriptor(texture_slot& slo
     image_info.imageView = static_cast<VkImageView>(slot.view);
     image_info.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 
-    VkWriteDescriptorSet write{};
-    write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-    write.dstSet = static_cast<VkDescriptorSet>(slot.descriptor_set);
-    write.dstBinding = 0;
-    write.descriptorCount = 1;
-    write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    write.pImageInfo = &image_info;
-    vkUpdateDescriptorSets(dev, 1, &write, 0, nullptr);
+    // Binding 1 in every set: a YCbCr slot carries its interleaved CbCr plane there
+    // (the image views are the two planes, R8 and R8G8; the shader does the colour
+    // conversion — no feature-gated samplerYcbcrConversion anywhere); every other set
+    // carries the 1x1 dummy, because composite.frag declares the binding in all its
+    // spec-constant variants and declared-but-unwritten descriptors are invalid even
+    // for draws that never sample it.
+    VkDescriptorImageInfo chroma_info{};
+    chroma_info.sampler = static_cast<VkSampler>(sampler_);
+    chroma_info.imageView =
+        static_cast<VkImageView>(slot.ycbcr && slot.view2 ? slot.view2 : null_view_);
+    chroma_info.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+
+    VkDescriptorImageInfo infos[2] = {image_info, chroma_info};
+    VkWriteDescriptorSet writes[2]{};
+    for (unsigned b = 0; b < 2; ++b) {
+        writes[b].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+        writes[b].dstSet = static_cast<VkDescriptorSet>(slot.descriptor_set);
+        writes[b].dstBinding = b;
+        writes[b].descriptorCount = 1;
+        writes[b].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+        writes[b].pImageInfo = &infos[b];
+    }
+    vkUpdateDescriptorSets(dev, 2, writes, 0, nullptr);
     return {};
 #else
     (void)slot;
@@ -2210,16 +2363,21 @@ lx::result<void> lx::gfx::vulkan_compositor::bind_imported(const imported_image&
         return lx::make_error(lx::vulkan_err::import_failed, "texture table full");
     }
     auto& slot = textures_[static_cast<unsigned>(index)];
-    if (slot.image == image.vk_image && slot.view)
+    if (slot.image == image.vk_image && slot.view && (!slot.ycbcr || slot.view2))
         return {};
 
     auto dev = static_cast<VkDevice>(ctx_.device);
+    VkImageView view = VK_NULL_HANDLE;
     if (slot.view) {
-        // The view and the descriptor set are re-pointed: a UI renderer's frame that recorded
-        // them must be done first.
+        // The view and the descriptor set are re-pointed: a UI renderer's frame that
+        // recorded them must be done first.
         wait_external(slot);
         vkDestroyImageView(dev, static_cast<VkImageView>(slot.view), nullptr);
         slot.view = nullptr;
+    }
+    if (slot.view2) {
+        vkDestroyImageView(dev, static_cast<VkImageView>(slot.view2), nullptr);
+        slot.view2 = nullptr;
     }
 
     slot.image = image.vk_image;
@@ -2228,6 +2386,34 @@ lx::result<void> lx::gfx::vulkan_compositor::bind_imported(const imported_image&
     slot.height = image.height;
     slot.owns_image = false;
     slot.layout_ready = false;
+    slot.ycbcr = image.format == static_cast<lx::fourcc>(lx::pixel_format::nv12);
+
+    if (slot.ycbcr) {
+        // Two planes, two views: the imported NV12 image was created MUTABLE for
+        // exactly these single-plane-compatible views (plane 0 luma as R8, plane 1
+        // interleaved CbCr as R8G8). The `k_ycbcr` composite pipelines convert
+        // full-range BT.601 in the shader.
+        VkImageViewCreateInfo vci{};
+        vci.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+        vci.image = static_cast<VkImage>(slot.image);
+        vci.viewType = VK_IMAGE_VIEW_TYPE_2D;
+        vci.format = VK_FORMAT_R8_UNORM;
+        vci.subresourceRange.aspectMask = VK_IMAGE_ASPECT_PLANE_0_BIT;
+        vci.subresourceRange.levelCount = 1;
+        vci.subresourceRange.layerCount = 1;
+        if (vkCreateImageView(dev, &vci, nullptr, &view) != VK_SUCCESS)
+            return vk_error("NV12 plane 0 vkCreateImageView failed");
+        slot.view = view;
+        vci.format = VK_FORMAT_R8G8_UNORM;
+        vci.subresourceRange.aspectMask = VK_IMAGE_ASPECT_PLANE_1_BIT;
+        if (vkCreateImageView(dev, &vci, nullptr, &view) != VK_SUCCESS) {
+            vkDestroyImageView(dev, static_cast<VkImageView>(slot.view), nullptr);
+            slot.view = nullptr;
+            return vk_error("NV12 plane 1 vkCreateImageView failed");
+        }
+        slot.view2 = view;
+        return create_descriptor(slot);
+    }
 
     VkImageViewCreateInfo vci{};
     vci.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
@@ -2243,7 +2429,6 @@ lx::result<void> lx::gfx::vulkan_compositor::bind_imported(const imported_image&
     vci.subresourceRange.levelCount = 1;
     vci.subresourceRange.layerCount = 1;
 
-    VkImageView view = VK_NULL_HANDLE;
     if (vkCreateImageView(dev, &vci, nullptr, &view) != VK_SUCCESS)
         return vk_error("imported image vkCreateImageView failed");
     slot.view = view;
@@ -3173,6 +3358,27 @@ lx::result<void> lx::gfx::vulkan_compositor::ensure_linear_target(unsigned width
         write.pImageInfo = &info;
         vkUpdateDescriptorSets(dev, 1, &write, 0, nullptr);
     }
+    // Point the blur passes' level-0 source at it too: binding 0 the view, binding 1 the
+    // dummy the layout declares.
+    if (t.composite_set) {
+        VkDescriptorImageInfo infos[2] = {VkDescriptorImageInfo{}, VkDescriptorImageInfo{}};
+        for (auto& i : infos) {
+            i.sampler = static_cast<VkSampler>(sampler_);
+            i.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+        }
+        infos[0].imageView = view;
+        infos[1].imageView = static_cast<VkImageView>(null_view_);
+        VkWriteDescriptorSet writes[2]{};
+        for (unsigned b = 0; b < 2; ++b) {
+            writes[b].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+            writes[b].dstSet = static_cast<VkDescriptorSet>(t.composite_set);
+            writes[b].dstBinding = b;
+            writes[b].descriptorCount = 1;
+            writes[b].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+            writes[b].pImageInfo = &infos[b];
+        }
+        vkUpdateDescriptorSets(dev, 2, writes, 0, nullptr);
+    }
     return {};
 #else
     (void)width;
@@ -3563,10 +3769,6 @@ lx::result<lx::gfx::composite_stats> lx::gfx::vulkan_compositor::composite_frame
                 bound_set = want_set;
             }
             // Bound sets, push constants and dynamic state survive the switch: one layout.
-            // A colour-managed draw (wp_color_manager_v1) takes composite_cm.frag's pair.
-            const bool cm = cmd.color.active && supports_color_management() &&
-                            ensure_cm_pipelines(static_cast<unsigned>(k_linear_format),
-                                                cm_pipeline_, cm_opaque_pipeline_);
             // A lowered primitive through composite.frag's `k_lowered` pipeline, made now if
             // this is the first.
             const bool lowered = cmd.coverage || (cmd.solid && cmd.corner_radius != 0);
@@ -3581,8 +3783,38 @@ lx::result<lx::gfx::composite_stats> lx::gfx::vulkan_compositor::composite_frame
                 ++stats.draws_skipped;
                 continue;
             }
+            // A YCbCr (NV12) draw samples two planes and converts full-range BT.601 in
+            // composite.frag's `k_ycbcr` pair. Colour management never sees a YCbCr draw:
+            // linux-dmabuf carries no colour metadata, so there is nothing for the CM
+            // transform to decode — the draw goes through the plain composite.
+            const bool ycbcr = slot_ptr != nullptr && slot_ptr->ycbcr && !lowered;
+            if (ycbcr && !ycbcr_pipeline_ && !ycbcr_failed_) {
+                ycbcr_pipeline_ = create_composite_pipeline(
+                    static_cast<VkDevice>(ctx_.device),
+                    static_cast<VkPipelineLayout>(pipeline_layout_), k_linear_format,
+                    static_cast<VkPipelineCache>(pipeline_cache_), true, false, false, false, true);
+                ycbcr_opaque_pipeline_ =
+                    ycbcr_pipeline_
+                        ? create_composite_pipeline(static_cast<VkDevice>(ctx_.device),
+                                                    static_cast<VkPipelineLayout>(pipeline_layout_),
+                                                    k_linear_format,
+                                                    static_cast<VkPipelineCache>(pipeline_cache_),
+                                                    false, false, false, false, true)
+                        : VK_NULL_HANDLE;
+                ycbcr_failed_ = ycbcr_pipeline_ == nullptr || ycbcr_opaque_pipeline_ == nullptr;
+            }
+            if (ycbcr && ycbcr_failed_) {
+                ++stats.draws_skipped;
+                continue;
+            }
+            // A colour-managed draw (wp_color_manager_v1) takes composite_cm.frag's pair.
+            const bool cm = !ycbcr && cmd.color.active && supports_color_management() &&
+                            ensure_cm_pipelines(static_cast<unsigned>(k_linear_format),
+                                                cm_pipeline_, cm_opaque_pipeline_);
             void* want_pipeline =
                 lowered ? lowered_pipeline_
+                : ycbcr ? (cmd.blend == lx::blend_mode::opaque ? ycbcr_opaque_pipeline_
+                                                               : ycbcr_pipeline_)
                 : cm    ? (cmd.blend == lx::blend_mode::opaque ? cm_opaque_pipeline_ : cm_pipeline_)
                         : (cmd.blend == lx::blend_mode::opaque ? opaque_pipeline_ : pipeline_);
             if (want_pipeline != bound_pipeline) {
@@ -4162,18 +4394,26 @@ bool lx::gfx::vulkan_compositor::ensure_blur_levels(blur_entry& e, lx::rect2i fo
             }
         }
         if (ok) {
-            VkDescriptorImageInfo info{};
-            info.sampler = static_cast<VkSampler>(sampler_);
-            info.imageView = static_cast<VkImageView>(l.view);
-            info.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-            VkWriteDescriptorSet write{};
-            write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-            write.dstSet = static_cast<VkDescriptorSet>(l.set);
-            write.dstBinding = 0;
-            write.descriptorCount = 1;
-            write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-            write.pImageInfo = &info;
-            vkUpdateDescriptorSets(dev, 1, &write, 0, nullptr);
+            // Binding 0 the level image; binding 1 the dummy — the set is also the
+            // composite pass's source when the blurred backdrop is drawn, and
+            // composite.frag declares that binding in every variant.
+            VkDescriptorImageInfo infos[2] = {VkDescriptorImageInfo{}, VkDescriptorImageInfo{}};
+            for (auto& i : infos) {
+                i.sampler = static_cast<VkSampler>(sampler_);
+                i.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+            }
+            infos[0].imageView = static_cast<VkImageView>(l.view);
+            infos[1].imageView = static_cast<VkImageView>(null_view_);
+            VkWriteDescriptorSet writes[2]{};
+            for (unsigned b = 0; b < 2; ++b) {
+                writes[b].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+                writes[b].dstSet = static_cast<VkDescriptorSet>(l.set);
+                writes[b].dstBinding = b;
+                writes[b].descriptorCount = 1;
+                writes[b].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+                writes[b].pImageInfo = &infos[b];
+            }
+            vkUpdateDescriptorSets(dev, 2, writes, 0, nullptr);
         }
         l.width = aw;
         l.height = ah;
@@ -4261,8 +4501,9 @@ void lx::gfx::vulkan_compositor::run_blur(void* command_buffer, const blur_entry
                       VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
                       VK_ACCESS_2_SHADER_SAMPLED_READ_BIT);
     };
-    // Level 0 from the intermediate (its encode set samples it through the same layout).
-    pass(0, linear_->encode_set,
+    // Level 0 from the intermediate, through its composite-layout set (the encode set's
+    // layout has one binding; the blur pipelines carry the composite layout).
+    pass(0, linear_->composite_set,
          {static_cast<int>(linear_->width), static_cast<int>(linear_->height)},
          static_cast<int>(linear_->width), static_cast<int>(linear_->height), 0);
     for (unsigned l = 1; l < k_blur_levels; ++l)

@@ -284,11 +284,16 @@ struct parent_link {
     return out;
 }
 
-/// One click, the injector's shape: a move, then the press and its release. Two calls with
-/// the same coordinates replay the seat's measured sequence — a press pair with no motion
-/// in between (the same absolute position emits no motion event).
+/// One click, the injector's shape: the pointer moves only when the position CHANGES — a
+/// repeat at the same coordinates is the bare press pair, no motion event, exactly the
+/// seat's measured sequence (the injector emits no motion where the mouse does not move).
 void click(parent_link& p, double x, double y) {
-    (void)p.call(std::format("move {} {}", x, y));
+    static double at_x = -1.0, at_y = -1.0;
+    if (x != at_x || y != at_y) {
+        (void)p.call(std::format("move {} {}", x, y));
+        at_x = x;
+        at_y = y;
+    }
     (void)p.call("button 1");
     (void)p.call("button 0");
 }

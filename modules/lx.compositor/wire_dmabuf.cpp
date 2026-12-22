@@ -161,16 +161,38 @@ const struct zwp_linux_buffer_params_v1_interface params_impl = {
 };
 
 /// The formats the compositor imports, as (fourcc, modifier) — what the legacy modifier
-/// events announce to v3 clients, and the format table to v4+ ones.
+/// events announce to v3 clients, and the format table to v4+ ones. Derived from the
+/// renderer's actual import set (`dmabuf_importer::import_formats()`), never promised
+/// beyond it: mpv's dmabuf-wayland VO builds its buffers straight from this table, and
+/// a format here that the renderer cannot import would fail at vkCreateImage per frame.
+/// NV12 with the driver's own modifiers (INTEL X-tiled on Broadwell) is what unlocks it.
 struct dmabuf_format_entry {
     uint32_t format;
     uint32_t padding;
     uint64_t modifier;
 };
-constexpr dmabuf_format_entry k_dmabuf_formats[] = {
-    {DRM_FORMAT_ARGB8888, 0, 0}, // DRM_FORMAT_MOD_LINEAR
-    {DRM_FORMAT_XRGB8888, 0, 0},
-};
+constexpr unsigned k_max_wire_formats = 64;
+dmabuf_format_entry g_dmabuf_formats[k_max_wire_formats]{};
+unsigned g_dmabuf_format_count = 0;
+
+std::span<const dmabuf_format_entry> dmabuf_format_table() {
+    if (g_dmabuf_format_count == 0) {
+        if (g_ctx && g_ctx->dmabuf) {
+            for (const auto& f : g_ctx->dmabuf->import_formats()) {
+                g_dmabuf_formats[g_dmabuf_format_count++] = {f.format, 0, f.modifier};
+                if (g_dmabuf_format_count >= k_max_wire_formats)
+                    break;
+            }
+        }
+        if (g_dmabuf_format_count == 0) {
+            // No renderer behind the wire (headless CI): exactly what was advertised
+            // before this table was derived.
+            g_dmabuf_formats[g_dmabuf_format_count++] = {DRM_FORMAT_ARGB8888, 0, 0};
+            g_dmabuf_formats[g_dmabuf_format_count++] = {DRM_FORMAT_XRGB8888, 0, 0};
+        }
+    }
+    return {g_dmabuf_formats, g_dmabuf_format_count};
+}
 
 /// The format table (linux-dmabuf v4): one sealed memfd for the process, duplicated by
 /// libwayland on every send. -1 when it cannot be made.
@@ -179,11 +201,12 @@ int dmabuf_format_table_fd() {
     if (fd != -2)
         return fd;
     fd = -1;
+    const auto table = dmabuf_format_table();
     const int memfd = ::memfd_create("lumen-dmabuf-formats", MFD_CLOEXEC | MFD_ALLOW_SEALING);
     if (memfd < 0)
         return fd;
-    const auto size = static_cast<ssize_t>(sizeof(k_dmabuf_formats));
-    if (::write(memfd, k_dmabuf_formats, sizeof(k_dmabuf_formats)) != size) {
+    const auto size = static_cast<ssize_t>(table.size() * sizeof(dmabuf_format_entry));
+    if (::write(memfd, table.data(), size) != size) {
         ::close(memfd);
         return fd;
     }
@@ -208,8 +231,10 @@ void create_dmabuf_feedback(struct wl_client* client, struct wl_resource* resour
     wl_resource_set_implementation(res, &impl, nullptr, nullptr);
 
     const int table = dmabuf_format_table_fd();
+    const auto formats = dmabuf_format_table();
     if (table >= 0)
-        zwp_linux_dmabuf_feedback_v1_send_format_table(res, table, sizeof(k_dmabuf_formats));
+        zwp_linux_dmabuf_feedback_v1_send_format_table(
+            res, table, formats.size() * sizeof(dmabuf_format_entry));
 
     // Arrays over stack storage, never released (wl_array_add would allocate).
     uint64_t device = g_ctx ? g_ctx->dmabuf_main_device : 0;
@@ -220,16 +245,16 @@ void create_dmabuf_feedback(struct wl_client* client, struct wl_resource* resour
     zwp_linux_dmabuf_feedback_v1_send_main_device(res, &dev);
 
     if (table >= 0) {
-        uint16_t indices[sizeof(k_dmabuf_formats) / sizeof(k_dmabuf_formats[0])];
-        for (uint16_t i = 0; i < sizeof(indices) / sizeof(indices[0]); ++i)
-            indices[i] = i;
-        wl_array formats{};
-        formats.data = indices;
-        formats.size = sizeof(indices);
-        formats.alloc = sizeof(indices);
+        uint16_t indices[k_max_wire_formats];
+        for (unsigned i = 0; i < formats.size(); ++i)
+            indices[i] = static_cast<uint16_t>(i);
+        wl_array tranche{};
+        tranche.data = indices;
+        tranche.size = formats.size() * sizeof(uint16_t);
+        tranche.alloc = sizeof(indices);
         zwp_linux_dmabuf_feedback_v1_send_tranche_target_device(res, &dev);
         zwp_linux_dmabuf_feedback_v1_send_tranche_flags(res, 0);
-        zwp_linux_dmabuf_feedback_v1_send_tranche_formats(res, &formats);
+        zwp_linux_dmabuf_feedback_v1_send_tranche_formats(res, &tranche);
         zwp_linux_dmabuf_feedback_v1_send_tranche_done(res);
     }
     zwp_linux_dmabuf_feedback_v1_send_done(res);
@@ -288,7 +313,7 @@ void bind_linux_dmabuf(wayland::client_connection& client, unsigned id, int vers
         return;
     // The legacy events: modifier for v3, format before it. From v4 on they "must not be
     // sent" — the client asks for feedback objects instead.
-    for (const auto& f : k_dmabuf_formats) {
+    for (const auto& f : dmabuf_format_table()) {
         if (version >= 4)
             break;
         if (version == 3)
