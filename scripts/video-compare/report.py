@@ -4,7 +4,10 @@
 Reads every cell-*/{cell.json,cpu.csv,ssim.json} under the evidence dir and
 writes RUN-REPORT.md next to them: the full comparison table (raw numbers,
 every repeat, medians across repeats) and the speed-and-quality verdict, with
-explicit statements wherever lumen-video loses to mpv gpu-next.
+explicit statements wherever lumen-video loses to mpv gpu-next. A hand-written
+RUN-REPORT.tail.md next to the report (the Quality/Findings/Verdict prose), if
+present, is appended verbatim — the script never owns that text, so re-running
+after fresh measurements cannot destroy it.
 """
 import json
 import statistics
@@ -250,7 +253,11 @@ def main(evid_dir: str) -> int:
     A("")
     A("(written from the tables above after the run — see the report text that")
     A("follows this line)")
-    (evid / "RUN-REPORT.md").write_text("\n".join(lines) + "\n")
+    report = "\n".join(lines) + "\n"
+    tail = evid / "RUN-REPORT.tail.md"  # hand-written prose, appended verbatim
+    if tail.is_file():
+        report += tail.read_text()
+    (evid / "RUN-REPORT.md").write_text(report)
     print(f"report written: {evid / 'RUN-REPORT.md'}")
     return 0
 
