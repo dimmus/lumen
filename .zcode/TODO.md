@@ -15,6 +15,10 @@ current when an item closes.
   next to other work manufactures new-red families outside the tolerated one. Landing re-gates:
   run the suite on a quiet host and re-run any non-known-red failure in isolation before
   counting it. Source: `.zcode/memories/lumen-refresh-and-regate-unit.md`).
+  **Recurred 2026-12-22** in the gamma-integrate gate (worktree `../lumen-wt/gamma-integrate`,
+  no concurrent tooling): full-suite run 1 failed test_panel_buildui_hover_repro (test #127);
+  it passed standalone in that tree, in the base tree, at base under load, and in full-suite
+  run 2 — plain parallel ctest load suffices. Source: `.zcode/memories/lumen-gamma-integrate.md`.
 - [ ] **Restart the owner's desktop compositor — `lumen-compositor.service` was stopped
   2026-12-18 22:10:27 to free the seat for the refresh-and-regate-unit brokered bench/smokes
   and left inactive (dead)** (still down 2026-12-19, `systemctl --user is-active`; the seat
@@ -1685,6 +1689,32 @@ current when an item closes.
   onto main separately; treat "N fix round(s)" gate wording as requiring a named
   commit/stash/diff artifact. Source:
   `.zcode/memories/lumen-adr007-part6-closeout.md`.
+- [ ] **Gate packets must record the current suite's fresh A/B profile, never a superseded
+  task's tolerance record** (found 2026-12-22 with gamma-integrate; pre-existing; low): the
+  acceptance cited t1-era "ctest 164/165, sole failure test_protocol_conformance
+  (session-lock rows)", but on main `26c14df` the suite is 167 tests (`-LE bench`) with 4
+  deterministic A/B-identical failures — test_shell_bridge (Failed), test_protocol_conformance
+  (now SEGFAULT, at base too), test_window_protocols, test_pointer_protocols (fresh base A/B
+  in /home/dimmus/lumen/build/test-ab, identical set and modes) — and the packet's
+  "baseline green"/"green after 1 fix round(s)" verified lines contradicted their own captures
+  (evidence/2026-12-22-gamma-integrate/ctest-{baseline,baseline-rerun,round1}.log all read
+  "4 tests failed out of 166/167"); the "1 fix round" had no round-0 artifact (the three fix
+  commits are t1's own, 2026-12-21). Fix shape: every gate states its own fresh base A/B
+  numbers; a validator greps each cited capture for its ctest summary line and refuses
+  contradictions. Source: `.zcode/memories/lumen-gamma-integrate.md`.
+- [ ] **Ticketed seat smokes still owed on the gamma delivery trunk
+  `zcode/task/gamma-integrate` (`086fb85`)** (found 2026-12-22 with gamma-integrate;
+  pre-existing; low): the classifier derives required smokes (modules/lx.drm is in
+  SEAT_SURFACE), but the branch holds none — t1's attempts were exit-2 COULD-NOT-RUN
+  unticketed (INVALID per .zcode/skills/lumen-seat SKILL.md:15-16), this packet again
+  recorded two exit-2 smoke rows with no log and no `seat-lock: acquired … ticket=` line
+  anywhere in the worktree, and at gate time the user's live compositor (pid 509228) held
+  the seat. Landing of t1 + wire layer + seat evidence as one delivery stays blocked on it.
+  Fix shape: at a free-seat window (see the stopped-desktop row above) run drag-smoke +
+  app-smoke through scripts/seat-lock.sh with LUMEN_BUILD_DIR=build/test in
+  /home/dimmus/lumen-wt/gamma-integrate, capturing logs and ticket lines, then re-gate.
+  Source: `.zcode/memories/lumen-gamma-integrate.md`,
+  `.zcode/memories/lumen-drm-gamma-commit-path.md`.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 

@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (124 records, generated 2026-12-22)
+# Memory index by module (125 records, generated 2026-12-22)
 
 ## (general)
 
@@ -25,6 +25,10 @@
 
 - **panel p2 closeout rounds** (2026-12-04) — panel-p2 review+gate 2026-12-04: noise 6/6/0 +2 preexisting; tip 7a6e81b unmerged/unpushed → NOT_READY; GATES final-tree claim stale, tip probe missing, smokes uncited; on_config size cap row added  [topics: adr014, panel, review-noise, gate-provenance, seat-probe, todo-bookkeeping]
 - **panel p2 closeout** (2026-12-04) — ADR-014 p2 close-out 2026-12-04: fixes merged (4614e23/6f20701/76f780e), ctest 157/157, probe 13/13; discover() self-skip left open; NOT_READY landing gap on tip 7a6e81b — see closeout-rounds  [topics: adr014, panel, wayland-client, dbus-harness, seat-probe, review-noise]
+
+## CMakeLists
+
+- **gamma integrate** (2026-12-22) — gamma-integrate 2026-12-22: t1 merged onto main 26c14df as 086fb85, byte-identical (0-line diff); A/B 4/167≡4/166 no new failure; gate BLOCKED on ticketed smokes; noise 3/3/0+3  [topics: gamma, integration, gate, review-noise, suite-known-red, evidence-provenance]
 
 ## cmake
 
@@ -155,6 +159,7 @@
 
 ## lx.drm
 
+- **gamma integrate** (2026-12-22) — gamma-integrate 2026-12-22: t1 merged onto main 26c14df as 086fb85, byte-identical (0-line diff); A/B 4/167≡4/166 no new failure; gate BLOCKED on ticketed smokes; noise 3/3/0+3  [topics: gamma, integration, gate, review-noise, suite-known-red, evidence-provenance]
 - **drm gamma commit path closeout** (2026-12-21) — close-out: gamma task's 5 confirmed findings fixed (48a0e16..5fef3d5) + gate-blocker chronology — exit-2 smokes mislabeled FAIL, no ticket, sway held seat; rule proposal inside  [topics: review-noise, seat-smoke, gate, evidence-provenance]
 - **drm gamma commit path** (2026-12-21) — lx.drm gamma-LUT commit path + gamma_size (6 commits to 5fef3d5); noise 5/5/0 fixed; ctest 164/165 known-red; gate BLOCKED — seat smokes COULD-NOT-RUN unticketed, recipe inside  [topics: gamma, drm, atomic-commit, seat-smoke, gate, review-noise]
 - **t2 render wake and micro closeout** (2026-12-08) — t2 closeout: drag 8/8 in band (reversal collapses position artifact), GL flag = unheld host mode, arm unexposed, 159/160, READY c34a291, 160/161, review noise 4/4/0+0, fix set fe4b94e TODO-only.  [topics: drag-smoke, ui-bench, interleaved-ab, evidence-currency, landing, render-wake, review-noise, evidence-attribution]
@@ -344,6 +349,7 @@
 
 ## scripts
 
+- **gamma integrate** (2026-12-22) — gamma-integrate 2026-12-22: t1 merged onto main 26c14df as 086fb85, byte-identical (0-line diff); A/B 4/167≡4/166 no new failure; gate BLOCKED on ticketed smokes; noise 3/3/0+3  [topics: gamma, integration, gate, review-noise, suite-known-red, evidence-provenance]
 - **video egl probe** (2026-12-22) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0  [topics: video, libmpv, egl, vaapi, dmabuf, seat, hermetic-tests, review-noise, evidence-provenance]
 - **refresh and regate unit** (2026-12-18) — refresh-and-regate: merged main at f180c79 (0 conflicts), READY unlanded — ctest only-known-red, counterfactual 15/61→61/0 fixer-run, bench 0 FAIL; owner compositor left dead; noise 3/3/0+1  [topics: virtual-pointer, regate, counterfactual, ui-bench, seat-broker, review-noise, gate-landing, contention]
 - **notebook tablet seat evidence closeout** (2026-12-10) — close-out: uinput-tablet rig forensics — serial-0 was the rig's MSC_SCAN bug (corrigendum), probe logs overwritten once, drag/app smoke FAILs staged rig-less, 2 defects declared unfixed  [topics: tablet, uinput, evidence-provenance, seat-smoke]
@@ -390,6 +396,7 @@
 
 ## tests
 
+- **gamma integrate** (2026-12-22) — gamma-integrate 2026-12-22: t1 merged onto main 26c14df as 086fb85, byte-identical (0-line diff); A/B 4/167≡4/166 no new failure; gate BLOCKED on ticketed smokes; noise 3/3/0+3  [topics: gamma, integration, gate, review-noise, suite-known-red, evidence-provenance]
 - **video egl probe** (2026-12-22) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0  [topics: video, libmpv, egl, vaapi, dmabuf, seat, hermetic-tests, review-noise, evidence-provenance]
 - **refresh and regate unit** (2026-12-18) — refresh-and-regate: merged main at f180c79 (0 conflicts), READY unlanded — ctest only-known-red, counterfactual 15/61→61/0 fixer-run, bench 0 FAIL; owner compositor left dead; noise 3/3/0+1  [topics: virtual-pointer, regate, counterfactual, ui-bench, seat-broker, review-noise, gate-landing, contention]
 - **compositor tablet wire** (2026-12-10) — compositor tablet-v2 wire 3e64392..ec706cf READY: 8 interfaces, 32-case suite, 3 review fixes, bench A/B noise-dispositioned; live-seat wire run still open; merge pending; noise 5/5/0  [topics: tablet, tablet-v2, wayland-protocol, wire, gate-ready, review-noise, evidence-provenance]
