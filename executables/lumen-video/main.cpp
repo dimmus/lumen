@@ -319,8 +319,12 @@ private:
     }
 
     // Every ~2 s at debug: what the host router actually delivered. The measured
-    // second-click anomaly (the smoke's NOTE) is either on the wire or in the router —
-    // this line says which side saw how many buttons.
+    // once-per-control click anomaly is root-caused to the player's own UI — a relabeled
+    // toggle shrank or grew its content-sized control under the resting pointer (the
+    // cells in player_ui.cppm hold the bounds now), and the wire, the host router and the
+    // engine delivered and resolved every press correctly. This line stays as the per-side
+    // evidence: it shows the router seeing every button while only the control's own
+    // geometry decides what a press resolves to.
     void input_probe() {
         if (!win_)
             return;

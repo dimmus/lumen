@@ -155,13 +155,32 @@ lx::ui::child build_controls(const player_state& s,
         return handler([k, h](int value) { dispatch_user(h, player_action{k, value}); });
     };
 
+    // The relabeling toggles sit in fixed-width cells (`full_width` fills the cell, the
+    // label centres): "Pause" measures wider than "Play" and "Exit fullscreen" wider than
+    // "Fullscreen", so a content-sized control shrinks or grows under a resting pointer at
+    // the moment it activates — and the next press at the same spot resolves to nothing
+    // (the measured once-per-control click anomaly,
+    // evidence/2026-12-22-t1-click-once-anomaly; the cells hold the bounds at the rem, 52
+    // and 104 px at the 16 px rem, over both labels' widths).
+    const float rem = ui_rem_px();
+    const child play_cell[1] = {
+        button(play_label(s.playing))
+            .style(button_style::filled)
+            .full_width()
+            .on_press(press(action_kind::toggle_play))
+            .key(k_play),
+    };
+    const child fs_cell[1] = {
+        button(fullscreen_label(s.fullscreen))
+            .full_width()
+            .on_press(press(action_kind::toggle_fullscreen))
+            .key(k_fullscreen),
+    };
+
     // The bar overlays the video's bottom edge: play/pause, the clock, the seek bar, the
     // volume, fullscreen. Nothing else — the owner's "keep it as simple as possible".
     const child bar[5] = {
-        button(play_label(s.playing))
-            .style(button_style::filled)
-            .on_press(press(action_kind::toggle_play))
-            .key(k_play),
+        div(style{}.flex_none().w(px(52.f * rem / 16.f)), play_cell),
         label(frame_format("{} / {}", fmt_time(s.time_pos), fmt_time(s.duration)))
             .color(tok::text_muted)
             .single_line()
@@ -175,9 +194,7 @@ lx::ui::child build_controls(const player_state& s,
             .on_change(slide(action_kind::user_volume))
             .layout(style{}.w(px(112)))
             .key(k_volume),
-        button(fullscreen_label(s.fullscreen))
-            .on_press(press(action_kind::toggle_fullscreen))
-            .key(k_fullscreen),
+        div(style{}.flex_none().w(px(104.f * rem / 16.f)), fs_cell),
     };
     const child bar_wrap[1] = {div(
         style{}.flex_row().items_center().gap(sp::b16).px(sp::b16).py(sp::b12).bg(tok::background),
