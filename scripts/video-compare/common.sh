@@ -67,7 +67,7 @@ for w in ws:
         print(w.get("x", 0), w.get("y", 0), w.get("width", 0), w.get("height", 0),
               w.get("id", 0), 1 if w.get("focused") else 0)
         break
-' _ "$1"
+' "$1"
 }
 
 # output_scale / output_h — eDP-1's integer scale and pixel height

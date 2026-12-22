@@ -45,12 +45,14 @@ say() { printf '%s\n' "cell: $*" >&2; }
 WIN=() # window rect, filled when mapped
 
 cleanup() {
+    : > "$CELL_DIR/.stop-wiggle" 2>/dev/null || true
     [[ -n "${PLAYER_PID:-}" ]] && kill "$PLAYER_PID" 2>/dev/null
     if [[ -n "${UINPUT_PID:-}" ]]; then
         sudo -n kill "$UINPUT_PID" 2>/dev/null
     fi
 }
 trap cleanup EXIT
+rm -f "$CELL_DIR/.stop-wiggle"
 
 COMP_PID=$(find_compositor_pid || true)
 say "compositor pid=${COMP_PID:-none} ticket=${LUMEN_SEAT_TICKET}"
@@ -70,13 +72,13 @@ case "$PLAYER" in
         env LUMEN_LOG=debug "$PLAYER_BIN" "$CLIP_FILE" > "$PLAYER_LOG" 2>&1 &
         ;;
     mpv-gpunext)
-        mpv --no-config --vo=gpu-next --gpu-context=wayland --hwdec=auto \
-            --autofit=800x450 --input-ipc-server="$SOCK" \
+        mpv --no-config --vo=gpu-next --gpu-context=wayland --hwdec=auto --osc=no \
+            --autofit=1600x900 --input-ipc-server="$SOCK" \
             --log-file="$OUT/mpv.log" "$CLIP_FILE" > "$PLAYER_LOG" 2>&1 &
         ;;
     mpv-dmabuf)
-        mpv --no-config --vo=dmabuf-wayland --hwdec=auto \
-            --autofit=800x450 --input-ipc-server="$SOCK" \
+        mpv --no-config --vo=dmabuf-wayland --hwdec=auto --osc=no \
+            --autofit=1600x900 --input-ipc-server="$SOCK" \
             --log-file="$OUT/mpv.log" "$CLIP_FILE" > "$PLAYER_LOG" 2>&1 &
         ;;
     vlc)
@@ -115,7 +117,7 @@ try:
 except Exception:
     print("")
 PYEOF
-    fi
+    }
     mpv_cmd() { # json-array-of-args
         python3 -I - "$SOCK" "$1" <<'PYEOF'
 import json, socket, sys
@@ -126,7 +128,7 @@ try:
 except Exception:
     pass
 PYEOF
-    fi
+    }
 fi
 
 # ── vlc MPRIS (session bus) ───────────────────────────────────────────────────
@@ -163,7 +165,7 @@ for _ in $(seq 1 40); do
         say "FAIL player exited during startup rc=$RC"
         python3 - "$OUT" "$PLAYER" "$CLIP" "$REP" "$RC" "$T0_NS" <<'PYEOF'
 import json, sys
-out, player, clip, rep, rc, t0 = sys.argv[1:6]
+out, player, clip, rep, rc, t0 = sys.argv[1:7]
 json.dump({"player": player, "clip": clip, "rep": int(rep), "verdict": "startup-failed",
            "exit_code": int(rc), "t0_ns": int(t0),
            "window": None, "scale": None}, open(out + "/cell.json", "w"), indent=1)
@@ -190,23 +192,14 @@ PYEOF
 }
 read -r WX WY WW WH WID WFOC <<< "$MAPPED"
 say "window id=$WID at ${WX},${WY} ${WW}x${WH} focused=$WFOC"
-
-# lumen-video's window is not size-settable (no flag by design); snap it to a
-# quarter of the output (800x450 logical → 1600x900 physical buffer) so every
-# player downscales the 1080p source by the same factor. The snap actions hit
-# the focused window — the focused-window assertion guards the owner's windows.
-if [[ "$PLAYER" == lumen-video ]] && [[ "$WFOC" == 1 ]]; then
-    "$CTL" action window.snap-left > "$CELL_DIR/snap1.txt" 2>&1
-    sleep 0.8
-    W=$(window_by_pid "$PLAYER_PID"); read -r WX WY WW WH _ <<< "$W"
-    say "after snap-left: ${WX},${WY} ${WW}x${WH}"
-    if (( WW > WH )); then   # still a half (800x900): quarter needs snap-up
-        "$CTL" action window.snap-up > "$CELL_DIR/snap2.txt" 2>&1
-        sleep 0.8
-        W=$(window_by_pid "$PLAYER_PID"); read -r WX WY WW WH _ <<< "$W"
-        say "after snap-up: ${WX},${WY} ${WW}x${WH}"
-    fi
-fi
+# lumen-video keeps its default centered 960x540: the snap actions TILE the
+# window into the workspace layout (measured: snap-left → 960x830, "tiled"),
+# and a tiled window's control bar can sit under the shell's bottom panel,
+# which eats the pause click (measured: the click's press+release reached the
+# wire but the client's cumulative button count stayed 0). mpv/vlc get a
+# smaller window (1600x900 physical buffer = a real downscale of the 1080p
+# source); the scorer scales each reference to the player's own grab, and the
+# report states the sizes. lumen-video has no size flag by design.
 "$CTL" --json windows > "$OUT/windows-mapped.json" 2>/dev/null || true
 
 # ── settle, then the 60 s steady-state sampling window ────────────────────────
@@ -216,7 +209,7 @@ if ! player_alive; then
     say "FAIL player died during settle rc=$RC"
     python3 - "$OUT" "$PLAYER" "$CLIP" "$REP" "$RC" "$T0_NS" <<'PYEOF'
 import json, sys
-out, player, clip, rep, rc, t0 = sys.argv[1:6]
+out, player, clip, rep, rc, t0 = sys.argv[1:7]
 json.dump({"player": player, "clip": clip, "rep": int(rep), "verdict": "died-in-settle",
            "exit_code": int(rc), "t0_ns": int(t0), "window": None, "scale": None},
           open(out + "/cell.json", "w"), indent=1)
@@ -232,7 +225,7 @@ T_START_NS=$(date +%s%N)
 sample_drops() {
     case "$PLAYER" in
         mpv-*)
-            drops_vo=$(mpv_get drop-frame-count)
+            drops_vo=$(mpv_get frame-drop-count)
             drops_dec=$(mpv_get decoder-frame-drop-count)
             pos_s=$(mpv_get time-pos)
             fps_s=$(mpv_get estimated-vf-fps)
@@ -286,6 +279,13 @@ case "$PLAYER" in
             BAR_Y=$(( WY + WH - 28 )); PLAY_X=$(( WX + 55 ))
             inject_click "$PLAY_X" "$BAR_Y"
             sleep 1.2
+            # one retry at a fresh spot: the measured once-per-control anomaly
+            # makes a same-spot second click inert, a fresh one lands (smoke)
+            if ! grep -qF 'paused (mpv)' "$PLAYER_LOG"; then
+                say "pause click unconfirmed — retrying at a fresh position"
+                inject_click "$(( PLAY_X + 9 ))" "$(( BAR_Y - 4 ))"
+                sleep 1.2
+            fi
             grep -qF 'paused (mpv)' "$PLAYER_LOG" && say "paused via overlay click" \
                 || say "WARN pause click not confirmed in the log"
         fi
@@ -310,10 +310,32 @@ case "$PLAYER" in
 esac
 say "frozen position=${POS_FROZEN:-unknown}"
 
+# ── grabs: the paused/idle compositor produces no frames, and a screencopy
+#    client waits forever for the next one (the probe cell's hung grim) — a
+#    1 px cursor wiggle every 400 ms keeps damage flowing until we stop it. ────
+if ensure_inject_pointer && pointer_is_inject; then
+    (
+        d=1
+        while [[ ! -f "$CELL_DIR/.stop-wiggle" ]]; do
+            sudo -n python3 -I "$BENCH_ROOT/scripts/inject-input.py" \
+                --pointer "$POINTER_DEV" --keyboard "${KEYBOARD_DEV:-}" \
+                --output 3200x1800 --tag video-bench \
+                move "$d" 0 >> "$CELL_DIR/inject.log" 2>&1 || true
+            d=$(( -d ))
+            sleep 0.4
+        done
+    ) &
+    WIGGLER_PID=$!
+    WIGGLING=1
+else
+    say "WARN no inject pointer — grabs may hang without cursor damage"
+    WIGGLING=0
+fi
+
 # ── windowed grab (the scaled-window quality sample) ──────────────────────────
 GRAB_WIN="$OUT/grab-window.png"
 GRAB_WIN_NS=$(date +%s%N)
-if grim -o eDP-1 "$GRAB_WIN" 2>>"$CELL_DIR/grim.log"; then
+if timeout 10 grim -o eDP-1 "$GRAB_WIN" 2>>"$CELL_DIR/grim.log"; then
     say "windowed grab ok ($(date +%H:%M:%S.%3N))"
 else
     say "WARN windowed grab failed (see grim.log)"
@@ -326,13 +348,18 @@ if assert_our_window_focused "$PLAYER_PID"; then
     sleep 2
     "$CTL" --json windows > "$OUT/windows-full.json" 2>/dev/null || true
     GRAB_FULL="$OUT/grab-full.png"
-    if grim -o eDP-1 "$GRAB_FULL" 2>>"$CELL_DIR/grim.log"; then
+    if timeout 10 grim -o eDP-1 "$GRAB_FULL" 2>>"$CELL_DIR/grim.log"; then
         say "fullscreen grab ok ($(date +%H:%M:%S.%3N))"
     else
         say "WARN fullscreen grab failed"
     fi
 else
     say "SKIP fullscreen: our window is not focused (never touch the owner's)"
+fi
+
+if [[ "${WIGGLING:-0}" == 1 ]]; then
+    : > "$CELL_DIR/.stop-wiggle"
+    wait "${WIGGLER_PID:-}" 2>/dev/null
 fi
 
 # ── quit ──────────────────────────────────────────────────────────────────────
@@ -378,7 +405,7 @@ case "$PLAYER" in
 esac
 DROPS_FINAL=""
 case "$PLAYER" in
-    mpv-*) DROPS_FINAL="$(mpv_get drop-frame-count 2>/dev/null || true)" ;;
+    mpv-*) DROPS_FINAL="$(mpv_get frame-drop-count 2>/dev/null || true)" ;;
 esac
 
 python3 - "$OUT" "$PLAYER" "$CLIP" "$REP" "${RC:-}" "$T0_NS" "$T_START_NS" "$T_END_NS" \
@@ -386,7 +413,7 @@ python3 - "$OUT" "$PLAYER" "$CLIP" "$REP" "${RC:-}" "$T0_NS" "$T_START_NS" "$T_E
     "$GRAB_WIN_NS" "${OUT_PX[0]}" "${OUT_PX[1]}" <<'PYEOF'
 import json, sys
 (out, player, clip, rep, rc, t0, ts, te, scale, wx, wy, ww, wh, pos, hwdec,
- gwns, opx, opy) = sys.argv[1:18]
+ gwns, opx, opy) = sys.argv[1:19]
 def num(v):
     try:
         return float(v)

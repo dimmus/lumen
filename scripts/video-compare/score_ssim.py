@@ -39,18 +39,36 @@ def ffprobe_fps(path: str) -> float:
 
 
 def crop_rect(cell: dict, grab_kind: str, grab_size: tuple[int, int]) -> tuple[int, int, int, int]:
-    """The pixels of the grab that show the player's window (physical px)."""
+    """The pixels of the grab that show the player's window (physical px).
+
+    lumen-video's lx.ui control bar overlays the video's bottom edge and is
+    part of every lumen-video grab — it is the app's chrome, not its video
+    path, so 64 physical px (32 logical) are cropped off the bottom of
+    lumen-video grabs before scoring. mpv (--osc=no) and VLC have no chrome
+    in the grab.
+    """
     scale = cell.get("scale") or 1
     win = cell.get("window") or {}
     w, h = grab_size
     if grab_kind == "full":
-        return 0, 0, w, h
-    x = int(round((win.get("x") or 0) * scale))
-    y = int(round((win.get("y") or 0) * scale))
-    cw = int(round((win.get("w") or 0) * scale))
-    ch = int(round((win.get("h") or 0) * scale))
-    cw = min(cw, w - x)
-    ch = min(ch, h - y)
+        cw, ch = w, h
+        x = y = 0
+    else:
+        x = int(round((win.get("x") or 0) * scale))
+        y = int(round((win.get("y") or 0) * scale))
+        cw = int(round((win.get("w") or 0) * scale))
+        ch = int(round((win.get("h") or 0) * scale))
+        cw = min(cw, w - x)
+        ch = min(ch, h - y)
+    if cell.get("player") == "lumen-video":
+        ch = max(ch - 64, 0)
+    # the video is 16:9 and every player letterboxes it inside its window:
+    # score only the largest centered 16:9 area of the remaining rect (a no-op
+    # when the window is already 16:9).
+    if cw > 0 and ch > cw * 9 / 16:
+        new_ch = int(round(cw * 9 / 16))
+        y += (ch - new_ch) // 2
+        ch = new_ch
     return x, y, max(cw, 0), max(ch, 0)
 
 
