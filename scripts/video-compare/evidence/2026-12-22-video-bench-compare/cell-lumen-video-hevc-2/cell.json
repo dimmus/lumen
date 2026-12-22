@@ -1,0 +1,25 @@
+{
+ "player": "lumen-video",
+ "clip": "hevc",
+ "rep": 2,
+ "verdict": "ok",
+ "exit_code": 0.0,
+ "t0_ns": 1797927188081397320,
+ "window_start_ns": 1797927195313247317,
+ "window_end_ns": 1797927260653003997,
+ "grab_window_ns": 1797927265019219578,
+ "window": {
+  "x": 320.0,
+  "y": 214.0,
+  "w": 960.0,
+  "h": 540.0
+ },
+ "scale": 2.0,
+ "output_px": [
+  1600.0,
+  900.0
+ ],
+ "frozen_pos_s": 74.3,
+ "fs_pos_s": null,
+ "hwdec_seen": ""
+}

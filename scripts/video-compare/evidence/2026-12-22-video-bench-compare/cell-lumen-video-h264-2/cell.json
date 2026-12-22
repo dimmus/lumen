@@ -2,12 +2,12 @@
  "player": "lumen-video",
  "clip": "h264",
  "rep": 2,
- "verdict": "exit-143",
- "exit_code": 143.0,
- "t0_ns": 1797926362991788688,
- "window_start_ns": 1797926370130145895,
- "window_end_ns": 1797926437027604148,
- "grab_window_ns": 1797926447374318695,
+ "verdict": "ok",
+ "exit_code": 0.0,
+ "t0_ns": 1797927087384492249,
+ "window_start_ns": 1797927094540990024,
+ "window_end_ns": 1797927162703974801,
+ "grab_window_ns": 1797927168322476975,
  "window": {
   "x": 320.0,
   "y": 214.0,
@@ -19,7 +19,7 @@
   1600.0,
   900.0
  ],
- "frozen_pos_s": 82.7,
- "fs_pos_s": 75.664,
+ "frozen_pos_s": 78.1,
+ "fs_pos_s": null,
  "hwdec_seen": "hwdec active: vaapi-copy"
 }

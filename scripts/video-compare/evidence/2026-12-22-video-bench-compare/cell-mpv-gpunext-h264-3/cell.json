@@ -1,0 +1,25 @@
+{
+ "player": "mpv-gpunext",
+ "clip": "h264",
+ "rep": 3,
+ "verdict": "ok",
+ "exit_code": 0.0,
+ "t0_ns": 1797927637489060752,
+ "window_start_ns": 1797927644052506316,
+ "window_end_ns": 1797927709677507103,
+ "grab_window_ns": 1797927717496862201,
+ "window": {
+  "x": 400.0,
+  "y": 259.0,
+  "w": 800.0,
+  "h": 450.0
+ },
+ "scale": 2.0,
+ "output_px": [
+  1600.0,
+  900.0
+ ],
+ "frozen_pos_s": 77.716667,
+ "fs_pos_s": 75.661,
+ "hwdec_seen": "Using hardware decoding (vaapi)"
+}

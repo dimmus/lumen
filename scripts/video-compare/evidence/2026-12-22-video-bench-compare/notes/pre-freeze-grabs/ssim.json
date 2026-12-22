@@ -1,0 +1,9 @@
+{
+ "subject": "lumen-video h264 1080p60, windowed paused grab (the only pre-freeze quality grab)",
+ "provenance": "the 11:46 bench probe (pre-freeze): pause click at ~t+70 s, windowed grab; this file is its window crop (minus the 64 px control bar) downscaled to 800x422 — the probe cell dir did not survive the harness iterations, so the crop is the persisted artifact",
+ "reference": "ffmpeg source frame lanczos-scaled to 800x422, conversion calibrated in_range=tv/bt601 (four-variant test on a grabbed mpv frame peaked there; shared by both mpv-based players)",
+ "method": "coarse search every 1/6 s over 64-82 s (the probe's frozen position was not persisted) then fine +-5 frames",
+ "ssim_all": 0.6947,
+ "best_t_s": 76.967,
+ "caveat": "absolute SSIM is depressed by any residual YUV->RGB conversion mismatch between the players and the reference; read comparatively and alongside the method note"
+}

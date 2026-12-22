@@ -4,10 +4,10 @@
  "rep": 1,
  "verdict": "ok",
  "exit_code": 0.0,
- "t0_ns": 1797926028240261304,
- "window_start_ns": 1797926035364193138,
- "window_end_ns": 1797926102162793629,
- "grab_window_ns": 1797926112540619944,
+ "t0_ns": 1797926731853776262,
+ "window_start_ns": 1797926738988670866,
+ "window_end_ns": 1797926805065377345,
+ "grab_window_ns": 1797926809721907722,
  "window": {
   "x": 320.0,
   "y": 214.0,
@@ -19,7 +19,7 @@
   1600.0,
   900.0
  ],
- "frozen_pos_s": 82.2,
+ "frozen_pos_s": 75.2,
  "fs_pos_s": null,
  "hwdec_seen": "hwdec active: vaapi-copy"
 }

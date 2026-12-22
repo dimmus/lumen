@@ -4,10 +4,10 @@
  "rep": 1,
  "verdict": "ok",
  "exit_code": 0.0,
- "t0_ns": 1797926116511371222,
- "window_start_ns": 1797926123078528357,
- "window_end_ns": 1797926187128752413,
- "grab_window_ns": 1797926196823731000,
+ "t0_ns": 1797926827844491657,
+ "window_start_ns": 1797926834429964279,
+ "window_end_ns": 1797926898701493408,
+ "grab_window_ns": 1797926903087994289,
  "window": {
   "x": 320.0,
   "y": 214.0,
@@ -19,7 +19,7 @@
   1600.0,
   900.0
  ],
- "frozen_pos_s": 79.8,
+ "frozen_pos_s": 72.9,
  "fs_pos_s": null,
  "hwdec_seen": ""
 }

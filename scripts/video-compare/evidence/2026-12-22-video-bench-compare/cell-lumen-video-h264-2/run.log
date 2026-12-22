@@ -1,19 +1,19 @@
-seat-lock: acquired class bench owner video-compare ticket ticket-20261222125922-932524-27735
-cell: compositor pid=509228 ticket=ticket-20261222125922-932524-27735
+seat-lock: acquired class bench owner video-compare ticket ticket-20261222131127-942529-6462
+cell: compositor pid=509228 ticket=ticket-20261222131127-942529-6462
 cell: scale=2 output=1600x900
-cell: player=lumen-video pid=932683 clip=h264 rep=2
-cell: window id=40 at 320,214 960x540 focused=1
-cell: sampling window done (66 s)
+cell: player=lumen-video pid=942692 clip=h264 rep=2 (phase 1: windowed)
+cell: window id=47 at 320,214 960x540 focused=1
+cell: sampling window done (68 s)
+     injection: pointer /dev/input/event2 (default: no 'Lumen Inject Mouse'), relative /dev/input/event3 (default), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
      injection: pointer /dev/input/event16 ('Lumen Inject Mouse'), relative /dev/input/event16 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
-cell: fullscreen-toggle issued (playing)
-cell: fullscreen grab ok (13:00:39.892)
-cell: fullscreen grab position estimate=75.664 (playing, ±1 s)
-cell: restored windowed: 320,214 960x540
+cell: paused via overlay click
+cell: frozen position=78.1
      injection: pointer /dev/input/event16 ('Lumen Inject Mouse'), relative /dev/input/event16 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
-cell: pause click unconfirmed — retrying at a fresh position
-cell: WARN pause click not confirmed in the log
-cell: frozen position=82.7
-cell: windowed grab ok (13:00:49.508)
-cell: WARN our window not focused at quit — SIGTERM instead of window.close
-cell: player exit=143
+cell: grab-window ok (13:12:51.481)
+/home/dimmus/lumen-wt/video-bench-compare/scripts/video-compare/run-cell.sh: line 188: stop_wiggle: command not found
+cell: phase 1 exit=0
+cell: player pid=945003 (phase 2: fullscreen)
+     injection: pointer /dev/input/event16 ('Lumen Inject Mouse'), relative /dev/input/event16 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
+cell: WARN fullscreen click not confirmed — no fs grab
+cell: phase 2 exit=0
 cell: cell done

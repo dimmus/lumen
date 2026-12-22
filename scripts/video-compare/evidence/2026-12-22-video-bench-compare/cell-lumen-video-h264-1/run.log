@@ -1,18 +1,19 @@
-seat-lock: acquired class bench owner video-compare ticket ticket-20261222125347-925948-16717
-cell: compositor pid=509228 ticket=ticket-20261222125347-925948-16717
+seat-lock: acquired class bench owner video-compare ticket ticket-20261222130531-935944-28929
+cell: compositor pid=509228 ticket=ticket-20261222130531-935944-28929
 cell: scale=2 output=1600x900
-cell: player=lumen-video pid=926107 clip=h264 rep=1
-cell: window id=36 at 320,214 960x540 focused=1
+cell: player=lumen-video pid=936104 clip=h264 rep=1 (phase 1: windowed)
+cell: window id=41 at 320,214 960x540 focused=1
 cell: sampling window done (66 s)
+     injection: pointer /dev/input/event2 (default: no 'Lumen Inject Mouse'), relative /dev/input/event3 (default), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
      injection: pointer /dev/input/event16 ('Lumen Inject Mouse'), relative /dev/input/event16 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
-cell: fullscreen-toggle issued (playing)
-cell: fullscreen grab ok (12:55:04.953)
-cell: fullscreen grab position estimate=unknown (playing, ±1 s)
-cell: restored windowed: 320,214 960x540
+cell: paused via overlay click
+cell: frozen position=75.2
      injection: pointer /dev/input/event16 ('Lumen Inject Mouse'), relative /dev/input/event16 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
-cell: pause click unconfirmed — retrying at a fresh position
-cell: WARN pause click not confirmed in the log
-cell: frozen position=82.2
-cell: windowed grab ok (12:55:14.868)
-cell: player exit=0
+cell: grab-window ok (13:06:52.324)
+/home/dimmus/lumen-wt/video-bench-compare/scripts/video-compare/run-cell.sh: line 188: stop_wiggle: command not found
+cell: phase 1 exit=0
+cell: player pid=937407 (phase 2: fullscreen)
+     injection: pointer /dev/input/event16 ('Lumen Inject Mouse'), relative /dev/input/event16 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
+cell: WARN fullscreen click not confirmed — no fs grab
+cell: phase 2 exit=0
 cell: cell done

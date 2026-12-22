@@ -63,13 +63,19 @@ def crop_rect(cell: dict, grab_kind: str, grab_size: tuple[int, int]) -> tuple[i
         ch = min(ch, h - y)
     if cell.get("player") == "lumen-video":
         ch = max(ch - 64, 0)
-    # the video is 16:9 and every player letterboxes it inside its window:
-    # score only the largest centered 16:9 area of the remaining rect (a no-op
-    # when the window is already 16:9).
-    if cw > 0 and ch > cw * 9 / 16:
-        new_ch = int(round(cw * 9 / 16))
-        y += (ch - new_ch) // 2
-        ch = new_ch
+    # the video is 16:9: score only the largest centered 16:9 area of the
+    # remaining rect, whichever axis is the binding one (a no-op when the crop
+    # is already 16:9). Without this the reference would be aspect-distorted
+    # wherever the chrome crop unbalanced the rect.
+    if cw > 0 and ch > 0:
+        if cw / ch > 16 / 9:      # too wide -> shrink width
+            new_cw = int(round(ch * 16 / 9))
+            x += (cw - new_cw) // 2
+            cw = new_cw
+        elif ch / cw > 9 / 16:    # too tall -> shrink height
+            new_ch = int(round(cw * 9 / 16))
+            y += (ch - new_ch) // 2
+            ch = new_ch
     return x, y, max(cw, 0), max(ch, 0)
 
 
@@ -97,15 +103,22 @@ def ssim_one(grab_crop: Path, ref_png: Path) -> float:
 
 
 def reference_frame(clip: str, t: float, cw: int, ch: int, out_png: Path) -> None:
+    # The YUV->RGB conversion is calibrated once on mpv-gpunext-h264-1 (a
+    # four-variant test — {bt601,bt709}x{tv,pc} — peaked at in_range=tv +
+    # bt601; both players are mpv internally and share the conversion, so the
+    # calibration is common to the whole comparison; the absolute SSIM stays
+    # depressed by any residual mismatch and is read comparatively).
     subprocess.run(
         ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
          "-ss", f"{t:.4f}", "-i", clip, "-frames:v", "1",
-         "-vf", f"scale={cw}:{ch}:flags=lanczos", str(out_png)],
+         "-vf", f"scale=in_range=tv:in_color_matrix=bt601,"
+                f"scale={cw}:{ch}:flags=lanczos",
+         str(out_png)],
         check=True, capture_output=True)
 
 
 def score_grab(cell_dir: Path, clip: str, fps: float, grab_name: str,
-               pos: float) -> dict:
+               pos: float, align_window: float) -> dict:
     grab = cell_dir / grab_name
     gw, gh = png_size(grab)
     kind = "window" if "window" in grab_name else "full"
@@ -120,27 +133,27 @@ def score_grab(cell_dir: Path, clip: str, fps: float, grab_name: str,
         check=True, capture_output=True)
     tmp = cell_dir / f".ref-{grab_name}.png"
     step = 1.0 / fps
-    # window grabs: exhaustive ±0.25 s (exact paused positions). fullscreen
-    # grabs: two-stage — coarse every-4th-frame over the wide playing-estimate
-    # window, then fine ±5 frames around the coarse best (keeps the off-seat
-    # cost near 20 reference extractions per grab).
+    # window grabs: exhaustive over the alignment window (exact paused
+    # positions). fullscreen grabs (kept for cells that carry one): two-stage —
+    # coarse every-4th-frame over the wide playing-estimate window, then
+    # fine ±5 frames around the coarse best.
     if kind == "window":
-        offsets = [i * step for i in range(-max(1, int(ALIGN_WINDOW_S * fps)),
-                                           max(1, int(ALIGN_WINDOW_S * fps)) + 1)]
+        offsets = [i * step for i in range(-max(1, int(align_window * fps)),
+                                           max(1, int(align_window * fps)) + 1)]
     else:
         coarse = [i * 4 * step
-                  for i in range(-int(FS_ALIGN_WINDOW_S * fps / 4),
-                                 int(FS_ALIGN_WINDOW_S * fps / 4) + 1)]
-        best = {"ssim": -1.0, "offset_s": 0.0, "n_candidates": 0}
+                  for i in range(-int(align_window * fps / 4),
+                                 int(align_window * fps / 4) + 1)]
+        stage1 = {"ssim": -1.0, "offset_s": 0.0, "n_candidates": 0}
         for off in coarse:
             if pos + off < 0:
                 continue
             reference_frame(clip, pos + off, cw, ch, tmp)
             s = ssim_one(crop, tmp)
-            best["n_candidates"] += 1
-            if s > best["ssim"]:
-                best["ssim"], best["offset_s"] = s, off
-        offsets = [best["offset_s"] + i * step for i in range(-5, 6)]
+            stage1["n_candidates"] += 1
+            if s > stage1["ssim"]:
+                stage1["ssim"], stage1["offset_s"] = s, off
+        offsets = [stage1["offset_s"] + i * step for i in range(-5, 6)]
     best = {"ssim": -1.0, "offset_s": None, "n_candidates": 0}
     for off in offsets:
         t = pos + off
@@ -192,7 +205,9 @@ def main(evid_dir: str) -> int:
                 print(f"{cell_dir.name} {kind}: skipped (no position)")
                 continue
             try:
-                result["grabs"][kind] = score_grab(cell_dir, clip, fps, grab_name, pos)
+                align = ALIGN_WINDOW_S if kind == "window" else FS_ALIGN_WINDOW_S
+                result["grabs"][kind] = score_grab(cell_dir, clip, fps, grab_name,
+                                                   pos, align)
                 g = result["grabs"][kind]
                 print(f"{cell_dir.name} {kind}: ssim={g['ssim']} "
                       f"offset={g['offset_s']}s over {g['n_candidates']} candidates")

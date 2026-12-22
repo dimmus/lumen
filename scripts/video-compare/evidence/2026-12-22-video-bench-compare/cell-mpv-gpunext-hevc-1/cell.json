@@ -4,13 +4,13 @@
  "rep": 1,
  "verdict": "ok",
  "exit_code": 0.0,
- "t0_ns": 1797926281557375642,
- "window_start_ns": 1797926288118964904,
- "window_end_ns": 1797926353908245876,
- "grab_window_ns": 1797926360120386937,
+ "t0_ns": 1797927004132204545,
+ "window_start_ns": 1797927010694532340,
+ "window_end_ns": 1797927076184964574,
+ "grab_window_ns": 1797927084228014627,
  "window": {
-  "x": 464.0,
-  "y": 323.0,
+  "x": 400.0,
+  "y": 259.0,
   "w": 800.0,
   "h": 450.0
  },
@@ -19,7 +19,7 @@
   1600.0,
   900.0
  ],
- "frozen_pos_s": 76.366667,
- "fs_pos_s": 74.692,
+ "frozen_pos_s": 77.8,
+ "fs_pos_s": 75.549,
  "hwdec_seen": "Using software decoding"
 }
