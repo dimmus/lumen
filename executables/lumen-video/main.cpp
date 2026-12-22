@@ -20,7 +20,7 @@
 // 2 Hz, dispatching only actual changes (no repaints without damage).
 //
 // Instrumentation (the `video` trace category, grep-stable text — the fuel of the
-// video-bench comparison): once a second while playing
+// video-bench comparison): once a second (paused or playing)
 //
 //   t=<time-pos>s/<duration> hwdec=<hwdec-current> drop=<vo>+<decoder> fps=<estimated-vf-fps>
 //
@@ -80,7 +80,10 @@ void* gl_proc_address(void*, const char* name) {
 // Owns the video path (subsurface + EGL + mpv render context) and the mpv core, and is an
 // event source on the application's loop: mpv's wakeup/update callbacks (its threads) wake
 // an eventfd, the loop dispatches, and everything else — event pump, frame render, state
-// mirror, stats, geometry sync — runs on the UI thread only.
+// mirror, stats, geometry sync — runs on the UI thread only. A 2 Hz timer_source owns the
+// mirror/stats/geometry so they keep running while paused (mpv silent, no wakeups): the
+// first measured run without it never resized the video into a fullscreen configure and
+// emitted no stats at all.
 class video_player final : public lx::runtime::event_source {
 public:
     video_player() = default;
@@ -160,6 +163,14 @@ public:
         egl_ctx_ = eglCreateContext(egl_dpy_, cfg, EGL_NO_CONTEXT, ctx_attribs);
         if (egl_ctx_ == EGL_NO_CONTEXT || !eglMakeCurrent(egl_dpy_, egl_surf_, egl_surf_, egl_ctx_))
             return lx::make_error(lx::gl_err::no_context, "EGL GLES 3 context failed");
+        // Swap interval 0: eglSwapBuffers must never block. The default interval 1 waits
+        // for the surface's Wayland frame callback — and a desync subsurface under an
+        // idle UI has no frame clock of its own, so the first measured run deadlocked
+        // there (UI thread stuck in ppoll inside the swap; the compositor marked the
+        // client not-responding at +6 s). This is the owner's design anyway: mpv paces
+        // the commits off its own video clock (report_swap feeds it); the display's
+        // vblank is the compositor's business.
+        eglSwapInterval(egl_dpy_, 0);
 
         // ── mpv: the render API, hardware decoding where a VA driver exists ──
         mpv_ = mpv_create();
@@ -194,12 +205,14 @@ public:
         if (mpv_command(mpv_, cmd) < 0)
             return lx::invalid_argument("lumen-video: libmpv cannot load that file");
 
-        // mpv's threads tell the loop through one eventfd.
+        // mpv's threads tell the loop through one eventfd; the 2 Hz tick keeps the
+        // state mirror, the stats and the geometry alive while mpv is quiet (paused).
         wake_fd_ = lx::unique_fd{::eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK)};
         if (wake_fd_.get() < 0)
             return lx::make_error(lx::wayland_err::bind_failed, "eventfd failed");
         mpv_set_wakeup_callback(mpv_, &video_player::on_mpv_wakeup, this);
         app.event_loop().add_source(this);
+        app.event_loop().add_source(&tick_timer_);
         added_ = true;
         set_bridge(player_bridge{&video_player::on_user_bridge, this});
         log_video.info("video path up: subsurface below the UI, hwdec=auto, file={}", file);
@@ -209,8 +222,10 @@ public:
     /// Loop source, mpv's threads and the EGL context go before the Wayland proxies do.
     void stop() {
         set_bridge(player_bridge{});
-        if (app_ && added_)
+        if (app_ && added_) {
+            app_->event_loop().remove_source(&tick_timer_);
             app_->event_loop().remove_source(this);
+        }
         added_ = false;
         stopping_ = true;
         if (mpv_gl_)
@@ -279,10 +294,35 @@ private:
         pump_events();
         if (mpv_gl_ && (mpv_render_context_update(mpv_gl_) & MPV_RENDER_UPDATE_FRAME))
             render_frame();
+        return false;
+    }
+
+    // ── the 2 Hz tick: state mirror, stats, geometry, alive while mpv is quiet ──
+    // While paused mpv produces no frames, so the eventfd never fires: without this
+    // tick the first measured run never resized the video into a fullscreen configure
+    // (the window kept its windowed size on screen) and emitted no stats at all. The
+    // timer is the only periodic waker the player owns; playback rendering stays
+    // event-driven (mpv's update callback → the eventfd → dispatch).
+    void ui_tick() {
         mirror_state();
         stats_line();
         sync_geometry();
-        return false;
+        input_probe();
+    }
+
+    // Every ~2 s at debug: what the host router actually delivered. The measured
+    // second-click anomaly (the smoke's NOTE) is either on the wire or in the router —
+    // this line says which side saw how many buttons.
+    void input_probe() {
+        if (!win_)
+            return;
+        const std::uint64_t now = now_ns();
+        if (now - last_input_probe_ns_ < 2 * k_stats_interval_ns)
+            return;
+        last_input_probe_ns_ = now;
+        const lx::app::input_stats& s = win_->input().stats();
+        log_video.debug("input frames={} motions={} hit_tests={} buttons={} coalesced={}",
+                        s.pointer_frames, s.motions, s.hit_tests, s.buttons, s.motions_coalesced);
     }
 
     // ── mpv events ──
@@ -361,7 +401,6 @@ private:
             int pause = s.playing ? 0 : 1; // mpv_set_property wants a non-const pointer
             if (mpv_set_property(mpv_, "pause", MPV_FORMAT_FLAG, &pause) >= 0)
                 log_video.info("{} (mpv)", s.playing ? "playing" : "paused");
-            last_stats_ns_ = 0;
             break;
         }
         case action_kind::user_seek: {
@@ -379,7 +418,8 @@ private:
             break;
         }
         case action_kind::toggle_fullscreen:
-            win_->toplevel().set_fullscreen(!s.fullscreen);
+            // s is the post-toggle state: it already says what the user asked for.
+            win_->toplevel().set_fullscreen(s.fullscreen);
             log_video.info("{}", s.fullscreen ? "fullscreen requested" : "windowed requested");
             break;
         default:
@@ -410,29 +450,18 @@ private:
         const player_state& s = reducer_->state();
         double t = -1.0, d = -1.0, v = -1.0;
         int paused = -1;
-        bool any = false;
         if (mpv_get_property(mpv_, "time-pos", MPV_FORMAT_DOUBLE, &t) >= 0 && t >= 0.0 &&
-            std::abs(t - s.time_pos) >= 0.05) {
+            std::abs(t - s.time_pos) >= 0.05)
             reducer_->dispatch(player_action{action_kind::set_time, 0, t});
-            any = true;
-        }
         if (mpv_get_property(mpv_, "duration", MPV_FORMAT_DOUBLE, &d) >= 0 && d >= 0.0 &&
-            std::abs(d - s.duration) >= 0.05) {
+            std::abs(d - s.duration) >= 0.05)
             reducer_->dispatch(player_action{action_kind::set_duration, 0, d});
-            any = true;
-        }
         if (mpv_get_property(mpv_, "pause", MPV_FORMAT_FLAG, &paused) >= 0 && paused >= 0 &&
-            s.playing == (paused != 0)) {
+            s.playing == (paused != 0))
             reducer_->dispatch(player_action{action_kind::set_playing, paused == 0 ? 1 : 0});
-            any = true;
-        }
         if (mpv_get_property(mpv_, "volume", MPV_FORMAT_DOUBLE, &v) >= 0 && v >= 0.0 &&
-            static_cast<int>(v + 0.5) != s.volume) {
+            static_cast<int>(v + 0.5) != s.volume)
             reducer_->dispatch(player_action{action_kind::set_volume, static_cast<int>(v + 0.5)});
-            any = true;
-        }
-        if (any)
-            last_stats_ns_ = 0; // a change resets the stats cadence
     }
 
     // ── the comparison's fuel: one grep-stable line a second while playing ──
@@ -459,8 +488,8 @@ private:
             hwdec_logged_ = true;
             log_video.info("hwdec active: {}", hwdec);
         }
-        log_video.info("t={:.1f}s/{} hwdec={} drop={:+}+{:+} fps={:.1f}", std::max(t, 0.0),
-                       fmt_time(d), hwdec ? hwdec : "?", vo_drops, dec_drops, fps);
+        log_video.info("t={:.1f}s/{} hwdec={} drop={}+{} fps={:.1f}", std::max(t, 0.0), fmt_time(d),
+                       hwdec ? hwdec : "?", vo_drops, dec_drops, fps);
         mpv_free(hwdec);
     }
 
@@ -494,11 +523,13 @@ private:
         return static_cast<double>(now_ns() - started_ns_) / 1e9;
     }
 
-    static constexpr std::uint64_t k_mirror_interval_ns = 500'000'000;  // 2 Hz
-    static constexpr std::uint64_t k_stats_interval_ns = 1'000'000'000; // 1 Hz
+    static constexpr std::uint64_t k_mirror_interval_ns = 500'000'000;   // 2 Hz
+    static constexpr std::uint64_t k_stats_interval_ns = 1'000'000'000;  // 1 Hz
+    static constexpr lx::runtime::clock_time k_ui_tick_ns = 500'000'000; // the tick, 2 Hz
 
     lx::app::application* app_ = nullptr;
     lx::app::window* win_ = nullptr;
+    lx::runtime::timer_source tick_timer_{k_ui_tick_ns, lx::runtime::task{[this] { ui_tick(); }}};
 
     // the video path
     struct wl_surface* parent_ = nullptr;
@@ -529,6 +560,7 @@ private:
     std::uint64_t started_ns_ = 0;
     std::uint64_t last_mirror_ns_ = 0;
     std::uint64_t last_stats_ns_ = 0;
+    std::uint64_t last_input_probe_ns_ = 0;
     lx::ui::reducer_node<player_state, player_action>* reducer_ = nullptr;
 };
 

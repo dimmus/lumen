@@ -38,6 +38,9 @@ using namespace lumen::video;
 struct user_sink {
     unsigned fired = 0;
     player_action last{};
+    lx::ui::reducer_node<player_state, player_action>* host = nullptr;
+    bool playing_at_bridge = false;
+    bool fullscreen_at_bridge = false;
 } g_sink;
 
 LUMEN_TEST(reduce_user_actions_and_engine_mirrors) {
@@ -132,27 +135,38 @@ LUMEN_TEST(dispatch_updates_the_state_and_fires_the_bridge) {
     auto* node = player_reducer(root);
     LUMEN_CHECK(node != nullptr);
 
-    // The engine's side of the bridge: every user action lands here, engine mirrors do not.
+    // The engine's side of the bridge: every user action lands here, engine mirrors do
+    // not — and the bridge must observe the POST-toggle state (apply_user acts on it:
+    // the mpv property and the fullscreen request say what the user asked for).
     g_sink = {};
+    g_sink.host = node;
     set_bridge(player_bridge{[](void* user, const player_action& a) {
                                  auto* sink = static_cast<user_sink*>(user);
                                  ++sink->fired;
                                  sink->last = a;
+                                 if (sink->host) {
+                                     sink->playing_at_bridge = sink->host->state().playing;
+                                     sink->fullscreen_at_bridge = sink->host->state().fullscreen;
+                                 }
                              },
                              &g_sink});
 
     // User actions go through dispatch_user (what the controls' handlers run):
     dispatch_user(node, player_action{action_kind::toggle_play});
     LUMEN_CHECK(node->state().playing);
+    LUMEN_CHECK(g_sink.playing_at_bridge); // the engine sees the state the user asked for
+    dispatch_user(node, player_action{action_kind::toggle_fullscreen});
+    LUMEN_CHECK(node->state().fullscreen);
+    LUMEN_CHECK(g_sink.fullscreen_at_bridge);
     dispatch_user(node, player_action{action_kind::user_volume, 25});
     LUMEN_CHECK(node->state().volume == 25);
-    LUMEN_CHECK(g_sink.fired == 2);
+    LUMEN_CHECK(g_sink.fired == 3);
     LUMEN_CHECK(g_sink.last.kind == action_kind::user_volume);
     LUMEN_CHECK(g_sink.last.value == 25);
     // An engine mirror is not a user action: it reaches the state, not the engine.
     node->dispatch(player_action{action_kind::set_time, 0, 42.0});
     LUMEN_CHECK(std::abs(node->state().time_pos - 42.0) < 1e-9);
-    LUMEN_CHECK(g_sink.fired == 2);
+    LUMEN_CHECK(g_sink.fired == 3); // pause + fullscreen + volume, not the mirror
 
     // The re-described tree survives the changes (same five controls, still placed).
     LUMEN_CHECK(root.tick(list));
@@ -163,6 +177,47 @@ LUMEN_TEST(dispatch_updates_the_state_and_fires_the_bridge) {
     LUMEN_CHECK(found == 5);
 
     set_bridge(player_bridge{});
+}
+
+LUMEN_TEST(second_click_on_the_relabeled_button_activates_headless) {
+    // The measured seat behavior (smoke attempts 2 and 3): the first click on the
+    // play/pause button activated, and no later click at the same spot did — so the file
+    // sat paused and never reached EOF. Reproduce the sequence headlessly over the real
+    // tree: click 1 (label flips, tree re-described), click 2 at the same position with
+    // no motion in between (the injector writes the same absolute position and the
+    // kernel emits no evdev event for it). If this passes here, the engine is fine and
+    // the difference lives in the host router or the wire — the smoke's NOTE carries it.
+    lx::runtime::memory_arena arena{256 * 1024};
+    lx::ui::ui_root root{arena};
+    root.set_describer(&describe_player);
+    root.set_bounds({0, 0, 960, 540});
+    lx::scene::draw_list list;
+    LUMEN_CHECK(root.tick(list));
+
+    auto* node = player_reducer(root);
+    LUMEN_CHECK(node != nullptr);
+    const lx::ui::ui_node* play = find_key(root.tree(), k_play);
+    LUMEN_CHECK(play != nullptr);
+    const lx::rect2i b = play->bounds();
+    const lx::point2i at{b.x + b.width / 2, b.y + b.height / 2};
+
+    // Click 1: paused → playing (the initial state), the label flips, the tree re-describes.
+    (void)root.pointer_move(at); // "hover changed" — false on a repeat visit is normal
+    LUMEN_CHECK(root.pointer_button(lx::ui::mouse_button::left, true));
+    LUMEN_CHECK(root.pointer_button(lx::ui::mouse_button::left, false));
+    LUMEN_CHECK(node->state().playing);
+    LUMEN_CHECK(root.tick(list));
+
+    // Click 2: the same spot, no motion in between — exactly the seat's injection.
+    LUMEN_CHECK(root.pointer_button(lx::ui::mouse_button::left, true));
+    LUMEN_CHECK(root.pointer_button(lx::ui::mouse_button::left, false));
+    LUMEN_CHECK(!node->state().playing);
+
+    // And with the motion a compositor re-enter would produce:
+    (void)root.pointer_move(at);
+    LUMEN_CHECK(root.pointer_button(lx::ui::mouse_button::left, true));
+    LUMEN_CHECK(root.pointer_button(lx::ui::mouse_button::left, false));
+    LUMEN_CHECK(node->state().playing);
 }
 
 } // namespace
