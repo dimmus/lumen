@@ -21,8 +21,30 @@ current when an item closes.
   grab with grim; verify against `lumen-ctl health` presentation counters. Display-path class
   ⇒ fix in the compositor's present/presentation path; re-gate with the video-compare harness
   grabs + health counters on a recovered seat.
-- [ ] **NV12/YCbCr dmabuf import for zero-copy video — the phase-0 video probe's NO-GO
-  root cause** (found 2026-12-22 in `zcode/task/video-egl-probe` attempt 3, ticket
+- [x] **NV12/YCbCr dmabuf import for zero-copy video — the phase-0 video probe's NO-GO
+  root cause** — **Landed 2026-12-22** in `zcode/task/t2-nv12-dmabuf-import` (base
+  cc67084, commits 87c2cdb/3cdf088/a7892d5/675e8af, evidence
+  `evidence/2026-12-22-t2-nv12-dmabuf-import/`): lx.gfx imports NV12 as
+  `VK_FORMAT_G8_B8R8_2PLANE_420_UNORM` via `VK_EXT_image_drm_format_modifier`
+  (`not_implemented` without it; per-plane views R8/R8G8, descriptor binding 1,
+  full-range BT.601 conversion in composite.frag's `k_ycbcr` pipelines — shader-side
+  conversion, not samplerYcbcrConversion: wlroots' Vulkan renderer has no YUV support
+  yet, issue #3313, so no reference shape exists); `dmabuf_importer::import_formats()`
+  enumerates the driver's per-format DRM modifier properties and wire_dmabuf derives
+  the v1-v5 advertisement from it (fallback = the old RGB32-linear pair on headless/GL
+  hosts). Proven on the seat: worktree compositor, bench ticket
+  ticket-20261222212927-1212633-26295 — mpv `--vo=dmabuf-wayland` H.264 went exit-2 →
+  PLAYED with `hwdec-current=vaapi` (zero-copy; mpv matched NV12 X-tiled
+  0x0100000000000002 straight from the derived table). The card's expectation that the
+  HEVC dmabuf cell would still fail was wrong in the letter: it also plays now, but
+  `hwdec-current=no` — software decode (i965 has no HEVC), mpv uploads into its own
+  NV12 buffers, NOT zero-copy: the by-nature limitation stands. bench_ab: 5
+  interleaved + reversal hasvk vulkan rounds, no surviving regression (S3/layout
+  +11%→+2% decayed across rounds; sub-µs movers under ABS_FLOOR). Gate: ctest 170/171
+  (known_red test_protocol_conformance only), test_dmabuf_nv12 7/7 incl. under
+  validation; build proven with Vulkan compiled out
+  (CMAKE_DISABLE_FIND_PACKAGE_Vulkan=ON). Original finding text (found 2026-12-22 in
+  `zcode/task/video-egl-probe` attempt 3, ticket
   `ticket-20261222070118-480946-14621`, evidence `scripts/video-probe/evidence/2026-12-22-video-egl-probe-attempt3-rootcause/`):
   mpv `--vo=dmabuf-wayland` fails at VO init on lumen-compositor because the dmabuf
   feedback advertises only what the renderer can import — `wire_dmabuf.cpp:170-173`
