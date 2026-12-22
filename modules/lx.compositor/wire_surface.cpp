@@ -802,6 +802,7 @@ void remember_cursor_candidate(surface_obj* s) {
     case 0x36314742u: // BG16 BGR565
     case 0x30335258u: // XR30 XRGB2101010
     case 0x30334258u: // XB30 XBGR2101010
+    case 0x3231564Eu: // NV12 (YCbCr video: no alpha plane at all)
         return true;
     default:
         return false;

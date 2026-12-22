@@ -25,16 +25,42 @@ layout(push_constant) uniform quad_push {
 } push;
 
 layout(set = 0, binding = 0) uniform sampler2D surface_texture;
+layout(set = 0, binding = 1) uniform sampler2D chroma_texture; // a k_ycbcr draw's plane 1
 
 // The lowered-primitive variant (a coverage or rounded solid blit, `lower_to_blits`): a
 // pipeline of its own, made on the first such draw. Every other pipeline is made with it false,
 // so the code below folds away and their shader is the plain composite.
 layout(constant_id = 0) const bool k_lowered = false;
 
+// The YCbCr variant (NV12 client buffers): `surface_texture` is plane 0 (luma) and
+// `chroma_texture` plane 1 (interleaved CbCr, half resolution) of the same import, each
+// as its own single-plane view (R8, R8G8). The conversion below is what a
+// samplerYcbcrConversion would do, in the shader instead — no extra feature, and the
+// colour transform stays inspectable in one place.
+layout(constant_id = 1) const bool k_ycbcr = false;
+
 layout(location = 0) in vec2 v_uv;
 layout(location = 0) out vec4 out_color;
 
 #include "downsample.glsl"
+
+// Full-range BT.601 (JFIF) — the conversion a compositor applies when the buffer carries
+// no colour metadata, which linux-dmabuf never does. Luma on binding 0, interleaved
+// CbCr on binding 1 (VK_FORMAT_G8_B8R8_2PLANE_420_UNORM's plane 1); the chroma uv is the
+// luma's: both planes are normalized to their own size. Alpha is one: YCbCr has none.
+vec4 sample_ycbcr(vec2 uv) {
+    const float y = sample_source(surface_texture, uv, push.src_bounds,
+                                  push.src_uv.zw / push.dst.z, push.uv_dy / push.dst.w,
+                                  push.downsample)
+                        .r;
+    const vec2 cbcr = sample_source(chroma_texture, uv, push.src_bounds,
+                                    push.src_uv.zw / push.dst.z, push.uv_dy / push.dst.w,
+                                    push.downsample)
+                          .rg;
+    const float cb = cbcr.x - 0.5;
+    const float cr = cbcr.y - 0.5;
+    return vec4(y + 1.402 * cr, y - 0.344136 * cb - 0.714136 * cr, y + 1.772 * cb, 1.0);
+}
 
 vec3 srgb_to_linear(vec3 v) {
     return mix(v / 12.92, pow((max(v, vec3(0.0)) + 0.055) / 1.055, vec3(2.4)),
@@ -84,9 +110,10 @@ void main() {
                                .r
                      : push.use_solid > 0.5
                            ? push.solid
-                           : sample_source(surface_texture, v_uv, push.src_bounds,
-                                           push.src_uv.zw / push.dst.z, push.uv_dy / push.dst.w,
-                                           push.downsample);
+                           : k_ycbcr ? sample_ycbcr(v_uv)
+                                     : sample_source(surface_texture, v_uv, push.src_bounds,
+                                                     push.src_uv.zw / push.dst.z,
+                                                     push.uv_dy / push.dst.w, push.downsample);
     // A lowered rounded solid: `:ui_cpu`'s quad coverage, saturate(1/2 - d) of the
     // rounded-box distance at the pixel centre.
     if (k_lowered && push.radius > 0.0) {

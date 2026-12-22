@@ -22,6 +22,9 @@ constexpr unsigned k_height = 64;
 
 struct gpu_fixture {
     lx::gfx::device device{};
+    // Declared before the compositor, destroyed after it: the compositor's destructor
+    // waits for the frames it submitted, which render into the target.
+    lx::gfx::render_target target{};
     lx::gfx::vulkan_compositor compositor{};
     bool usable = false;
 };
@@ -37,6 +40,16 @@ bool setup_gpu(gpu_fixture& fixture) {
         std::printf("SKIP: device has no dma-buf import (headless fallback)\n");
         return false;
     }
+    if (auto ready = fixture.compositor.initialize(fixture.device.context()); !ready) {
+        std::printf("SKIP: composite pass unavailable: %s\n", ready.get_error().message);
+        return false;
+    }
+    auto created = lx::gfx::render_target::create(fixture.device.context(), k_width, k_height);
+    if (!created) {
+        std::printf("SKIP: no render target: %s\n", created.get_error().message);
+        return false;
+    }
+    fixture.target = std::move(created).value();
     fixture.usable = true;
     return true;
 }
@@ -424,6 +437,70 @@ LUMEN_TEST(nv12_dmabuf_imports_on_hardware) {
 #else
     std::printf("SKIP: built without libdrm\n");
 #endif
+}
+
+// The full path a video frame takes: NV12 dma-buf → import → dual-plane bind →
+// k_ycbcr composite → pixels. The Y/UV values encode left-half red, right-half blue
+// in full-range BT.601; what comes back must be exactly that (the transfer decode and
+// encode round-trip to within rounding).
+LUMEN_TEST(nv12_dmabuf_composites_to_its_pixels) {
+    gpu_fixture gpu{};
+    if (!setup_gpu(gpu))
+        return;
+    auto source = make_nv12_dmabuf(static_cast<VkDevice>(gpu.device.vk_device()),
+                                   static_cast<VkPhysicalDevice>(gpu.device.vk_physical_device()));
+    if (!source.valid) {
+        std::printf("SKIP: NV12 source allocation refused here\n");
+        return;
+    }
+    if (!gpu.device.info().supports_drm_format_modifier) {
+        std::printf("SKIP: no VK_EXT_image_drm_format_modifier here\n");
+        return;
+    }
+    LUMEN_CHECK(fill_nv12(source));
+
+    lx::gfx::dmabuf_desc desc{};
+    desc.width = k_width;
+    desc.height = k_height;
+    desc.format = static_cast<lx::fourcc>(lx::pixel_format::nv12);
+    desc.plane_count = 2;
+    desc.planes[0].fd.reset(::dup(source.dmabuf.get()));
+    desc.planes[0].stride = source.stride_y;
+    desc.planes[0].modifier = lx::gfx::modifier_linear;
+    desc.planes[1].fd.reset(::dup(source.dmabuf.get()));
+    desc.planes[1].offset = source.offset_uv;
+    desc.planes[1].stride = source.stride_uv;
+    desc.planes[1].modifier = lx::gfx::modifier_linear;
+
+    auto imported = gpu.device.dmabuf().import(desc);
+    if (!imported) {
+        std::printf("SKIP: driver refused the NV12 import: %s\n", imported.get_error().message);
+        return;
+    }
+    auto image = std::move(imported).value();
+    LUMEN_CHECK(static_cast<bool>(gpu.compositor.bind_imported(image)));
+
+    lx::gfx::blit_command cmd{};
+    cmd.texture_id = image.image_id;
+    cmd.dst = {0, 0, static_cast<int>(k_width), static_cast<int>(k_height)};
+    cmd.blend = lx::blend_mode::opaque;
+    cmd.opacity = 1.f;
+
+    auto stats = gpu.compositor.composite(gpu.target, lx::color::rgb(0.f, 0.f, 0.f), &cmd, 1);
+    LUMEN_CHECK(static_cast<bool>(stats));
+    LUMEN_CHECK(stats.value().draws_skipped == 0);
+    LUMEN_CHECK(stats.value().draws_submitted == 1);
+
+    unsigned char readback[k_width * k_height * 4]{};
+    LUMEN_CHECK(
+        static_cast<bool>(gpu.compositor.read_back(gpu.target, readback, sizeof(readback))));
+    // Sample inside each half, away from the chroma seam (2x2 blocks).
+    const auto* left = readback + ((k_height / 2u) * k_width + k_width / 4u) * 4u;
+    const auto* right = readback + ((k_height / 2u) * k_width + (3u * k_width) / 4u) * 4u;
+    LUMEN_CHECK(left[0] > 200 && left[1] < 60 && left[2] < 60);    // red
+    LUMEN_CHECK(right[2] > 200 && right[1] < 60 && right[0] < 60); // blue
+
+    gpu.device.dmabuf().release(image);
 }
 
 int main(int argc, char** argv) {
