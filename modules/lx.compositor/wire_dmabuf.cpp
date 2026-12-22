@@ -174,10 +174,17 @@ struct dmabuf_format_entry {
 constexpr unsigned k_max_wire_formats = 64;
 dmabuf_format_entry g_dmabuf_formats[k_max_wire_formats]{};
 unsigned g_dmabuf_format_count = 0;
+/// True while the table holds the headless fallback: it is rebuilt the moment the
+/// renderer's dmabuf importer exists, so a bind that ran before startup assigned
+/// `wire_.dmabuf` never latches the fallback for the process lifetime.
+bool g_dmabuf_format_is_fallback = false;
 
 std::span<const dmabuf_format_entry> dmabuf_format_table() {
-    if (g_dmabuf_format_count == 0) {
-        if (g_ctx && g_ctx->dmabuf) {
+    const bool renderer_ready = g_ctx && g_ctx->dmabuf;
+    if (g_dmabuf_format_count == 0 || (g_dmabuf_format_is_fallback && renderer_ready)) {
+        g_dmabuf_format_count = 0;
+        g_dmabuf_format_is_fallback = false;
+        if (renderer_ready) {
             for (const auto& f : g_ctx->dmabuf->import_formats()) {
                 g_dmabuf_formats[g_dmabuf_format_count++] = {f.format, 0, f.modifier};
                 if (g_dmabuf_format_count >= k_max_wire_formats)
@@ -189,19 +196,29 @@ std::span<const dmabuf_format_entry> dmabuf_format_table() {
             // before this table was derived.
             g_dmabuf_formats[g_dmabuf_format_count++] = {DRM_FORMAT_ARGB8888, 0, 0};
             g_dmabuf_formats[g_dmabuf_format_count++] = {DRM_FORMAT_XRGB8888, 0, 0};
+            g_dmabuf_format_is_fallback = true;
         }
     }
     return {g_dmabuf_formats, g_dmabuf_format_count};
 }
 
 /// The format table (linux-dmabuf v4): one sealed memfd for the process, duplicated by
-/// libwayland on every send. -1 when it cannot be made.
+/// libwayland on every send. -1 when it cannot be made. A memfd sealed over the
+/// headless fallback is replaced once the real table exists: a feedback object sized
+/// to the renderer table over a two-entry fallback memfd would have clients reading
+/// past the sealed end.
 int dmabuf_format_table_fd() {
     static int fd = -2;
-    if (fd != -2)
+    static bool fd_from_fallback = false;
+    if (fd != -2 && !(fd_from_fallback && !g_dmabuf_format_is_fallback))
         return fd;
-    fd = -1;
     const auto table = dmabuf_format_table();
+    if (fd != -2 && g_dmabuf_format_is_fallback)
+        return fd; // still no renderer: keep the existing fallback memfd (or its failure)
+    if (fd >= 0)
+        ::close(fd);
+    fd_from_fallback = g_dmabuf_format_is_fallback;
+    fd = -1;
     const int memfd = ::memfd_create("lumen-dmabuf-formats", MFD_CLOEXEC | MFD_ALLOW_SEALING);
     if (memfd < 0)
         return fd;
