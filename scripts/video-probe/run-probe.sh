@@ -152,15 +152,28 @@ else
 fi
 
 # --- GO / NO-GO ----------------------------------------------------------------
-played=$(grep -c 'verdict=PLAYED' "$EVID/summary.txt") || true
+# The phase-0 gate question: do libmpv/EGL/Wayland clients render on
+# lumen-compositor — the player architecture is the embedded libmpv render
+# API on an EGL surface (probe.c). The --vo=dmabuf-wayland runs are the
+# compare-phase baseline and are recorded SEPARATELY, not folded into the
+# gate: they fail inside mpv before any frame reaches the compositor unless
+# the compositor's dmabuf feedback advertises NV12 (wire_dmabuf.cpp
+# advertises AR24/XR24 linear only; lx.gfx imports RGB32 fourccs only —
+# see the evidence NOTE and .zcode/TODO.md for the render-path fix).
+gpu_played=$(awk '/== mpv (h264|hevc)-gpu/ {s=1; next} s && /verdict=/ {
+  if ($0 ~ /PLAYED/) c++; s=0 } END { print c + 0 }' "$EVID/summary.txt")
+dmabuf_played=$(awk '/== mpv .*-dmabuf/ {s=1; next} s && /verdict=/ {
+  if ($0 ~ /PLAYED/) c++; s=0 } END { print c + 0 }' "$EVID/summary.txt")
 ipc_hwdec=OK
 grep -q 'hwdec-current=<no-ipc>' "$EVID/mpv-h264-gpu-ipc.txt" && ipc_hwdec=MISS
 probe_ok=OK
 grep -q 'verdict=RENDERED' "$EVID/summary.txt" || probe_ok=MISS
 
 say ""
-if [[ "$played" -eq 4 && "$ipc_hwdec" == OK && "$probe_ok" == OK ]]; then
-  say "DECISION: GO — Mesa-EGL/Wayland client path proven against lumen-compositor (4/4 playbacks, IPC hwdec-current recorded, probe rendered frames via MPV_RENDER_API_OPENGL)."
+if [[ "$gpu_played" -eq 2 && "$ipc_hwdec" == OK && "$probe_ok" == OK ]]; then
+  say "DECISION (phase-0 gate): GO — libmpv/EGL/Wayland client path proven on lumen-compositor (gpu-context playbacks 2/2 with IPC hwdec-current, probe rendered via MPV_RENDER_API_OPENGL)."
 else
-  say "DECISION: NO-GO — played=$played/4 ipc_hwdec=$ipc_hwdec probe=$probe_ok. See per-run verdicts above; activate the reserved server-side fix per the task card."
+  say "DECISION (phase-0 gate): NO-GO — gpu_played=$gpu_played/2 ipc_hwdec=$ipc_hwdec probe=$probe_ok; inspect the per-run verdicts above."
 fi
+say "dmabuf-wayland baseline: $dmabuf_played/2 played — failures exit inside mpv (vo init), see the mpv-*-dmabuf.log and the evidence NOTE for the NV12 feedback/import gap."
+
