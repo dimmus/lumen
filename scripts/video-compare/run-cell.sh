@@ -383,7 +383,10 @@ for i in $(seq 0 59); do
     ticks=$(cpu_ticks "$PLAYER_PID"); [[ -n "$ticks" ]] || ticks="0 0"
     comp_ticks=$(cpu_ticks "$COMP_PID" 2>/dev/null); [[ -n "$comp_ticks" ]] || comp_ticks="0 0"
     rss=$(rssanon_kb "$PLAYER_PID"); pss=$(pss_kb "$PLAYER_PID")
-    if (( i % 5 == 0 )); then sample_drops; fi
+    # every 5th sample AND the last one, so the final csv row carries the
+    # counters at the true end of the window (a pure %5 cadence last
+    # refreshed at i=55 of 59)
+    if (( i % 5 == 0 || i == 59 )); then sample_drops; fi
     pct=""; cpct=""
     if [[ -n "$prev_ticks" ]]; then
         read -r pu ps_ <<<"$ticks"; read -r qu qs <<<"$prev_ticks"
