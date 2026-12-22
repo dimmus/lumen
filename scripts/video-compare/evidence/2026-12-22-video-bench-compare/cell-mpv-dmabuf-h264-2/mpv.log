@@ -1,0 +1,602 @@
+[   0.001][v][cplayer] mpv v0.42.0 Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.001][v][cplayer]  built on Dec 19 2026 11:18:00
+[   0.001][v][cplayer] libplacebo version: v7.387.0
+[   0.001][v][cplayer] FFmpeg version: n9.1
+[   0.001][v][cplayer] FFmpeg library versions:
+[   0.001][v][cplayer]    libavcodec      63.24.100
+[   0.001][v][cplayer]    libavdevice     63.5.100
+[   0.001][v][cplayer]    libavfilter     12.8.100
+[   0.001][v][cplayer]    libavformat     63.16.100
+[   0.001][v][cplayer]    libavutil       61.19.100
+[   0.001][v][cplayer]    libswresample   7.6.100
+[   0.001][v][cplayer]    libswscale      10.5.100
+[   0.001][v][cplayer] Configuration: -Dbuildtype=plain -Dprefix=/usr -Dlibexecdir=lib -Dsbindir=bin -Dauto_features=auto -Dwrap_mode=nodownload -Db_pie=true -Dpython.bytecompile=1 -Dlibmpv=true -Dgl-x11=enabled -Dcaca=disabled -Dcdda=enabled -Ddrm=enabled -Ddvbin=enabled -Ddvdnav=enabled -Dlibarchive=enabled -Dopenal=enabled -Dsdl2-audio=enabled -Dsdl2-video=enabled -Dsdl2-gamepad=enabled
+[   0.001][v][cplayer] List of enabled features: alsa build-date cdda clone cplugins cuda-hwaccel cuda-interop dmabuf-interop-gl dmabuf-wayland drm dvbin dvda dvdnav egl egl-drm egl-wayland egl-x11 ffmpeg ffnvcodec gbm gl gl-x11 glibc-thread-name glob glob-posix gpl iconv jack javascript jpeg lcms2 libarchive libass libavdevice libbluray libcurl libdl libplacebo linux-fstatfs luajit memfd-create memrchr openal pipe2 pipewire posix posix-shm ppoll pthread-condattr-setclock pulse rubberband rubberband-3 sdl2-audio sdl2-gamepad sdl2-video sixel sndio sndio-1-9 uchardet vaapi vaapi-drm vaapi-wayland vaapi-x11 vapoursynth vdpau vdpau-gl-x11 vector vk-khr-display vt.h vulkan wayland wayland-protocols-1-39 wayland-protocols-1-41 wayland-protocols-1-44 wayland-protocols-1-47 wayland-protocols-1-48 x11 x11-clipboard xv zimg zimg-st428 zlib
+[   0.001][v][cplayer] Command line options: '--no-config' '--vo=dmabuf-wayland' '--hwdec=auto' '--osc=no' '--autofit=1600x900' '--input-ipc-server=/run/user/1000/vb-mpv-dmabuf-2.sock' '--log-file=/home/dimmus/lumen-wt/video-bench-compare/scripts/video-compare/evidence/2026-12-22-video-bench-compare/cell-mpv-dmabuf-h264-2/mpv.log' '/var/tmp/lumen-video-probe/probe-h264-1080p60.mp4'
+[   0.001][v][cplayer] mpv v0.42.0 Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+[   0.001][v][cplayer]  built on Dec 19 2026 11:18:00
+[   0.001][v][cplayer] libplacebo version: v7.387.0
+[   0.001][v][cplayer] FFmpeg version: n9.1
+[   0.001][v][cplayer] FFmpeg library versions:
+[   0.001][v][cplayer]    libavcodec      63.24.100
+[   0.001][v][cplayer]    libavdevice     63.5.100
+[   0.001][v][cplayer]    libavfilter     12.8.100
+[   0.001][v][cplayer]    libavformat     63.16.100
+[   0.001][v][cplayer]    libavutil       61.19.100
+[   0.001][v][cplayer]    libswresample   7.6.100
+[   0.001][v][cplayer]    libswscale      10.5.100
+[   0.001][v][cplayer] Configuration: -Dbuildtype=plain -Dprefix=/usr -Dlibexecdir=lib -Dsbindir=bin -Dauto_features=auto -Dwrap_mode=nodownload -Db_pie=true -Dpython.bytecompile=1 -Dlibmpv=true -Dgl-x11=enabled -Dcaca=disabled -Dcdda=enabled -Ddrm=enabled -Ddvbin=enabled -Ddvdnav=enabled -Dlibarchive=enabled -Dopenal=enabled -Dsdl2-audio=enabled -Dsdl2-video=enabled -Dsdl2-gamepad=enabled
+[   0.001][v][cplayer] List of enabled features: alsa build-date cdda clone cplugins cuda-hwaccel cuda-interop dmabuf-interop-gl dmabuf-wayland drm dvbin dvda dvdnav egl egl-drm egl-wayland egl-x11 ffmpeg ffnvcodec gbm gl gl-x11 glibc-thread-name glob glob-posix gpl iconv jack javascript jpeg lcms2 libarchive libass libavdevice libbluray libcurl libdl libplacebo linux-fstatfs luajit memfd-create memrchr openal pipe2 pipewire posix posix-shm ppoll pthread-condattr-setclock pulse rubberband rubberband-3 sdl2-audio sdl2-gamepad sdl2-video sixel sndio sndio-1-9 uchardet vaapi vaapi-drm vaapi-wayland vaapi-x11 vapoursynth vdpau vdpau-gl-x11 vector vk-khr-display vt.h vulkan wayland wayland-protocols-1-39 wayland-protocols-1-41 wayland-protocols-1-44 wayland-protocols-1-47 wayland-protocols-1-48 x11 x11-clipboard xv zimg zimg-st428 zlib
+[   0.001][d][global] home path: '' -> '-'
+[   0.001][d][global] user path: '~~home/' -> ''
+[   0.001][d][global] user path: '~~old_home/' -> ''
+[   0.001][v][cplayer] Setting option 'config' = 'no' (flags = 8)
+[   0.001][v][cplayer] Setting option 'vo' = 'dmabuf-wayland' (flags = 8)
+[   0.001][v][cplayer] Setting option 'hwdec' = 'auto' (flags = 8)
+[   0.001][v][cplayer] Setting option 'osc' = 'no' (flags = 8)
+[   0.001][v][cplayer] Setting option 'autofit' = '1600x900' (flags = 8)
+[   0.001][v][cplayer] Setting option 'input-ipc-server' = '/run/user/1000/vb-mpv-dmabuf-2.sock' (flags = 8)
+[   0.001][v][cplayer] Setting option 'log-file' = '/home/dimmus/lumen-wt/video-bench-compare/scripts/video-compare/evidence/2026-12-22-video-bench-compare/cell-mpv-dmabuf-h264-2/mpv.log' (flags = 8)
+[   0.002][d][ytdl_hook] Loading lua script @ytdl_hook.lua...
+[   0.002][d][stats] Loading lua script @stats.lua...
+[   0.002][d][console] Loading lua script @console.lua...
+[   0.003][d][auto_profiles] Loading lua script @auto_profiles.lua...
+[   0.003][d][select] Loading lua script @select.lua...
+[   0.003][d][ytdl_hook] loading mp.defaults
+[   0.003][d][positioning] Loading lua script @positioning.lua...
+[   0.003][d][commands] Loading lua script @commands.lua...
+[   0.003][d][console] loading mp.defaults
+[   0.003][d][stats] loading mp.defaults
+[   0.003][d][context_menu] Loading lua script @context_menu.lua...
+[   0.003][d][select] loading mp.defaults
+[   0.004][d][console] loading @console.lua
+[   0.004][d][stats] loading @stats.lua
+[   0.004][v][clipboard/wayland] Registered interface wl_seat at version 8
+[   0.005][v][clipboard/wayland] Registered interface ext_data_control_manager_v1 at version 1
+[   0.005][d][ytdl_hook] loading @ytdl_hook.lua
+[   0.005][d][select] loading @select.lua
+[   0.005][d][positioning] loading mp.defaults
+[   0.005][d][ytdl_hook] reading options for ytdl_hook
+[   0.005][d][ytdl_hook] script-opts/ytdl_hook.conf not found.
+[   0.005][v][clipboard] Initialized wayland clipboard backend.
+[   0.006][d][auto_profiles] loading mp.defaults
+[   0.006][d][commands] loading mp.defaults
+[   0.006][v][ipc] Starting IPC master
+[   0.006][v][ipc] Listening to IPC socket.
+[   0.007][d][auto_profiles] loading @auto_profiles.lua
+[   0.007][d][select] reading options for select
+[   0.007][v][cplayer] Waiting for scripts...
+[   0.007][d][select] script-opts/select.conf not found.
+[   0.007][d][context_menu] loading mp.defaults
+[   0.007][d][positioning] loading @positioning.lua
+[   0.008][d][commands] loading @commands.lua
+[   0.008][d][cplayer] Run command: define-section, flags=64, args=[name="input_select", contents="", flags="default"]
+[   0.008][d][cplayer] Run command: enable-section, flags=64, args=[name="input_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.008][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_select", contents="", flags="force"]
+[   0.008][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_select", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.009][d][console] reading options for console
+[   0.009][d][console] script-opts/console.conf not found.
+[   0.009][d][positioning] reading options for positioning
+[   0.009][d][positioning] script-opts/positioning.conf not found.
+[   0.009][d][cplayer] Run command: define-section, flags=64, args=[name="input_positioning", contents="", flags="default"]
+[   0.009][d][cplayer] Run command: enable-section, flags=64, args=[name="input_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.009][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_positioning", contents="", flags="force"]
+[   0.009][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_positioning", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.009][d][cplayer] Run command: define-section, flags=64, args=[name="input_console", contents="", flags="default"]
+[   0.009][d][cplayer] Run command: enable-section, flags=64, args=[name="input_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.009][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_console", contents="", flags="force"]
+[   0.009][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_console", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.009][d][context_menu] loading @context_menu.lua
+[   0.009][d][commands] reading options for commands
+[   0.009][d][commands] script-opts/commands.conf not found.
+[   0.009][d][cplayer] Run command: define-section, flags=64, args=[name="input_commands", contents="", flags="default"]
+[   0.009][d][cplayer] Run command: enable-section, flags=64, args=[name="input_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.009][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_commands", contents="", flags="force"]
+[   0.009][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_commands", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.010][d][auto_profiles] Destroying client handle...
+[   0.010][d][context_menu] reading options for context_menu
+[   0.010][d][context_menu] script-opts/context_menu.conf not found.
+[   0.010][d][stats] reading options for stats
+[   0.010][d][stats] script-opts/stats.conf not found.
+[   0.010][v][cplayer] Done loading scripts.
+[   0.010][d][global] state path: 'watch_later' -> '-'
+[   0.010][v][cplayer] Running hook: auto_profiles/on_before_start_file
+[   0.010][v][cplayer] Failed sending hook command auto_profiles/on_before_start_file. Removing hook.
+[   0.011][d][global] state path: 'watch_later' -> '-'
+[   0.011][v][cplayer] Running hook: auto_profiles/on_load
+[   0.011][v][cplayer] Failed sending hook command auto_profiles/on_load. Removing hook.
+[   0.011][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.011][d][cplayer] Run command: define-section, flags=64, args=[name="input_stats", contents="", flags="default"]
+[   0.011][d][cplayer] Run command: enable-section, flags=64, args=[name="input_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.011][v][cplayer] Running hook: ytdl_hook/on_load
+[   0.011][v][ytdl_hook] playlist hook
+[   0.011][d][cplayer] Run command: define-section, flags=64, args=[name="input_forced_stats", contents="", flags="force"]
+[   0.011][d][cplayer] Run command: enable-section, flags=64, args=[name="input_forced_stats", flags="allow-hide-cursor+allow-vo-dragging"]
+[   0.012][v][ifo_dvda] Opening /var/tmp/lumen-video-probe/probe-h264-1080p60.mp4
+[   0.012][v][ifo_dvdnav] Opening /var/tmp/lumen-video-probe/probe-h264-1080p60.mp4
+[   0.012][v][bdmv/bluray] Opening /var/tmp/lumen-video-probe/probe-h264-1080p60.mp4
+[   0.012][v][file] Opening /var/tmp/lumen-video-probe/probe-h264-1080p60.mp4
+[   0.012][d][file] resize stream to 131072 bytes, drop 0 bytes
+[   0.012][d][file] Stream opened successfully.
+[   0.012][v][demux] Trying demuxers for level=normal.
+[   0.012][d][demux] Trying demuxer: directory (force-level: normal)
+[   0.012][d][demux] Trying demuxer: disc (force-level: normal)
+[   0.012][d][demux] Trying demuxer: edl (force-level: normal)
+[   0.012][d][demux] Trying demuxer: cue (force-level: normal)
+[   0.012][d][demux] Trying demuxer: rawaudio (force-level: normal)
+[   0.012][d][demux] Trying demuxer: rawvideo (force-level: normal)
+[   0.012][d][demux] Trying demuxer: mkv (force-level: normal)
+[   0.012][d][demux] Trying demuxer: libarchive (force-level: normal)
+[   0.012][d][demux] Trying demuxer: lavf (force-level: normal)
+[   0.012][v][lavf] Found 'mov,mp4,m4a,3gp,3g2,mj2' at score=100 size=2048.
+[   0.012][v][file] stream level seek from 131072 to 107762522
+[   0.014][v][lavf] Could not set AVOption http_persistent='0'
+[   0.014][v][lavf] Could not set AVOption http_multiple='1'
+[   0.014][v][demux] Detected file format: mov,mp4,m4a,3gp,3g2,mj2 (libavformat)
+[   0.014][v][cplayer] Opening done: /var/tmp/lumen-video-probe/probe-h264-1080p60.mp4
+[   0.014][v][find_files] Loading external files in /var/tmp/lumen-video-probe/
+[   0.014][v][cplayer] Running hook: auto_profiles/on_preloaded
+[   0.014][v][cplayer] Failed sending hook command auto_profiles/on_preloaded. Removing hook.
+[   0.014][v][cplayer] Running hook: ytdl_hook/on_preloaded
+[   0.014][v][cplayer] Running hook: auto_profiles/on_loaded
+[   0.014][v][cplayer] Failed sending hook command auto_profiles/on_loaded. Removing hook.
+[   0.014][v][lavf] select track 0
+[   0.014][i][cplayer] ● Video  --vid=1  (h264 1920x1080 60 fps 7184 kbps) [default]
+[   0.014][v][vo/dmabuf-wayland/none] Initializing GPU context 'wldmabuf'
+[   0.014][v][vo/dmabuf-wayland/wayland] Registered interface wl_shm at version 2
+[   0.014][v][vo/dmabuf-wayland/wayland] Registered interface wl_compositor at version 6
+[   0.014][v][vo/dmabuf-wayland/wayland] Registered interface wl_subcompositor at version 1
+[   0.014][v][vo/dmabuf-wayland/wayland] Registered interface wl_seat at version 8
+[   0.014][v][vo/dmabuf-wayland/wayland] Registered interface wl_output at version 4
+[   0.014][v][vo/dmabuf-wayland/wayland] Registered interface wl_data_device_manager at version 3
+[   0.014][v][vo/dmabuf-wayland/wayland] Registered interface xdg_wm_base at version 6
+[   0.014][v][vo/dmabuf-wayland/wayland] Registered interface zxdg_decoration_manager_v1 at version 1
+[   0.014][v][vo/dmabuf-wayland/wayland] Registered interface wp_cursor_shape_manager_v1 at version 2
+[   0.014][v][vo/dmabuf-wayland/wayland] Registered interface zwp_linux_dmabuf_v1 at version 5
+[   0.014][v][vo/dmabuf-wayland/wayland] Registered interface xdg_activation_v1 at version 1
+[   0.015][v][vo/dmabuf-wayland/wayland] Registered interface wp_viewporter at version 1
+[   0.015][v][vo/dmabuf-wayland/wayland] Registered interface wp_fractional_scale_manager_v1 at version 1
+[   0.015][v][vo/dmabuf-wayland/wayland] Registered interface wp_presentation at version 2
+[   0.015][v][vo/dmabuf-wayland/wayland] Registered interface zwp_idle_inhibit_manager_v1 at version 1
+[   0.015][v][vo/dmabuf-wayland/wayland] Registered interface wp_fifo_manager_v1 at version 1
+[   0.015][v][vo/dmabuf-wayland/wayland] Registered interface wp_content_type_manager_v1 at version 1
+[   0.015][v][vo/dmabuf-wayland/wayland] Registered interface wp_single_pixel_buffer_manager_v1 at version 1
+[   0.015][v][vo/dmabuf-wayland/wayland] Registered interface wp_color_manager_v1 at version 2
+[   0.015][v][vo/dmabuf-wayland/wayland] Registered interface zwp_text_input_manager_v3 at version 1
+[   0.015][v][vo/dmabuf-wayland/wayland] Registered interface zwp_tablet_manager_v2 at version 1
+[   0.015][v][vo/dmabuf-wayland/wayland] Preferred surface feedback received:
+[   0.015][v][vo/dmabuf-wayland/wayland] transfer: srgb, primaries: bt.709
+[   0.015][v][vo/dmabuf-wayland/wayland]           min_luma=0.200000, max_luma=80.000000, ref_luma=80.000000
+[   0.015][v][vo/dmabuf-wayland/wayland]           raw prims: red.x=0.640000,   red.y=0.330000,
+[   0.015][v][vo/dmabuf-wayland/wayland]                      green.x=0.300000, green.y=0.600000,
+[   0.015][v][vo/dmabuf-wayland/wayland]                      blue.x=0.150000,  blue.y=0.060000,
+[   0.015][v][vo/dmabuf-wayland/wayland]                      white.x=0.312700, white.y=0.329000
+[   0.015][v][vo/dmabuf-wayland/wayland] target: min_luma=0.200000, max_luma=80.000000, max_cll=0.000000, max_fall=0.000000
+[   0.015][v][vo/dmabuf-wayland/wayland]         raw prims: red.x=0.640000,   red.y=0.330000,
+[   0.015][v][vo/dmabuf-wayland/wayland]                    green.x=0.300000, green.y=0.600000,
+[   0.015][v][vo/dmabuf-wayland/wayland]                    blue.x=0.150000,  blue.y=0.060000,
+[   0.015][v][vo/dmabuf-wayland/wayland]                    white.x=0.312700, white.y=0.329000
+[   0.015][v][vo/dmabuf-wayland/wayland] Compositor doesn't support the wp_color_representation_surface_v1 protocol!
+[   0.015][v][vo/dmabuf-wayland/wayland] Registered output Sharp Corporation 0x141C (eDP-1) (0x5):
+[   0.015][v][vo/dmabuf-wayland/wayland] 	x: 0px, y: 0px
+[   0.015][v][vo/dmabuf-wayland/wayland] 	w: 3200px (350mm), h: 1800px (190mm)
+[   0.015][v][vo/dmabuf-wayland/wayland] 	transform: 0
+[   0.015][v][vo/dmabuf-wayland/wayland] 	scale: 2.000000
+[   0.015][v][vo/dmabuf-wayland/wayland] 	Hz: 59.982000
+[   0.015][d][vo/dmabuf-wayland/wayland] Querying available drm format and modifier pairs from tranche on device '57984'
+[   0.015][d][vo/dmabuf-wayland/wayland] Compositor supports drm format: 'AR24(0000000000000000)'
+[   0.015][d][vo/dmabuf-wayland/wayland] Compositor supports drm format: 'XR24(0000000000000000)'
+[   0.015][v][vo/dmabuf-wayland/wayland] Obtained preferred fractional scale, 2.000000, from the compositor.
+[   0.015][v][vo/dmabuf-wayland/wayland] Enabling server decorations
+[   0.017][v][vo/dmabuf-wayland] Loading hwdec driver 'vaapi'
+[   0.017][v][vo/dmabuf-wayland/vaapi] Trying to open a x11 VA display...
+[   0.017][v][vo/dmabuf-wayland/vaapi] Trying to open a wayland VA display...
+[   0.017][v][vo/dmabuf-wayland/vaapi/vaapi] libva: VA-API version 1.24.0
+[   0.017][v][vo/dmabuf-wayland/vaapi/vaapi] libva: Trying to open /usr/lib/dri/iHD_drv_video.so
+[   0.018][v][vo/dmabuf-wayland/vaapi/vaapi] libva: va_openDriver() returns -1
+[   0.018][v][vo/dmabuf-wayland/vaapi/vaapi] libva: Trying to open /usr/lib/dri/i965_drv_video.so
+[   0.020][v][vo/dmabuf-wayland/vaapi/vaapi] libva: Found init function __vaDriverInit_1_23
+[   0.021][v][vo/dmabuf-wayland/vaapi/vaapi] libva: va_openDriver() returns 0
+[   0.021][v][vo/dmabuf-wayland/vaapi/vaapi] Initialized VAAPI: version 1.24
+[   0.021][d][ffmpeg] VAAPI: VAAPI driver: Intel i965 driver for Intel(R) Broadwell - 2.4.5.
+[   0.021][d][ffmpeg] VAAPI: Driver not found in known nonstandard list, using standard behaviour.
+[   0.021][v][vo/dmabuf-wayland/vaapi] Going to probe surface formats (may log bogus errors)...
+[   0.021][v][vo/dmabuf-wayland/vaapi] Mapped surface with format nv12; drm format 'NV12(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.021][d][vo/dmabuf-wayland/vaapi] Unsupported format: nv12
+[   0.021][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.021][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.021][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.021][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.021][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuyv422; drm format 'YUYV(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.021][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuyv422
+[   0.021][v][vo/dmabuf-wayland/vaapi] Mapped surface with format uyvy422; drm format 'UYVY(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.021][d][vo/dmabuf-wayland/vaapi] Unsupported format: uyvy422
+[   0.021][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv422p; drm format 'YU16(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.021][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv422p
+[   0.021][v][vo/dmabuf-wayland/vaapi] Mapped surface with format p010; drm format 'P010(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.021][d][vo/dmabuf-wayland/vaapi] Unsupported format: p010
+[   0.021][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgra; drm format 'BA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.021][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgra
+[   0.021][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgba; drm format 'RA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.021][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgba
+[   0.021][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgr0; drm format 'BX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.021][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgr0
+[   0.021][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgb0; drm format 'RX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.021][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgb0
+[   0.021][v][vo/dmabuf-wayland/vaapi] Mapped surface with format nv12; drm format 'NV12(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.021][d][vo/dmabuf-wayland/vaapi] Unsupported format: nv12
+[   0.021][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.021][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.021][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.021][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.021][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuyv422; drm format 'YUYV(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.021][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuyv422
+[   0.021][v][vo/dmabuf-wayland/vaapi] Mapped surface with format uyvy422; drm format 'UYVY(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.021][d][vo/dmabuf-wayland/vaapi] Unsupported format: uyvy422
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv422p; drm format 'YU16(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv422p
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format p010; drm format 'P010(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: p010
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgra; drm format 'BA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgra
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgba; drm format 'RA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgba
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgr0; drm format 'BX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgr0
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgb0; drm format 'RX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgb0
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format nv12; drm format 'NV12(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: nv12
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuyv422; drm format 'YUYV(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuyv422
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format uyvy422; drm format 'UYVY(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: uyvy422
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv422p; drm format 'YU16(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv422p
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format p010; drm format 'P010(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: p010
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgra; drm format 'BA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgra
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgba; drm format 'RA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgba
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgr0; drm format 'BX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgr0
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgb0; drm format 'RX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgb0
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format nv12; drm format 'NV12(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: nv12
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuyv422; drm format 'YUYV(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuyv422
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format uyvy422; drm format 'UYVY(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: uyvy422
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv422p; drm format 'YU16(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv422p
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format p010; drm format 'P010(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: p010
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgra; drm format 'BA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgra
+[   0.022][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgba; drm format 'RA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.022][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgba
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgr0; drm format 'BX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgr0
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgb0; drm format 'RX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgb0
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format nv12; drm format 'NV12(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: nv12
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuyv422; drm format 'YUYV(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuyv422
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format uyvy422; drm format 'UYVY(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: uyvy422
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv422p; drm format 'YU16(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv422p
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format p010; drm format 'P010(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: p010
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgra; drm format 'BA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgra
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgba; drm format 'RA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgba
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgr0; drm format 'BX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgr0
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgb0; drm format 'RX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgb0
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format nv12; drm format 'NV12(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: nv12
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuyv422; drm format 'YUYV(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuyv422
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format uyvy422; drm format 'UYVY(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: uyvy422
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv422p; drm format 'YU16(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv422p
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format p010; drm format 'P010(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: p010
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgra; drm format 'BA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgra
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgba; drm format 'RA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgba
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgr0; drm format 'BX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgr0
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgb0; drm format 'RX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgb0
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format nv12; drm format 'NV12(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: nv12
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.023][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuyv422; drm format 'YUYV(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.023][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuyv422
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format uyvy422; drm format 'UYVY(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: uyvy422
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv422p; drm format 'YU16(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv422p
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format p010; drm format 'P010(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: p010
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgra; drm format 'BA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgra
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgba; drm format 'RA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgba
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgr0; drm format 'BX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgr0
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgb0; drm format 'RX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgb0
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format nv12; drm format 'NV12(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: nv12
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuyv422; drm format 'YUYV(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuyv422
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format uyvy422; drm format 'UYVY(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: uyvy422
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv422p; drm format 'YU16(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv422p
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format p010; drm format 'P010(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: p010
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgra; drm format 'BA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgra
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgba; drm format 'RA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgba
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgr0; drm format 'BX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgr0
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgb0; drm format 'RX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgb0
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format nv12; drm format 'NV12(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: nv12
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuyv422; drm format 'YUYV(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuyv422
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format uyvy422; drm format 'UYVY(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: uyvy422
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv422p; drm format 'YU16(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv422p
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format p010; drm format 'P010(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: p010
+[   0.024][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgra; drm format 'BA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.024][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgra
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgba; drm format 'RA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgba
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgr0; drm format 'BX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgr0
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgb0; drm format 'RX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgb0
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format nv12; drm format 'NV12(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: nv12
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuyv422; drm format 'YUYV(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuyv422
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format uyvy422; drm format 'UYVY(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: uyvy422
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv422p; drm format 'YU16(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv422p
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format p010; drm format 'P010(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: p010
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgra; drm format 'BA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgra
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgba; drm format 'RA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgba
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgr0; drm format 'BX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgr0
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgb0; drm format 'RX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgb0
+[   0.025][e][ffmpeg] AVHWFramesContext: Unsupported format: gray.
+[   0.025][w][vo/dmabuf-wayland/vaapi] failed to init libavutil frame context
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format nv12; drm format 'NV12(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: nv12
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv420p; drm format 'YU12(0000000000000000)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv420p
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuyv422; drm format 'YUYV(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuyv422
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format uyvy422; drm format 'UYVY(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: uyvy422
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format yuv422p; drm format 'YU16(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: yuv422p
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format p010; drm format 'P010(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: p010
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgra; drm format 'BA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgra
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgba; drm format 'RA24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgba
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format bgr0; drm format 'BX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: bgr0
+[   0.025][v][vo/dmabuf-wayland/vaapi] Mapped surface with format rgb0; drm format 'RX24(0100000000000002)' is not supported by compositor and GPU combination.
+[   0.025][d][vo/dmabuf-wayland/vaapi] Unsupported format: rgb0
+[   0.025][d][vo/dmabuf-wayland/vaapi] Supported formats:
+[   0.025][v][vo/dmabuf-wayland/vaapi] Done probing surface formats.
+[   0.026][v][vo/dmabuf-wayland] Loading failed.
+[   0.026][v][vo/dmabuf-wayland] Loading hwdec driver 'drmprime'
+[   0.026][v][vo/dmabuf-wayland/drmprime] Using DRM device: /dev/dri/renderD128
+[   0.026][d][ffmpeg] DRM: Opened DRM device /dev/dri/renderD128: driver i915 version 1.6.0.
+[   0.026][v][vo/dmabuf-wayland] Assuming 59.982000 FPS for display sync.
+[   0.026][v][vd] Container reported FPS: 60.000000
+[   0.026][v][vd] Codec list:
+[   0.026][v][vd]     h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+[   0.026][v][vd]     h264_v4l2m2m (h264) - V4L2 mem2mem H.264 decoder wrapper
+[   0.026][v][vd]     h264_qsv (h264) - H264 video (Intel Quick Sync Video acceleration)
+[   0.026][v][vd]     h264_amf (h264) - H264 AMD AMF video decoder
+[   0.026][v][vd]     h264_cuvid (h264) - Nvidia CUVID H264 decoder
+[   0.026][v][vd] Opening decoder h264
+[   0.026][v][vd] Looking at hwdec h264-nvdec...
+[   0.026][v][vd] Could not create device.
+[   0.026][d][vd] Skipping previously attempted hwdec: h264-nvdec
+[   0.026][v][vd] Looking at hwdec h264-vaapi...
+[   0.026][v][vd] Could not create device.
+[   0.026][v][vd] Looking at hwdec h264-nvdec-copy...
+[   0.026][e][ffmpeg] CUDA: Cannot load libcuda.so.1
+[   0.026][e][ffmpeg] CUDA: Could not dynamically load CUDA
+[   0.026][v][vd] Could not create device.
+[   0.026][d][vd] Skipping previously attempted hwdec: h264-nvdec-copy
+[   0.026][v][vd] Looking at hwdec h264-vaapi-copy...
+[   0.026][v][vaapi] libva: VA-API version 1.24.0
+[   0.026][v][vaapi] libva: Trying to open /usr/lib/dri/iHD_drv_video.so
+[   0.026][v][vaapi] libva: va_openDriver() returns -1
+[   0.026][v][vaapi] libva: Trying to open /usr/lib/dri/i965_drv_video.so
+[   0.026][v][vaapi] libva: Found init function __vaDriverInit_1_23
+[   0.027][v][vaapi] libva: va_openDriver() returns 0
+[   0.027][v][vaapi] Initialized VAAPI: version 1.24
+[   0.027][d][ffmpeg] VAAPI: VAAPI driver: Intel i965 driver for Intel(R) Broadwell - 2.4.5.
+[   0.027][d][ffmpeg] VAAPI: Driver not found in known nonstandard list, using standard behaviour.
+[   0.027][v][vd] Trying hardware decoding via h264-vaapi-copy.
+[   0.027][v][vd] Requesting 4 threads for decoding.
+[   0.028][v][vd] Selected decoder: h264 - H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+[   0.028][v][vf] User filter list:
+[   0.028][v][vf]   (empty)
+[   0.028][v][cplayer] Starting playback...
+[   0.028][v][file] stream level seek from 107849585 to 48
+[   0.028][v][vd] Pixel formats supported by decoder: vdpau vulkan cuda cuarray vaapi yuv420p
+[   0.028][v][vd] Codec profile: High (0x64)
+[   0.028][v][vd] Requesting pixfmt 'vaapi' from decoder.
+[   0.029][d][ffmpeg/video] h264: Reinit context to 1920x1088, pix_fmt: vaapi
+[   0.051][i][vd] Using hardware decoding (vaapi-copy).
+[   0.051][v][vd] Decoder format: 1920x1080 nv12 auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.051][v][vd] Using container aspect ratio.
+[   0.051][v][vf] [in] 1920x1080 nv12 bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.051][v][vf] [userdeint] 1920x1080 nv12 bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.051][v][vf] [userdeint] (disabled)
+[   0.051][v][vf] [autovflip] 1920x1080 nv12 bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.051][v][vf] [autovflip] (disabled)
+[   0.051][v][vf] [autorotate] 1920x1080 nv12 bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.051][v][vf] [autorotate] (disabled)
+[   0.051][v][vf] [convert] 1920x1080 nv12 bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.051][v][hwupload] hwdec 'drmprime' does not report hwframe constraints. Using static metadata.
+[   0.051][i][hwupload] no support for this hw format
+[   0.051][i][hwupload] hardware format not supported
+[   0.051][v][hwupload] hwdec 'drmprime' does not report hwframe constraints. Using static metadata.
+[   0.051][d][hwupload] looking at format drm_prime/nv12
+[   0.052][d][hwupload]   supports: nv12
+[   0.052][d][hwupload] looking at format drm_prime/yuv420p
+[   0.052][d][hwupload]   supports: yuv420p
+[   0.052][d][hwupload] looking at format drm_prime/nv16
+[   0.052][d][hwupload]   supports: nv16
+[   0.052][d][hwupload] looking at format drm_prime/p010
+[   0.052][d][hwupload]   supports: p010
+[   0.052][d][hwupload] looking at format drm_prime/p210
+[   0.052][d][hwupload]   supports: p210
+[   0.052][i][autoconvert] HW-uploading to drm_prime
+[   0.052][i][hwupload] upload nv12 -> drm_prime[nv12]
+[   0.052][e][hwupload] failed to upload frame
+[   0.052][f][vf] Cannot convert decoder/filter output to any format supported by the output.
+[   0.052][v][vf] filter output EOF
+[   0.056][w][vd] Attempting next decoding method after failure of h264-vaapi-copy.
+[   0.056][d][vd] Skipping previously attempted hwdec: h264-nvdec
+[   0.056][d][vd] Skipping previously attempted hwdec: h264-nvdec
+[   0.056][d][vd] Skipping previously attempted hwdec: h264-vaapi
+[   0.056][d][vd] Skipping previously attempted hwdec: h264-nvdec-copy
+[   0.056][d][vd] Skipping previously attempted hwdec: h264-nvdec-copy
+[   0.056][d][vd] Skipping previously attempted hwdec: h264-vaapi-copy
+[   0.056][v][vd] Looking at hwdec h264-vdpau-copy...
+[   0.056][v][vd] Could not create device.
+[   0.056][v][vd] Using software decoding.
+[   0.056][v][vd] Detected 4 logical cores.
+[   0.056][v][vd] Requesting 5 threads for decoding.
+[   0.057][d][osd/libass] ASS library version: 0x1705000 (runtime 0x1705000)
+[   0.057][v][osd/libass] libass API version: 0x1705000
+[   0.057][v][osd/libass] libass source: commit: 0.17.5-0-g4a05d8127f525943ebf45fdc6497c9e665947f0d
+[   0.058][v][osd/libass] Shaper: FriBidi 1.0.16 (SIMPLE) HarfBuzz-ng 15.2.0 (COMPLEX)
+[   0.058][v][osd/libass] Setting up fonts...
+[   0.062][v][osd/libass] Using font provider fontconfig
+[   0.062][v][osd/libass] Done.
+[   0.063][d][ffmpeg/video] h264: Reinit context to 1920x1088, pix_fmt: yuv420p
+[   0.063][d][vd] DR parameter change to 1920x1090 yuv420p align=64
+[   0.063][d][vd] Allocating new (host-cached) DR image...
+[   0.063][d][vd] ...failed..
+[   0.063][v][vd] DR failed - disabling.
+[   0.654][v][vd] Decoder format: 1920x1080 yuv420p auto/auto/auto/auto/auto CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.654][v][vd] Using container aspect ratio.
+[   0.654][v][vf] [in] 1920x1080 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.654][v][vf] [userdeint] 1920x1080 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.654][v][vf] [autovflip] 1920x1080 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.654][v][vf] [autorotate] 1920x1080 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.654][v][vf] [convert] 1920x1080 yuv420p bt.709/bt.709/bt.1886/limited/display CL=mpeg2/4/h264 crop=1920x1080+0+0 A=none
+[   0.654][v][autoconvert] Sub-filter requires draining but we must destroy it now.
+[   0.654][v][hwupload] dropping frame due to pin disconnect
+[   0.654][v][convert] dropping request due to pin disconnect
+[   0.654][v][hwupload] hwdec 'drmprime' does not report hwframe constraints. Using static metadata.
+[   0.654][i][hwupload] no support for this hw format
+[   0.654][i][hwupload] hardware format not supported
+[   0.654][v][hwupload] hwdec 'drmprime' does not report hwframe constraints. Using static metadata.
+[   0.654][d][hwupload] looking at format drm_prime/nv12
+[   0.654][d][hwupload]   supports: nv12
+[   0.654][d][hwupload] looking at format drm_prime/yuv420p
+[   0.654][d][hwupload]   supports: yuv420p
+[   0.654][d][hwupload] looking at format drm_prime/nv16
+[   0.654][d][hwupload]   supports: nv16
+[   0.654][d][hwupload] looking at format drm_prime/p010
+[   0.654][d][hwupload]   supports: p010
+[   0.654][d][hwupload] looking at format drm_prime/p210
+[   0.654][d][hwupload]   supports: p210
+[   0.654][i][autoconvert] HW-uploading to drm_prime
+[   0.654][i][hwupload] upload yuv420p -> drm_prime[yuv420p]
+[   0.654][e][hwupload] failed to upload frame
+[   0.654][f][vf] Cannot convert decoder/filter output to any format supported by the output.
+[   0.654][v][vf] filter output EOF
+[   0.654][f][cplayer] Could not initialize video chain.
+[   0.654][d][vd] Uninit decoder.
+[   0.659][v][convert] dropping request due to pin disconnect
+[   0.659][v][autoconvert] dropping request due to pin disconnect
+[   0.660][v][vo/dmabuf-wayland/wayland] Deregistering output Sharp Corporation 0x141C (eDP-1) (0x5)
+[   0.660][v][vo/dmabuf-wayland/wayland] Deregistering seat 0x4
+[   0.660][v][lavf] deselect track 0
+[   0.660][i][cplayer] Video: no video
+[   0.660][v][cplayer] playback restart complete @ -9223372036854775808.000000, audio=eof, video=eof
+[   0.660][v][cplayer] EOF code: 6  
+[   0.660][d][cplayer] Terminating demuxers...
+[   0.660][d][cplayer] Done terminating demuxers.
+[   0.660][v][cplayer] finished playback, no audio or video data played (reason 4)
+[   0.660][v][cplayer] Running hook: ytdl_hook/on_after_end_file
+[   0.660][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/ytdl/json-subprocess-result"]
+[   0.660][i][cplayer] Exiting... (Errors when loading file)
+[   0.661][d][dnd] Destroying client handle...
+[   0.661][d][cplayer] Run command: del, flags=64, args=[name="user-data/mpv/console"]
+[   0.661][d][ytdl_hook] Destroying client handle...
+[   0.661][d][select] Destroying client handle...
+[   0.661][d][console] Destroying client handle...
+[   0.661][d][context_menu] Destroying client handle...
+[   0.661][d][stats] Destroying client handle...
+[   0.661][d][commands] Destroying client handle...
+[   0.661][d][positioning] Destroying client handle...
+[   0.662][v][clipboard/wayland] Deregistering seat 0x4

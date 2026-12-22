@@ -75,6 +75,9 @@ def cell_stats(cell: dict) -> dict:
     if drops:
         out["drop_vo_last"] = drops[-1][0]
         out["drop_dec_last"] = drops[-1][1]
+        if len(drops) >= 2 and rows[-1]["t"] > rows[0]["t"]:
+            span = rows[-1]["t"] - rows[0]["t"]
+            out["drop_rate_ps"] = (drops[-1][0] - drops[0][0]) / span
     fps_vals = [r["fps"] for r in rows if r["fps"] is not None and r["fps"] > 0]
     out["fps_med"] = median(fps_vals)
     gw = cell.get("ssim", {}).get("grabs", {}).get("window")
@@ -130,17 +133,27 @@ def main(evid_dir: str) -> int:
     A("  (drop=<vo>+<decoder>); vlc via its verbose log (see its cell note).")
     A("  Values are the cumulative counters at the end of the sampling window")
     A("  (players start at zero).")
-    A("- Quality: paused-window full-output grab cropped to the window rect")
-    A("  (physical px) vs the ffmpeg REFERENCE — the source frame at the paused")
-    A("  position scaled to the same size with lanczos — scored with the ffmpeg")
-    A("  ssim filter. The frozen position is player-reported, so each grab is")
-    A("  scored over a +/-0.25 s frame window and the best kept (offset recorded;")
-    A("  mpv's exact-position cells calibrate the window's cost). Plus the 1:1")
-    A("  fullscreen grab cross-check per cell.")
-    A("- Windowed cells run at 800x450 logical (mpv --autofit=800x450, VLC")
-    A("  --width 1600 --height 900 physical, lumen-video snapped to the quarter")
-    A("  where the snap action allows) — a real downscale of the 1920x1080")
-    A("  source into a 1600x900 physical buffer at scale 2.")
+    A("- Quality: two grabs per cell, both vs the ffmpeg REFERENCE (the source")
+    A("  frame at the grab's position, lanczos-scaled to the same size, ffmpeg")
+    A("  ssim filter). WINDOWED: player paused first, grab vs the exact frozen")
+    A("  position, scored over a +/-0.25 s frame window (mpv gets one explicit")
+    A("  frame-step so its paused commit is deterministic). FULLSCREEN: grabbed")
+    A("  while PLAYING — the paused-to-fullscreen transition blanks the surface")
+    A("  on this compositor for both clients (measured, see the grab-protocol")
+    A("  note) — with the position estimated from the player's sample advanced")
+    A("  by elapsed wall time, scored by a two-stage search (coarse every 4th")
+    A("  frame over +/-1.2 s, then +/-5 frames). Offsets are recorded per grab;")
+    A("  windowed offsets sit at ~0 for mpv, which calibrates the method.")
+    A("- Windowed sizes: mpv --autofit=1600x900 (800x450 logical, 1600x900")
+    A("  physical buffer at scale 2) and VLC --width 1600 --height 900 (scale-1")
+    A("  buffer, same physical size) — a real downscale of the 1920x1080 source;")
+    A("  lumen-video keeps its default centered 960x540 logical (1920x1080")
+    A("  physical buffer = native res; its window size is not settable and the")
+    A("  snap actions tile the window into the shell panel's click zone —")
+    A("  measured, see the cell logs). The scorer scales each reference to the")
+    A("  player's own grab (largest centered 16:9 area, lumen-video's control")
+    A("  bar cropped off), so each SSIM is per-player against its own ideal;")
+    A("  the fullscreen grabs (3200x1800 for everyone) are the uniform case.")
     A("")
     A("## The comparison table")
     A("")
@@ -159,6 +172,7 @@ def main(evid_dir: str) -> int:
               f"| {fmt(st['rssanon_med'], 0)} | {fmt(st['pss_med'], 0)} "
               f"| {fmt(st['comp_cpu_mean'])} "
               f"| {fmt(st.get('drop_vo_last'), 0)}+{fmt(st.get('drop_dec_last'), 0)} "
+              f"({fmt(st.get('drop_rate_ps'), 1)}/s) "
               f"| {fmt(st.get('fps_med'), 1)} "
               f"| {fmt(st.get('ssim_window'), 4)} | {fmt(st.get('ssim_full'), 4)} |")
         if cs:

@@ -22,7 +22,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-ALIGN_WINDOW_S = 0.25  # candidate frames within ±0.25 s of the reported pos
+ALIGN_WINDOW_S = 0.25   # windowed grabs: paused, exact player-reported position
+FS_ALIGN_WINDOW_S = 1.2  # fullscreen grabs: playing estimate, wider search
 CLIPS = {
     "h264": "/var/tmp/lumen-video-probe/probe-h264-1080p60.mp4",
     "hevc": "/var/tmp/lumen-video-probe/probe-hevc-1080p.mp4",
@@ -118,18 +119,38 @@ def score_grab(cell_dir: Path, clip: str, fps: float, grab_name: str,
          "-i", str(grab), "-vf", f"crop={cw}:{ch}:{x}:{y}", str(crop)],
         check=True, capture_output=True)
     tmp = cell_dir / f".ref-{grab_name}.png"
-    k = max(1, int(math.ceil(ALIGN_WINDOW_S * fps)))
     step = 1.0 / fps
+    # window grabs: exhaustive ±0.25 s (exact paused positions). fullscreen
+    # grabs: two-stage — coarse every-4th-frame over the wide playing-estimate
+    # window, then fine ±5 frames around the coarse best (keeps the off-seat
+    # cost near 20 reference extractions per grab).
+    if kind == "window":
+        offsets = [i * step for i in range(-max(1, int(ALIGN_WINDOW_S * fps)),
+                                           max(1, int(ALIGN_WINDOW_S * fps)) + 1)]
+    else:
+        coarse = [i * 4 * step
+                  for i in range(-int(FS_ALIGN_WINDOW_S * fps / 4),
+                                 int(FS_ALIGN_WINDOW_S * fps / 4) + 1)]
+        best = {"ssim": -1.0, "offset_s": 0.0, "n_candidates": 0}
+        for off in coarse:
+            if pos + off < 0:
+                continue
+            reference_frame(clip, pos + off, cw, ch, tmp)
+            s = ssim_one(crop, tmp)
+            best["n_candidates"] += 1
+            if s > best["ssim"]:
+                best["ssim"], best["offset_s"] = s, off
+        offsets = [best["offset_s"] + i * step for i in range(-5, 6)]
     best = {"ssim": -1.0, "offset_s": None, "n_candidates": 0}
-    for i in range(-k, k + 1):
-        t = pos + i * step
+    for off in offsets:
+        t = pos + off
         if t < 0:
             continue
         reference_frame(clip, t, cw, ch, tmp)
         s = ssim_one(crop, tmp)
         best["n_candidates"] += 1
         if s > best["ssim"]:
-            best = {"ssim": round(s, 5), "offset_s": round(i * step, 4),
+            best = {"ssim": round(s, 5), "offset_s": round(off, 4),
                     "n_candidates": best["n_candidates"]}
     tmp.unlink(missing_ok=True)
     crop.unlink(missing_ok=True)
@@ -152,18 +173,24 @@ def main(evid_dir: str) -> int:
             fps_cache[clip] = ffprobe_fps(clip)
         fps = fps_cache[clip]
         result = {"clip_fps": fps, "grabs": {}}
-        pos = cell.get("frozen_pos_s")
+        pos_win = cell.get("frozen_pos_s")
+        pos_full = cell.get("fs_pos_s")
         has_win = (cell_dir / "grab-window.png").is_file()
         has_full = (cell_dir / "grab-full.png").is_file()
-        if pos is None or not (has_win or has_full):
-            result["note"] = "no grab or no frozen position (player did not render)"
+        if (pos_win is None and pos_full is None) or not (has_win or has_full):
+            result["note"] = "no grab or no position (player did not render)"
             (cell_dir / "ssim.json").write_text(json.dumps(result, indent=1))
             print(f"{cell_dir.name}: skipped ({result['note']})")
             continue
-        for grab_name in ("grab-window.png", "grab-full.png"):
+        for grab_name, pos in (("grab-window.png", pos_win),
+                               ("grab-full.png", pos_full)):
             if not (cell_dir / grab_name).is_file():
                 continue
             kind = "window" if "window" in grab_name else "full"
+            if pos is None:
+                result["grabs"][kind] = {"error": "no position recorded for grab"}
+                print(f"{cell_dir.name} {kind}: skipped (no position)")
+                continue
             try:
                 result["grabs"][kind] = score_grab(cell_dir, clip, fps, grab_name, pos)
                 g = result["grabs"][kind]

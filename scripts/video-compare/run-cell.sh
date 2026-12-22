@@ -9,11 +9,26 @@
 #
 # The cell: launch the player as an ordinary client of the running compositor →
 # settle 6 s → sample 60 s (CPU%, RssAnon, Pss, drops, position, fps at 1 Hz) →
-# pause the player → full-output grab (the scaled-window quality grab) →
-# fullscreen via the compositor action → second grab (the 1:1 cross-check) →
-# quit cleanly. Evidence lands in outdir: run.log (the broker's acquired line
-# is written by the CALLER's redirect), cpu.csv, player/mpv/vlc logs, window
+# fullscreen grab while PLAYING → pause → windowed grab at the exact frozen
+# position → quit. Evidence lands in outdir: run.log (the broker's acquired
+# line is written by the CALLER's redirect), cpu.csv, player logs, window
 # JSONs, the grabs, cell.json.
+#
+# Fullscreen is CLIENT-initiated everywhere (mpv IPC, VLC MPRIS,
+# lumen-video's own overlay button): the compositor's window.fullscreen-toggle
+# ACTION was measured to corrupt the output on this build — flat black grabs
+# for lumen-video (7/7) and a ghosted framebuffer for mpv (two title bars, no
+# desktop, no video) — while the same transitions through the clients render
+# fine (the smoke's fullscreen screenshot; diag-grab A/B). See
+# notes/grab-protocol.
+#
+# lumen-video runs in TWO launches per cell: phase 1 windowed (the 60 s
+# sampling window, the pause click, the windowed grab, the close), phase 2
+# fullscreen (the overlay's Fullscreen button, the fs grab, the close). One
+# run cannot hold both grabs: leaving fullscreen needs a second click on the
+# fullscreen control, and the measured once-per-control anomaly makes that
+# click inert. mpv/vlc do both grabs in one launch (their fullscreen toggles
+# are IPC/MPRIS calls, not clicks).
 #
 # MUST run under the seat broker:
 #   scripts/seat-lock.sh with bench video-compare --no-preflight -- \
@@ -42,17 +57,16 @@ CELL_DIR=$OUT
 PLAYER_LOG="$OUT/player.log"
 say() { printf '%s\n' "cell: $*" >&2; }
 
-WIN=() # window rect, filled when mapped
-
 cleanup() {
     : > "$CELL_DIR/.stop-wiggle" 2>/dev/null || true
-    [[ -n "${PLAYER_PID:-}" ]] && kill "$PLAYER_PID" 2>/dev/null
+    for p in ${PLAYER_PIDS:-}; do kill "$p" 2>/dev/null; done
     if [[ -n "${UINPUT_PID:-}" ]]; then
         sudo -n kill "$UINPUT_PID" 2>/dev/null
     fi
 }
 trap cleanup EXIT
 rm -f "$CELL_DIR/.stop-wiggle"
+PLAYER_PIDS=""
 
 COMP_PID=$(find_compositor_pid || true)
 say "compositor pid=${COMP_PID:-none} ticket=${LUMEN_SEAT_TICKET}"
@@ -63,40 +77,6 @@ say "scale=$SCALE output=${OUT_PX[0]}x${OUT_PX[1]}"
 
 SOCK="$XDG_RUNTIME_DIR/vb-$PLAYER-$REP.sock"
 rm -f "$SOCK"
-
-# ── launch ────────────────────────────────────────────────────────────────────
-case "$PLAYER" in
-    lumen-video)
-        PLAYER_BIN="$BENCH_ROOT/build/test/lumen-video"
-        [[ -x "$PLAYER_BIN" ]] || { say "FAIL $PLAYER_BIN missing"; exit 2; }
-        env LUMEN_LOG=debug "$PLAYER_BIN" "$CLIP_FILE" > "$PLAYER_LOG" 2>&1 &
-        ;;
-    mpv-gpunext)
-        mpv --no-config --vo=gpu-next --gpu-context=wayland --hwdec=auto --osc=no \
-            --autofit=1600x900 --input-ipc-server="$SOCK" \
-            --log-file="$OUT/mpv.log" "$CLIP_FILE" > "$PLAYER_LOG" 2>&1 &
-        ;;
-    mpv-dmabuf)
-        mpv --no-config --vo=dmabuf-wayland --hwdec=auto --osc=no \
-            --autofit=1600x900 --input-ipc-server="$SOCK" \
-            --log-file="$OUT/mpv.log" "$CLIP_FILE" > "$PLAYER_LOG" 2>&1 &
-        ;;
-    vlc)
-        # -I dummy: the RC interface consumes stdin on this host and the input
-        # pipeline then EOFs at first prefill (host-level VLC breakage, root-
-        # caused in the evidence NOTE); dummy keeps the file input alive.
-        # MPRIS over the session bus is the control path (pause/position/quit).
-        vlc -I dummy --stop-time 75 --play-and-exit \
-            --width 1600 --height 900 -vv --log-file="$OUT/vlc.log" \
-            "$CLIP_FILE" > "$PLAYER_LOG" 2>&1 &
-        ;;
-    *) echo "run-cell: unknown player '$PLAYER'" >&2; exit 2 ;;
-esac
-PLAYER_PID=$!
-say "player=$PLAYER pid=$PLAYER_PID clip=$CLIP rep=$REP"
-T0_NS=$(date +%s%N)
-
-player_alive() { kill -0 "$PLAYER_PID" 2>/dev/null; }
 
 # ── mpv IPC ───────────────────────────────────────────────────────────────────
 if [[ "$PLAYER" == mpv-* ]]; then
@@ -146,6 +126,13 @@ if [[ "$PLAYER" == vlc ]]; then
         gdbus call --session --dest "$n" --object-path /org/mpris/MediaPlayer2 \
             --method "org.mpris.MediaPlayer2.Player.$1" "${@:2}" 2>>"$CELL_DIR/mpris.log"
     }
+    vlc_set_fullscreen() { # true|false — MPRIS Player.Fullscreen property
+        local n; n=$(mpris_name)
+        [[ -n "$n" ]] || return 1
+        gdbus call --session --dest "$n" --object-path /org/mpris/MediaPlayer2 \
+            --method org.freedesktop.DBus.Properties.Set \
+            org.mpris.MediaPlayer2.Player Fullscreen "<$1>" 2>>"$CELL_DIR/mpris.log"
+    }
     vlc_pos_us() { # paused Position (µs) -> seconds float
         local n; n=$(mpris_name)
         [[ -n "$n" ]] || { echo ""; return; }
@@ -156,40 +143,192 @@ if [[ "$PLAYER" == vlc ]]; then
     }
 fi
 
-# ── wait for the window (or the player's early death) ────────────────────────
-MAPPED=""
-for _ in $(seq 1 40); do
-    sleep 0.5
-    if ! player_alive; then
-        wait "$PLAYER_PID" 2>/dev/null; RC=$?
-        say "FAIL player exited during startup rc=$RC"
-        python3 - "$OUT" "$PLAYER" "$CLIP" "$REP" "$RC" "$T0_NS" <<'PYEOF'
+player_alive() { # PID
+    kill -0 "$1" 2>/dev/null
+}
+
+# ── grabs: the paused/idle compositor produces no frames, and a screencopy
+#    client waits forever for the next one (the probe cell's hung grim) — a
+#    1 px cursor wiggle every 400 ms keeps damage flowing until we stop it. ────
+start_wiggler() {
+    if ensure_inject_pointer && pointer_is_inject; then
+        (
+            d=1
+            while [[ ! -f "$CELL_DIR/.stop-wiggle" ]]; do
+                sudo -n python3 -I "$BENCH_ROOT/scripts/inject-input.py" \
+                    --pointer "$POINTER_DEV" --keyboard "${KEYBOARD_DEV:-}" \
+                    --output 3200x1800 --tag video-bench \
+                    move "$d" 0 >> "$CELL_DIR/inject.log" 2>&1 || true
+                d=$(( -d ))
+                sleep 0.4
+            done
+        ) &
+        WIGGLER_PID=$!
+        WIGGLING=1
+    else
+        say "WARN no inject pointer — grabs may hang without cursor damage"
+        WIGGLING=0
+    fi
+}
+stop_wiggler() {
+    if [[ "${WIGGLING:-0}" == 1 ]]; then
+        : > "$CELL_DIR/.stop-wiggle"
+        wait "${WIGGLER_PID:-}" 2>/dev/null
+        WIGGLING=0
+    fi
+}
+grab_full_output() { # NAME — wiggle-damaged, timeout-guarded; sets GRAB_NS
+    start_wiggler
+    GRAB_NS=$(date +%s%N)
+    if timeout 10 grim -o eDP-1 "$OUT/$1.png" 2>>"$CELL_DIR/grim.log"; then
+        say "$1 ok ($(date +%H:%M:%S.%3N))"
+    else
+        say "WARN $1 failed (see grim.log)"
+    fi
+    stop_wiggle
+}
+
+fs_pos_advance() { # POS SAMPLE_NS GRAB_NS — playing at 1x, advance by elapsed
+    python3 -I - "$1" "$2" "$3" <<'PYEOF'
+import sys
+try:
+    pos, s, g = float(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
+    print(f"{pos + (g - s) / 1e9:.3f}")
+except (TypeError, ValueError):
+    print("")
+PYEOF
+}
+
+# ── player launch (per phase; pids tracked for cleanup) ───────────────────────
+launch_player() {
+    case "$PLAYER" in
+        lumen-video)
+            env LUMEN_LOG=debug "$BENCH_ROOT/build/test/lumen-video" "$CLIP_FILE" \
+                >> "$PLAYER_LOG" 2>&1 &
+            ;;
+        mpv-gpunext)
+            mpv --no-config --vo=gpu-next --gpu-context=wayland --hwdec=auto --osc=no \
+                --autofit=1600x900 --input-ipc-server="$SOCK" \
+                --log-file="$OUT/mpv.log" "$CLIP_FILE" >> "$PLAYER_LOG" 2>&1 &
+            ;;
+        mpv-dmabuf)
+            mpv --no-config --vo=dmabuf-wayland --hwdec=auto --osc=no \
+                --autofit=1600x900 --input-ipc-server="$SOCK" \
+                --log-file="$OUT/mpv.log" "$CLIP_FILE" >> "$PLAYER_LOG" 2>&1 &
+            ;;
+        vlc)
+            # -I dummy: the RC interface consumes stdin on this host and the
+            # input pipeline then EOFs at first prefill (host-level VLC
+            # breakage, root-caused in the evidence NOTE); dummy keeps the
+            # file input alive. -vv on stdout: this VLC build rejects
+            # --log-file ("unknown option", measured).
+            vlc -I dummy --stop-time 75 --play-and-exit \
+                --width 1600 --height 900 -vv \
+                "$CLIP_FILE" >> "$PLAYER_LOG" 2>&1 &
+            ;;
+        *) echo "run-cell: unknown player '$PLAYER'" >&2; exit 2 ;;
+    esac
+    LAUNCHED_PID=$!
+    PLAYER_PIDS="$PLAYER_PIDS $LAUNCHED_PID"
+}
+
+wait_mapped() { # PID -> MAPPED="x y w h id focused"
+    MAPPED=""
+    for _ in $(seq 1 40); do
+        sleep 0.5
+        player_alive "$1" || return 1
+        MAPPED=$(window_by_pid "$1")
+        [[ -n "$MAPPED" ]] && return 0
+    done
+    return 1
+}
+
+write_cell_json() { # RC
+    python3 - "$OUT" "$PLAYER" "$CLIP" "$REP" "${1:-}" "$T0_NS" "$T_START_NS" "$T_END_NS" \
+        "$SCALE" "$WX" "$WY" "$WW" "$WH" "${POS_FROZEN:-}" "${HWDEC_SEEN:-}" \
+        "$GRAB_WIN_NS" "${OUT_PX[0]}" "${OUT_PX[1]}" "${FS_POS_S:-}" <<'PYEOF'
 import json, sys
-out, player, clip, rep, rc, t0 = sys.argv[1:7]
-json.dump({"player": player, "clip": clip, "rep": int(rep), "verdict": "startup-failed",
-           "exit_code": int(rc), "t0_ns": int(t0),
+(out, player, clip, rep, rc, t0, ts, te, scale, wx, wy, ww, wh, pos, hwdec,
+ gwns, opx, opy, fs_pos) = sys.argv[1:20]
+def num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+verdict = "ok" if rc == "0" else ("killed-timeout" if rc == "124" else f"exit-{rc}" if rc else "run-ended")
+json.dump({
+    "player": player, "clip": clip, "rep": int(rep),
+    "verdict": verdict,
+    "exit_code": num(rc),
+    "t0_ns": int(t0), "window_start_ns": int(ts), "window_end_ns": int(te),
+    "grab_window_ns": int(gwns),
+    "window": {"x": num(wx), "y": num(wy), "w": num(ww), "h": num(wh)},
+    "scale": num(scale), "output_px": [num(opx), num(opy)],
+    "frozen_pos_s": num(pos), "fs_pos_s": num(fs_pos), "hwdec_seen": hwdec,
+}, open(out + "/cell.json", "w"), indent=1)
+PYEOF
+}
+
+quit_player() { # PID — each player's control path; sets RC
+    RC=""
+    case "$PLAYER" in
+        lumen-video)
+            if assert_our_window_focused "$1"; then
+                "$CTL" action window.close > "$CELL_DIR/close-action.txt" 2>&1
+            else
+                say "WARN our window not focused at quit — SIGTERM instead of window.close"
+            fi
+            deadline=$(( $(date +%s) + 15 ))
+            while player_alive "$1" && (( $(date +%s) < deadline )); do sleep 1; done
+            player_alive "$1" && { kill "$1" 2>/dev/null; sleep 1; RC=124; } \
+                || { wait "$1" 2>/dev/null; RC=$?; }
+            ;;
+        mpv-*)
+            mpv_cmd '["quit"]'
+            deadline=$(( $(date +%s) + 10 ))
+            while player_alive "$1" && (( $(date +%s) < deadline )); do sleep 0.5; done
+            player_alive "$1" && { kill "$1" 2>/dev/null; sleep 1; RC=124; } \
+                || { wait "$1" 2>/dev/null; RC=$?; }
+            ;;
+        vlc)
+            vlc_mpris Quit >/dev/null 2>&1
+            deadline=$(( $(date +%s) + 10 ))
+            while player_alive "$1" && (( $(date +%s) < deadline )); do sleep 0.5; done
+            player_alive "$1" && { kill "$1" 2>/dev/null; sleep 1; RC=124; } \
+                || { wait "$1" 2>/dev/null; RC=$?; }
+            ;;
+    esac
+}
+
+record_failure() { # VERDICT RC
+    python3 - "$OUT" "$PLAYER" "$CLIP" "$REP" "${2:-}" "$T0_NS" "$1" <<'PYEOF'
+import json, sys
+out, player, clip, rep, rc, t0, verdict = sys.argv[1:8]
+json.dump({"player": player, "clip": clip, "rep": int(rep), "verdict": verdict,
+           "exit_code": int(rc) if rc else None, "t0_ns": int(t0),
            "window": None, "scale": None}, open(out + "/cell.json", "w"), indent=1)
 PYEOF
-        exit 0
-    fi
-    W=$(window_by_pid "$PLAYER_PID")
-    if [[ -n "$W" ]]; then
-        MAPPED=$W
-        break
-    fi
-done
-[[ -n "$MAPPED" ]] || {
-    say "FAIL window never mapped (player alive, pid $PLAYER_PID) — killing"
-    kill "$PLAYER_PID" 2>/dev/null
-    python3 - "$OUT" "$PLAYER" "$CLIP" "$REP" "$T0_NS" <<'PYEOF'
-import json, sys
-out, player, clip, rep, t0 = sys.argv[1:6]
-json.dump({"player": player, "clip": clip, "rep": int(rep), "verdict": "no-window",
-           "exit_code": None, "t0_ns": int(t0), "window": None, "scale": None},
-          open(out + "/cell.json", "w"), indent=1)
-PYEOF
-    exit 0
 }
+
+T0_NS=$(date +%s%N)
+
+# ═════════════════════ phase 1: windowed (all players) ═══════════════════════
+launch_player
+PLAYER_PID=$LAUNCHED_PID
+say "player=$PLAYER pid=$PLAYER_PID clip=$CLIP rep=$REP (phase 1: windowed)"
+
+if ! wait_mapped "$PLAYER_PID"; then
+    if player_alive "$PLAYER_PID"; then
+        say "FAIL window never mapped (player alive, pid $PLAYER_PID) — killing"
+        kill "$PLAYER_PID" 2>/dev/null
+        record_failure no-window
+    else
+        wait "$PLAYER_PID" 2>/dev/null; RC=$?
+        say "FAIL player exited during startup rc=$RC"
+        record_failure startup-failed "$RC"
+    fi
+    exit 0
+fi
 read -r WX WY WW WH WID WFOC <<< "$MAPPED"
 say "window id=$WID at ${WX},${WY} ${WW}x${WH} focused=$WFOC"
 # lumen-video keeps its default centered 960x540: the snap actions TILE the
@@ -204,16 +343,10 @@ say "window id=$WID at ${WX},${WY} ${WW}x${WH} focused=$WFOC"
 
 # ── settle, then the 60 s steady-state sampling window ────────────────────────
 sleep 6
-if ! player_alive; then
+if ! player_alive "$PLAYER_PID"; then
     wait "$PLAYER_PID" 2>/dev/null; RC=$?
     say "FAIL player died during settle rc=$RC"
-    python3 - "$OUT" "$PLAYER" "$CLIP" "$REP" "$RC" "$T0_NS" <<'PYEOF'
-import json, sys
-out, player, clip, rep, rc, t0 = sys.argv[1:7]
-json.dump({"player": player, "clip": clip, "rep": int(rep), "verdict": "died-in-settle",
-           "exit_code": int(rc), "t0_ns": int(t0), "window": None, "scale": None},
-          open(out + "/cell.json", "w"), indent=1)
-PYEOF
+    record_failure died-in-settle "$RC"
     exit 0
 fi
 
@@ -247,7 +380,6 @@ sample_drops() {
 }
 
 for i in $(seq 0 59); do
-    now_ns=$(date +%s%N)
     ticks=$(cpu_ticks "$PLAYER_PID"); [[ -n "$ticks" ]] || ticks="0 0"
     comp_ticks=$(cpu_ticks "$COMP_PID" 2>/dev/null); [[ -n "$comp_ticks" ]] || comp_ticks="0 0"
     rss=$(rssanon_kb "$PLAYER_PID"); pss=$(pss_kb "$PLAYER_PID")
@@ -270,7 +402,49 @@ done
 T_END_NS=$(date +%s%N)
 say "sampling window done ($(( (T_END_NS - T_START_NS) / 1000000000 )) s)"
 
-# ── pause ─────────────────────────────────────────────────────────────────────
+# ── the fullscreen grab FIRST, while PLAYING (client-initiated) ──────────────
+FS_POS_S=""
+if assert_our_window_focused "$PLAYER_PID"; then
+    case "$PLAYER" in
+        mpv-*)
+            mpv_cmd '["set_property", "fullscreen", true]'
+            sleep 2
+            "$CTL" --json windows > "$OUT/windows-full.json" 2>/dev/null || true
+            FS_SAMPLE_NS=$(date +%s%N)
+            FS_POS_S=$(mpv_get time-pos)
+            grab_full_output grab-full
+            FS_POS_S=$(fs_pos_advance "$FS_POS_S" "$FS_SAMPLE_NS" "$GRAB_NS")
+            say "fullscreen grab position estimate=${FS_POS_S:-unknown} (playing, ±1 s)"
+            mpv_cmd '["set_property", "fullscreen", false]'
+            sleep 1.5
+            W=$(window_by_pid "$PLAYER_PID")
+            [[ -n "$W" ]] && read -r WX WY WW WH WID _ <<< "$W"
+            say "restored windowed: ${WX},${WY} ${WW}x${WH}"
+            ;;
+        vlc)
+            vlc_set_fullscreen true
+            sleep 2
+            "$CTL" --json windows > "$OUT/windows-full.json" 2>/dev/null || true
+            FS_SAMPLE_NS=$(date +%s%N)
+            FS_POS_S=$(vlc_pos_us)
+            grab_full_output grab-full
+            FS_POS_S=$(fs_pos_advance "$FS_POS_S" "$FS_SAMPLE_NS" "$GRAB_NS")
+            say "fullscreen grab position estimate=${FS_POS_S:-unknown} (playing, ±1 s)"
+            vlc_set_fullscreen false
+            sleep 1.5
+            W=$(window_by_pid "$PLAYER_PID")
+            [[ -n "$W" ]] && read -r WX WY WW WH WID _ <<< "$W"
+            say "restored windowed: ${WX},${WY} ${WW}x${WH}"
+            ;;
+        lumen-video)
+            : # phase 2 below (the overlay button; one launch per state)
+            ;;
+    esac
+else
+    say "SKIP fullscreen: our window is not focused (never touch the owner's)"
+fi
+
+# ── pause (windowed), then the windowed grab ──────────────────────────────────
 POS_FROZEN=""
 case "$PLAYER" in
     lumen-video)
@@ -298,8 +472,14 @@ case "$PLAYER" in
     mpv-*)
         mpv_cmd '["set_property", "pause", true]'
         sleep 0.8
+        # frame-step commits the frozen frame: a paused mpv can leave the
+        # surface black on the compositor (measured, 1 of 2 observed runs —
+        # mpv re-renders but the commit races) — one explicit step makes the
+        # commit deterministic, and the position is read AFTER the step.
+        mpv_cmd '["frame-step"]'
+        sleep 1
         POS_FROZEN=$(mpv_get time-pos)
-        say "paused via IPC pos=$POS_FROZEN"
+        say "paused via IPC (+1 frame-step) pos=$POS_FROZEN"
         ;;
     vlc)
         vlc_mpris Pause >/dev/null 2>&1
@@ -310,125 +490,62 @@ case "$PLAYER" in
 esac
 say "frozen position=${POS_FROZEN:-unknown}"
 
-# ── grabs: the paused/idle compositor produces no frames, and a screencopy
-#    client waits forever for the next one (the probe cell's hung grim) — a
-#    1 px cursor wiggle every 400 ms keeps damage flowing until we stop it. ────
-if ensure_inject_pointer && pointer_is_inject; then
-    (
-        d=1
-        while [[ ! -f "$CELL_DIR/.stop-wiggle" ]]; do
-            sudo -n python3 -I "$BENCH_ROOT/scripts/inject-input.py" \
-                --pointer "$POINTER_DEV" --keyboard "${KEYBOARD_DEV:-}" \
-                --output 3200x1800 --tag video-bench \
-                move "$d" 0 >> "$CELL_DIR/inject.log" 2>&1 || true
-            d=$(( -d ))
-            sleep 0.4
-        done
-    ) &
-    WIGGLER_PID=$!
-    WIGGLING=1
-else
-    say "WARN no inject pointer — grabs may hang without cursor damage"
-    WIGGLING=0
-fi
+grab_full_output grab-window
+GRAB_WIN_NS=$GRAB_NS
 
-# ── windowed grab (the scaled-window quality sample) ──────────────────────────
-GRAB_WIN="$OUT/grab-window.png"
-GRAB_WIN_NS=$(date +%s%N)
-if timeout 10 grim -o eDP-1 "$GRAB_WIN" 2>>"$CELL_DIR/grim.log"; then
-    say "windowed grab ok ($(date +%H:%M:%S.%3N))"
-else
-    say "WARN windowed grab failed (see grim.log)"
-fi
-
-# ── fullscreen via the compositor action, then the cross-check grab ──────────
-if assert_our_window_focused "$PLAYER_PID"; then
-    "$CTL" action window.fullscreen-toggle > "$CELL_DIR/fs-action.txt" 2>&1 \
-        && say "fullscreen-toggle issued" || say "WARN fullscreen-toggle failed"
-    sleep 2
-    "$CTL" --json windows > "$OUT/windows-full.json" 2>/dev/null || true
-    GRAB_FULL="$OUT/grab-full.png"
-    if timeout 10 grim -o eDP-1 "$GRAB_FULL" 2>>"$CELL_DIR/grim.log"; then
-        say "fullscreen grab ok ($(date +%H:%M:%S.%3N))"
-    else
-        say "WARN fullscreen grab failed"
-    fi
-else
-    say "SKIP fullscreen: our window is not focused (never touch the owner's)"
-fi
-
-if [[ "${WIGGLING:-0}" == 1 ]]; then
-    : > "$CELL_DIR/.stop-wiggle"
-    wait "${WIGGLER_PID:-}" 2>/dev/null
-fi
-
-# ── quit ──────────────────────────────────────────────────────────────────────
-RC=""
-case "$PLAYER" in
-    lumen-video)
-        if assert_our_window_focused "$PLAYER_PID"; then
-            "$CTL" action window.close > "$CELL_DIR/close-action.txt" 2>&1
-        else
-            say "WARN our window not focused at quit — SIGTERM instead of window.close"
-        fi
-        deadline=$(( $(date +%s) + 15 ))
-        while player_alive && (( $(date +%s) < deadline )); do sleep 1; done
-        player_alive && { kill "$PLAYER_PID" 2>/dev/null; sleep 1; RC=124; } \
-            || { wait "$PLAYER_PID" 2>/dev/null; RC=$?; }
-        ;;
-    mpv-*)
-        mpv_cmd '["quit"]'
-        deadline=$(( $(date +%s) + 10 ))
-        while player_alive && (( $(date +%s) < deadline )); do sleep 0.5; done
-        player_alive && { kill "$PLAYER_PID" 2>/dev/null; sleep 1; RC=124; } \
-            || { wait "$PLAYER_PID" 2>/dev/null; RC=$?; }
-        ;;
-    vlc)
-        vlc_mpris Quit >/dev/null 2>&1
-        deadline=$(( $(date +%s) + 10 ))
-        while player_alive && (( $(date +%s) < deadline )); do sleep 0.5; done
-        player_alive && { kill "$PLAYER_PID" 2>/dev/null; sleep 1; RC=124; } \
-            || { wait "$PLAYER_PID" 2>/dev/null; RC=$?; }
-        ;;
-esac
-PLAYER_PID=""
-say "player exit=${RC:-?}"
-
-# ── cell metadata ─────────────────────────────────────────────────────────────
+# ── quit phase 1 ──────────────────────────────────────────────────────────────
+quit_player "$PLAYER_PID"
+RC1=$RC
+say "phase 1 exit=${RC1:-?}"
 HWDEC_SEEN=""
 case "$PLAYER" in
     lumen-video) HWDEC_SEEN=$(grep -oE 'hwdec active: .*' "$PLAYER_LOG" | tail -1) ;;
     mpv-*)       HWDEC_SEEN=$(grep -oE 'Using hardware decoding \([^)]*\)|Using software decoding' \
                         "$OUT/mpv.log" 2>/dev/null | tail -1) ;;
-    vlc)         HWDEC_SEEN=$(grep -oiE 'using [A-Za-z0-9_]* decoder|avcodec|vaapi' \
-                        "$OUT/vlc.log" 2>/dev/null | sort -u | tr '\n' ' ') ;;
-esac
-DROPS_FINAL=""
-case "$PLAYER" in
-    mpv-*) DROPS_FINAL="$(mpv_get frame-drop-count 2>/dev/null || true)" ;;
+    vlc)         HWDEC_SEEN=$(grep -oiE 'using [A-Za-z0-9_]* decoder|avcodec hw|vaapi' \
+                        "$PLAYER_LOG" 2>/dev/null | sort -u | tr '\n' ' ') ;;
 esac
 
-python3 - "$OUT" "$PLAYER" "$CLIP" "$REP" "${RC:-}" "$T0_NS" "$T_START_NS" "$T_END_NS" \
-    "$SCALE" "$WX" "$WY" "$WW" "$WH" "${POS_FROZEN:-}" "${HWDEC_SEEN:-}" \
-    "$GRAB_WIN_NS" "${OUT_PX[0]}" "${OUT_PX[1]}" <<'PYEOF'
-import json, sys
-(out, player, clip, rep, rc, t0, ts, te, scale, wx, wy, ww, wh, pos, hwdec,
- gwns, opx, opy) = sys.argv[1:19]
-def num(v):
-    try:
-        return float(v)
-    except (TypeError, ValueError):
-        return None
-json.dump({
-    "player": player, "clip": clip, "rep": int(rep),
-    "verdict": "played" if rc not in ("", "124", None) or rc == "0" else "run-ended",
-    "exit_code": num(rc),
-    "t0_ns": int(t0), "window_start_ns": int(ts), "window_end_ns": int(te),
-    "grab_window_ns": int(gwns),
-    "window": {"x": num(wx), "y": num(wy), "w": num(ww), "h": num(wh)},
-    "scale": num(scale), "output_px": [num(opx), num(opy)],
-    "frozen_pos_s": num(pos), "hwdec_seen": hwdec,
-}, open(out + "/cell.json", "w"), indent=1)
-PYEOF
+# ═══════════ phase 2: lumen-video's fullscreen grab (second launch) ══════════
+if [[ "$PLAYER" == lumen-video ]]; then
+    sleep 2
+    launch_player
+    PLAYER_PID=$LAUNCHED_PID
+    say "player pid=$PLAYER_PID (phase 2: fullscreen)"
+    if wait_mapped "$PLAYER_PID"; then
+        read -r WX2 WY2 WW2 WH2 _ _ <<< "$MAPPED"
+        sleep 6   # settle: playback up and committing
+        FS_POS_S=""
+        ensure_inject_pointer || true
+        if pointer_is_inject; then
+            # the overlay's Fullscreen button — the smoke-proven first-click path
+            BAR_Y2=$(( WY2 + WH2 - 28 )); FS_X2=$(( WX2 + WW2 - 60 ))
+            inject_click "$FS_X2" "$BAR_Y2"
+            sleep 2   # the tick resizes the video into the fullscreen configure
+            if grep -qF 'fullscreen requested' "$PLAYER_LOG"; then
+                say "fullscreen requested via overlay click"
+                "$CTL" --json windows > "$OUT/windows-full.json" 2>/dev/null || true
+                FS_SAMPLE_NS=$(date +%s%N)
+                FS_POS_S=$(grep -oE 't=[0-9.]+s/' "$PLAYER_LOG" | tail -1 \
+                    | sed -E 's/^t=([0-9.]+)s\/$/\1/')
+                grab_full_output grab-full
+                FS_POS_S=$(fs_pos_advance "$FS_POS_S" "$FS_SAMPLE_NS" "$GRAB_NS")
+                say "fullscreen grab position estimate=${FS_POS_S:-unknown} (playing, ±1 s)"
+            else
+                say "WARN fullscreen click not confirmed — no fs grab"
+            fi
+        else
+            say "WARN no inject pointer — phase 2 fullscreen grab skipped"
+        fi
+        # the clean exit: window.close in fullscreen (the smoke's proven path)
+        quit_player "$PLAYER_PID"
+        say "phase 2 exit=${RC:-?}"
+    else
+        say "WARN phase 2 window never mapped — killing"
+        kill "$PLAYER_PID" 2>/dev/null
+    fi
+fi
+
+write_cell_json "$RC1"
 say "cell done"
 exit 0

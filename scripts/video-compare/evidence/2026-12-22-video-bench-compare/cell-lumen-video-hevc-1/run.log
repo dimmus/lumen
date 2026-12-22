@@ -1,0 +1,18 @@
+seat-lock: acquired class bench owner video-compare ticket ticket-20261222125516-927567-5161
+cell: compositor pid=509228 ticket=ticket-20261222125516-927567-5161
+cell: scale=2 output=1600x900
+cell: player=lumen-video pid=927726 clip=hevc rep=1
+cell: window id=37 at 320,214 960x540 focused=1
+cell: sampling window done (64 s)
+     injection: pointer /dev/input/event16 ('Lumen Inject Mouse'), relative /dev/input/event16 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
+cell: fullscreen-toggle issued (playing)
+cell: fullscreen grab ok (12:56:29.818)
+cell: fullscreen grab position estimate=unknown (playing, ±1 s)
+cell: restored windowed: 320,214 960x540
+     injection: pointer /dev/input/event16 ('Lumen Inject Mouse'), relative /dev/input/event16 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
+cell: pause click unconfirmed — retrying at a fresh position
+cell: WARN pause click not confirmed in the log
+cell: frozen position=79.8
+cell: windowed grab ok (12:56:38.973)
+cell: player exit=0
+cell: cell done

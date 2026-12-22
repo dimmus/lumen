@@ -1,0 +1,21 @@
+● Video  --vid=1  (hevc 1920x1080 30 fps 4974 kbps) [default]
+[ffmpeg] AVHWFramesContext: Unsupported format: gray.
+[vo/dmabuf-wayland/vaapi] failed to init libavutil frame context
+[ffmpeg] CUDA: Cannot load libcuda.so.1
+[ffmpeg] CUDA: Could not dynamically load CUDA
+[ffmpeg/video] hevc: No support for codec hevc profile 1.
+[ffmpeg/video] hevc: Failed setup for format vaapi: hwaccel initialisation returned error.
+[ffmpeg/video] hevc: Error parsing NAL unit #0.
+[ffmpeg/video] hevc: No support for codec hevc profile 1.
+[ffmpeg/video] hevc: Failed setup for format vaapi: hwaccel initialisation returned error.
+[ffmpeg/video] hevc: Error parsing NAL unit #0.
+[hwupload] no support for this hw format
+[hwupload] hardware format not supported
+[autoconvert] HW-uploading to drm_prime
+[hwupload] upload yuv420p -> drm_prime[yuv420p]
+[hwupload] failed to upload frame
+Cannot convert decoder/filter output to any format supported by the output.
+Could not initialize video chain.
+Video: no video
+: 00:00:00 / 00:02:00 (0%)
+Exiting... (Errors when loading file)
