@@ -1715,6 +1715,32 @@ current when an item closes.
   /home/dimmus/lumen-wt/gamma-integrate, capturing logs and ticket lines, then re-gate.
   Source: `.zcode/memories/lumen-gamma-integrate.md`,
   `.zcode/memories/lumen-drm-gamma-commit-path.md`.
+- [ ] **The session-unsafe protocol family's red set is logind-session-state dependent — gate
+  acceptances must cite fresh same-day A/B numbers, never a fixed red parenthetical** (found
+  2026-12-22 with gamma-delivery-trunk; pre-existing; low): the card's acceptance said "the
+  four deterministic reds", but the delivered trunk's fresh A/B measured ONE red
+  (test_protocol_conformance, "Failed") on both legs — base 1/166 ≡ head 1/167, identical set
+  across all five captures in /home/dimmus/lumen-wt/gamma-delivery-trunk/evidence/
+  2026-12-22-gamma-control/ — because the user's active logind session greens the family
+  (test_protocol_bind, test_shell_bridge, test_window_protocols, test_pointer_protocols);
+  `sudo loginctl activate` flips them with zero code edits (attribution in
+  `.zcode/memories/lumen-panel-t1-closeout-land.md`), and conformance's failure mode itself
+  flips (SEGFAULT 2026-12-21, Failed 2026-12-22). Fix shape: acceptances and tolerances name
+  the family, not a count, and every gate records its own fresh A/B (the packet-integrity row
+  above); gamma gate records for this day cite 1/166 ≡ 1/167 {test_protocol_conformance}.
+  Source: `.zcode/memories/lumen-gamma-delivery-trunk.md`.
+- [ ] **The main checkout's tests-enabled build tree `/home/dimmus/lumen/build/test` is
+  unbuildable — build.ninja truncated, ninja aborts on an internal assertion** (found
+  2026-12-22 during gamma-delivery-trunk's review base leg; pre-existing; low):
+  `cmake --build /home/dimmus/lumen/build/test` (-j2 and -j4) dies with ninja 1.13.2
+  `build.cc:435 Plan::RefreshDyndepDependents Assertion 'edge && !edge->outputs_ready()'
+  failed. Subprocess aborted`, and `ninja -n` warns "premature end of file; recovering" — so
+  "no work to do" binary-currentness proofs are impossible there (the review fell back to
+  indirect proofs: clean tree, binaries postdating the last product commit, no test_drm_gamma
+  in the base build). Worktree builds are unaffected. Fix shape: move `build/test` aside and
+  re-run the §10 recipe (`cmake --preset release -B build/test -DLUMEN_BUILD_TESTS=ON` +
+  build); until repaired, treat the main checkout's build/test as untrusted for
+  currentness checks. Source: `.zcode/memories/lumen-gamma-delivery-trunk.md`.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 
