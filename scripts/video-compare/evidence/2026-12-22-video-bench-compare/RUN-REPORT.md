@@ -230,7 +230,7 @@ the grabs land in the existing per-cell dirs), re-score with
   77 MB; Pss 157 MB vs 130 MB. HEVC: RssAnon 108 vs 105 MB, Pss 168 vs 158 MB.
 - **Frame pacing: effectively a tie in the final pass.** Estimated-vf-fps hit
   the nominal 60/30 in every playing cell; cumulative drops at window end were
-  lumen 0-8 per run vs mpv 0-3. (The debugging passes earlier today saw a
+  lumen 0-8 per run vs mpv 0-2. (The debugging passes earlier today saw a
   far worse drop count once, under the pre-fix harness on the then-wedging
   display — superseded by this final matrix; that first pass left no
   committed artifact, so it is not citable from the evidence tree.)
