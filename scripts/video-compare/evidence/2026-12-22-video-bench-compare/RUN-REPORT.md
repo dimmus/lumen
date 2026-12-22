@@ -194,7 +194,14 @@ the grabs land in the existing per-cell dirs), re-score with
    Lumen — reproduced headless with strace: the input pipeline reports 0-byte
    prefill without ever reading the file fd; see
    `notes/vlc-host-blocker/NOTE.md`). The vlc cells therefore record
-   startup-failed; the verdict below is lumen-video vs mpv.
+   startup-failed; the verdict below is lumen-video vs mpv. (Of the six vlc
+   cell failures, two are the harness's own bug, not this breakage:
+   `cell-vlc-h264-1` and `cell-vlc-hevc-1` died on the harness's then-passed
+   `--log-file` option, which this VLC build rejects — their player.logs are
+   2 lines, "unknown option or missing mandatory argument \`--log-file=…\`";
+   the committed harness drops the option (`vlc -I dummy … -vv`,
+   run-cell.sh). The other four cells' logs carry the NOTE's `EOF reached`
+   dead-input signature instead.)
 4. **mpv dmabuf-wayland cannot init on lumen** (`AVHWFramesContext:
    Unsupported format: gray` → `failed to init libavutil frame context` →
    `Loading failed`, exit 2, 6/6 cells) — the NV12/YCbCr import gap already
