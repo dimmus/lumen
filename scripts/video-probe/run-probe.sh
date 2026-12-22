@@ -164,8 +164,14 @@ gpu_played=$(awk '/== mpv (h264|hevc)-gpu/ {s=1; next} s && /verdict=/ {
   if ($0 ~ /PLAYED/) c++; s=0 } END { print c + 0 }' "$EVID/summary.txt")
 dmabuf_played=$(awk '/== mpv .*-dmabuf/ {s=1; next} s && /verdict=/ {
   if ($0 ~ /PLAYED/) c++; s=0 } END { print c + 0 }' "$EVID/summary.txt")
+# IPC is evidence only when a sample actually carried mpv's success reply with
+# a non-empty data. mpv_get prints the raw JSON reply or "" on any failure, so
+# a dead socket yields empty `hwdec-current=` lines — there is no sentinel to
+# grep for (the old literal matched nothing, so ipc_hwdec could never miss and
+# the GO text claimed IPC evidence the check did not enforce).
 ipc_hwdec=OK
-grep -q 'hwdec-current=<no-ipc>' "$EVID/mpv-h264-gpu-ipc.txt" && ipc_hwdec=MISS
+grep -Eq 'hwdec-current=\{"data":"[^"]+".*"error":"success"\}' \
+  "$EVID/mpv-h264-gpu-ipc.txt" || ipc_hwdec=MISS
 probe_ok=OK
 grep -q 'verdict=RENDERED' "$EVID/summary.txt" || probe_ok=MISS
 
