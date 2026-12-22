@@ -294,6 +294,18 @@ Apps never see `zlm_shell_v1` or `zlm_toplevel_v1`. `lx.app` builds on `lx.ui.ho
 portal's overlay move onto `lx.ui.host` with layer surfaces and popups in the later Phase 5
 stages.
 
+**lumen-video** (`executables/lumen-video`, optional — `LUMEN_BUILD_VIDEO`, system `libmpv`)
+is the reference second client of the §2.3 machinery and the video stack's on-seat probe
+surface: an `lx.app` window whose controls (play/pause, seek, time, volume, fullscreen) are
+ordinary `lx.ui` widgets over one reducer, with the video itself rendered by libmpv's render
+API (`MPV_RENDER_API_OPENGL`) onto a `wl_subsurface` placed below the window's translucent
+surface (desynchronized, empty input region — mpv paces its own commits and every input
+lands on the controls). The EGL/GLES chain was proven by the phase-0 video probe
+(`scripts/video-probe/`, evidence 2026-12-22); hardware decoding is `hwdec=auto` (VA-API
+where a driver exists, software fallback where not). The `video` trace category emits
+grep-stable per-second stats (time, `hwdec-current`, dropped frames, fps) for the player
+comparison work.
+
 ### 2.4 Portal processes
 
 **Binaries:** `xdg-desktop-portal` (the frontend), `xdg-desktop-portal-wlr` (ScreenCast),

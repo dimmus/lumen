@@ -383,6 +383,38 @@ target_link_libraries(lumen-ui-demo PRIVATE lx.app lx.trace lx.ui lumen-ui-demo-
 lumen_apply_module_properties(lumen-ui-demo)
 lumen_check_executable_layers(lumen-ui-demo lx.app)
 
+# lumen-video (the phase-0 video probe's successor): libmpv's render API
+# (MPV_RENDER_API_OPENGL) onto a wl_subsurface below the app window's translucent surface,
+# lx.ui draws the overlay controls. The controls' UI module is a static lib of its own,
+# test_video_ui drives the same tree headlessly. System libmpv only; without it (or the
+# EGL/Wayland client glue the video path needs) the executable is skipped.
+set(LUMEN_VIDEO_BUILT FALSE)
+if(LUMEN_BUILD_VIDEO)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(LUMEN_MPV QUIET IMPORTED_TARGET mpv)
+        pkg_check_modules(LUMEN_WAYLAND_EGL QUIET IMPORTED_TARGET wayland-egl)
+    endif()
+    if(LUMEN_MPV_FOUND AND LUMEN_WAYLAND_EGL_FOUND AND WAYLAND_FOUND AND LIBEGL_FOUND)
+        add_library(lumen-video-ui STATIC)
+        target_sources(lumen-video-ui PUBLIC FILE_SET CXX_MODULES TYPE CXX_MODULES
+            BASE_DIRS ${CMAKE_SOURCE_DIR} FILES executables/lumen-video/player_ui.cppm)
+        target_link_libraries(lumen-video-ui PUBLIC lx.ui)
+        lumen_apply_module_properties(lumen-video-ui)
+        add_executable(lumen-video executables/lumen-video/main.cpp)
+        target_link_libraries(lumen-video PRIVATE lx.app lx.trace lumen-video-ui
+            PkgConfig::LUMEN_MPV ${LIBEGL_LIBRARIES} ${WAYLAND_LIBRARIES}
+            ${LUMEN_WAYLAND_EGL_LIBRARIES})
+        target_include_directories(lumen-video PRIVATE ${LUMEN_MPV_INCLUDE_DIRS}
+            ${LIBEGL_INCLUDE_DIRS} ${WAYLAND_INCLUDE_DIRS} ${LUMEN_WAYLAND_EGL_INCLUDE_DIRS})
+        lumen_apply_module_properties(lumen-video)
+        lumen_check_executable_layers(lumen-video lx.app)
+        set(LUMEN_VIDEO_BUILT TRUE)
+    else()
+        message(STATUS "lumen-video skipped: needs libmpv, wayland-client, wayland-egl and "
+            "EGL (pkg-config)")
+    endif()
+endif()
+
 # The greeter uses the seat and KMS directly, without a Wayland client or server.
 if(LUMEN_BUILD_DM)
     if(NOT LIBSYSTEMD_FOUND OR NOT XKBCOMMON_FOUND OR NOT LIBDRM_FOUND OR NOT LIBINPUT_FOUND OR NOT LIBUDEV_FOUND OR NOT HARFBUZZ_FOUND)
@@ -679,6 +711,9 @@ if(LUMEN_PORTAL_BUILT)
 endif()
 install(TARGETS lumen-compositor lumen-shell lumen-panel lumen-settings lumen-ui-demo
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+if(LUMEN_VIDEO_BUILT)
+    install(TARGETS lumen-video RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()
 if(TARGET lumen-ctl)
     install(TARGETS lumen-ctl RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
@@ -2017,6 +2052,20 @@ if(LUMEN_BUILD_TESTS)
     target_compile_definitions(test_ui_inputs PRIVATE
         LUMEN_TEST_FONT_DIR="${CMAKE_SOURCE_DIR}/tests/fonts")
     add_test(NAME test_ui_inputs COMMAND test_ui_inputs)
+
+    # lumen-video's overlay controls (lumen.video.ui): the reducer's transitions, the five
+    # controls in the described tree, the engine bridge. Only with the player itself.
+    if(LUMEN_VIDEO_BUILT)
+        add_executable(test_video_ui tests/test_video_ui.cpp)
+        target_link_libraries(test_video_ui PRIVATE lx.ui lx.scene lx.gfx lx.text lx.runtime
+            lx.a11y lumen-video-ui)
+        lumen_apply_module_properties(test_video_ui)
+        lumen_link_platform(test_video_ui)
+        target_include_directories(test_video_ui PRIVATE tests)
+        target_compile_definitions(test_video_ui PRIVATE
+            LUMEN_TEST_FONT_DIR="${CMAKE_SOURCE_DIR}/tests/fonts")
+        add_test(NAME test_video_ui COMMAND test_video_ui)
+    endif()
 
     # ADR-013 Phase B: the settings surface — catalog totality, search reachability,
     # pane switching, value edits (lumen.settings_ui).
