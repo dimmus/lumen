@@ -555,7 +555,8 @@ private:
     bool added_ = false;
     bool force_mirror_ = false;
     bool hwdec_logged_ = false;
-    bool stopping_ = false;
+    // Written on the UI thread (stop), read from mpv's threads (wake).
+    std::atomic<bool> stopping_ = false;
     long frames_ = 0;
     std::uint64_t started_ns_ = 0;
     std::uint64_t last_mirror_ns_ = 0;
