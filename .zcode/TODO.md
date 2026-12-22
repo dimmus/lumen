@@ -6,6 +6,25 @@ current when an item closes.
 
 ## Now
 
+- [ ] **NV12/YCbCr dmabuf import for zero-copy video — the phase-0 video probe's NO-GO
+  root cause** (found 2026-12-22 in `zcode/task/video-egl-probe` attempt 3, ticket
+  `ticket-20261222070118-480946-14621`, evidence `scripts/video-probe/evidence/2026-12-22-video-egl-probe-attempt3-rootcause/`):
+  mpv `--vo=dmabuf-wayland` fails at VO init on lumen-compositor because the dmabuf
+  feedback advertises only what the renderer can import — `wire_dmabuf.cpp:170-173`
+  (`k_dmabuf_formats`: AR24/XR24 @ modifier 0 linear) — while vaapi NV12 surfaces carry
+  INTEL X-tiled `0x0100000000000002`; mpv binds `zwp_linux_dmabuf_v1` v5 and receives the
+  feedback fine (the wire is complete; wl_drm is NOT needed — Mesa and mpv both bind the
+  standard global). The real gap is import capability: `lx.gfx/dmabuf_import.cppm:129-139`
+  maps only ARGB/XRGB/RGBA8888 fourccs (NV12 → `VK_FORMAT_UNDEFINED` → "unsupported dmabuf
+  format") and nothing samples YCbCr. Fix plan: lx.gfx — import NV12 as
+  `VK_FORMAT_G8_B8R8_2PLANE_420_UNORM` via `VK_EXT_image_drm_format_modifier` (multi-plane
+  explicit layouts already plumbed), YCbCr conversion in the composite shaders;
+  wire_dmabuf — derive the advertised format/modifier table from the renderer's import set
+  instead of the hardcoded pair. Render-path class ⇒ bench_ab required; pairs with future
+  direct-scanout work. Note: software-decoded content cannot use this path by nature (HEVC
+  on Broadwell decodes in software; mpv's dmabuf VO has no path for it — hwupload→drm_prime
+  failed) — hwdec surfaces only. Re-gate: re-run `scripts/video-probe/run-probe.sh` under a
+  bench ticket and expect the dmabuf baseline to go 2/2.
 - [ ] **test_panel_buildui_hover_repro and test_render_scale fail when the full ctest suite
   runs under concurrent tooling load** (found 2026-12-18 in the refresh-and-regate-unit gate:
   its full-suite capture ran alongside its own clang-format/classify tooling, 199.33s wall vs

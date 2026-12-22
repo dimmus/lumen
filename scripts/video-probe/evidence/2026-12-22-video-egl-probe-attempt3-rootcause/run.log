@@ -1,0 +1,523 @@
+seat-lock: acquired class bench owner video-probe ticket ticket-20261222070118-480946-14621
+loadavg: 1.58 0.95 0.45 2/408 481007
+ok: no compositor, no smoke
+live-session-run: started: compositor pid 481071 on lumen-0 in session 7 (tty2); greeter session 11 will be restored on stop
+host drivers: i915 nouveau 
+seat ticket:  ticket-20261222070118-480946-14621 (class bench)
+wayland:      XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=lumen-0
+mpv:          mpv v0.42.0 Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+libmpv API:   2.6.0
+vaapi:        vainfo: Driver version: Intel i965 driver for Intel(R) Broadwell - 2.4.5
+hwdec flag:   vaauto unsupported by this mpv — using --hwdec=auto (auto == vaapi here; ipc hwdec-current is the recorded evidence)
+
+== mpv h264-gpu: probe-h264-1080p60.mp4 --gpu-context=wayland --hwdec=auto ==
+● Video  --vid=1  (h264 1920x1080 60 fps 7184 kbps) [default]
+Using hardware decoding (vaapi).
+VO: [gpu-next] 1920x1080 vaapi[nv12]
+V: 00:00:00 / 00:02:00 (0%)
+V: 00:00:00 / 00:02:00 (0%) Dropped: 1
+V: 00:00:00 / 00:02:00 (0%) Dropped: 2
+V: 00:00:00 / 00:02:00 (0%) Dropped: 3
+V: 00:00:00 / 00:02:00 (0%) Dropped: 4
+V: 00:00:00 / 00:02:00 (1%) Dropped: 4
+V: 00:00:01 / 00:02:00 (1%) Dropped: 4
+V: 00:00:01 / 00:02:00 (2%) Dropped: 4
+V: 00:00:02 / 00:02:00 (2%) Dropped: 4
+V: 00:00:03 / 00:02:00 (2%) Dropped: 4
+V: 00:00:03 / 00:02:00 (3%) Dropped: 4
+V: 00:00:04 / 00:02:00 (3%) Dropped: 4
+V: 00:00:04 / 00:02:00 (4%) Dropped: 4
+V: 00:00:05 / 00:02:00 (4%) Dropped: 4
+V: 00:00:05 / 00:02:00 (5%) Dropped: 4
+V: 00:00:06 / 00:02:00 (5%) Dropped: 4
+V: 00:00:06 / 00:02:00 (6%) Dropped: 4
+V: 00:00:07 / 00:02:00 (6%) Dropped: 4
+V: 00:00:07 / 00:02:00 (7%) Dropped: 4
+V: 00:00:08 / 00:02:00 (7%) Dropped: 4
+V: 00:00:09 / 00:02:00 (8%) Dropped: 4
+V: 00:00:10 / 00:02:00 (8%) Dropped: 4
+V: 00:00:10 / 00:02:00 (9%) Dropped: 4
+V: 00:00:11 / 00:02:00 (9%) Dropped: 4
+V: 00:00:11 / 00:02:00 (10%) Dropped: 4
+V: 00:00:12 / 00:02:00 (10%) Dropped: 4
+V: 00:00:12 / 00:02:00 (11%) Dropped: 4
+V: 00:00:13 / 00:02:00 (11%) Dropped: 4
+V: 00:00:13 / 00:02:00 (12%) Dropped: 4
+V: 00:00:14 / 00:02:00 (12%) Dropped: 4
+V: 00:00:15 / 00:02:00 (12%) Dropped: 4
+V: 00:00:15 / 00:02:00 (13%) Dropped: 4
+V: 00:00:16 / 00:02:00 (13%) Dropped: 4
+V: 00:00:16 / 00:02:00 (14%) Dropped: 4
+V: 00:00:17 / 00:02:00 (14%) Dropped: 4
+V: 00:00:17 / 00:02:00 (15%) Dropped: 4
+V: 00:00:18 / 00:02:00 (15%) Dropped: 4
+V: 00:00:18 / 00:02:00 (16%) Dropped: 4
+V: 00:00:19 / 00:02:00 (16%) Dropped: 4
+V: 00:00:19 / 00:02:00 (17%) Dropped: 4
+V: 00:00:20 / 00:02:00 (17%) Dropped: 4
+V: 00:00:21 / 00:02:00 (18%) Dropped: 4
+V: 00:00:22 / 00:02:00 (18%) Dropped: 4
+V: 00:00:22 / 00:02:00 (19%) Dropped: 4
+V: 00:00:23 / 00:02:00 (19%) Dropped: 4
+V: 00:00:23 / 00:02:00 (20%) Dropped: 4
+V: 00:00:24 / 00:02:00 (20%) Dropped: 4
+V: 00:00:24 / 00:02:00 (21%) Dropped: 4
+V: 00:00:25 / 00:02:00 (21%) Dropped: 4
+V: 00:00:25 / 00:02:00 (22%) Dropped: 4
+V: 00:00:26 / 00:02:00 (22%) Dropped: 4
+V: 00:00:27 / 00:02:00 (22%) Dropped: 4
+V: 00:00:27 / 00:02:00 (23%) Dropped: 4
+V: 00:00:28 / 00:02:00 (23%) Dropped: 4
+V: 00:00:28 / 00:02:00 (24%) Dropped: 4
+V: 00:00:29 / 00:02:00 (24%) Dropped: 4
+V: 00:00:29 / 00:02:00 (25%) Dropped: 4
+V: 00:00:30 / 00:02:00 (25%) Dropped: 4
+V: 00:00:30 / 00:02:00 (26%) Dropped: 4
+V: 00:00:31 / 00:02:00 (26%) Dropped: 4
+V: 00:00:31 / 00:02:00 (27%) Dropped: 4
+V: 00:00:32 / 00:02:00 (27%) Dropped: 4
+V: 00:00:33 / 00:02:00 (28%) Dropped: 4
+V: 00:00:34 / 00:02:00 (28%) Dropped: 4
+V: 00:00:34 / 00:02:00 (29%) Dropped: 4
+V: 00:00:35 / 00:02:00 (29%) Dropped: 4
+V: 00:00:35 / 00:02:00 (30%) Dropped: 4
+V: 00:00:36 / 00:02:00 (30%) Dropped: 4
+V: 00:00:36 / 00:02:00 (31%) Dropped: 4
+V: 00:00:37 / 00:02:00 (31%) Dropped: 4
+V: 00:00:37 / 00:02:00 (32%) Dropped: 4
+V: 00:00:38 / 00:02:00 (32%) Dropped: 4
+V: 00:00:39 / 00:02:00 (32%) Dropped: 4
+V: 00:00:39 / 00:02:00 (33%) Dropped: 4
+V: 00:00:40 / 00:02:00 (33%) Dropped: 4
+V: 00:00:40 / 00:02:00 (34%) Dropped: 4
+V: 00:00:41 / 00:02:00 (34%) Dropped: 4
+V: 00:00:41 / 00:02:00 (35%) Dropped: 4
+V: 00:00:42 / 00:02:00 (35%) Dropped: 4
+V: 00:00:42 / 00:02:00 (36%) Dropped: 4
+V: 00:00:43 / 00:02:00 (36%) Dropped: 4
+V: 00:00:43 / 00:02:00 (37%) Dropped: 4
+V: 00:00:44 / 00:02:00 (37%) Dropped: 4
+V: 00:00:45 / 00:02:00 (38%) Dropped: 4
+V: 00:00:46 / 00:02:00 (38%) Dropped: 4
+V: 00:00:46 / 00:02:00 (39%) Dropped: 4
+V: 00:00:47 / 00:02:00 (39%) Dropped: 4
+V: 00:00:47 / 00:02:00 (40%) Dropped: 4
+V: 00:00:48 / 00:02:00 (40%) Dropped: 4
+V: 00:00:48 / 00:02:00 (41%) Dropped: 4
+V: 00:00:49 / 00:02:00 (41%) Dropped: 4
+V: 00:00:49 / 00:02:00 (42%) Dropped: 4
+V: 00:00:50 / 00:02:00 (42%) Dropped: 4
+V: 00:00:51 / 00:02:00 (42%) Dropped: 4
+V: 00:00:51 / 00:02:00 (43%) Dropped: 4
+V: 00:00:52 / 00:02:00 (43%) Dropped: 4
+V: 00:00:52 / 00:02:00 (44%) Dropped: 4
+V: 00:00:53 / 00:02:00 (44%) Dropped: 4
+V: 00:00:53 / 00:02:00 (45%) Dropped: 4
+V: 00:00:54 / 00:02:00 (45%) Dropped: 4
+V: 00:00:54 / 00:02:00 (46%) Dropped: 4
+V: 00:00:55 / 00:02:00 (46%) Dropped: 4
+V: 00:00:55 / 00:02:00 (47%) Dropped: 4
+V: 00:00:56 / 00:02:00 (47%) Dropped: 4
+V: 00:00:57 / 00:02:00 (48%) Dropped: 4
+V: 00:00:58 / 00:02:00 (48%) Dropped: 4
+V: 00:00:58 / 00:02:00 (49%) Dropped: 4
+V: 00:00:59 / 00:02:00 (49%) Dropped: 4
+V: 00:00:59 / 00:02:00 (50%) Dropped: 4
+V: 00:01:00 / 00:02:00 (50%) Dropped: 4
+V: 00:01:00 / 00:02:00 (51%) Dropped: 4
+V: 00:01:01 / 00:02:00 (51%) Dropped: 4
+V: 00:01:01 / 00:02:00 (52%) Dropped: 4
+V: 00:01:02 / 00:02:00 (52%) Dropped: 4
+V: 00:01:03 / 00:02:00 (52%) Dropped: 4
+V: 00:01:03 / 00:02:00 (53%) Dropped: 4
+V: 00:01:04 / 00:02:00 (53%) Dropped: 4
+V: 00:01:04 / 00:02:00 (54%) Dropped: 4
+V: 00:01:05 / 00:02:00 (54%) Dropped: 4
+V: 00:01:05 / 00:02:00 (55%) Dropped: 4
+V: 00:01:06 / 00:02:00 (55%) Dropped: 4
+V: 00:01:06 / 00:02:00 (56%) Dropped: 4
+V: 00:01:07 / 00:02:00 (56%) Dropped: 4
+V: 00:01:07 / 00:02:00 (57%) Dropped: 4
+V: 00:01:08 / 00:02:00 (57%) Dropped: 4
+V: 00:01:09 / 00:02:00 (57%) Dropped: 4
+V: 00:01:09 / 00:02:00 (58%) Dropped: 4
+V: 00:01:10 / 00:02:00 (58%) Dropped: 4
+V: 00:01:10 / 00:02:00 (59%) Dropped: 4
+V: 00:01:11 / 00:02:00 (59%) Dropped: 4
+V: 00:01:11 / 00:02:00 (60%) Dropped: 4
+V: 00:01:12 / 00:02:00 (60%) Dropped: 4
+V: 00:01:12 / 00:02:00 (61%) Dropped: 4
+V: 00:01:13 / 00:02:00 (61%) Dropped: 4
+V: 00:01:13 / 00:02:00 (62%) Dropped: 4
+V: 00:01:14 / 00:02:00 (62%) Dropped: 4
+V: 00:01:15 / 00:02:00 (62%) Dropped: 4
+V: 00:01:15 / 00:02:00 (63%) Dropped: 4
+V: 00:01:16 / 00:02:00 (63%) Dropped: 4
+V: 00:01:16 / 00:02:00 (64%) Dropped: 4
+V: 00:01:17 / 00:02:00 (64%) Dropped: 4
+V: 00:01:17 / 00:02:00 (65%) Dropped: 4
+V: 00:01:18 / 00:02:00 (65%) Dropped: 4
+V: 00:01:18 / 00:02:00 (66%) Dropped: 4
+V: 00:01:19 / 00:02:00 (66%) Dropped: 4
+V: 00:01:19 / 00:02:00 (67%) Dropped: 4
+V: 00:01:20 / 00:02:00 (67%) Dropped: 4
+V: 00:01:21 / 00:02:00 (68%) Dropped: 4
+V: 00:01:22 / 00:02:00 (68%) Dropped: 4
+V: 00:01:22 / 00:02:00 (69%) Dropped: 4
+V: 00:01:23 / 00:02:00 (69%) Dropped: 4
+V: 00:01:23 / 00:02:00 (70%) Dropped: 4
+V: 00:01:24 / 00:02:00 (70%) Dropped: 4
+V: 00:01:24 / 00:02:00 (71%) Dropped: 4
+V: 00:01:25 / 00:02:00 (71%) Dropped: 4
+V: 00:01:25 / 00:02:00 (72%) Dropped: 4
+V: 00:01:26 / 00:02:00 (72%) Dropped: 4
+V: 00:01:27 / 00:02:00 (72%) Dropped: 4
+V: 00:01:27 / 00:02:00 (73%) Dropped: 4
+V: 00:01:28 / 00:02:00 (73%) Dropped: 4
+V: 00:01:28 / 00:02:00 (74%) Dropped: 4
+V: 00:01:29 / 00:02:00 (74%) Dropped: 4
+V: 00:01:29 / 00:02:00 (75%) Dropped: 4
+V: 00:01:30 / 00:02:00 (75%) Dropped: 4
+V: 00:01:30 / 00:02:00 (76%) Dropped: 4
+V: 00:01:31 / 00:02:00 (76%) Dropped: 4
+V: 00:01:31 / 00:02:00 (77%) Dropped: 4
+V: 00:01:32 / 00:02:00 (77%) Dropped: 4
+V: 00:01:33 / 00:02:00 (78%) Dropped: 4
+V: 00:01:34 / 00:02:00 (78%) Dropped: 4
+V: 00:01:34 / 00:02:00 (79%) Dropped: 4
+V: 00:01:35 / 00:02:00 (79%) Dropped: 4
+V: 00:01:35 / 00:02:00 (80%) Dropped: 4
+V: 00:01:36 / 00:02:00 (80%) Dropped: 4
+V: 00:01:36 / 00:02:00 (81%) Dropped: 4
+V: 00:01:37 / 00:02:00 (81%) Dropped: 4
+V: 00:01:37 / 00:02:00 (82%) Dropped: 4
+V: 00:01:38 / 00:02:00 (82%) Dropped: 4
+V: 00:01:39 / 00:02:00 (82%) Dropped: 4
+V: 00:01:39 / 00:02:00 (83%) Dropped: 4
+V: 00:01:40 / 00:02:00 (83%) Dropped: 4
+V: 00:01:40 / 00:02:00 (84%) Dropped: 4
+V: 00:01:41 / 00:02:00 (84%) Dropped: 4
+V: 00:01:41 / 00:02:00 (85%) Dropped: 4
+V: 00:01:42 / 00:02:00 (85%) Dropped: 4
+V: 00:01:42 / 00:02:00 (86%) Dropped: 4
+V: 00:01:43 / 00:02:00 (86%) Dropped: 4
+V: 00:01:43 / 00:02:00 (87%) Dropped: 4
+V: 00:01:44 / 00:02:00 (87%) Dropped: 4
+V: 00:01:45 / 00:02:00 (88%) Dropped: 4
+V: 00:01:46 / 00:02:00 (88%) Dropped: 4
+V: 00:01:46 / 00:02:00 (89%) Dropped: 4
+V: 00:01:47 / 00:02:00 (89%) Dropped: 4
+V: 00:01:47 / 00:02:00 (90%) Dropped: 4
+V: 00:01:48 / 00:02:00 (90%) Dropped: 4
+V: 00:01:48 / 00:02:00 (91%) Dropped: 4
+V: 00:01:49 / 00:02:00 (91%) Dropped: 4
+V: 00:01:49 / 00:02:00 (92%) Dropped: 4
+V: 00:01:50 / 00:02:00 (92%) Dropped: 4
+V: 00:01:51 / 00:02:00 (92%) Dropped: 4
+V: 00:01:51 / 00:02:00 (93%) Dropped: 4
+V: 00:01:52 / 00:02:00 (93%) Dropped: 4
+V: 00:01:52 / 00:02:00 (94%) Dropped: 4
+V: 00:01:53 / 00:02:00 (94%) Dropped: 4
+V: 00:01:53 / 00:02:00 (95%) Dropped: 4
+V: 00:01:54 / 00:02:00 (95%) Dropped: 4
+V: 00:01:54 / 00:02:00 (96%) Dropped: 4
+V: 00:01:54 / 00:02:00 (96%) Dropped: 5
+V: 00:01:55 / 00:02:00 (96%) Dropped: 5
+V: 00:01:55 / 00:02:00 (97%) Dropped: 5
+V: 00:01:56 / 00:02:00 (97%) Dropped: 5
+V: 00:01:57 / 00:02:00 (98%) Dropped: 5
+V: 00:01:58 / 00:02:00 (98%) Dropped: 5
+V: 00:01:58 / 00:02:00 (99%) Dropped: 5
+V: 00:01:59 / 00:02:00 (99%) Dropped: 5
+V: 00:01:59 / 00:02:00 (100%) Dropped: 5
+Exiting... (End of file)
+   exit=0  ipc_samples=57  hwdec_seen: hwdec-current= hwdec-current={"data":"vaapi","request_id":0,"error":"success"} 
+   verdict=PLAYED
+== mpv h264-dmabuf: probe-h264-1080p60.mp4 --vo=dmabuf-wayland --hwdec=auto ==
+● Video  --vid=1  (h264 1920x1080 60 fps 7184 kbps) [default]
+[ffmpeg] AVHWFramesContext: Unsupported format: gray.
+[vo/dmabuf-wayland/vaapi] failed to init libavutil frame context
+[ffmpeg] CUDA: Cannot load libcuda.so.1
+[ffmpeg] CUDA: Could not dynamically load CUDA
+Using hardware decoding (vaapi-copy).
+[hwupload] no support for this hw format
+[hwupload] hardware format not supported
+[autoconvert] HW-uploading to drm_prime
+[hwupload] upload nv12 -> drm_prime[nv12]
+[hwupload] failed to upload frame
+Cannot convert decoder/filter output to any format supported by the output.
+Attempting next decoding method after failure of h264-vaapi-copy.
+[hwupload] no support for this hw format
+[hwupload] hardware format not supported
+[autoconvert] HW-uploading to drm_prime
+[hwupload] upload yuv420p -> drm_prime[yuv420p]
+[hwupload] failed to upload frame
+Cannot convert decoder/filter output to any format supported by the output.
+Could not initialize video chain.
+Video: no video
+Exiting... (Errors when loading file)
+   exit=2  ipc_samples=1  hwdec_seen: hwdec-current= 
+   verdict=FAILED
+== mpv hevc-gpu: probe-hevc-1080p.mp4 --gpu-context=wayland --hwdec=auto ==
+● Video  --vid=1  (hevc 1920x1080 30 fps 4974 kbps) [default]
+[ffmpeg/video] hevc: No support for codec hevc profile 1.
+[ffmpeg/video] hevc: Error parsing NAL unit #0.
+[ffmpeg/video] hevc: No support for codec hevc profile 1.
+[ffmpeg/video] hevc: Error parsing NAL unit #0.
+[ffmpeg] CUDA: Cannot load libcuda.so.1
+[ffmpeg] CUDA: Could not dynamically load CUDA
+[ffmpeg/video] hevc: No support for codec hevc profile 1.
+[ffmpeg/video] hevc: Failed setup for format vaapi: hwaccel initialisation returned error.
+[ffmpeg/video] hevc: Error parsing NAL unit #0.
+[ffmpeg/video] hevc: No support for codec hevc profile 1.
+[ffmpeg/video] hevc: Failed setup for format vaapi: hwaccel initialisation returned error.
+[ffmpeg/video] hevc: Error parsing NAL unit #0.
+VO: [gpu-next] 1920x1080 yuv420p
+V: 00:00:00 / 00:02:00 (0%)
+V: 00:00:00 / 00:02:00 (1%)
+V: 00:00:01 / 00:02:00 (1%)
+V: 00:00:01 / 00:02:00 (2%)
+V: 00:00:02 / 00:02:00 (2%)
+V: 00:00:03 / 00:02:00 (2%)
+V: 00:00:03 / 00:02:00 (3%)
+V: 00:00:04 / 00:02:00 (3%)
+V: 00:00:04 / 00:02:00 (4%)
+V: 00:00:05 / 00:02:00 (4%)
+V: 00:00:05 / 00:02:00 (5%)
+V: 00:00:06 / 00:02:00 (5%)
+V: 00:00:06 / 00:02:00 (6%)
+V: 00:00:07 / 00:02:00 (6%)
+V: 00:00:07 / 00:02:00 (7%)
+V: 00:00:08 / 00:02:00 (7%)
+V: 00:00:09 / 00:02:00 (8%)
+V: 00:00:10 / 00:02:00 (8%)
+V: 00:00:10 / 00:02:00 (9%)
+V: 00:00:11 / 00:02:00 (9%)
+V: 00:00:11 / 00:02:00 (10%)
+V: 00:00:12 / 00:02:00 (10%)
+V: 00:00:12 / 00:02:00 (11%)
+V: 00:00:13 / 00:02:00 (11%)
+V: 00:00:13 / 00:02:00 (12%)
+V: 00:00:14 / 00:02:00 (12%)
+V: 00:00:15 / 00:02:00 (12%)
+V: 00:00:15 / 00:02:00 (13%)
+V: 00:00:16 / 00:02:00 (13%)
+V: 00:00:16 / 00:02:00 (14%)
+V: 00:00:17 / 00:02:00 (14%)
+V: 00:00:17 / 00:02:00 (15%)
+V: 00:00:18 / 00:02:00 (15%)
+V: 00:00:18 / 00:02:00 (16%)
+V: 00:00:19 / 00:02:00 (16%)
+V: 00:00:19 / 00:02:00 (17%)
+V: 00:00:20 / 00:02:00 (17%)
+V: 00:00:21 / 00:02:00 (18%)
+V: 00:00:22 / 00:02:00 (18%)
+V: 00:00:22 / 00:02:00 (19%)
+V: 00:00:23 / 00:02:00 (19%)
+V: 00:00:23 / 00:02:00 (20%)
+V: 00:00:24 / 00:02:00 (20%)
+V: 00:00:24 / 00:02:00 (21%)
+V: 00:00:25 / 00:02:00 (21%)
+V: 00:00:25 / 00:02:00 (22%)
+V: 00:00:26 / 00:02:00 (22%)
+V: 00:00:27 / 00:02:00 (22%)
+V: 00:00:27 / 00:02:00 (23%)
+V: 00:00:28 / 00:02:00 (23%)
+V: 00:00:28 / 00:02:00 (24%)
+V: 00:00:29 / 00:02:00 (24%)
+V: 00:00:29 / 00:02:00 (25%)
+V: 00:00:30 / 00:02:00 (25%)
+V: 00:00:30 / 00:02:00 (26%)
+V: 00:00:31 / 00:02:00 (26%)
+V: 00:00:31 / 00:02:00 (27%)
+V: 00:00:32 / 00:02:00 (27%)
+V: 00:00:33 / 00:02:00 (28%)
+V: 00:00:34 / 00:02:00 (28%)
+V: 00:00:34 / 00:02:00 (29%)
+V: 00:00:35 / 00:02:00 (29%)
+V: 00:00:35 / 00:02:00 (30%)
+V: 00:00:36 / 00:02:00 (30%)
+V: 00:00:36 / 00:02:00 (31%)
+V: 00:00:37 / 00:02:00 (31%)
+V: 00:00:37 / 00:02:00 (32%)
+V: 00:00:38 / 00:02:00 (32%)
+V: 00:00:39 / 00:02:00 (32%)
+V: 00:00:39 / 00:02:00 (33%)
+V: 00:00:40 / 00:02:00 (33%)
+V: 00:00:40 / 00:02:00 (34%)
+V: 00:00:41 / 00:02:00 (34%)
+V: 00:00:41 / 00:02:00 (35%)
+V: 00:00:42 / 00:02:00 (35%)
+V: 00:00:42 / 00:02:00 (36%)
+V: 00:00:43 / 00:02:00 (36%)
+V: 00:00:43 / 00:02:00 (37%)
+V: 00:00:44 / 00:02:00 (37%)
+V: 00:00:45 / 00:02:00 (38%)
+V: 00:00:46 / 00:02:00 (38%)
+V: 00:00:46 / 00:02:00 (39%)
+V: 00:00:47 / 00:02:00 (39%)
+V: 00:00:47 / 00:02:00 (40%)
+V: 00:00:48 / 00:02:00 (40%)
+V: 00:00:48 / 00:02:00 (41%)
+V: 00:00:49 / 00:02:00 (41%)
+V: 00:00:49 / 00:02:00 (42%)
+V: 00:00:50 / 00:02:00 (42%)
+V: 00:00:51 / 00:02:00 (42%)
+V: 00:00:51 / 00:02:00 (43%)
+V: 00:00:52 / 00:02:00 (43%)
+V: 00:00:52 / 00:02:00 (44%)
+V: 00:00:53 / 00:02:00 (44%)
+V: 00:00:53 / 00:02:00 (45%)
+V: 00:00:54 / 00:02:00 (45%)
+V: 00:00:54 / 00:02:00 (46%)
+V: 00:00:55 / 00:02:00 (46%)
+V: 00:00:55 / 00:02:00 (47%)
+V: 00:00:56 / 00:02:00 (47%)
+V: 00:00:57 / 00:02:00 (48%)
+V: 00:00:58 / 00:02:00 (48%)
+V: 00:00:58 / 00:02:00 (49%)
+V: 00:00:59 / 00:02:00 (49%)
+V: 00:00:59 / 00:02:00 (50%)
+V: 00:01:00 / 00:02:00 (50%)
+V: 00:01:00 / 00:02:00 (51%)
+V: 00:01:01 / 00:02:00 (51%)
+V: 00:01:01 / 00:02:00 (52%)
+V: 00:01:02 / 00:02:00 (52%)
+V: 00:01:03 / 00:02:00 (52%)
+V: 00:01:03 / 00:02:00 (53%)
+V: 00:01:04 / 00:02:00 (53%)
+V: 00:01:04 / 00:02:00 (54%)
+V: 00:01:05 / 00:02:00 (54%)
+V: 00:01:05 / 00:02:00 (55%)
+V: 00:01:06 / 00:02:00 (55%)
+V: 00:01:06 / 00:02:00 (56%)
+V: 00:01:07 / 00:02:00 (56%)
+V: 00:01:07 / 00:02:00 (57%)
+V: 00:01:08 / 00:02:00 (57%)
+V: 00:01:09 / 00:02:00 (57%)
+V: 00:01:09 / 00:02:00 (58%)
+V: 00:01:10 / 00:02:00 (58%)
+V: 00:01:10 / 00:02:00 (59%)
+V: 00:01:11 / 00:02:00 (59%)
+V: 00:01:11 / 00:02:00 (60%)
+V: 00:01:12 / 00:02:00 (60%)
+V: 00:01:12 / 00:02:00 (61%)
+V: 00:01:13 / 00:02:00 (61%)
+V: 00:01:13 / 00:02:00 (62%)
+V: 00:01:14 / 00:02:00 (62%)
+V: 00:01:15 / 00:02:00 (62%)
+V: 00:01:15 / 00:02:00 (63%)
+V: 00:01:16 / 00:02:00 (63%)
+V: 00:01:16 / 00:02:00 (64%)
+V: 00:01:17 / 00:02:00 (64%)
+V: 00:01:17 / 00:02:00 (65%)
+V: 00:01:18 / 00:02:00 (65%)
+V: 00:01:18 / 00:02:00 (66%)
+V: 00:01:19 / 00:02:00 (66%)
+V: 00:01:19 / 00:02:00 (67%)
+V: 00:01:20 / 00:02:00 (67%)
+V: 00:01:21 / 00:02:00 (68%)
+V: 00:01:22 / 00:02:00 (68%)
+V: 00:01:22 / 00:02:00 (69%)
+V: 00:01:23 / 00:02:00 (69%)
+V: 00:01:23 / 00:02:00 (70%)
+V: 00:01:24 / 00:02:00 (70%)
+V: 00:01:24 / 00:02:00 (71%)
+V: 00:01:25 / 00:02:00 (71%)
+V: 00:01:25 / 00:02:00 (72%)
+V: 00:01:26 / 00:02:00 (72%)
+V: 00:01:27 / 00:02:00 (72%)
+V: 00:01:27 / 00:02:00 (73%)
+V: 00:01:28 / 00:02:00 (73%)
+V: 00:01:28 / 00:02:00 (74%)
+V: 00:01:29 / 00:02:00 (74%)
+V: 00:01:29 / 00:02:00 (75%)
+V: 00:01:30 / 00:02:00 (75%)
+V: 00:01:30 / 00:02:00 (76%)
+V: 00:01:31 / 00:02:00 (76%)
+V: 00:01:31 / 00:02:00 (77%)
+V: 00:01:32 / 00:02:00 (77%)
+V: 00:01:33 / 00:02:00 (78%)
+V: 00:01:34 / 00:02:00 (78%)
+V: 00:01:34 / 00:02:00 (79%)
+V: 00:01:35 / 00:02:00 (79%)
+V: 00:01:35 / 00:02:00 (80%)
+V: 00:01:36 / 00:02:00 (80%)
+V: 00:01:36 / 00:02:00 (81%)
+V: 00:01:37 / 00:02:00 (81%)
+V: 00:01:37 / 00:02:00 (82%)
+V: 00:01:38 / 00:02:00 (82%)
+V: 00:01:39 / 00:02:00 (82%)
+V: 00:01:39 / 00:02:00 (83%)
+V: 00:01:40 / 00:02:00 (83%)
+V: 00:01:40 / 00:02:00 (84%)
+V: 00:01:41 / 00:02:00 (84%)
+V: 00:01:41 / 00:02:00 (85%)
+V: 00:01:42 / 00:02:00 (85%)
+V: 00:01:42 / 00:02:00 (86%)
+V: 00:01:43 / 00:02:00 (86%)
+V: 00:01:43 / 00:02:00 (87%)
+V: 00:01:44 / 00:02:00 (87%)
+V: 00:01:45 / 00:02:00 (88%)
+V: 00:01:46 / 00:02:00 (88%)
+V: 00:01:46 / 00:02:00 (89%)
+V: 00:01:47 / 00:02:00 (89%)
+V: 00:01:47 / 00:02:00 (90%)
+V: 00:01:48 / 00:02:00 (90%)
+V: 00:01:48 / 00:02:00 (91%)
+V: 00:01:49 / 00:02:00 (91%)
+V: 00:01:49 / 00:02:00 (92%)
+V: 00:01:50 / 00:02:00 (92%)
+V: 00:01:51 / 00:02:00 (92%)
+V: 00:01:51 / 00:02:00 (93%)
+V: 00:01:52 / 00:02:00 (93%)
+V: 00:01:52 / 00:02:00 (94%)
+V: 00:01:53 / 00:02:00 (94%)
+V: 00:01:53 / 00:02:00 (95%)
+V: 00:01:54 / 00:02:00 (95%)
+V: 00:01:54 / 00:02:00 (96%)
+V: 00:01:55 / 00:02:00 (96%)
+V: 00:01:55 / 00:02:00 (97%)
+V: 00:01:56 / 00:02:00 (97%)
+V: 00:01:57 / 00:02:00 (98%)
+V: 00:01:58 / 00:02:00 (98%)
+V: 00:01:58 / 00:02:00 (99%)
+V: 00:01:59 / 00:02:00 (99%)
+V: 00:01:59 / 00:02:00 (100%)
+Exiting... (End of file)
+   exit=0  ipc_samples=58  hwdec_seen: hwdec-current= hwdec-current={"data":"no","request_id":0,"error":"success"} 
+   verdict=PLAYED
+== mpv hevc-dmabuf: probe-hevc-1080p.mp4 --vo=dmabuf-wayland --hwdec=auto ==
+● Video  --vid=1  (hevc 1920x1080 30 fps 4974 kbps) [default]
+[ffmpeg] AVHWFramesContext: Unsupported format: gray.
+[vo/dmabuf-wayland/vaapi] failed to init libavutil frame context
+[ffmpeg] CUDA: Cannot load libcuda.so.1
+[ffmpeg] CUDA: Could not dynamically load CUDA
+[ffmpeg/video] hevc: No support for codec hevc profile 1.
+[ffmpeg/video] hevc: Failed setup for format vaapi: hwaccel initialisation returned error.
+[ffmpeg/video] hevc: Error parsing NAL unit #0.
+[ffmpeg/video] hevc: No support for codec hevc profile 1.
+[ffmpeg/video] hevc: Failed setup for format vaapi: hwaccel initialisation returned error.
+[ffmpeg/video] hevc: Error parsing NAL unit #0.
+[hwupload] no support for this hw format
+[hwupload] hardware format not supported
+[autoconvert] HW-uploading to drm_prime
+[hwupload] upload yuv420p -> drm_prime[yuv420p]
+[hwupload] failed to upload frame
+Cannot convert decoder/filter output to any format supported by the output.
+Could not initialize video chain.
+Video: no video
+: 00:00:00 / 00:02:00 (0%)
+Exiting... (Errors when loading file)
+   exit=2  ipc_samples=1  hwdec_seen: hwdec-current= 
+   verdict=FAILED
+== probe.c: libmpv render API on Lumen-provided EGL surface ==
+   exit=0
+   | PROBE: frames=3938 time-pos=117.1s hwdec-current=vaapi-copy
+   | PROBE: frames=3964 time-pos=118.2s hwdec-current=vaapi-copy
+   | PROBE: frames=3996 time-pos=119.2s hwdec-current=vaapi-copy
+   | PROBE: done frames=4017 elapsed=120.1s
+   verdict=RENDERED
+
+DECISION: NO-GO — played=2/4 ipc_hwdec=OK probe=OK. See per-run verdicts above; activate the reserved server-side fix per the task card.
+live-session-run: stopped: compositor down, greeter session 11 active again
