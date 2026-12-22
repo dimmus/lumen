@@ -1819,6 +1819,25 @@ if(LUMEN_BUILD_TESTS)
     add_test(NAME test_ui_host COMMAND test_ui_host)
     set_tests_properties(test_ui_host PROPERTIES TIMEOUT 180)
 
+    # t1-click-once-anomaly: the once-per-control click repro over the real wire, against
+    # lumen-video's own controls tree — the relabeled toggles must take every press pair at
+    # the same position (no motion in between), including an edge point that pre-fix falls
+    # outside the shrunken control. Only with the player itself (lumen.video.ui). Two
+    # registrations: the output scales the anomaly was measured at (the seat ran the window
+    # at scale 2).
+    if(LUMEN_VIDEO_BUILT)
+        add_executable(test_ui_host_click tests/test_ui_host_click.cpp)
+        target_link_libraries(test_ui_host_click PRIVATE lx.compositor lx.wayland.client
+            lx.ui.host lx.text lumen-video-ui)
+        lumen_apply_module_properties(test_ui_host_click)
+        lumen_link_platform(test_ui_host_click)
+        target_include_directories(test_ui_host_click PRIVATE tests "${LUMEN_GENERATED_DIR}")
+        add_test(NAME test_ui_host_click COMMAND test_ui_host_click --scale 1)
+        add_test(NAME test_ui_host_click_scale2 COMMAND test_ui_host_click --scale 2)
+        set_tests_properties(test_ui_host_click PROPERTIES TIMEOUT 120)
+        set_tests_properties(test_ui_host_click_scale2 PROPERTIES TIMEOUT 120)
+    endif()
+
     # ADR-014 phase 2 M2 (t1-panel-hover-repro): the hermetic hover-chain repro — the
     # panel's cell design on an lx.ui.host surface against the in-process compositor,
     # counting every link of router → frame loop → node hover → cell notify → commit, and
