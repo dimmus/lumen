@@ -80,7 +80,10 @@ case "$cmd" in
     sudo -n chvt "$VT" 2>/dev/null || true
 
     # uinput pointer (kept open — closing the fd destroys the device) + wake
-    # wiggler so blank-after-600s cannot stall the ~12 min of playback.
+    # wiggler so blank-after-600s cannot stall the ~12 min of playback. A
+    # re-start on the same RUN_DIR must clear stop's flag, or the wiggler's
+    # loop condition is false from the first check and nothing wiggles.
+    rm -f "$RUN_DIR/stop-wiggle"
     sudo -n python3 "$ROOT/scripts/uinput-mouse.py" --output 3200x1800 \
       >"$RUN_DIR/uinput.log" 2>&1 &
     echo $! >"$RUN_DIR/uinput.pid"
@@ -116,12 +119,14 @@ case "$cmd" in
     ;;
 
   stop)
+    # The flag goes up before anything is killed: the wiggler checks it between
+    # wiggles and exits on its own, instead of dying mid-wiggle.
+    : >"$RUN_DIR/stop-wiggle"
     for f in compositor wiggler uinput; do
       if [[ -f "$RUN_DIR/$f.pid" ]]; then
         kill "$(cat "$RUN_DIR/$f.pid")" 2>/dev/null || true
       fi
     done
-    : >"$RUN_DIR/stop-wiggle"
     for _ in $(seq 1 20); do
       grep -l lumen-composito /proc/[0-9]*/comm >/dev/null 2>&1 || break
       sleep 0.5
