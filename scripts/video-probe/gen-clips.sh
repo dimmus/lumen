@@ -15,6 +15,10 @@
 # Both are video-only: no audio dependency in the client under test.
 set -euo pipefail
 
+# Flags come before the positional DIR: --force shifts away first, so a bare
+# `--force` keeps the default dir and `--force DIR` keeps DIR.
+FORCE=0
+if [[ "${1:-}" == "--force" ]]; then FORCE=1; shift; fi
 PROBE_HOME="${1:-${TMPDIR:-/var/tmp}/lumen-video-probe}"
 DUR=120
 
@@ -38,8 +42,6 @@ gen_hevc() {
 
 # Generate only what is missing; --force regenerates both. Reuse keeps the
 # compare-phase clips bit-identical to this phase's.
-FORCE=0
-if [[ "${1:-}" == "--force" ]]; then FORCE=1; shift; fi
 if (( FORCE )) || [[ ! -s "$PROBE_HOME/probe-h264-1080p60.mp4" || ! -s "$PROBE_HOME/probe-hevc-1080p.mp4" ]]; then
   echo "generating clips into $PROBE_HOME" >&2
   gen_h264
