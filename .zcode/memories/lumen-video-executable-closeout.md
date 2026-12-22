@@ -31,7 +31,11 @@ screenshot via grim inside the same ticket — see the main record's decisions 3
    drop is client-side; sliders (press-driven) keep working. Gap localized between
    `input_router::on_pointer`'s `root_->pointer_button()` and the engine's
    release-over-pressed activation — lx.ui.host or compositor, out of the no-modules
-   scope; carried (see main record).
+   scope; carried (see main record). **2026-12-22 correction
+   (lumen-t1-click-once-anomaly): disproven — nothing drops the repeat activation.** The
+   control's own activation geometry: the relabeled toggle resizes under a resting
+   pointer (Pause 47 -> Play 35 px), so every retry press correctly resolves to nothing;
+   wire, router and engine exonerated; fixed by fixed-width cells in the player.
 4. **attempt6-fullscreen-ok:** inverted polarity fixed — the bridge runs after the
    reducer dispatch, so `s.fullscreen` is already the user's ask:
    `set_fullscreen(s.fullscreen)`, not `!s.fullscreen`; screenshot proves

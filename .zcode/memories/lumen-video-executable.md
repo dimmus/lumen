@@ -52,6 +52,9 @@ packet stages' runs. Chronology/forensics/fuckups/not-proven:
    screenshot-class ticket would deadlock the broker against ourselves.
 4. Clean exit via `lumen-ctl action window.close` (quit(0)) instead of EOF — the
    once-per-control anomaly makes the un-pause click unreliable; teardown identical.
+   **2026-12-22 correction (lumen-t1-click-once-anomaly): the anomaly was the relabeled
+   toggle shrinking under a resting pointer (not a delivery defect) and is fixed by
+   fixed-width cells in player_ui.cppm; repeat clicks on the toggles work now.**
 5. Declared scope deviation: cmake/LumenOptions.cmake (one `option()` line) — required by
    acceptance criterion 2's own "same pattern as LUMEN_BUILD_PORTAL / DM". All five
    gate-checked deviations held.

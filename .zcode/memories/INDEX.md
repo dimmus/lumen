@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (129 records, generated 2026-12-22)
+# Memory index by module (130 records, generated 2026-12-22)
 
 ## (general)
 
@@ -93,6 +93,10 @@
 - **settings written banner escalation** (2026-11-25) — banner escalates from `written` too (1bc8b2e, READY): repaint() gates on != memory_only; probe 'state=1 banner=0' at base; (f')/(g') legs red at :468; ctest 141/141; noise 3/3/0/3  [topics: banner, save-state, settings, review-noise]
 - **settings no writable banner** (2026-11-24) — settings banner up from launch (keymap +86 ms → repaint() memory_only via 10 non-edit callers); fixed 023443e (non-edits refresh()); seat A/B 13/17 pre PRESENT → only unwritable edit; ctest 141/141  [topics: banner, seat-repro, wayland-debug, injection]
 - **settings startup apply** (2026-11-16) — lumen-settings applies [ui] once at startup (apply_ui_live before w.open); explicit --theme stays authoritative for theme; seat reds were the concurrent-session family  [topics: startup, adr-013; LONG (142 lines — split candidate)]
+
+## executables/lumen-video
+
+- **t1 click once anomaly** (2026-12-22) — Once-per-control click anomaly root-caused 2026-12-22: relabeled toggles resize at activation under a resting pointer; delivery exonerated; fixed-width cells fix it; test_ui_host_click fails pre-fix.  [topics: input, pointer, click, repro, seat]
 
 ## harness
 
@@ -320,6 +324,7 @@
 
 ## lx.ui
 
+- **t1 click once anomaly** (2026-12-22) — Once-per-control click anomaly root-caused 2026-12-22: relabeled toggles resize at activation under a resting pointer; delivery exonerated; fixed-width cells fix it; test_ui_host_click fails pre-fix.  [topics: input, pointer, click, repro, seat]
 - **panel buildui hover split** (2026-12-05) — FOUND AND FIXED: build_ui's in-flow 100%-width group wrappers flex-split the root row and re-anchored the cells' absolute insets (+W/2); fixed by strip_group absolute at (0,0).  [topics: hover, panel, m2, flex, geometry, repro, absolute-positioning]
 - **panel m2 regate postfix** (2026-12-05) — M2 re-gate FAIL post-fix: 0/240 hover commits ×3; starvation refuted (post-fix cpu probe); press probe pins the live hover resolve — paint walk ≠ hit walk; next: build_ui in the hermetic repro.  [topics: hover, panel, m2, resolve, cursor-shape, press-probe]
 - **panel core module** (2026-12-03) — ADR-014 phase 2 panel core: lx.shell.panel facade+8 partitions, 7d1cad4..8e1de0b READY 2026-12-03; ctest 156→159 green, smokes brokered PASS; noise 11/10/1+0; not merged at record time  [topics: adr014, panel, foreign-toplevel, dbus, review-noise]
@@ -330,6 +335,7 @@
 
 ## lx.ui.host
 
+- **t1 click once anomaly** (2026-12-22) — Once-per-control click anomaly root-caused 2026-12-22: relabeled toggles resize at activation under a resting pointer; delivery exonerated; fixed-width cells fix it; test_ui_host_click fails pre-fix.  [topics: input, pointer, click, repro, seat]
 - **panel m2 regate postfix** (2026-12-05) — M2 re-gate FAIL post-fix: 0/240 hover commits ×3; starvation refuted (post-fix cpu probe); press probe pins the live hover resolve — paint walk ≠ hit walk; next: build_ui in the hermetic repro.  [topics: hover, panel, m2, resolve, cursor-shape, press-probe]
 - **panel hover m2 stall** (2026-12-04) — M2 stall: two complementary wire-silent legs — the missing tick wake (fixed, panel-hover-tick-fix d721a3d) and explicit-sync release starvation; probe A (cpu lumen-panel) decides on the seat.  [topics: hover, panel, syncobj, frame-loop]
 - **tray menu uaf** (2026-11-24) — Tray-menu UAF fixed (a89cbad..63941df): close_from() freed ui_context inside its own key delivery; ASan seat repro 1/1, post-fix 30/30; injection dead-window 10:01-10:52; noise 5/5/0/1  [topics: asan, use-after-free, menu, tray, popup, seat]
