@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (123 records, generated 2026-12-21)
+# Memory index by module (124 records, generated 2026-12-22)
 
 ## (general)
 
@@ -116,6 +116,7 @@
 
 ## lx.compositor
 
+- **video egl probe** (2026-12-22) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0  [topics: video, libmpv, egl, vaapi, dmabuf, seat, hermetic-tests, review-noise, evidence-provenance]
 - **refresh and regate unit** (2026-12-18) — refresh-and-regate: merged main at f180c79 (0 conflicts), READY unlanded — ctest only-known-red, counterfactual 15/61→61/0 fixer-run, bench 0 FAIL; owner compositor left dead; noise 3/3/0+1  [topics: virtual-pointer, regate, counterfactual, ui-bench, seat-broker, review-noise, gate-landing, contention]
 - **compositor tablet wire** (2026-12-10) — compositor tablet-v2 wire 3e64392..ec706cf READY: 8 interfaces, 32-case suite, 3 review fixes, bench A/B noise-dispositioned; live-seat wire run still open; merge pending; noise 5/5/0  [topics: tablet, tablet-v2, wayland-protocol, wire, gate-ready, review-noise, evidence-provenance]
 - **notebook tablet seat evidence** (2026-12-10) — notebook uinput-tablet.py rig 3378a32..75e4980 READY: live-seat probe 25/25+30/30, MSC_SERIAL=0x00 fuckup fixed + corrigendum, A/B clean, wire-on-seat TODO closed; noise 5/5/0+1; merge pending  [topics: tablet, uinput, injection, seat-smoke, libinput, gate-ready, review-noise, evidence-provenance]
@@ -168,6 +169,7 @@
 
 ## lx.gfx
 
+- **video egl probe** (2026-12-22) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0  [topics: video, libmpv, egl, vaapi, dmabuf, seat, hermetic-tests, review-noise, evidence-provenance]
 - **t3 unit2 find texture discard** (2026-12-08) — t3 unit2 find_texture cache (8f1fdaf+e2df6ce on bdc02bc): A/B call −9.35% 6/8 overlapping, reversal −2.72% 2/3, GPU flat, 7 hashes identical → DISCARD per §1.2; review noise 0/0/0+0  [topics: bench-ab, vulkan, hasvk, texture-cache, noise-floor, discard, review-noise, ui-bench, evidence-provenance]
 - **t3 vk single pass identity** (2026-12-08) — t3 vk single-pass identity (483759f..d777315): pixel-exact, +33–37% GPU on hasvk + 22–27x ctest startup; review 5/5/0+0 fixed; NEEDS_REDESIGN, unmerged, t4 skips; Unit 2 needs split A/B  [topics: vulkan, composite, encode, f16, damage, bench-ab, color, review-noise, evidence-provenance]
 - **panel hover m2 stall** (2026-12-04) — M2 stall: two complementary wire-silent legs — the missing tick wake (fixed, panel-hover-tick-fix d721a3d) and explicit-sync release starvation; probe A (cpu lumen-panel) decides on the seat.  [topics: hover, panel, syncobj, frame-loop]
@@ -342,6 +344,7 @@
 
 ## scripts
 
+- **video egl probe** (2026-12-22) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0  [topics: video, libmpv, egl, vaapi, dmabuf, seat, hermetic-tests, review-noise, evidence-provenance]
 - **refresh and regate unit** (2026-12-18) — refresh-and-regate: merged main at f180c79 (0 conflicts), READY unlanded — ctest only-known-red, counterfactual 15/61→61/0 fixer-run, bench 0 FAIL; owner compositor left dead; noise 3/3/0+1  [topics: virtual-pointer, regate, counterfactual, ui-bench, seat-broker, review-noise, gate-landing, contention]
 - **notebook tablet seat evidence closeout** (2026-12-10) — close-out: uinput-tablet rig forensics — serial-0 was the rig's MSC_SCAN bug (corrigendum), probe logs overwritten once, drag/app smoke FAILs staged rig-less, 2 defects declared unfixed  [topics: tablet, uinput, evidence-provenance, seat-smoke]
 - **notebook tablet seat evidence** (2026-12-10) — notebook uinput-tablet.py rig 3378a32..75e4980 READY: live-seat probe 25/25+30/30, MSC_SERIAL=0x00 fuckup fixed + corrigendum, A/B clean, wire-on-seat TODO closed; noise 5/5/0+1; merge pending  [topics: tablet, uinput, injection, seat-smoke, libinput, gate-ready, review-noise, evidence-provenance]
@@ -387,6 +390,7 @@
 
 ## tests
 
+- **video egl probe** (2026-12-22) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0  [topics: video, libmpv, egl, vaapi, dmabuf, seat, hermetic-tests, review-noise, evidence-provenance]
 - **refresh and regate unit** (2026-12-18) — refresh-and-regate: merged main at f180c79 (0 conflicts), READY unlanded — ctest only-known-red, counterfactual 15/61→61/0 fixer-run, bench 0 FAIL; owner compositor left dead; noise 3/3/0+1  [topics: virtual-pointer, regate, counterfactual, ui-bench, seat-broker, review-noise, gate-landing, contention]
 - **compositor tablet wire** (2026-12-10) — compositor tablet-v2 wire 3e64392..ec706cf READY: 8 interfaces, 32-case suite, 3 review fixes, bench A/B noise-dispositioned; live-seat wire run still open; merge pending; noise 5/5/0  [topics: tablet, tablet-v2, wayland-protocol, wire, gate-ready, review-noise, evidence-provenance]
 - **wlr virtual pointer port** (2026-12-10) — wlr-virtual-pointer ported onto main (586d982..9bbb502): conflicts semantic, guarantees counterfactualed, 3 review fixes, 61/0 ctest; BLOCKED on dead-rig smokes, seat run owed; unmerged; noise 3/3/0  [topics: virtual-pointer, wlr-protocol, cherry-pick, idle-wake, review-noise, gate-blocked, seat-smoke, injection]

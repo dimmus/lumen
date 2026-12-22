@@ -116,6 +116,7 @@
 - [umbriel scenefx review](lumen-umbriel-scenefx-review.md) — 2026-10-27 study of umbriel (noctalia) and scenefx for Lumen speed/memory ideas;
 - [unit pair green closeout](lumen-unit-pair-green-closeout.md) — Close-out chronology split from [[lumen-unit-pair-green]] —
 - [unit pair green](lumen-unit-pair-green.md) — Tolerated {ui_gallery, test_task_model} pair retired with zero production code: stale expectations from a65d06b + goldens predating the chevron fix; cross-host claim retracted; 133/133
+- [video egl probe](lumen-video-egl-probe.md) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0
 - [vulkan 13 floor](lumen-vulkan-13-floor.md) — Vulkan 1.3 floor + dynamic rendering/sync2 + shared pipeline cache + host_image_copy/memory_budget/memory_priority, 2026-10-28 merged to main as PR #57 (bf1cdc0);
 - [vulkan capture green rounds](lumen-vulkan-capture-green-rounds.md) — Close-out chronology split from [[lumen-vulkan-capture-green]] —
 - [vulkan capture green](lumen-vulkan-capture-green.md) — Vulkan capture parity: SIGUSR1 read-back 3.33 ms, window capture + capture-dmabuf in lx.gfx behind void*; Z7 root-caused to fence-fd reuse; app-smoke 176/0/1 with all backend rows PASS
