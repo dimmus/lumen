@@ -93,7 +93,10 @@ private:
 
     static constexpr unsigned k_max_allowed_modifiers = 32;
     static constexpr unsigned k_max_import_formats = 64;
-    static constexpr unsigned k_max_modifiers_per_format = 8;
+    /// Fetch buffer for one format's modifier list, sized for any real driver (the
+    /// two-call count query below reports the true count first; the table's
+    /// k_max_import_formats binds before this does).
+    static constexpr unsigned k_max_modifiers_per_format = 64;
 
     void* device_ = nullptr;
     void* physical_device_ = nullptr;
@@ -419,23 +422,34 @@ std::span<const lx::gfx::dmabuf_import_format> lx::gfx::dmabuf_importer::import_
     // what the wire promised.
     auto* phys = static_cast<VkPhysicalDevice>(physical_device_);
     if (phys && drm_format_modifier_) {
+        // NV12 first: the RGB32 formats share one VkFormat and so duplicate rows, and a
+        // driver with a long list must not push NV12 behind k_max_import_formats.
         static constexpr struct {
             lx::fourcc fourcc;
             unsigned vk_format;
         } formats[] = {
+            {static_cast<lx::fourcc>(lx::pixel_format::nv12), VK_FORMAT_G8_B8R8_2PLANE_420_UNORM},
             {static_cast<lx::fourcc>(lx::pixel_format::argb8888), VK_FORMAT_B8G8R8A8_UNORM},
             {static_cast<lx::fourcc>(lx::pixel_format::xrgb8888), VK_FORMAT_B8G8R8A8_UNORM},
             {static_cast<lx::fourcc>(lx::pixel_format::rgba8888), VK_FORMAT_R8G8B8A8_UNORM},
-            {static_cast<lx::fourcc>(lx::pixel_format::nv12), VK_FORMAT_G8_B8R8_2PLANE_420_UNORM},
         };
         for (const auto& f : formats) {
+            // Two calls, per the extension's contract: the first, without an array,
+            // reports the format's full modifier count — a fixed-capacity single call
+            // would silently truncate a longer driver list.
+            VkDrmFormatModifierPropertiesListEXT count_list{};
+            count_list.sType = VK_STRUCTURE_TYPE_DRM_FORMAT_MODIFIER_PROPERTIES_LIST_EXT;
+            VkFormatProperties2 props{};
+            props.sType = VK_STRUCTURE_TYPE_FORMAT_PROPERTIES_2;
+            props.pNext = &count_list;
+            vkGetPhysicalDeviceFormatProperties2(phys, static_cast<VkFormat>(f.vk_format), &props);
+            if (count_list.drmFormatModifierCount == 0)
+                continue;
             VkDrmFormatModifierPropertiesEXT mods[k_max_modifiers_per_format]{};
             VkDrmFormatModifierPropertiesListEXT mod_list{};
             mod_list.sType = VK_STRUCTURE_TYPE_DRM_FORMAT_MODIFIER_PROPERTIES_LIST_EXT;
             mod_list.drmFormatModifierCount = k_max_modifiers_per_format;
             mod_list.pDrmFormatModifierProperties = mods;
-            VkFormatProperties2 props{};
-            props.sType = VK_STRUCTURE_TYPE_FORMAT_PROPERTIES_2;
             props.pNext = &mod_list;
             vkGetPhysicalDeviceFormatProperties2(phys, static_cast<VkFormat>(f.vk_format), &props);
             for (unsigned i = 0; i < mod_list.drmFormatModifierCount; ++i) {
