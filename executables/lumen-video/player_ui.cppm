@@ -107,6 +107,45 @@ inline constexpr lx::ui::element_key k_volume = 0x7669'0005;
 inline constexpr lx::ui::element_key k_fullscreen = 0x7669'0006;
 inline constexpr lx::ui::element_key k_toolbar = 0x7669'0007;
 
+// ── the decode path ──
+// mpv resolves the hardware decoder when the decoder opens: "hwdec-current" is empty until
+// then, "no" while the file is decoded in software, and the driver's name ("vaapi",
+// "vaapi-copy", …) once one is in use. The software fallback is worth saying out loud — it
+// costs CPU and the decoder's frame pool in RAM, and nothing else says so — but it needs two
+// consecutive "no" readings to be believed: the tick before a hardware decoder claims the
+// file reads "no" as well.
+
+enum class hwdec_verdict : std::uint8_t {
+    none,     ///< nothing to report yet (not resolved, or already reported)
+    active,   ///< a hardware decoder is in use — report its name
+    software, ///< the file is decoded in software — report it
+};
+
+/// The one-shot report of the decode path.
+class hwdec_report {
+public:
+    /// Feed one reading of mpv's "hwdec-current" ("" when it has not resolved yet).
+    [[nodiscard]] hwdec_verdict observe(std::string_view hwdec) {
+        if (reported_ || hwdec.empty())
+            return hwdec_verdict::none;
+        if (hwdec != "no") {
+            reported_ = true;
+            return hwdec_verdict::active;
+        }
+        if (++software_ticks_ < 2)
+            return hwdec_verdict::none;
+        reported_ = true;
+        return hwdec_verdict::software;
+    }
+
+    /// Whether the decode path has been reported (the report happens once).
+    [[nodiscard]] bool reported() const noexcept { return reported_; }
+
+private:
+    bool reported_ = false;
+    unsigned software_ticks_ = 0;
+};
+
 // ── the engine bridge ──
 // A user action mutates the reducer state and is executed on mpv / the toplevel by the
 // engine (main.cpp). The bridge is installed once at start-up; the UI reads it inside its
