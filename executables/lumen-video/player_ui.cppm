@@ -346,11 +346,15 @@ private:
     lx::runtime::clock_time deadline_ = 0;
 };
 
-[[nodiscard]] bool fullscreen_shortcut(const lx::wayland::key_event& e) {
+[[nodiscard]] bool unmodified_player_key(const lx::wayland::key_event& e) {
     using namespace lx::wayland;
     constexpr auto command_modifiers = mod_shift | mod_ctrl | mod_alt | mod_super;
-    // XKB's Latin-1 keysyms are the character values. Caps/Num Lock are not chords.
-    return e.state == key_state::pressed && !(e.modifiers & command_modifiers) &&
+    return !(e.modifiers & command_modifiers); // Caps/Num Lock are not chords.
+}
+
+[[nodiscard]] bool fullscreen_shortcut(const lx::wayland::key_event& e) {
+    // XKB's Latin-1 keysyms are the character values.
+    return e.state == lx::wayland::key_state::pressed && unmodified_player_key(e) &&
            (e.keysym == 'f' || e.keysym == 'F');
 }
 
@@ -590,12 +594,31 @@ private:
     }
 
     void on_key(lx::wayland::seat& s, const lx::wayland::key_event& e) override {
+        using lx::wayland::key_state;
+        if (space_key_ == e.key) {
+            if (e.state == key_state::repeated)
+                return;
+            space_key_.reset();
+        }
         auto* target = toplevel_.target();
         const bool focused = target && s.keyboard_focus() == target;
         if (focused) {
             sync_fullscreen();
             if (idle_.fullscreen())
                 set_visible(toolbar(), true); // Tab reaches the shown toolbar immediately
+        }
+        if (focused && e.keysym == ' ' && e.state == key_state::pressed &&
+            unmodified_player_key(e)) {
+            space_key_ = e.key;
+            // Let the host cancel the previous key's repeat without activating a button.
+            host_.on_key(s, {.serial = e.serial,
+                             .time_ms = e.time_ms,
+                             .key = e.key,
+                             .state = key_state::pressed});
+            dispatch_user(player_reducer(root_), player_action{action_kind::toggle_play});
+            if (idle_.fullscreen())
+                activity();
+            return;
         }
         host_.on_key(s, e);
         if (focused) {
@@ -653,6 +676,7 @@ private:
     unsigned seen_configures_ = 0;
     unsigned pending_requests_ = 0;
     std::optional<bool> pending_target_;
+    std::optional<std::uint32_t> space_key_;
     std::int32_t touch_id_ = -1;
     bool keyboard_controls_ = false;
     bool restore_keyboard_focus_ = false;

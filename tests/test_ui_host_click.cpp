@@ -429,6 +429,36 @@ void check_fullscreen_input(parent_link& parent, lx::wayland::display& d, host::
               hidden_before_tab && focused && bar->visible() && root.focus().focus_visible(),
               "host focus ring");
 
+        auto* fullscreen_button = find_key(root.tree(), k_fullscreen);
+        const bool fullscreen_focused = fullscreen_button && root.focus().focus(*fullscreen_button);
+        const auto before_space = g_fired.plays;
+        const bool was_playing = reducer->state().playing;
+        key(KEY_RIGHT, true);
+        const bool repeat_armed =
+            run_until([&] { return t.surface.input().repeat_deadline_ns() != 0; }, 1000);
+        key(KEY_SPACE, true);
+        const bool toggled = run_until([&] { return g_fired.plays > before_space; }, 1000);
+        const bool repeat_cancelled = t.surface.input().repeat_deadline_ns() == 0;
+        key(KEY_RIGHT, false);
+        adapter.on_key(*seat, {.key = KEY_SPACE,
+                               .state = lx::wayland::key_state::repeated,
+                               .keysym = ' ',
+                               .modifiers = lx::wayland::mod_shift,
+                               .repeats = true});
+        key(KEY_SPACE, false);
+        const bool released = static_cast<bool>(d.roundtrip());
+        check("held Space toggles playback once even with the fullscreen button focused",
+              fullscreen_focused && repeat_armed && repeat_cancelled && toggled && released &&
+                  g_fired.plays == before_space + 1 && reducer->state().playing != was_playing &&
+                  is_fullscreen() && g_fired.fullscreens == after_pair + 1,
+              "cancels the previous key repeat and consumes Space repeats after a modifier change");
+        key(KEY_SPACE, true);
+        key(KEY_SPACE, false);
+        check("a fresh Space press toggles playback back",
+              static_cast<bool>(d.roundtrip()) && g_fired.plays == before_space + 2 &&
+                  reducer->state().playing == was_playing,
+              "second press after release");
+
         (void)parent.call(std::format("fullscreen {} 0", k_app));
         check("an external fullscreen exit restores windowed controls without a player request",
               run_until([&] { return !is_fullscreen() && !reducer->state().fullscreen; }, 2500) &&
