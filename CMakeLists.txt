@@ -757,10 +757,13 @@ install(FILES assets/themes/one/LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/lum
     RENAME LICENSE-one)
 install(DIRECTORY assets/icons/ DESTINATION ${CMAKE_INSTALL_DATADIR}/lumen/icons)
 # The Enlightenment cursor theme, on the standard Xcursor search path (the
-# loader's default_search_path: XDG data home, then the data dirs' icons); its
-# LICENSE carries the EFL BSD-2-Clause notice the images come under.
+# loader's default_search_path: XDG data home, then the data dirs' icons).
+# Install the source art and generator alongside the derived files and notices.
 install(DIRECTORY assets/cursors/enlightenment/
     DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/Enlightenment)
+install(DIRECTORY assets/cursors/enlightenment-src/
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/Enlightenment/source
+    FILES_MATCHING PATTERN "*.png" PATTERN "make_theme.py" PATTERN "__pycache__" EXCLUDE)
 if(LUMEN_PORTAL_BUILT)
     install(TARGETS xdg-desktop-portal-lumen RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
     install(FILES deploy/portal/lumen.portal

@@ -2,6 +2,7 @@ module;
 
 import lx.foundation;
 import lx.runtime;
+import lx.scheduler;
 import lx.scene;
 import lx.trace;
 
@@ -23,8 +24,6 @@ export namespace lx::compositor {
 
 /// Texture id of the software cursor, outside the shm range (0x4000'0000 upward).
 inline constexpr unsigned k_cursor_texture_id = 0x7FFF'FF00u;
-/// Largest cursor image accepted from a client or a theme.
-inline constexpr unsigned k_cursor_max_px = 256;
 
 /// Single-producer single-consumer "latest value" triple buffer: the writer never waits,
 /// the reader always gets the newest complete value, and intermediate values are dropped.
@@ -140,6 +139,158 @@ struct compositor_texture_ops {
     void* user = nullptr;
 };
 
+struct cursor_vblank_reservation {
+    lx::runtime::clock_time target = 0;
+    lx::runtime::clock_time period = 0;
+
+    // A submission on or after the preceding vblank would occupy the reserved flip.
+    [[nodiscard]] bool blocks(lx::runtime::clock_time when) const {
+        return target != 0 && when >= target - period && when < target;
+    }
+    /// An independent cursor update must not consume the reserved flip. A newer
+    /// snapshot that still covers unsubmitted ordinary damage is not independent.
+    [[nodiscard]] lx::runtime::clock_time retry_at(lx::runtime::clock_time now,
+                                                   bool cursor_only) const {
+        return cursor_only && blocks(now) ? target : 0;
+    }
+    /// Sample just before that vblank, and only if this cue is due in its interval.
+    [[nodiscard]] lx::runtime::clock_time sample_for(lx::runtime::clock_time cue) const {
+        return blocks(cue) ? target - 1 : 0;
+    }
+};
+
+/// A cursor repaint is independent of the scheduled output clocks. Fold it into the
+/// event loop's next wake without consuming the output's normal/timed repaint.
+struct cursor_repaint {
+    lx::runtime::clock_time deadline = 0;
+    std::uint32_t outputs = 0;
+
+    [[nodiscard]] lx::runtime::clock_time wake_at(lx::runtime::clock_time repaint) const {
+        return outputs && (!repaint || deadline < repaint) ? deadline : repaint;
+    }
+    [[nodiscard]] std::uint32_t due(lx::runtime::clock_time now) const {
+        return now >= deadline ? outputs : 0;
+    }
+    void offer(unsigned slot, lx::runtime::clock_time cue, lx::runtime::clock_time now,
+               cursor_vblank_reservation reservation) {
+        const auto eligible = std::max(cue, now);
+        if (reservation.blocks(eligible))
+            cue = reservation.target;
+        const auto bit = 1u << slot;
+        if (!outputs || cue < deadline) {
+            deadline = cue;
+            outputs = bit;
+        } else if (cue == deadline) {
+            outputs |= bit;
+        }
+    }
+
+    [[nodiscard]] static constexpr std::uint32_t
+    pending_after_tick(std::uint32_t pending, std::uint32_t served, std::uint32_t dropped,
+                       std::uint32_t lit, bool paused) {
+        return paused ? 0 : ((pending & ~served) | dropped) & lit;
+    }
+};
+
+/// Output clocks plus commit-timing reservations. An independent repaint's flip still
+/// informs vblank phase, but cannot pull a reserved client repaint to an earlier start.
+class cursor_frame_clocks : public lx::scheduler::frame_clocks {
+public:
+    void set_live(unsigned slot, bool live, lx::runtime::clock_time period) {
+        frame_clocks::set_live(slot, live, period);
+        if (slot < k_max) {
+            auto& r = reservations_[slot];
+            r.target.store(0, std::memory_order_release);
+            r.period.store(clock(slot).refresh_period(), std::memory_order_release);
+        }
+        timed_ &= running_mask();
+    }
+    void set_refresh_period(unsigned slot, lx::runtime::clock_time period) {
+        if (slot >= k_max)
+            return;
+        auto& c = clock(slot);
+        c.set_refresh_period(period);
+        // Keep the queued client's absolute start/target, but time the protected
+        // interval from the new refresh period (refresh-only modes retain the slot).
+        reservations_[slot].period.store(c.refresh_period(), std::memory_order_release);
+    }
+    void set_dark(unsigned slot, bool dark) {
+        frame_clocks::set_dark(slot, dark);
+        if (dark && slot < k_max)
+            reservations_[slot].target.store(0, std::memory_order_release);
+        timed_ &= running_mask();
+    }
+    void stop(unsigned slot) {
+        frame_clocks::stop(slot);
+        if (slot < k_max)
+            reservations_[slot].target.store(0, std::memory_order_release);
+        timed_ &= running_mask();
+    }
+    [[nodiscard]] bool request_at(unsigned slot, lx::runtime::clock_time target,
+                                  lx::runtime::clock_time slack, lx::runtime::clock_time now) {
+        if (!frame_clocks::request_at(slot, target, slack, now))
+            return false;
+        timed_ |= 1u << slot;
+        earliest_[slot] = target - slack - 1;
+        // Same vblank as frame_clocks::request_at, also when its start clamps to now.
+        auto& r = reservations_[slot];
+        r.target.store(clock(slot).next_deadline(std::max(earliest_[slot], now)),
+                       std::memory_order_release);
+        return true;
+    }
+    [[nodiscard]] std::uint32_t take_due(lx::runtime::clock_time now) {
+        const auto due = frame_clocks::take_due(now);
+        timed_ &= ~due;
+        return due;
+    }
+    void on_present(unsigned slot, lx::runtime::clock_time flip, lx::runtime::clock_time now) {
+        if (slot >= k_max || !(timed_ & (1u << slot))) {
+            frame_clocks::on_present(slot, flip, now);
+            return;
+        }
+        auto& c = clock(slot);
+        c.on_present(flip);
+        // An earlier flip corrects the phase, not the client's requested time. Recompute
+        // the first eligible vblank and move the reserved repaint with its render guard.
+        const auto earliest = earliest_[slot];
+        const auto predicted = c.next_deadline(std::max(earliest, now));
+        auto& r = reservations_[slot];
+        if (predicted == r.target.load(std::memory_order_relaxed))
+            return;
+        r.target.store(predicted, std::memory_order_release);
+        frame_clocks::stop(slot);
+        // Live and not dark: only an active reservation enters this branch.
+        (void)frame_clocks::request_at(slot, earliest + 1, 0, now);
+    }
+
+    /// Read by render just before a cursor-only ioctl. The interval stays reserved
+    /// after UI starts building the timed content frame, until the vblank passes.
+    [[nodiscard]] cursor_vblank_reservation reservation(unsigned slot) const {
+        const auto& r = reservations_[slot];
+        for (;;) {
+            const auto target = r.target.load(std::memory_order_acquire);
+            if (target == 0)
+                return {};
+            const auto period = r.period.load(std::memory_order_acquire);
+            // A new output may reuse this slot. Do not pair the retired target with
+            // the new output's period; set_live clears target before publishing period.
+            if (target == r.target.load(std::memory_order_acquire))
+                return {target, period};
+        }
+    }
+
+private:
+    struct published_reservation {
+        std::atomic<lx::runtime::clock_time> target{0};
+        std::atomic<lx::runtime::clock_time> period{0};
+    };
+
+    std::array<published_reservation, k_max> reservations_{};
+    // UI only: immutable client lower bound (requested timestamp less timing slack).
+    std::array<lx::runtime::clock_time, k_max> earliest_{};
+    std::uint32_t timed_ = 0;
+};
+
 /// The software cursor: a scene node drawn after every window. Used only when there is
 /// no usable cursor plane, the plane rejected the image, or `LUMEN_CURSOR=software`.
 class cursor_node final : public scene::scene_node {
@@ -151,10 +302,14 @@ public:
     /// `image_scale`) resampled to the view's scale where it differs.
     void emit_draws(scene::draw_list& out, const scene::emit_context& ctx) const override;
 
-    /// The hotspot at layout (`x`, `y`); a `w`x`h` image with its hotspot at (`hot_x`,
-    /// `hot_y`), in pixels at `image_scale`.
-    void show(double x, double y, unsigned w, unsigned h, int hot_x, int hot_y,
-              double image_scale);
+    /// The hotspot of the exact staged image, in its own pixels at `scale120`.
+    struct extent {
+        unsigned scale120;
+        unsigned width;
+        unsigned height;
+    };
+    void show(double x, double y, const cursor_image_view& image, unsigned scale120,
+              std::span<const extent> targets = {});
     void hide();
     [[nodiscard]] bool shown() const { return shown_; }
     /// The layout rect the image covers (a pixel wider on every side for rounding).
@@ -163,11 +318,9 @@ public:
 private:
     double x_ = 0.0;
     double y_ = 0.0;
-    unsigned w_ = 0;
-    unsigned h_ = 0;
-    int hot_x_ = 0;
-    int hot_y_ = 0;
-    double image_scale_ = 1.0;
+    cursor_image_view image_{};
+    unsigned scale120_ = 120;
+    std::inplace_vector<extent, k_cursor_scales> targets_{};
     bool shown_ = false;
 };
 
@@ -205,7 +358,8 @@ public:
     void init(const setup& s);
     /// The themes changed (an output configuration brought a new scale, ADR 008 §C.4): the
     /// image is resolved again at the next tick for every scale. Same shape as `setup`.
-    void set_themes(const xcursor_theme* const* themes, const unsigned* scale120, unsigned count);
+    void set_themes(const xcursor_theme* const* themes, const unsigned* scale120, unsigned count,
+                    bool reset_phase = true);
     void set_texture_ops(compositor_texture_ops ops) { tex_ops_ = ops; }
 
     // Client requests. The protocol layer has already checked that the client holds
@@ -253,17 +407,22 @@ public:
     /// Once per frame, before the scene is published. `now_ns` is the compositor's clock:
     /// the idle deadline and the springs sample it (the manager keeps no clock of its own,
     /// so tests drive time synthetically).
-    void on_tick(lx::runtime::clock_time now_ns);
+    void on_tick(lx::runtime::clock_time now_ns, lx::runtime::clock_time action_sample_ns = 0);
+    /// Absolute monotonic wakeup for the next cue frame (zero for static or idle-hidden).
+    [[nodiscard]] lx::runtime::clock_time action_deadline() const {
+        return visible_ && !idle_gated_ ? action_next_ns_ : 0;
+    }
+    /// The next cue's bitmap can affect this output (including a cursor across its edge).
+    [[nodiscard]] bool action_intersects(lx::rect2i output, double scale) const;
     /// Render reported a plane unusable: software from now on.
     void on_hardware_failed();
 
     [[nodiscard]] bool hardware_active() const { return hardware_ && !hw_failed_; }
     /// The pointer as shown on screen, for screen capture's cursor sessions (UI; the view
     /// stays valid until the next tick): its image at the theme scale nearest `scale120`,
-    /// and that image's generation. The settled image even while the idle animation runs —
-    /// a session's buffer keeps a stable size (the screen keeps the animation through the
-    /// plane and the software paths); an idle-hidden pointer shows nothing. False while no
-    /// pointer is shown.
+    /// and that image's generation. Action cues have stable geometry and show their actual
+    /// pixels; the idle spring's shrinking geometry still uses the settled size in capture.
+    /// False while no pointer is shown.
     [[nodiscard]] bool image_for_scale(unsigned scale120, cursor_image_view& out,
                                        unsigned& generation) const {
         if (!visible_ || idle_gated_ || theme_count_ == 0)
@@ -323,6 +482,14 @@ public:
 
 private:
     enum class client_mode : unsigned char { none, shape, surface, hidden };
+    enum class cursor_source : unsigned char {
+        fallback,
+        override_,
+        hover,
+        client_shape,
+        surface,
+        hidden
+    };
 
     struct surface_image {
         lx::surface_id surface{};
@@ -339,7 +506,10 @@ private:
     void sync_focus();
     /// Fires the surface hook when `shown_surface()` changed since it last did.
     void notify_surface();
-    void resolve();
+    void resolve(lx::runtime::clock_time now_ns);
+    void reserve_action_scratch();
+    [[nodiscard]] std::inplace_vector<cursor_node::extent, k_cursor_scales>
+    software_targets() const;
     void publish_frame();
     void update_software(bool want);
     /// The idle deadline and animation, once per tick: fires the exit, samples the springs,
@@ -403,7 +573,14 @@ private:
     void* surface_hook_user_ = nullptr;
     lx::surface_id notified_surface_{};
 
-    // Resolved, per scale.
+    // Resolved, per scale. Only the active frame is resampled; scratch is sized at
+    // theme setup, not on a shape change or deadline. Exact frames borrow the native set.
+    std::vector<std::uint32_t> action_scaled_[k_cursor_scales]{};
+    unsigned action_frame_[k_cursor_scales]{};
+    lx::runtime::clock_time action_start_ns_ = 0;
+    lx::runtime::clock_time action_next_ns_ = 0;
+    cursor_source source_ = cursor_source::fallback;
+    bool reset_action_phase_ = true;
     cursor_image_view views_[k_cursor_scales]{};
     bool visible_ = false;
     bool frame_hardware_ = false;
@@ -417,6 +594,8 @@ private:
     unsigned long long published_input_us_ = 0;
     bool frame_pending_ = true;
     unsigned sw_staged_generation_ = 0;
+    unsigned cue_image_generation_ = 0;
+    bool software_moved_ = false;
 
     // Cursor idle show/hide ([cursor] idle-hide-ms).
     /// The idle timeout, ms; 0 = off.
@@ -472,6 +651,34 @@ private:
 
 // ── cursor_node ────────────────────────────────────────────────────────────
 
+namespace {
+
+[[nodiscard]] lx::size2i
+software_cursor_size(lx::compositor::cursor_image_view image, unsigned scale120, double out_scale,
+                     std::span<const lx::compositor::cursor_node::extent> targets) {
+    const auto target_scale = static_cast<unsigned>(std::lround(out_scale * 120.0));
+    for (const auto& target : targets)
+        if (target.scale120 == target_scale)
+            return {static_cast<int>(target.width), static_cast<int>(target.height)};
+    double ratio = out_scale / (scale120 / 120.0);
+    if (!targets.empty() && image.width != 0 && image.height != 0)
+        ratio = std::min(ratio, static_cast<double>(lx::compositor::k_cursor_max_px) /
+                                    std::max(image.width, image.height));
+    return {static_cast<int>(std::lround(image.width * ratio)),
+            static_cast<int>(std::lround(image.height * ratio))};
+}
+
+[[nodiscard]] lx::rect2i cursor_pixel_rect(lx::compositor::cursor_image_view image, lx::size2i size,
+                                           double x, double y) {
+    // The output chooses the extent, but the hotspot always belongs to the staged bitmap.
+    const auto hot_x = std::lround(static_cast<double>(image.hot_x) * size.width / image.width);
+    const auto hot_y = std::lround(static_cast<double>(image.hot_y) * size.height / image.height);
+    return {static_cast<int>(std::floor(x) - hot_x), static_cast<int>(std::floor(y) - hot_y),
+            size.width, size.height};
+}
+
+} // namespace
+
 lx::compositor::cursor_node::~cursor_node() = default;
 
 lx::scene::node_kind lx::compositor::cursor_node::kind() const {
@@ -481,25 +688,33 @@ lx::scene::node_kind lx::compositor::cursor_node::kind() const {
 
 void lx::compositor::cursor_node::emit_draws(scene::draw_list& out,
                                             const scene::emit_context& ctx) const {
-    if (!shown_ || w_ == 0 || h_ == 0)
+    if (!shown_ || image_.width == 0 || image_.height == 0)
         return;
     const scene::output_projection& p = ctx.projection;
     const double vs = p.scale > 0.0 ? p.scale : 1.0;
-    const double k = vs / (image_scale_ > 0.0 ? image_scale_ : 1.0);
-    // The hotspot's pixel on this output, as the plane is placed.
-    const long px = static_cast<long>(std::floor((x_ - p.origin.x) * vs));
-    const long py = static_cast<long>(std::floor((y_ - p.origin.y) * vs));
+    const auto size = software_cursor_size(image_, scale120_, vs, targets_);
     scene::draw_command cmd{};
     cmd.texture = lx::texture_id{k_cursor_texture_id};
-    cmd.dst = {static_cast<int>(px - std::lround(hot_x_ * k)),
-               static_cast<int>(py - std::lround(hot_y_ * k)),
-               static_cast<int>(std::lround(w_ * k)), static_cast<int>(std::lround(h_ * k))};
+    if (targets_.empty()) {
+        // Client wl_pointer hotspots are logical; keep their preexisting rounding.
+        const double ratio = vs / (scale120_ / 120.0);
+        cmd.dst = {static_cast<int>(std::floor((x_ - p.origin.x) * vs) -
+                                    std::lround(image_.hot_x * ratio)),
+                   static_cast<int>(std::floor((y_ - p.origin.y) * vs) -
+                                    std::lround(image_.hot_y * ratio)),
+                   size.width, size.height};
+    } else {
+        cmd.dst = cursor_pixel_rect(image_, size, (x_ - p.origin.x) * vs, (y_ - p.origin.y) * vs);
+    }
     if (p.size.width > 0 && p.size.height > 0 &&
         (cmd.dst.x >= p.size.width || cmd.dst.y >= p.size.height ||
          cmd.dst.x + cmd.dst.width <= 0 || cmd.dst.y + cmd.dst.height <= 0))
         return; // not on this output
-    cmd.src = lx::rect2f{0.f, 0.f, static_cast<float>(w_), static_cast<float>(h_)};
-    cmd.scaled = k != 1.0;
+    cmd.src =
+        lx::rect2f{0.f, 0.f, static_cast<float>(image_.width), static_cast<float>(image_.height)};
+    cmd.scaled = targets_.empty() ? vs != scale120_ / 120.0
+                                  : size.width != static_cast<int>(image_.width) ||
+                                        size.height != static_cast<int>(image_.height);
     cmd.opacity = 1.f;
     cmd.tint = lx::color::rgb(1.f, 1.f, 1.f, 1.f);
     // Set explicitly: the surface path calls anything at full opacity opaque, and a cursor
@@ -509,15 +724,15 @@ void lx::compositor::cursor_node::emit_draws(scene::draw_list& out,
     out.push(cmd);
 }
 
-void lx::compositor::cursor_node::show(double x, double y, unsigned w, unsigned h, int hot_x,
-                                       int hot_y, double image_scale) {
+void lx::compositor::cursor_node::show(double x, double y, const cursor_image_view& image,
+                                       unsigned scale120, std::span<const extent> targets) {
     x_ = x;
     y_ = y;
-    w_ = w;
-    h_ = h;
-    hot_x_ = hot_x;
-    hot_y_ = hot_y;
-    image_scale_ = image_scale > 0.0 ? image_scale : 1.0;
+    image_ = image;
+    scale120_ = scale120;
+    targets_.clear();
+    for (auto target : targets)
+        targets_.push_back(target);
     shown_ = true;
     mark_dirty({});
 }
@@ -528,14 +743,23 @@ void lx::compositor::cursor_node::hide() {
 }
 
 lx::rect2i lx::compositor::cursor_node::logical_rect() const {
-    const double s = image_scale_ > 0.0 ? image_scale_ : 1.0;
-    const double x0 = x_ - hot_x_ / s;
-    const double y0 = y_ - hot_y_ / s;
-    const int lx0 = static_cast<int>(std::floor(x0)) - 1;
-    const int ly0 = static_cast<int>(std::floor(y0)) - 1;
-    const int lx1 = static_cast<int>(std::ceil(x0 + w_ / s)) + 1;
-    const int ly1 = static_cast<int>(std::ceil(y0 + h_ / s)) + 1;
-    return {lx0, ly0, lx1 - lx0, ly1 - ly0};
+    const auto extent = [&](double scale, double w, double h) {
+        const double hx = image_.width ? image_.hot_x * w / image_.width : 0.0;
+        const double hy = image_.height ? image_.hot_y * h / image_.height : 0.0;
+        return std::array{static_cast<int>(std::floor(x_ - hx / scale)) - 1,
+                          static_cast<int>(std::floor(y_ - hy / scale)) - 1,
+                          static_cast<int>(std::ceil(x_ + (w - hx) / scale)) + 1,
+                          static_cast<int>(std::ceil(y_ + (h - hy) / scale)) + 1};
+    };
+    auto bounds = extent(scale120_ / 120.0, image_.width, image_.height);
+    for (const auto& t : targets_) {
+        const auto r = extent(t.scale120 / 120.0, t.width, t.height);
+        bounds[0] = std::min(bounds[0], r[0]);
+        bounds[1] = std::min(bounds[1], r[1]);
+        bounds[2] = std::max(bounds[2], r[2]);
+        bounds[3] = std::max(bounds[3], r[3]);
+    }
+    return {bounds[0], bounds[1], bounds[2] - bounds[0], bounds[3] - bounds[1]};
 }
 
 // ── cursor_manager ─────────────────────────────────────────────────────────
@@ -544,45 +768,6 @@ namespace {
 
 [[nodiscard]] bool rects_equal(lx::rect2i a, lx::rect2i b) {
     return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height;
-}
-
-/// Bilinear resample of a premultiplied ARGB image (`sw`×`sh`, `stride` words a row) into
-/// `out` (`dw`×`dh`, tightly packed): pixel centres mapped onto each other, taps clamped at
-/// the edges. Once per cursor image change, never per frame.
-void resample_bilinear(const std::uint32_t* src, unsigned sw, unsigned sh, unsigned stride,
-                       std::uint32_t* out, unsigned dw, unsigned dh) {
-    const double kx = static_cast<double>(sw) / dw;
-    const double ky = static_cast<double>(sh) / dh;
-    for (unsigned y = 0; y < dh; ++y) {
-        double fy = (y + 0.5) * ky - 0.5;
-        if (fy < 0.0)
-            fy = 0.0;
-        const unsigned y0 = static_cast<unsigned>(fy);
-        const unsigned y1 = y0 + 1 < sh ? y0 + 1 : y0;
-        const unsigned wy = static_cast<unsigned>((fy - y0) * 256.0);
-        for (unsigned x = 0; x < dw; ++x) {
-            double fx = (x + 0.5) * kx - 0.5;
-            if (fx < 0.0)
-                fx = 0.0;
-            const unsigned x0 = static_cast<unsigned>(fx);
-            const unsigned x1 = x0 + 1 < sw ? x0 + 1 : x0;
-            const unsigned wx = static_cast<unsigned>((fx - x0) * 256.0);
-            const std::uint32_t p00 = src[static_cast<std::size_t>(y0) * stride + x0];
-            const std::uint32_t p10 = src[static_cast<std::size_t>(y0) * stride + x1];
-            const std::uint32_t p01 = src[static_cast<std::size_t>(y1) * stride + x0];
-            const std::uint32_t p11 = src[static_cast<std::size_t>(y1) * stride + x1];
-            std::uint32_t pixel = 0;
-            for (unsigned shift = 0; shift < 32; shift += 8) {
-                const unsigned c = (((p00 >> shift) & 0xFFu) * (256u - wx) * (256u - wy) +
-                                    ((p10 >> shift) & 0xFFu) * wx * (256u - wy) +
-                                    ((p01 >> shift) & 0xFFu) * (256u - wx) * wy +
-                                    ((p11 >> shift) & 0xFFu) * wx * wy + 32768u) >>
-                                   16;
-                pixel |= (c > 255u ? 255u : c) << shift;
-            }
-            out[static_cast<std::size_t>(y) * dw + x] = pixel;
-        }
-    }
 }
 
 /// 1/255: an opacity step no 8-bit output shows (the window animations' landing threshold).
@@ -749,6 +934,7 @@ void lx::compositor::cursor_manager::init(const setup& s) {
     // The idle animation's software frames resample into it, allocated once (it grows with
     // the canvas in `update_software`, as the texture does).
     scratch_.assign(static_cast<std::size_t>(canvas_) * canvas_, 0u);
+    reserve_action_scratch();
     for (auto& c : cache_)
         c = {};
     if (s.overlay)
@@ -760,7 +946,13 @@ void lx::compositor::cursor_manager::init(const setup& s) {
 }
 
 void lx::compositor::cursor_manager::set_themes(const xcursor_theme* const* themes,
-                                                const unsigned* scale120, unsigned count) {
+                                                const unsigned* scale120, unsigned count,
+                                                bool reset_phase) {
+    // Owners can move away the old theme pixels before this call. Invalidate borrowed
+    // views even if the new sizes/pointers happen to compare equal.
+    for (auto& view : views_)
+        view = {};
+    reset_action_phase_ |= reset_phase;
     theme_count_ = count < k_cursor_scales ? count : k_cursor_scales;
     sw_index_ = 0;
     for (unsigned i = 0; i < theme_count_; ++i) {
@@ -768,11 +960,49 @@ void lx::compositor::cursor_manager::set_themes(const xcursor_theme* const* them
         theme_scale120_[i] = scale120[i] ? scale120[i] : 120u;
         if (theme_scale120_[i] > theme_scale120_[sw_index_])
             sw_index_ = i;
-        views_[i] = {};
     }
+    reserve_action_scratch();
     force_image_ = true;
     needs_resolve_ = true;
     frame_pending_ = true;
+}
+
+void lx::compositor::cursor_manager::reserve_action_scratch() {
+    for (unsigned k = 0; k < theme_count_; ++k) {
+        if (!themes_[k])
+            continue;
+        std::size_t scaled = 0;
+        std::size_t glow = 0;
+        unsigned max_dimension = 0;
+        for (unsigned i = 1; i < k_cursor_shape_count; ++i) {
+            const auto role = static_cast<cursor_shape>(i);
+            if (const auto* action = themes_[k]->action(role)) {
+                const auto img = themes_[k]->image(role);
+                const auto pixels = static_cast<std::size_t>(img.width) * img.height;
+                glow = std::max(glow, pixels);
+                max_dimension = std::max({max_dimension, img.width, img.height});
+                if (img.width != action->width || img.height != action->height)
+                    scaled = std::max(scaled, pixels);
+            }
+        }
+        if (action_scaled_[k].size() < scaled)
+            action_scaled_[k].resize(scaled);
+        if (glow_enabled_ && glow_ && !glow_->empty() && glow_under_[k].size() < glow) {
+            glow_under_[k].resize(glow);
+            if (!glow_views_[k].empty())
+                glow_views_[k].pixels = glow_under_[k].data();
+        }
+        if (k == sw_index_) {
+            while (canvas_ < max_dimension)
+                canvas_ *= 2;
+            const auto capacity = static_cast<std::size_t>(canvas_) * canvas_;
+            if (scratch_.size() < capacity) {
+                scratch_.resize(capacity);
+                if (idle_sw_valid_)
+                    idle_sw_.pixels = scratch_.data();
+            }
+        }
+    }
 }
 
 void lx::compositor::cursor_manager::sync_focus() {
@@ -941,6 +1171,7 @@ void lx::compositor::cursor_manager::clear_hover_shape() { set_hover_shape(curso
 
 void lx::compositor::cursor_manager::on_motion(double x, double y, unsigned long long time_us,
                                                bool in_grab) {
+    software_moved_ |= x != x_ || y != y_;
     x_ = x;
     y_ = y;
     input_time_us_ = time_us;
@@ -960,30 +1191,31 @@ void lx::compositor::cursor_manager::on_hardware_failed() {
     needs_resolve_ = true;
 }
 
-void lx::compositor::cursor_manager::resolve() {
-    needs_resolve_ = false;
+void lx::compositor::cursor_manager::resolve(lx::runtime::clock_time now_ns) {
+    const bool resolving = std::exchange(needs_resolve_, false);
+    action_next_ns_ = 0;
     if (theme_count_ == 0)
         return;
 
     bool show = true;
     cursor_shape shape = cursor_shape::default_;
-    const char* source = "default";
+    cursor_source source = cursor_source::fallback;
     const surface_image* client = nullptr;
     if (override_ != cursor_shape::none) {
         shape = override_;
-        source = "override";
+        source = cursor_source::override_;
     } else if (hover_ != cursor_shape::none) {
         shape = hover_;
-        source = "hover";
+        source = cursor_source::hover;
     } else {
         switch (mode_) {
         case client_mode::shape:
             shape = client_shape_;
-            source = "client-shape";
+            source = cursor_source::client_shape;
             break;
         case client_mode::surface: {
             shape = cursor_shape::none;
-            source = "client-surface";
+            source = cursor_source::surface;
             const surface_image* img = find_surface(client_surface_);
             if (img && img->has_content)
                 client = img;
@@ -993,7 +1225,7 @@ void lx::compositor::cursor_manager::resolve() {
         }
         case client_mode::hidden:
             shape = cursor_shape::none;
-            source = "hidden";
+            source = cursor_source::hidden;
             show = false;
             break;
         case client_mode::none:
@@ -1002,16 +1234,48 @@ void lx::compositor::cursor_manager::resolve() {
         }
     }
 
-    // One view per scale: the theme loaded at that scale's size, or the client's image at
-    // its logical size in that scale's pixels (resampled only where they differ).
+    // The epoch belongs to the resolved shape and source, not to requests, movement,
+    // output clocks or scale changes. Late wakes jump straight to the current frame.
+    const bool new_action =
+        std::exchange(reset_action_phase_, false) || shape != shown_shape_ || source != source_;
+    if (new_action)
+        action_start_ns_ = now_ns;
+    const auto elapsed = std::max<lx::runtime::clock_time>(0, now_ns - action_start_ns_);
+    constexpr lx::runtime::clock_time ns_per_ms = 1'000'000;
+    bool cue_changed = false;
+    // One view per scale, in device pixels; scale only the active native action frame.
     cursor_image_view v[k_cursor_scales]{};
     for (unsigned k = 0; k < theme_count_; ++k) {
         const double sc = theme_scale120_[k] / 120.0;
         if (!show)
             continue;
         if (!client) {
-            if (themes_[k])
-                v[k] = themes_[k]->image(shape);
+            if (!themes_[k])
+                continue;
+            v[k] = themes_[k]->image(shape);
+            const auto* action = themes_[k]->action(shape);
+            if (!action)
+                continue;
+            const auto cycle = action->ends_ms.back() * ns_per_ms;
+            const auto phase = elapsed % cycle;
+            const auto end = std::ranges::upper_bound(action->ends_ms, phase / ns_per_ms);
+            const unsigned frame = static_cast<unsigned>(end - action->ends_ms.begin());
+            const auto next = now_ns + *end * ns_per_ms - phase;
+            action_next_ns_ = action_next_ns_ == 0 ? next : std::min(action_next_ns_, next);
+            const bool frame_changed = action_frame_[k] != frame;
+            action_frame_[k] = frame;
+            cue_changed |= frame_changed;
+            const auto native = action->frame(frame);
+            if (v[k].width == native.width && v[k].height == native.height) {
+                v[k].pixels = native.pixels;
+            } else {
+                auto& pixels = action_scaled_[k];
+                if (frame != 0) {
+                    if (frame_changed || new_action || force_image_)
+                        resample_cursor(native, pixels.data(), v[k].width, v[k].height);
+                    v[k].pixels = pixels.data();
+                }
+            }
             continue;
         }
         const long pw = std::lround(client->logical_w * sc);
@@ -1028,8 +1292,9 @@ void lx::compositor::cursor_manager::resolve() {
             const std::size_t n = static_cast<std::size_t>(out_w) * out_h;
             if (scaled_[k].size() < n)
                 scaled_[k].resize(n);
-            resample_bilinear(client->pixels.data(), client->width, client->height,
-                              client->width, scaled_[k].data(), out_w, out_h);
+            const cursor_image_view src{client->pixels.data(), client->width, client->height,
+                                        client->width};
+            resample_cursor(src, scaled_[k].data(), out_w, out_h);
             v[k].pixels = scaled_[k].data();
         }
         v[k].width = out_w;
@@ -1042,7 +1307,7 @@ void lx::compositor::cursor_manager::resolve() {
     if (show && v[sw_index_].empty())
         show = false;
 
-    bool changed = force_image_ || show != visible_;
+    bool changed = force_image_ || cue_changed || show != visible_;
     for (unsigned k = 0; k < theme_count_; ++k)
         changed = changed || v[k].pixels != views_[k].pixels || v[k].width != views_[k].width ||
                   v[k].height != views_[k].height || v[k].hot_x != views_[k].hot_x ||
@@ -1054,6 +1319,7 @@ void lx::compositor::cursor_manager::resolve() {
         views_[k] = v[k];
     visible_ = show;
     shown_shape_ = shape;
+    source_ = source;
 
     // Hardware unless a plane is gone or cannot hold an image.
     bool fits = true;
@@ -1084,12 +1350,14 @@ void lx::compositor::cursor_manager::resolve() {
             set.generation = image_generation_;
             images_->publish();
         }
-        if (log_cursor.enabled(lx::trace::level::debug)) {
+        if (resolving && log_cursor.enabled(lx::trace::level::debug)) {
+            constexpr const char* sources[] = {"default",      "override",       "hover",
+                                               "client-shape", "client-surface", "hidden"};
             log_cursor.debug("cursor shape={} source={} hardware={}", static_cast<unsigned>(shape),
-                             source, frame_hardware_ ? 1 : 0);
+                             sources[std::to_underlying(source)], frame_hardware_ ? 1 : 0);
         }
     }
-    frame_pending_ = true;
+    frame_pending_ |= changed || resolving;
 }
 
 void lx::compositor::cursor_manager::publish_frame() {
@@ -1145,14 +1413,17 @@ void lx::compositor::cursor_manager::update_software(bool want) {
             return;
         }
         sw_staged_generation_ = image_generation_;
-        if (node_.shown())
-            scene_->note_damage(node_.logical_rect()); // same rect, new pixels
+        if (node_.shown()) {
+            if (cue_image_generation_ == image_generation_ && !software_moved_)
+                scene_->note_cursor_cue_damage(node_.logical_rect());
+            else
+                scene_->note_damage(node_.logical_rect());
+        }
     }
-    const unsigned w = view.width < canvas_ ? view.width : canvas_;
-    const unsigned h = view.height < canvas_ ? view.height : canvas_;
     const lx::rect2i before = node_.logical_rect();
     const bool was_shown = node_.shown();
-    node_.show(x_, y_, w, h, view.hot_x, view.hot_y, theme_scale120_[sw_index_] / 120.0);
+    node_.show(x_, y_, view, theme_scale120_[sw_index_], software_targets());
+    software_moved_ = false;
     const lx::rect2i after = node_.logical_rect();
     if (was_shown && rects_equal(before, after))
         return;
@@ -1163,11 +1434,69 @@ void lx::compositor::cursor_manager::update_software(bool want) {
     scene_->note_damage(after);
 }
 
-void lx::compositor::cursor_manager::on_tick(lx::runtime::clock_time now_ns) {
+std::inplace_vector<lx::compositor::cursor_node::extent, lx::compositor::k_cursor_scales>
+lx::compositor::cursor_manager::software_targets() const {
+    std::inplace_vector<cursor_node::extent, k_cursor_scales> targets;
+    if (source_ == cursor_source::surface)
+        return targets;
+    const bool idle = idle_phase_ != idle_phase::steady && idle_sw_valid_;
+    const double scale = idle ? idle_clamp01(idle_scale_.value) : 1.0;
+    for (unsigned k = 0; k < theme_count_; ++k) {
+        const auto& view = active_view(k);
+        if (!view.empty())
+            targets.push_back(
+                {theme_scale120_[k],
+                 static_cast<unsigned>(std::max(1l, std::lround(view.width * scale))),
+                 static_cast<unsigned>(std::max(1l, std::lround(view.height * scale)))});
+    }
+    return targets;
+}
+
+bool lx::compositor::cursor_manager::action_intersects(lx::rect2i output, double scale) const {
+    if (theme_count_ == 0 || scale <= 0.0)
+        return false;
+    unsigned k = sw_index_;
+    if (frame_hardware_) {
+        const auto scaled = static_cast<int>(std::lround(scale * 120.0));
+        int best = std::numeric_limits<int>::max();
+        for (unsigned i = 0; i < theme_count_; ++i) {
+            const int d = std::abs(scaled - static_cast<int>(theme_scale120_[i]));
+            if (d < best) {
+                best = d;
+                k = i;
+            }
+        }
+    }
+    if (!themes_[k] || !themes_[k]->action(shown_shape_))
+        return false;
+    const auto& image = active_view(k);
+    if (image.empty())
+        return false;
+    const auto size =
+        frame_hardware_
+            ? lx::size2i{static_cast<int>(image.width), static_cast<int>(image.height)}
+            : software_cursor_size(image, theme_scale120_[k], scale, software_targets());
+    const auto bounds =
+        cursor_pixel_rect(image, size, (x_ - output.x) * scale, (y_ - output.y) * scale);
+    return bounds.x < std::lround(output.width * scale) &&
+           bounds.y < std::lround(output.height * scale) && bounds.x + bounds.width > 0 &&
+           bounds.y + bounds.height > 0;
+}
+
+void lx::compositor::cursor_manager::on_tick(lx::runtime::clock_time now_ns,
+                                             lx::runtime::clock_time action_sample_ns) {
     lx::trace::scoped_span span{"compositor.cursor", "on_tick"};
     sync_focus();
+    const auto sample = std::max(now_ns, action_sample_ns);
     if (needs_resolve_)
-        resolve();
+        resolve(now_ns);
+    else if (action_next_ns_ != 0 && sample >= action_next_ns_ &&
+             (!idle_gated_ || idle_phase_ == idle_phase::show)) {
+        const auto previous = image_generation_;
+        resolve(sample);
+        if (image_generation_ != previous)
+            cue_image_generation_ = image_generation_;
+    }
     idle_tick(now_ns);
     if (frame_pending_)
         publish_frame();
@@ -1244,6 +1573,7 @@ void lx::compositor::cursor_manager::set_glow(const cursor_image_view* glow) {
     if (glow_ == glow)
         return;
     glow_ = glow;
+    reserve_action_scratch();
     glow_built_generation_ = 0; // an active glow re-composes on the next tick
 }
 
@@ -1251,6 +1581,8 @@ void lx::compositor::cursor_manager::set_glow_enabled(bool on) {
     if (glow_enabled_ == on)
         return;
     glow_enabled_ = on;
+    if (on)
+        reserve_action_scratch();
     if (!on && glow_active_)
         glow_stop();
 }

@@ -739,6 +739,43 @@ LUMEN_TEST(cursor_glow_composes_through_the_software_path) {
     LUMEN_CHECK(r.staged.size() == landed);
 }
 
+LUMEN_TEST(cursor_same_size_theme_reload_restages_static_pixels) {
+    rig r(true);
+    r.m.on_tick(1);
+    LUMEN_CHECK(r.frames.take() && r.frames.front().hardware);
+    LUMEN_CHECK(r.shown_image() != nullptr);
+    const unsigned g = r.frames.front().image_generation;
+    const auto old = r.theme.image(cursor_shape::default_);
+    r.theme.load("lumen-test-no-such-theme", 24);
+    const auto fresh = r.theme.image(cursor_shape::default_);
+    LUMEN_CHECK(old.pixels == fresh.pixels && fresh.width == old.width);
+    const xcursor_theme* themes[]{&r.theme};
+    const unsigned scales[]{120};
+    r.m.set_themes(themes, scales, 1);
+    r.m.on_tick(2);
+    LUMEN_CHECK(r.frames.take() && r.frames.front().hardware &&
+                r.frames.front().image_generation > g);
+    LUMEN_CHECK(r.images.fresh() &&
+                r.shown_image()->generation == r.frames.front().image_generation);
+    LUMEN_CHECK(r.m.action_deadline() == 0);
+}
+
+LUMEN_TEST(cursor_client_surface_bilinear_and_unclamped_logical_hotspot_are_unchanged) {
+    rig r(true);
+    const lx::surface_id surface{1};
+    const std::uint32_t pixels[]{0x00400000, 0, 0, 0};
+    r.m.set_client_surface(surface, 3, -2);
+    r.m.on_client_surface_commit(surface, pixels, 2, 2, 2, true, 1, 1, 3, 3);
+    r.m.on_tick(1);
+    LUMEN_CHECK(r.frames.take() && r.frames.front().hardware);
+    const auto* img = r.shown_image();
+    LUMEN_CHECK(img && img->width == 3 && img->height == 3);
+    LUMEN_CHECK(img->hot_x == 2 && img->hot_y == -3);
+    LUMEN_CHECK(img->pixels[0] == 0xFF400000 && img->pixels[1] == 0xFF200000 &&
+                img->pixels[4] == 0xFF100000 && img->pixels[8] == 0xFF000000);
+    LUMEN_CHECK(r.m.action_deadline() == 0);
+}
+
 int main(int argc, char** argv) {
     return lumen_test::run_all(argc, argv);
 }
