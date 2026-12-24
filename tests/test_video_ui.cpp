@@ -1,9 +1,5 @@
-// lumen-video's controls, in vitro: the reducer's transitions (user actions and the
-// engine's mirrors over one state), the labels as functions of the state, the described
-// tree carrying exactly the five controls (play/pause, time, seek, volume, fullscreen —
-// the owner's "nothing more") in the bottom band, and the bridge the UI notifies the
-// engine through. Headless, the way test_shell_menu drives its describer: one ui_root
-// over an arena, no Wayland.
+// lumen-video's controls in vitro: reducer and engine bridge, actual toggle glyphs and
+// accessible names, stable bounds and the fullscreen-only inactivity clock.
 //
 // The video itself is not testable here (a seat smoke proves the mpv/EGL chain — the
 // phase-0 probe's evidence plus the live-session run); this file pins the UI contract the
@@ -13,10 +9,13 @@
 
 import std;
 
+import lx.a11y;
 import lx.foundation;
+import lx.gfx;
 import lx.runtime;
 import lx.scene;
 import lx.ui;
+import lx.wayland.client;
 import lumen.video.ui;
 
 namespace {
@@ -74,7 +73,10 @@ LUMEN_TEST(reduce_user_actions_and_engine_mirrors) {
     reduce(s, player_action{action_kind::set_volume, 55});
     LUMEN_CHECK(s.volume == 55);
 
-    // Fullscreen toggles and mirrors.
+    // Requests do not optimistically change the confirmed state, in either direction.
+    reduce(s, player_action{action_kind::toggle_fullscreen});
+    LUMEN_CHECK(!s.fullscreen);
+    reduce(s, player_action{action_kind::set_fullscreen, 1});
     reduce(s, player_action{action_kind::toggle_fullscreen});
     LUMEN_CHECK(s.fullscreen);
     reduce(s, player_action{action_kind::set_fullscreen, 0});
@@ -92,6 +94,171 @@ LUMEN_TEST(labels_flip_with_the_state) {
     LUMEN_CHECK(fmt_time(59.4) == "0:59");
     LUMEN_CHECK(fmt_time(83.0) == "1:23");
     LUMEN_CHECK(fmt_time(3661.0) == "1:01:01");
+}
+
+LUMEN_TEST(toggle_controls_draw_the_named_glyphs_in_stable_bounds) {
+    using namespace lx::ui;
+    lx::gfx::atlas atlas;
+    icon_cache icons{atlas};
+    const ui_resources previous = active_ui_resources();
+    ui_resources resources = previous;
+    resources.icons = &icons;
+    set_ui_resources(resources);
+
+    lx::runtime::memory_arena arena{256 * 1024};
+    ui_root root{arena};
+    root.set_describer(&describe_player);
+    root.set_bounds({0, 0, 960, 540});
+    lx::scene::draw_list list;
+    LUMEN_CHECK(root.tick(list));
+
+    auto* play = find_key(root.tree(), k_play);
+    auto* fullscreen = find_key(root.tree(), k_fullscreen);
+    auto* reducer = player_reducer(root);
+    LUMEN_CHECK(play && fullscreen && reducer);
+    if (play && fullscreen && reducer) {
+        const auto check_button = [&](ui_node& n, const char* name, icon glyph) {
+            const auto a11y = n.accessibility_node();
+            LUMEN_CHECK(a11y.role_ == lx::a11y::role::button);
+            LUMEN_CHECK(a11y.name && std::string_view{a11y.name} == name);
+            LUMEN_CHECK(n.child_count() == 1);
+            const auto* wrapped = n.child_at(0);
+            LUMEN_CHECK(wrapped && wrapped->child_count() == 1);
+            const auto* child = wrapped ? wrapped->child_at(0) : nullptr;
+            LUMEN_CHECK(child && child->type() == icon_node::static_type());
+            if (child && child->type() == icon_node::static_type() && icons_available()) {
+                // Rendering must already have rasterized this exact glyph and size. Looking
+                // it up in the dedicated cache after the frame must not cause another raster.
+                const auto before = icons.counters().rasterized;
+                const auto size = static_cast<const icon_node*>(child)->device_px();
+                LUMEN_CHECK(icons.get(glyph, size).ok());
+                LUMEN_CHECK(icons.counters().rasterized == before);
+            }
+        };
+        const auto box = [](const ui_node& n) {
+            const auto b = surface_bounds(n);
+            return std::array{b.x, b.y, b.width, b.height};
+        };
+        const auto play_bounds = box(*play);
+        const auto fullscreen_bounds = box(*fullscreen);
+        check_button(*play, "Play", icon::play);
+        check_button(*fullscreen, "Fullscreen", icon::maximize);
+        reducer->dispatch(player_action{action_kind::set_playing, 1});
+        reducer->dispatch(player_action{action_kind::set_fullscreen, 1});
+        LUMEN_CHECK(root.tick(list));
+        auto* play_after = find_key(root.tree(), k_play);
+        auto* fullscreen_after = find_key(root.tree(), k_fullscreen);
+        LUMEN_CHECK(play_after == play);
+        LUMEN_CHECK(fullscreen_after == fullscreen);
+        if (play_after && fullscreen_after) {
+            LUMEN_CHECK(box(*play_after) == play_bounds);
+            LUMEN_CHECK(box(*fullscreen_after) == fullscreen_bounds);
+            check_button(*play_after, "Pause", icon::pause);
+            check_button(*fullscreen_after, "Exit fullscreen", icon::minimize);
+        }
+    }
+    set_ui_resources(previous);
+}
+
+LUMEN_TEST(transport_fallbacks_paint_when_no_svg_can_be_drawn) {
+    using namespace lx::ui;
+    lx::gfx::atlas atlas;
+    icon_cache missing_icons{atlas, ""};
+    const ui_resources previous = active_ui_resources();
+    for (auto* cache : {static_cast<icon_cache*>(nullptr), &missing_icons}) {
+        ui_resources resources = previous;
+        resources.icons = cache;
+        set_ui_resources(resources);
+        lx::runtime::memory_arena arena{256 * 1024};
+        ui_root root{arena};
+        root.set_describer(&describe_player);
+        root.set_bounds({0, 0, 960, 540});
+        lx::scene::draw_list list;
+        LUMEN_CHECK(root.tick(list));
+        auto* reducer = player_reducer(root);
+        LUMEN_CHECK(reducer);
+        if (!reducer)
+            continue;
+
+        const auto glyph = [&](element_key key, const char* name) {
+            std::vector<std::array<float, 4>> strokes;
+            const auto* button = find_key(root.tree(), key);
+            const auto* image = button ? button->child_at(0) : nullptr;
+            LUMEN_CHECK(image && button->child_count() == 1);
+            if (!image)
+                return strokes;
+            const auto a11y = button->accessibility_node();
+            LUMEN_CHECK(a11y.name && std::string_view{a11y.name} == name);
+            list.begin({960, 540});
+            draw_scope out{list, {0, 0, 960, 540}};
+            image->emit(out);
+            LUMEN_CHECK(!list.quad_instances().empty());
+            for (const auto& q : list.quad_instances()) {
+                LUMEN_CHECK(q.background[3] != 0);
+                strokes.push_back({q.bounds[0], q.bounds[1], q.bounds[2], q.bounds[3]});
+            }
+            return strokes;
+        };
+        const auto play = glyph(k_play, "Play");
+        const auto open = glyph(k_fullscreen, "Fullscreen");
+        reducer->dispatch(player_action{action_kind::set_playing, 1});
+        reducer->dispatch(player_action{action_kind::set_fullscreen, 1});
+        LUMEN_CHECK(root.tick(list));
+        LUMEN_CHECK(glyph(k_play, "Pause") != play);
+        LUMEN_CHECK(glyph(k_fullscreen, "Exit fullscreen") != open);
+    }
+    set_ui_resources(previous);
+}
+
+LUMEN_TEST(fullscreen_idle_deadline_follows_activity_and_holds) {
+    toolbar_idle idle;
+    const auto delay = toolbar_idle::delay;
+    LUMEN_CHECK(delay == 2'000'000'000);
+    idle.activity(1, false);
+    idle.expire(2 * delay, false);
+    LUMEN_CHECK(idle.visible() && idle.deadline() == 0); // windowed never hides
+
+    const auto entered = 3 * delay;
+    idle.configure(true, entered);
+    LUMEN_CHECK(idle.fullscreen() && idle.deadline() == entered + delay);
+    idle.activity(entered + 50, false);
+    idle.expire(entered + delay, false); // superseded deadline
+    LUMEN_CHECK(idle.visible());
+    idle.expire(entered + delay + 50, false);
+    LUMEN_CHECK(!idle.visible() && idle.deadline() == 0);
+
+    idle.activity(5 * delay, true); // wake and hold (hover, drag or keyboard focus)
+    idle.expire(7 * delay, true);
+    LUMEN_CHECK(idle.visible() && idle.deadline() == 0);
+    idle.activity(8 * delay, false);
+    LUMEN_CHECK(idle.deadline() == 9 * delay);
+    idle.expire(9 * delay, true); // an interaction became active before the expiry ran
+    LUMEN_CHECK(idle.visible() && idle.deadline() == 0);
+    idle.activity(10 * delay, false);
+    idle.expire(11 * delay, false);
+    LUMEN_CHECK(!idle.visible());
+    idle.configure(false, 12 * delay);
+    LUMEN_CHECK(idle.visible() && idle.deadline() == 0 && !idle.fullscreen());
+}
+
+LUMEN_TEST(fullscreen_shortcut_matches_unmodified_initial_f_only) {
+    using namespace lx::wayland;
+    key_event e{.state = key_state::pressed, .keysym = 'f', .repeats = true};
+    LUMEN_CHECK(fullscreen_shortcut(e));
+    e.state = key_state::repeated;
+    LUMEN_CHECK(!fullscreen_shortcut(e));
+    e.state = key_state::released;
+    LUMEN_CHECK(!fullscreen_shortcut(e));
+    e.state = key_state::pressed;
+    for (const auto mod : {mod_shift, mod_ctrl, mod_alt, mod_super}) {
+        e.modifiers = mod;
+        LUMEN_CHECK(!fullscreen_shortcut(e));
+    }
+    e.keysym = 'F';
+    e.modifiers = mod_caps | mod_num;
+    LUMEN_CHECK(fullscreen_shortcut(e));
+    e.keysym = 'g';
+    LUMEN_CHECK(!fullscreen_shortcut(e));
 }
 
 LUMEN_TEST(describe_builds_exactly_the_five_controls) {
@@ -135,9 +302,8 @@ LUMEN_TEST(dispatch_updates_the_state_and_fires_the_bridge) {
     auto* node = player_reducer(root);
     LUMEN_CHECK(node != nullptr);
 
-    // The engine's side of the bridge: every user action lands here, engine mirrors do
-    // not — and the bridge must observe the POST-toggle state (apply_user acts on it:
-    // the mpv property and the fullscreen request say what the user asked for).
+    // User actions reach the bridge; only playback/slider actions update optimistically.
+    // Fullscreen stays at the last confirmed state until an engine mirror arrives.
     g_sink = {};
     g_sink.host = node;
     set_bridge(player_bridge{[](void* user, const player_action& a) {
@@ -156,8 +322,10 @@ LUMEN_TEST(dispatch_updates_the_state_and_fires_the_bridge) {
     LUMEN_CHECK(node->state().playing);
     LUMEN_CHECK(g_sink.playing_at_bridge); // the engine sees the state the user asked for
     dispatch_user(node, player_action{action_kind::toggle_fullscreen});
+    LUMEN_CHECK(!node->state().fullscreen);
+    LUMEN_CHECK(!g_sink.fullscreen_at_bridge);
+    node->dispatch(player_action{action_kind::set_fullscreen, 1});
     LUMEN_CHECK(node->state().fullscreen);
-    LUMEN_CHECK(g_sink.fullscreen_at_bridge);
     dispatch_user(node, player_action{action_kind::user_volume, 25});
     LUMEN_CHECK(node->state().volume == 25);
     LUMEN_CHECK(g_sink.fired == 3);
@@ -223,5 +391,6 @@ LUMEN_TEST(second_click_on_the_relabeled_button_activates_headless) {
 } // namespace
 
 int main(int argc, char** argv) {
+    lx::runtime::set_current_affinity(lx::runtime::affinity::ui);
     return lumen_test::run_all(argc, argv);
 }

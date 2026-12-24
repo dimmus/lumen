@@ -51,6 +51,7 @@ import lx.foundation;
 import lx.runtime;
 import lx.trace;
 import lx.ui;
+import lx.ui.host;
 import lx.wayland.client;
 import lumen.video.ui;
 
@@ -220,12 +221,15 @@ public:
         app.event_loop().add_source(&tick_timer_);
         added_ = true;
         set_bridge(player_bridge{&video_player::on_user_bridge, this});
+        controls_.emplace(app.display(), app.context(), win.toplevel(), win.root(),
+                          app.event_loop());
         log_video.info("video path up: subsurface below the UI, hwdec=auto, file={}", file);
         return {};
     }
 
     /// Loop source, mpv's threads and the EGL context go before the Wayland proxies do.
     void stop() {
+        controls_.reset();
         set_bridge(player_bridge{});
         if (app_ && added_) {
             app_->event_loop().remove_source(&tick_timer_);
@@ -443,11 +447,11 @@ private:
                 log_video.info("volume {}%", a.value);
             break;
         }
-        case action_kind::toggle_fullscreen:
-            // s is the post-toggle state: it already says what the user asked for.
-            win_->toplevel().set_fullscreen(s.fullscreen);
-            log_video.info("{}", s.fullscreen ? "fullscreen requested" : "windowed requested");
+        case action_kind::toggle_fullscreen: {
+            const bool target = controls_->request_fullscreen();
+            log_video.info("{}", target ? "fullscreen requested" : "windowed requested");
             break;
+        }
         default:
             break;
         }
@@ -566,6 +570,7 @@ private:
 
     lx::app::application* app_ = nullptr;
     lx::app::window* win_ = nullptr;
+    std::optional<lumen::video::controls_input> controls_;
     lx::runtime::timer_source tick_timer_{k_ui_tick_ns, lx::runtime::task{[this] { ui_tick(); }}};
 
     // the video path

@@ -423,7 +423,8 @@ if(LUMEN_BUILD_VIDEO)
         add_library(lumen-video-ui STATIC)
         target_sources(lumen-video-ui PUBLIC FILE_SET CXX_MODULES TYPE CXX_MODULES
             BASE_DIRS ${CMAKE_SOURCE_DIR} FILES executables/lumen-video/player_ui.cppm)
-        target_link_libraries(lumen-video-ui PUBLIC lx.ui)
+        target_link_libraries(lumen-video-ui PUBLIC lx.ui lx.runtime lx.wayland.client
+            PRIVATE lx.foundation)
         lumen_apply_module_properties(lumen-video-ui)
         add_executable(lumen-video executables/lumen-video/main.cpp)
         target_link_libraries(lumen-video PRIVATE lx.app lx.trace lumen-video-ui
