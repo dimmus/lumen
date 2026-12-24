@@ -1,38 +1,8 @@
-// The once-per-control click anomaly (task t1), over the real wire against lumen-video's
-// OWN controls tree (lumen.video.ui — the same describer the player runs): a compositor on
-// a virtual output injects pointer input to a client whose window holds the player's five
-// controls; the play/pause and fullscreen buttons flip their labels on every activation
-// ("Pause" ↔ "Play", "Fullscreen" ↔ "Exit fullscreen"), so the tree re-describes and the
-// relabeled control re-lays-out after each click.
-//
-// The seat's measured defect (evidence/2026-12-22-t1-click-once-anomaly, reproducing
-// attempt-5): the activation itself resizes the control — the play button hugs its label,
-// and "Pause" measures wider than "Play" — so the resting pointer ends up outside the
-// shrunken control, and every further press at the same position resolves to nothing. The
-// wire, the router and the engine are innocent (the router's t1-diag lines resolve
-// correctly; the headless repro passed because it clicked the old centre, which survives
-// the shrink). The fix pins each relabeling toggle inside a fixed-width cell, so bounds
-// cannot move under a resting pointer.
-//
-// The tests here are the discriminator pair the fix has to satisfy:
-//   • centre clicks on the play button (the regression guard — they pass with or without
-//     the fix, because the centre survives the shrink);
-//   • EDGE clicks: a point inside the wide label's span but outside the narrow one, held
-//     across three press/release pairs with no motion in between (the seat's exact
-//     injector sequence). Pre-fix the third click falls outside the shrunken control and
-//     fails; post-fix the cell holds the bounds and every click activates. The play button
-//     shrinks from its right edge (first in the row, left edge pinned); the fullscreen
-//     button shrinks from its left edge (last in the row, right edge pinned by the
-//     growing seek bar) — so the fullscreen sequence clicks near its LEFT edge and covers
-//     the grow-then-shrink round trip.
-//
-// Structure follows tests/test_ui_host.cpp: the compositor runs in this process (lx
-// compositor on a private socket, one virtual 1280×800 output, CPU present, ticked at
-// 60 Hz); the client runs in a child process — this binary with `--client <fd>` — driving
-// lx.ui.host directly, asking the parent over a socketpair for what only the compositor
-// can do (pointer motion and buttons, the toplevel's record). The bridge (the player's
-// engine leg) counts the actions that reached it — what the seat smoke reads from
-// lumen-video's own log lines.
+// Supplementary wire regression tests over lumen-video's real controls tree and host
+// router: repeated clicks at unchanged coordinates while the toggle glyphs change, and
+// the player-only keyboard/fullscreen/autohide integration. The compositor here is a
+// protocol fixture on a virtual output, not real-seat verification.
+#include <linux/input-event-codes.h>
 #include <poll.h>
 #include <signal.h>
 #include <stdio.h>
@@ -109,8 +79,9 @@ std::string serve(const std::string& line) {
     in >> cmd;
     std::lock_guard<std::mutex> hold(*g_lock);
     std::string reply = "ok";
-    if (cmd == "record") {
-        // `record APP_ID`: "ok <mapped> x y w h" of the newest mapped toplevel with it.
+    if (cmd == "record" || cmd == "fullscreen") {
+        // `record APP_ID` queries the newest mapped window; `fullscreen APP_ID ON`
+        // changes it from the WM side, without a request by the client.
         std::string app;
         in >> app;
         lx::compositor::toplevel_record const* found = nullptr;
@@ -118,9 +89,18 @@ std::string serve(const std::string& line) {
             if (r.app_id && app == r.app_id && r.mapped && (!found || r.id.id() > found->id.id()))
                 found = &r;
         });
-        reply = found ? std::format("ok 1 {} {} {} {}", found->geometry.x, found->geometry.y,
-                                    found->geometry.width, found->geometry.height)
-                      : "ok 0 0 0 0 0";
+        if (cmd == "fullscreen") {
+            int on = 0;
+            in >> on;
+            if (found)
+                g_comp->windows().set_fullscreen(found->id, on != 0, -1, "test");
+            else
+                reply = "fail no window";
+        } else {
+            reply = found ? std::format("ok 1 {} {} {} {}", found->geometry.x, found->geometry.y,
+                                        found->geometry.width, found->geometry.height)
+                          : "ok 0 0 0 0 0";
+        }
     } else if (cmd == "move") {
         double x = 0, y = 0;
         in >> x >> y;
@@ -136,6 +116,12 @@ std::string serve(const std::string& line) {
         b.evdev_code = 0x110;
         b.pressed = p != 0;
         g_comp->inject_pointer_button(b);
+    } else if (cmd == "key") {
+        lx::input::key_event k{};
+        int p = 0;
+        in >> k.evdev_keycode >> p;
+        k.pressed = p != 0;
+        g_comp->inject_key(k);
     } else {
         reply = "fail unknown command";
     }
@@ -303,19 +289,159 @@ void click(parent_link& p, double x, double y) {
 struct fired_sink {
     unsigned plays = 0;
     unsigned fullscreens = 0;
+    controls_input* controls = nullptr;
 } g_fired;
 
 void on_user_bridge(void*, const player_action& a) {
     if (a.kind == action_kind::toggle_play)
         ++g_fired.plays;
-    else if (a.kind == action_kind::toggle_fullscreen)
+    else if (a.kind == action_kind::toggle_fullscreen) {
         ++g_fired.fullscreens;
+        if (g_fired.controls)
+            (void)g_fired.controls->request_fullscreen();
+    }
 }
 
 struct toplevel_surface {
     host::surface surface{};
     host::toplevel_role role{};
 };
+
+void check_fullscreen_input(parent_link& parent, lx::wayland::display& d, host::context& ctx,
+                            toplevel_surface& t) {
+    auto& loop = *g_loop_ptr();
+    auto& root = t.surface.root();
+    auto& toplevel = t.role.toplevel();
+    auto* reducer = player_reducer(root);
+    auto* bar = find_key(root.tree(), k_toolbar);
+    auto* seek = find_key(root.tree(), k_seek);
+    auto* seat = d.default_seat();
+    if (!reducer || !bar || !seek || !seat) {
+        check("fullscreen input fixture", false, "missing player controls or fixture seat");
+        return;
+    }
+    reducer->dispatch(player_action{action_kind::set_fullscreen, 0});
+    reducer->dispatch(player_action{action_kind::set_playing, 0});
+    controls_input controls{d, ctx, toplevel, root, loop};
+    g_fired.controls = &controls;
+    lx::wayland::seat_handler& adapter = controls;
+    const auto key = [&](unsigned code, bool down) {
+        (void)parent.call(std::format("key {} {}", code, down ? 1 : 0));
+    };
+    const auto move = [&](double x, double y) {
+        (void)parent.call(std::format("move {} {}", x, y));
+    };
+    const auto is_fullscreen = [&] {
+        return (toplevel.last_configure().states & lx::wayland::state_fullscreen) != 0;
+    };
+    const auto actions = g_fired.fullscreens;
+    const auto before_pair = toplevel.configure_count();
+    dispatch_user(reducer, player_action{action_kind::toggle_fullscreen});
+    dispatch_user(reducer, player_action{action_kind::toggle_fullscreen});
+    const bool stayed_confirmed = !reducer->state().fullscreen;
+    const bool configured_pair =
+        run_until([&] { return toplevel.configure_count() != before_pair; }, 2500);
+    run_for(150); // settle both replies before the next real key sequence
+    check("a second toggle reverses the pending request without optimistic UI state",
+          stayed_confirmed && configured_pair && !is_fullscreen() && !reducer->state().fullscreen &&
+              g_fired.fullscreens == actions + 2,
+          "two requests before any Wayland dispatch");
+    const auto after_pair = g_fired.fullscreens;
+    key(KEY_LEFTSHIFT, true);
+    key(KEY_F, true);
+    key(KEY_F, false);
+    key(KEY_LEFTSHIFT, false);
+    run_for(150);
+    check("modified F does not request fullscreen", g_fired.fullscreens == after_pair, "Shift+F");
+    key(KEY_F, true);
+    const bool entered =
+        run_until([&] { return is_fullscreen() && reducer->state().fullscreen; }, 2500);
+    run_for(850); // longer than the keyboard repeat delay
+    key(KEY_F, false);
+    check("focused F requests fullscreen once and reflects the received configure",
+          entered && g_fired.fullscreens == after_pair + 1,
+          std::format("{} requests", g_fired.fullscreens - after_pair));
+
+    if (entered) {
+        check("F does not pin the toolbar through a pointer-focused button",
+              run_until([&] { return !bar->visible(); }, 3000), "idle after shortcut");
+        const auto w = query_rect(parent, std::string{"record "} + k_app);
+        const auto b = lx::ui::surface_bounds(*seek);
+        const auto plays = g_fired.plays;
+        move(w.x + b.x + b.width / 2, w.y + b.y + b.height / 2);
+        run_for(2200);
+        check("toolbar hover inhibits autohide", bar->visible(), "pointer over seek");
+        (void)parent.call("button 1");
+        move(w.x + w.width / 2, w.y + w.height / 2);
+        run_for(2200);
+        check("an active seek drag outside the toolbar inhibits autohide",
+              bar->visible() && root.pointer().pressed() == seek, "seek held");
+        move(w.x + b.x + b.width / 2, w.y + b.y + b.height / 2);
+        run_for(150);
+        // Some Wayland leave frames have no live target. Inject the exact decoded
+        // frame that the player and the host need to handle, with a drag still pressed.
+        const bool was_dragging = root.pointer().pressed() == seek;
+        adapter.on_pointer(*seat, {.mask = lx::wayland::pointer_frame::has_leave});
+        check("a targetless pointer leave clears the active drag and hover",
+              was_dragging && !root.pointer().pressed() && !root.pointer().hovered(),
+              "no release was delivered to the adapter");
+        const bool hidden = run_until([&] { return !bar->visible(); }, 3000);
+        const auto play = lx::ui::surface_bounds(*find_key(root.tree(), k_play));
+        check("fullscreen toolbar hides while paused and no longer has a hit target",
+              hidden && !reducer->state().playing && g_fired.plays == plays &&
+                  !lx::ui::hit_interactive(*root.tree(), {play.x + 2, play.y + 2}),
+              "no target in former play bounds");
+        (void)parent.call("button 0");
+        run_for(150);
+        move(w.x + w.width / 2 + 8, w.y + w.height / 2);
+        check("motion in the video reveals the hidden toolbar",
+              run_until([&] { return bar->visible(); }, 1000), "pointer moved away from toolbar");
+        move(w.x + b.x + b.width / 2, w.y + b.y + b.height / 2);
+        (void)parent.call("button 1");
+        (void)parent.call("button 0");
+        const bool pointer_focused =
+            run_until([&] { return root.focus().focused() == seek; }, 1000);
+        move(w.x + w.width / 2, w.y + w.height / 2);
+        key(KEY_RIGHT, true);
+        key(KEY_RIGHT, false);
+        run_for(2200);
+        check("a slider navigation key pins its existing focus target",
+              pointer_focused && bar->visible() && root.focus().focused() == seek &&
+                  root.focus().focus_visible(),
+              "Right arrow on a pointer-focused slider");
+
+        adapter.on_keyboard_focus(*seat, &t.surface.wl(), 0, false);
+        const bool hidden_unfocused = run_until([&] { return !bar->visible(); }, 3000);
+        adapter.on_keyboard_focus(*seat, &t.surface.wl(), 0, true);
+        run_for(2200);
+        check("restoring keyboard-visible focus reveals and pins the hidden toolbar",
+              hidden_unfocused && bar->visible() && root.focus().focused() == seek &&
+                  root.focus().focus_visible(),
+              "host saved focus restored to the same slider");
+        (void)parent.call("button 1"); // blank video area: return to pointer modality
+        (void)parent.call("button 0");
+        const bool hidden_before_tab = run_until([&] { return !bar->visible(); }, 3000);
+        key(KEY_TAB, true);
+        key(KEY_TAB, false);
+        const bool focused = run_until([&] { return root.focus().focus_visible(); }, 1000);
+        run_for(2200);
+        check("first Tab reveals and focuses the toolbar, and keyboard focus keeps it visible",
+              hidden_before_tab && focused && bar->visible() && root.focus().focus_visible(),
+              "host focus ring");
+
+        (void)parent.call(std::format("fullscreen {} 0", k_app));
+        check("an external fullscreen exit restores windowed controls without a player request",
+              run_until([&] { return !is_fullscreen() && !reducer->state().fullscreen; }, 2500) &&
+                  bar->visible() && g_fired.fullscreens == after_pair + 1,
+              "xdg configure from WM");
+        (void)parent.call(std::format("fullscreen {} 1", k_app));
+        check("an external fullscreen entry is also reflected without a player request",
+              run_until([&] { return is_fullscreen() && reducer->state().fullscreen; }, 2500) &&
+                  bar->visible() && g_fired.fullscreens == after_pair + 1,
+              "xdg configure from WM");
+    }
+    g_fired.controls = nullptr;
+}
 
 int client_main(int fd) {
     parent_link parent{fd};
@@ -361,8 +487,7 @@ int client_main(int fd) {
         return g_failed + 1;
     run_for(400); // the first layouts settle (text metrics included)
 
-    // The player's reducer, and the mirror's first state: the file loaded, mpv plays —
-    // exactly the state the seat's click landed on ("Pause" wide, 47 px on the seat).
+    // The player's reducer, and the mirror's first state: the file loaded, mpv plays.
     auto* host_node = player_reducer(t.surface.root());
     check("the player's reducer is in the tree", host_node != nullptr, "player_reducer");
     if (!host_node)
@@ -403,11 +528,9 @@ int client_main(int fd) {
               both && g_fired.plays == 2, std::format("plays {}", g_fired.plays));
     }
 
-    // ── B. the play discriminator: an edge click held across the shrink ──
+    // ── B. three clicks just inside the play toggle's right edge ──
     {
-        // "Pause" is the wider label; the shrink takes the right edge (the row's first
-        // item, its left edge pinned at the padding). The point is 2 px inside the wide
-        // span — outside the narrow one pre-fix, inside the fixed cell always.
+        // A glyph flip must not move the target under a stationary pointer.
         host_node->dispatch(player_action{action_kind::set_playing, 1});
         run_for(150);
         auto* node = find_key(t.surface.root().tree(), k_play);
@@ -430,34 +553,29 @@ int client_main(int fd) {
                           b3.height, b3.x));
     }
 
-    // ── C. the fullscreen discriminator: the wide label's left edge, then the shrink ──
+    // ── C. three clicks just inside the fullscreen toggle's left edge ──
     {
-        // "Exit fullscreen" is the wider label and the fullscreen button sits at the row's
-        // right end, so its width moves its LEFT edge (the seek bar gives way). The clicks
-        // start from the WIDE state, 2 px inside its left edge — a point the narrow
-        // "Fullscreen" span does not reach, so pre-fix the second and third presses land
-        // outside the shrunken control; post-fix the fixed cell keeps the span.
-        host_node->dispatch(player_action{action_kind::set_fullscreen, 1});
-        run_for(150);
+        // Mirror the confirmation between requests without resizing the fixture. This
+        // isolates the effect of the glyph change on bounds from the effect of fullscreen
+        // window geometry, covered over the wire below.
         auto* node = find_key(t.surface.root().tree(), k_fullscreen);
         const lx::rect2i b0 = node->bounds();
         auto [ex, ey] = at(b0, 2.0, b0.height / 2.0);
-        click(parent, ex, ey);
-        run_for(150);
-        click(parent, ex, ey);
-        run_for(150);
-        click(parent, ex, ey);
-        const bool all = run_until([&] { return g_fired.fullscreens >= 3; }, 2000);
-        auto* after = find_key(t.surface.root().tree(), k_fullscreen);
-        const lx::rect2i b3 = after->bounds();
-        check("edge clicks: grow then shrink, three same-position press pairs all activate "
-              "on the fullscreen button",
+        bool all = true;
+        for (unsigned i = 1; i <= 3; ++i) {
+            click(parent, ex, ey);
+            all &= run_until([&] { return g_fired.fullscreens == i; }, 1000);
+            host_node->dispatch(
+                player_action{action_kind::set_fullscreen, static_cast<int>(i % 2)});
+            run_for(150);
+            const auto b = node->bounds();
+            all &= b.x == b0.x && b.y == b0.y && b.width == b0.width && b.height == b0.height;
+        }
+        check("fullscreen glyph flips: unchanged bounds and three same-position edge clicks",
               all && g_fired.fullscreens == 3, std::format("fullscreens {}", g_fired.fullscreens));
-        check("the fullscreen button's bounds survive its own activation (the fixed cell)",
-              b3.x == b0.x && b3.width == b0.width,
-              std::format("before {}×{}+{} after {}×{}+{}", b0.width, b0.height, b0.x, b3.width,
-                          b3.height, b3.x));
     }
+
+    check_fullscreen_input(parent, d, ctx, t);
 
     set_bridge(player_bridge{});
     t.role.destroy();

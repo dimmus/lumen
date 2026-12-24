@@ -1106,6 +1106,15 @@ current when an item closes.
   'unlock_and_destroy unlocks', 'the focused window loses the keyboard at the lock
   request'. Note for suite-count claims: this makes "ctest -LE bench green" literally
   false on this host — claim "no new failures" instead.
+  Seventh sighting 2026-12-22 (t1-click-once-anomaly gate; source:
+  `.zcode/memories/lumen-t1-click-once-anomaly-closeout.md`): failed as #114 at base
+  `b5b865c` (1/167, `ctest-baseline.log:1082-1087`) and identically at tip (1/169, sole
+  red both times) in the task worktree's `evidence/2026-12-22-t1-click-once-anomaly/`;
+  the failing output is the session-lock family again (`awaiting_surfaces` → `abandoned`,
+  "a lock surface for this output exists already", "wl_surface@N already has another
+  role", :695-:715). Adds the at-base data point for this day's tree — the video-campaign
+  cards carried it as owner-tolerated known-red, so "no new failures" is the correct
+  claim form for those gates.
 - [x] **Agent-level parallelism landed** (2026-11-19, this change): gated-change
   confirmations now dispatch under `Promise.all` (studio already did), and
   `lumen-studio` §Lead duties mandates parallel dispatch of independent role agents.

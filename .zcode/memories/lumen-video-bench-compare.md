@@ -68,7 +68,10 @@ lumen-h264-1 grab (11:52) predates it; everything later is frozen-framebuffer.
   eats injected clicks (press+release on the wire, client button count 0).
 - The once-per-control anomaly shapes every lumen click plan: one click per control per
   run; hence lumen cells run TWO launches (windowed phase + fullscreen phase via the
-  overlay's own Fullscreen button).
+  overlay's own Fullscreen button). **2026-12-22 correction
+  (lumen-t1-click-once-anomaly): fixed by fixed-width cells in the player — repeat clicks
+  on the relabeled toggles work; click plans spanning a REAL window-state change still
+  re-read the button's position from the compositor first (the window itself moves).**
 - Sampling: RssAnon from status + Pss from smaps_rollup (kernel has them split); CPU% =
   utime+stime deltas at 1 Hz; drops = cumulative counters at window end.
 
