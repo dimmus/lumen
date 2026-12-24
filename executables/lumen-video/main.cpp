@@ -50,6 +50,7 @@ import std;
 
 import lx.app;
 import lx.foundation;
+import lx.gfx;
 import lx.runtime;
 import lx.trace;
 import lx.ui;
@@ -208,8 +209,29 @@ public:
             return lx::make_error(lx::gl_err::no_context, "mpv_initialize failed");
 
         mpv_opengl_init_params gl_init{.get_proc_address = &gl_proc_address};
+        // The DRM render node of the device this client renders on. mpv's VAAPI
+        // interop needs it (MPV_RENDER_PARAM_DRM_DISPLAY_V2's render_fd): mpv's own
+        // default — the --vaapi-device option, /dev/dri/renderD128 — names whichever
+        // GPU got that DRM minor first, and on a dual-GPU host that is the discrete
+        // card, whose VA driver may carry no decode profile at all. Without the
+        // interop mpv falls back to vaapi-copy (a CPU copy per frame) or to software
+        // decoding. The node is the client's own device — the compositor's, chosen from
+        // the dmabuf feedback — the same GPU the EGL context above runs on, so the
+        // decoded frames stay on the GPU (zero-copy vaapi).
+        mpv_opengl_drm_params_v2 drm_params{};
+        drm_params.fd = -1;
+        drm_params.crtc_id = -1;
+        drm_params.connector_id = -1;
+        drm_params.atomic_request_ptr = nullptr;
+        drm_params.render_fd = -1;
+        if (const int node = win.gpu().drm_fd(); node >= 0) {
+            // mpv keeps the node for the render context's life: our own copy.
+            render_node_fd_ = lx::unique_fd{::dup(node)};
+            drm_params.render_fd = render_node_fd_.get();
+        }
         mpv_render_param params[] = {{MPV_RENDER_PARAM_API_TYPE, (void*)MPV_RENDER_API_TYPE_OPENGL},
                                      {MPV_RENDER_PARAM_OPENGL_INIT_PARAMS, &gl_init},
+                                     {MPV_RENDER_PARAM_DRM_DISPLAY_V2, &drm_params},
                                      {MPV_RENDER_PARAM_INVALID, nullptr}};
         if (mpv_render_context_create(&mpv_gl_, mpv_, params) < 0)
             return lx::make_error(lx::gl_err::no_context,
@@ -622,6 +644,8 @@ private:
     // mpv
     mpv_handle* mpv_ = nullptr;
     mpv_render_context* mpv_gl_ = nullptr;
+    // The DRM render node mpv's VAAPI interop uses (our copy of the client's node).
+    lx::unique_fd render_node_fd_{};
 
     // the loop side
     lx::unique_fd wake_fd_{};
