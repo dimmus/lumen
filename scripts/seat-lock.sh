@@ -97,9 +97,21 @@ preflight() {
   local smoke="" pid self_ancestors
   self_ancestors=" $$"
   local walk=$$
-  while [[ "$walk" -gt 1 ]]; do
-    walk=$(awk '{print $4}' "/proc/$walk/stat" 2>/dev/null) || break
-    [[ -n "$walk" ]] || break
+  # /proc/PID/stat is "pid (comm) state ppid …" and comm may contain spaces and
+  # parentheses ("minimax-code ap"), so awk's $4 is NOT the ppid there — it reads
+  # a piece of the comm and the walk ended in "S: unbound variable" under set -u,
+  # which killed every seat job on this host. The ppid is the second field after
+  # the LAST ") ": strip the longest prefix ending in ") ", then take the field
+  # after the state.
+  while [[ "$walk" =~ ^[0-9]+$ ]] && [[ "$walk" -gt 1 ]]; do
+    [[ -r "/proc/$walk/stat" ]] || break
+    local stat rest
+    stat=$(<"/proc/$walk/stat")
+    rest=${stat##*) }
+    [[ "$rest" != "$stat" ]] || break   # no ") " — not a stat line
+    rest=${rest#* }                    # drop the state field
+    walk=${rest%% *}
+    [[ "$walk" =~ ^[0-9]+$ ]] || break
     self_ancestors+=" $walk"
   done
   local candidates=""
