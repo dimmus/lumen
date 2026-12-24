@@ -24,8 +24,12 @@ export LUMEN_LOG="${LUMEN_LOG:-debug}"
 CLK_TCK=$(getconf CLK_TCK)
 
 # cpu_ticks PID -> "utime stime" (clock ticks since process start)
+# /proc/PID/stat is "pid (comm) state ppid …": a comm with a space ("minimax-code
+# ap") shifts every field after it, so awk's $14/$15 are not utime/stime for such
+# a process. The times are the 12th and 13th fields after the LAST ") ".
 cpu_ticks() {
-    awk '{print $14, $15}' "/proc/$1/stat" 2>/dev/null
+    awk '{ line=$0; i=0; while ((j=index(line, ")")) > 0) { i=j; line=substr(line, j+1) }
+          n=split(line, a, " "); if (n >= 13) print a[12], a[13] }' "/proc/$1/stat" 2>/dev/null
 }
 
 # rssanon_kb PID — RssAnon from /proc/PID/status ONLY. On this kernel status

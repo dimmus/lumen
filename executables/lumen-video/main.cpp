@@ -24,7 +24,9 @@
 //
 //   t=<time-pos>s/<duration> hwdec=<hwdec-current> drop=<vo>+<decoder> fps=<estimated-vf-fps>
 //
-// plus one "hwdec active" line when hardware decoding resolves, state lines on
+// plus one "hwdec active" line when hardware decoding resolves — or a warning
+// when it does not resolve and the video is decoded in software (which costs
+// CPU and the decoder's frame pool in RAM), state lines on
 // pause/play/volume/seek/fullscreen, mpv's own warn+ diagnostics ("mpv[<prefix>] …",
 // requested via mpv_request_log_messages), and a final "done" line with the presented-frame
 // count. No config keys, no env vars, no files: everything above is the program's own
@@ -61,6 +63,8 @@ constexpr lx::trace::category log_video{"video"};
 
 using lumen::video::action_kind;
 using lumen::video::fmt_time;
+using lumen::video::hwdec_report;
+using lumen::video::hwdec_verdict;
 using lumen::video::k_seek_steps;
 using lumen::video::player_action;
 using lumen::video::player_bridge;
@@ -182,6 +186,15 @@ public:
         // "Unsupported hwdec: vaauto") and "auto" picks VA-API on hosts that have it,
         // falling back to software where they do not (the vmware VM).
         mpv_set_option_string(mpv_, "hwdec", "auto");
+        // Decoder threads: ffmpeg allocates a frame pool PER THREAD, and with no
+        // hardware decoder those frames are the client's biggest heap consumer
+        // (61 MB peak at av_malloc for 1080p60 — measured with heaptrack). Two
+        // threads keep 1080p60 real-time with zero dropped frames and cut the
+        // player's private memory 106 MB -> 86 MB (measured A/B on the seat,
+        // same clip and window); one thread drops frames. The cap has to be set
+        // BEFORE the decoder opens: changing it later re-initialises the decoder
+        // and the old pool is never given back (measured: +26 MB, no saving).
+        mpv_set_option_string(mpv_, "vd-lavc-threads", "2");
         mpv_set_option_string(mpv_, "terminal", "no");
         mpv_set_option_string(mpv_, "osc", "no");
         mpv_set_option_string(mpv_, "input-default-bindings", "no");
@@ -350,6 +363,7 @@ private:
                 return;
             case MPV_EVENT_FILE_LOADED:
                 log_video.info("file loaded, playback started");
+                file_loaded_ = true;
                 force_mirror_ = true;
                 break;
             case MPV_EVENT_PLAYBACK_RESTART:
@@ -514,13 +528,31 @@ private:
             mpv_get_property(mpv_, "hwdec-current", MPV_FORMAT_STRING, &hwdec) >= 0;
         mpv_get_property(mpv_, "time-pos", MPV_FORMAT_DOUBLE, &t);
         mpv_get_property(mpv_, "duration", MPV_FORMAT_DOUBLE, &d);
-        if (have_hwdec && hwdec && hwdec[0] && std::strcmp(hwdec, "no") != 0 && !hwdec_logged_) {
-            hwdec_logged_ = true;
-            log_video.info("hwdec active: {}", hwdec);
-        }
+        report_hwdec(have_hwdec ? hwdec : nullptr);
         log_video.info("t={:.1f}s/{} hwdec={} drop={}+{} fps={:.1f}", std::max(t, 0.0), fmt_time(d),
                        hwdec ? hwdec : "?", vo_drops, dec_drops, fps);
         mpv_free(hwdec);
+    }
+
+    /// The decode path mpv settled on, reported once: the hardware decoder that
+    /// is actually in use, or the fallback to software decoding. The fallback is
+    /// worth a warning — nothing else says it out loud, and it costs CPU and the
+    /// decoder's frame pool in RAM.
+    void report_hwdec(const char* hwdec) {
+        if (!file_loaded_)
+            return;
+        switch (hwdec_report_.observe(hwdec ? std::string_view{hwdec} : std::string_view{})) {
+        case hwdec_verdict::active:
+            log_video.info("hwdec active: {}", hwdec);
+            break;
+        case hwdec_verdict::software:
+            log_video.warn(
+                "no hardware decoding: hwdec=auto resolved to 'no' — decoding in software "
+                "(the video costs CPU and the decoder's frame pool in RAM)");
+            break;
+        case hwdec_verdict::none:
+            break;
+        }
     }
 
     // ── geometry: the video follows the window's size and scale, logical px ──
@@ -596,7 +628,9 @@ private:
     bool readable_ = false;
     bool added_ = false;
     bool force_mirror_ = false;
-    bool hwdec_logged_ = false;
+    // The decode path mpv settled on, reported once (report_hwdec).
+    bool file_loaded_ = false;
+    hwdec_report hwdec_report_{};
     // Written on the UI thread (stop), read from mpv's threads (wake).
     std::atomic<bool> stopping_ = false;
     long frames_ = 0;

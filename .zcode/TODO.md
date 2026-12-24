@@ -6,6 +6,24 @@ current when an item closes.
 
 ## Now
 
+- [ ] **VA-API video decode is dead on this notebook — every player falls back to software
+  decode (+20 MB and a lot of CPU per player)** (found 2026-12-24 while measuring
+  lumen-video's footprint on the seat; evidence `/tmp/lumen-video-mem/`,
+  `.zcode/memories/lumen-video-software-decode-memory.md`): `vainfo` lists only
+  `Mesa Gallium driver 26.3.3-arch1.1 for NV117` with `VAProfileNone` /
+  `VAEntrypointVideoProc` — no decode entry point — and the legacy Intel driver cannot
+  identify this Gen9 iGPU (`get chip id failed: -1 [22]`). mpv: `h264: No support for
+  codec h264 profile 100` → `hwdec-current=no`; the 2026-12-22 bench had `vaapi-copy`
+  (lumen-video) and `vaapi` (mpv) on the same host. Suspects, in order: the
+  `mesa 1:26.3.2-2 -> 1:26.3.3-1` upgrade (2026-12-24 17:18) and the i915 video-engine
+  hang of the same evening (`GPU HANG: ecode 8:1:8fd8ffff, in vo`, two context resets,
+  `Fence expiration time out i915-...:vo[62186]`). `intel-media-driver` 26.3.5-1 was
+  installed 2026-12-24 and still fails to init (`unsupported drm device by media driver:
+  nouv`, `vaInitialize` error 18) — the nouveau device may be what the iHD driver
+  chokes on. Environment class ⇒ the owner's call: mesa downgrade, a newer iHD driver,
+  or unbinding nouveau while the iHD driver probes. Until it is back, lumen-video caps
+  the decoder threads and warns about the fallback (landed, uncommitted).
+
 - [ ] **Compositor output wedges under a video workload after `window.fullscreen-toggle` —
   missed-page-flip cascade, frozen framebuffer** (found 2026-12-22 in `zcode/task/video-bench-compare`,
   evidence `scripts/video-compare/evidence/2026-12-22-video-bench-compare/notes/compositor-wedge/`,

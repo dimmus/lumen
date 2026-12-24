@@ -388,6 +388,41 @@ LUMEN_TEST(second_click_on_the_relabeled_button_activates_headless) {
     LUMEN_CHECK(node->state().playing);
 }
 
+LUMEN_TEST(hwdec_report_names_the_hardware_decoder_in_use) {
+    hwdec_report report;
+
+    // Not resolved yet: mpv reports "hwdec-current" only once the decoder opened.
+    LUMEN_CHECK(report.observe("") == hwdec_verdict::none);
+    LUMEN_CHECK(!report.reported());
+
+    LUMEN_CHECK(report.observe("vaapi-copy") == hwdec_verdict::active);
+    LUMEN_CHECK(report.reported());
+
+    // The report is one-shot.
+    LUMEN_CHECK(report.observe("vaapi-copy") == hwdec_verdict::none);
+}
+
+LUMEN_TEST(hwdec_report_confirms_the_software_fallback) {
+    hwdec_report report;
+
+    // One "no" is not proof: the tick before a hardware decoder claims the file
+    // reads "no" too.
+    LUMEN_CHECK(report.observe("no") == hwdec_verdict::none);
+    LUMEN_CHECK(!report.reported());
+
+    LUMEN_CHECK(report.observe("no") == hwdec_verdict::software);
+    LUMEN_CHECK(report.reported());
+    LUMEN_CHECK(report.observe("no") == hwdec_verdict::none);
+}
+
+LUMEN_TEST(hwdec_report_does_not_warn_when_the_hardware_decoder_claims_the_file) {
+    hwdec_report report;
+
+    LUMEN_CHECK(report.observe("no") == hwdec_verdict::none);
+    LUMEN_CHECK(report.observe("vaapi") == hwdec_verdict::active);
+    LUMEN_CHECK(report.reported());
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
