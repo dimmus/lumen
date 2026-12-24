@@ -61,6 +61,37 @@ clip `probe-h264-1080p60.mp4` (1920x1080 H.264 High, 60 fps), window 960x540 log
   111 488 → 91 888 kB at t=59; VmRSS 216 560 → 197 228 kB; PSS 180 759 → 161 491 kB;
   34 → 31 threads; dropped frames 40 → 17.
 
+**Update 2026-12-24 (late) — the VA decode is back: the render fd was the fix**
+- The iHD driver install was never the problem: `intel-media-driver` 26.3.5-1 works and
+  offers `VAProfileH264High : VAEntrypointVLD`. Nothing pointed at it. Both mpv's render
+  API and libva open the **first** DRM render node they see — mpv through its
+  `--vaapi-device` option (default `/dev/dri/renderD128`, *the first GPU to get that
+  DRM minor*), libva through `drmGetDevices2`'s first entry. On this host that is the
+  **discrete card** (nouveau, DRM index 0), whose VA driver (Mesa 26.3.3) exposes only
+  `VAProfileNone`/`VAEntrypointVideoProc` → mpv's hwaccel init failed ("h264: No support
+  for codec h264 profile 100") → software decode. On 2026-12-22 the *same* path worked
+  because Mesa 26.3.2's nouveau VA driver still had VLD.
+- The fix is one render parameter: `MPV_RENDER_PARAM_DRM_DISPLAY_V2` with `render_fd` =
+  the **client's own DRM node** (`win.gpu().drm_fd()` — the compositor's device, chosen
+  from the dmabuf feedback, the same GPU the EGL context runs on). mpv then builds its VA
+  display on that node, the VAAPI interop works, and the frames never leave the GPU.
+- Measured on the live session (1080p60, 960x540 window, 35 s): **CPU 126.0% → 12.5-13.3%**,
+  **RssAnon 85 336 → 71 256-71 852 kB at t=0**, **dropped frames 455 → 5**, and
+  `hwdec active: vaapi` (zero-copy). The copy mode (`--vaapi-device`, which needs no
+  interop) was measured too: CPU 107.4%, memory 99 264-105 120 kB — the CPU copy pool
+  costs more RAM than the capped software decode, so the interop is what matters.
+- **Host-wide, still open**: standalone mpv and ffmpeg hit the same first-node problem
+  (mpv's own VO only gets zero-copy `vaapi[nv12]` when the *first* render node is the
+  iGPU; ffmpeg's `-init_hw_device vaapi` picks the same node). Fixing those means the
+  Intel must hold DRM index 0 — the driver registration order at boot (i915 before
+  nouveau), or no nouveau at all. The `intel-media-driver` package installs the modern
+  iHD driver, but `libva-intel-driver` (the legacy i965 one) is still the only Intel VA
+  driver in `/usr/lib/dri` unless `intel-media-driver` is installed — it is now.
+- **Host state left by the diagnosis**: the discrete card's DRM nodes were renumbered by
+  an unbind/rebind probe (card1/renderD128 → card0/renderD130; `/dev/dri/renderD128` is
+  now a dangling minor still held by the compositor's fd). The Intel is untouched and the
+  compositor is healthy; a compositor restart (or a reboot) restores the numbering.
+
 **Why:** a player that silently loses hardware decoding costs ~20 MB of private RAM and a
 lot of CPU, and nothing in the player said so; the footprint looked like a Lumen leak
 because the heap lives in mpv, not in Lumen's own code.
