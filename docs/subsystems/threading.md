@@ -181,7 +181,14 @@ The software cursor is a scene node and crosses threads in the snapshot like any
 The cursor frame is in logical layout coordinates; render places it on each pipeline's
 cursor plane with that output's origin and scale (and hides it on outputs it is not on),
 using the image of that output's scale. UI resamples client cursor images to each scale
-when they change, so render only ever copies pixels.
+when they change, so render only ever copies pixels. For a visible themed action cursor,
+UI selects the timed frame and schedules its next deadline even when the output clock has
+stopped. Each frame has the same dimensions and hotspot at a given scale, so a cursor
+capture session receives new pixels without renegotiating its buffer on every frame.
+Static and hidden cursors do not schedule action-frame deadlines. On the software path,
+the snapshot carries each view's latest ordinary-damage generation. This lets render defer
+an action-only flip for a reserved client vblank without deferring ordinary damage that
+an intervening cursor snapshot carried forward.
 
 **Debug screenshot (UI → render).** `compositor::request_screenshot` (SIGUSR1) stores
 `screenshot_requested_` (async-signal-safe) and wakes the loop; the UI thread turns it into

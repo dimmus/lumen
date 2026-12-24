@@ -70,7 +70,8 @@ scroll-factor = 1.0
 [cursor]
 theme = "Enlightenment" # the bundled E-look theme (installed with the stack); "" =
                         # $XCURSOR_THEME, else "default"; a missing theme falls back
-size = 0                # logical pixels; 0 = $XCURSOR_SIZE, else 24
+size = 0                # logical pixels; 0 = $XCURSOR_SIZE or automatic
+                        # (32 for Enlightenment, 24 for other themes)
 idle-hide-ms = 5000     # hide the pointer after this much stillness; 0 = never
 idle-glow = true        # the theme's glow halo breathes under the idle pointer (any
                         # input stops it; needs the theme to ship a glow asset)

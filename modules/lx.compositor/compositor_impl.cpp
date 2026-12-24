@@ -195,6 +195,9 @@ struct output_pipeline {
     /// Frame index of the snapshot composited into `composited_slot`: the commit's
     /// `user_tag`, echoed by its flip event (presentation feedback).
     unsigned composited_frame = 0;
+    // Ordinary damage covered by the pending composite and by the last KMS submission.
+    std::uint64_t composited_content_ = 0;
+    std::uint64_t submitted_content_ = 0;
     /// sync_file of the composite in `composited_slot`, or -1; owned here.
     int composited_fence = -1;
     /// Screen capture: the slot holding the newest composited frame (-1: none since the
@@ -1054,7 +1057,7 @@ struct compositor_impl {
     // ── per-output state (UI affinity unless noted) ──
     output_ui outs_[output_manager::k_max]{};
     /// One frame clock per output over one shared timer (ADR 008 M6).
-    scheduler::frame_clocks clocks_{};
+    cursor_frame_clocks clocks_{};
     /// UI → render: bit per output whose view published since render last looked.
     std::atomic<std::uint32_t> render_mask_{0};
     /// UI → render: the frame timer's next arm point (steady ns, `rearm_frame_timer`); 0
@@ -1085,6 +1088,11 @@ struct compositor_impl {
     /// UI affinity. The outputs `on_vsync` is serving (`tick_ui`); 0 outside a vsync tick
     /// (a test driving `tick_ui` directly serves every live output).
     std::uint32_t due_mask_ = 0;
+    runtime::clock_time cursor_sample_ns_ = 0;
+    // Earliest reservation blocking a pending cursor commit, from render to the UI timer.
+    // The retry walks all pipelines, where a later reservation can register its own edge.
+    std::atomic<runtime::clock_time> cursor_retry_ns_{0};
+    std::atomic<bool> cursor_retry_changed_{false};
     bool in_vsync_ = false;
     /// UI affinity. Served outputs whose tick found nothing to do (`settle_frame_clocks`).
     std::uint32_t tick_quiet_mask_ = 0;
@@ -1153,8 +1161,8 @@ struct compositor_impl {
     /// the UI thread when the persisted matches are missing or stale.
     std::thread title_font_thread_{};
     void begin_title_font();
-    /// config.toml cursor.size, else XCURSOR_SIZE, else 24: the logical cursor size.
     [[nodiscard]] unsigned cursor_base_px() const;
+    [[nodiscard]] std::inplace_vector<unsigned, k_cursor_scales> cursor_output_scales() const;
     /// config.toml cursor.theme, else null ($XCURSOR_THEME, else "default").
     [[nodiscard]] const char* cursor_theme_arg() const {
         return cursor_theme_name_[0] ? cursor_theme_name_ : nullptr;
@@ -1342,6 +1350,8 @@ struct compositor_impl {
     /// UI thread: arms the shared timer at the earliest running clock, or the housekeeping
     /// timer when none runs.
     void rearm_frame_timer();
+    [[nodiscard]] bool defer_cursor_commit(unsigned slot, bool cursor_only);
+    [[nodiscard]] cursor_repaint cursor_repaint_plan(runtime::clock_time now) const;
     /// UI thread, after each tick: per served output, stop its clock if this was its k-th
     /// quiet tick.
     void settle_frame_clocks(std::uint32_t served, std::uint32_t quiet);
@@ -2256,8 +2266,8 @@ void compositor_impl::sync_output_views() {
             // the clock's period now.
             o.refresh_mhz = st.refresh_mhz;
             const unsigned mhz = st.refresh_mhz > 0 ? st.refresh_mhz : 60000u;
-            clocks_.clock(s).set_refresh_period(
-                static_cast<lx::runtime::clock_time>(1'000'000'000'000.0 / mhz));
+            clocks_.set_refresh_period(
+                s, static_cast<lx::runtime::clock_time>(1'000'000'000'000.0 / mhz));
         }
         if (fresh || l.x != o.logical.x || l.y != o.logical.y || l.width != o.logical.width ||
             l.height != o.logical.height || st.scale != o.scale ||
@@ -3145,7 +3155,8 @@ void compositor_impl::handle_memory_pressure(lx::runtime::memory_pressure level)
 }
 
 void compositor_impl::vsync_callback() {
-    if (active) active->on_vsync();
+    if (active)
+        active->on_vsync();
 }
 
 void compositor_impl::wayland_fd_callback() {
@@ -3550,8 +3561,11 @@ void compositor_impl::notify_capture_completions() {
 }
 
 void compositor_impl::after_dispatch_callback() {
-    if (active)
+    if (active) {
         active->drain_theme_job();
+        if (active->cursor_retry_changed_.exchange(false, std::memory_order_acq_rel))
+            active->rearm_frame_timer();
+    }
     if (active && active->screenshot_requested_.exchange(false, std::memory_order_acq_rel)) {
         // Every pixel of every output repainted into the slot that is read back.
         ++active->screenshot_count_;
@@ -3621,23 +3635,64 @@ void compositor_impl::request_frame(std::uint32_t mask) {
     rearm_frame_timer();
 }
 
+cursor_repaint compositor_impl::cursor_repaint_plan(runtime::clock_time now) const {
+    const auto deadline = cursor_.action_deadline();
+    if (deadline == 0 || display_gate_.load(std::memory_order_relaxed) != 0)
+        return {};
+    const auto lit = outputs.live_mask() & ~clocks_.dark_mask();
+    cursor_repaint plan{};
+    for (std::uint32_t m = lit; m != 0; m &= m - 1) {
+        const unsigned slot = static_cast<unsigned>(std::countr_zero(m));
+        const auto& output = outputs.slot_state(slot);
+        if (cursor_.action_intersects(output.logical_rect(), output.scale))
+            plan.offer(slot, deadline, now, clocks_.reservation(slot));
+    }
+    return plan;
+}
+
 void compositor_impl::rearm_frame_timer() {
     if (!vsync_timer)
         return;
-    const lx::runtime::clock_time next = clocks_.next_wakeup();
-    if (next != 0) {
-        vsync_timer->schedule_at(next);
-        // The render thread bounds its wait by this aim (+ the UI tick budget): a notify
-        // it misses costs one period, not an indefinite sleep (see render_wake_aim_ns_).
-        render_wake_aim_ns_.store(static_cast<long long>(next), std::memory_order_release);
-        if (housekeeping_timer)
-            housekeeping_timer->set_enabled(false);
+    const auto repaint = clocks_.next_wakeup();
+    auto wake =
+        cursor_.action_deadline() ? cursor_repaint_plan(now_ns()).wake_at(repaint) : repaint;
+    if (const auto retry = cursor_retry_ns_.load(std::memory_order_acquire);
+        retry != 0 && (!wake || retry < wake) &&
+        display_gate_.load(std::memory_order_relaxed) == 0 &&
+        (outputs.live_mask() & ~clocks_.dark_mask()) != 0)
+        wake = retry;
+    if (wake != 0)
+        vsync_timer->schedule_at(wake);
+    else
+        vsync_timer->set_enabled(false);
+    // The render thread bounds its wait by this aim (+ the UI tick budget), if any.
+    render_wake_aim_ns_.store(wake, std::memory_order_release);
+    if (!housekeeping_timer)
         return;
-    }
-    render_wake_aim_ns_.store(0, std::memory_order_release);
-    vsync_timer->set_enabled(false);
-    if (housekeeping_timer && !housekeeping_timer->enabled())
+    if (repaint != 0)
+        housekeeping_timer->set_enabled(false);
+    else if (!housekeeping_timer->enabled())
         housekeeping_timer->schedule_at(now_ns() + k_housekeeping_ns);
+}
+
+bool compositor_impl::defer_cursor_commit(unsigned slot, bool cursor_only) {
+    if (!cursor_only)
+        return false;
+    const auto reservation = clocks_.reservation(slot);
+    if (reservation.target == 0)
+        return false;
+    const auto retry = reservation.retry_at(now_ns(), cursor_only);
+    if (!retry)
+        return false;
+    auto next = cursor_retry_ns_.load(std::memory_order_acquire);
+    while (next == 0 || retry < next) {
+        if (cursor_retry_ns_.compare_exchange_weak(next, retry, std::memory_order_acq_rel)) {
+            cursor_retry_changed_.store(true, std::memory_order_release);
+            loop.wake(); // rearm on UI, even if output clocks and action deadlines stopped
+            break;
+        }
+    }
+    return true;
 }
 
 void compositor_impl::settle_frame_clocks(std::uint32_t served, std::uint32_t quiet) {
@@ -5186,25 +5241,16 @@ void compositor_impl::start_cursor_job() {
     cursor_job& j = *cursor_job_;
     *std::format_to_n(j.theme, sizeof(j.theme) - 1, "{}", cursor_theme_name_).out = '\0';
     j.base_px = cursor_base_px();
-    for (unsigned s = 0; s < output_manager::k_max && j.count < k_cursor_scales; ++s) {
-        if (!outputs.slot_live(s))
-            continue;
-        const auto s120 = static_cast<unsigned>(std::lround(outputs.slot_state(s).scale * 120.0));
-        if (!std::ranges::contains(std::span{j.scale120, j.count}, s120))
-            j.scale120[j.count++] = s120;
-    }
-    if (j.count == 0)
-        j.scale120[j.count++] = static_cast<unsigned>(std::lround(outputs.default_scale() * 120.0));
+    for (unsigned scale120 : cursor_output_scales())
+        j.scale120[j.count++] = scale120;
     ++config_jobs_;
     // Dozens of file opens along the theme's Inherits= chain: on the worker.
     const auto work = [](void* u) {
         auto* self = static_cast<compositor_impl*>(u);
         cursor_job& c = *self->cursor_job_;
-        for (unsigned i = 0; i < c.count; ++i) {
-            const long px = std::lround(static_cast<double>(c.base_px) * c.scale120[i] / 120.0);
-            c.themes[i].load(c.theme[0] ? c.theme : nullptr,
-                             px > 0 ? static_cast<unsigned>(px) : c.base_px);
-        }
+        for (unsigned i = 0; i < c.count; ++i)
+            c.themes[i].load(c.theme, cursor_device_size(c.base_px, c.scale120[i]),
+                             i != 0 ? &c.themes[0] : nullptr);
         // The package's own glow asset, beside the themes (one more open; a miss is fine).
         c.glow_ok = load_cursor_asset(c.themes[0].name(), "pointer_glow.xcur", 32, c.glow_pixels,
                                       c.glow_w, c.glow_h, c.glow_hx, c.glow_hy);
@@ -5235,7 +5281,7 @@ void compositor_impl::finish_cursor_job() {
     namespace lxc = lx::config;
     std::unique_ptr<cursor_job> job = std::move(cursor_job_);
     if (cursor_theme_count_ > 0) {
-        for (unsigned i = 0; i < job->count; ++i) {
+        for (unsigned i = 0; i < k_cursor_scales; ++i) {
             cursor_themes_[i] = std::move(job->themes[i]);
             cursor_theme_scale120_[i] = job->scale120[i];
         }
@@ -5268,6 +5314,8 @@ void compositor_impl::finish_cursor_job() {
             cursor_glow_ = {};
         }
         cursor_.set_glow(job->glow_ok ? &cursor_glow_ : nullptr);
+        // Layout may have changed while the worker was reading the themes.
+        sync_cursor_themes();
     }
     export_cursor_environment();
     config_job_done();
@@ -6256,15 +6304,22 @@ void compositor_impl::first_frame_timer_callback() {
 }
 
 unsigned compositor_impl::cursor_base_px() const {
-    if (const int size = config_.current().cursor.size; size > 0)
-        return static_cast<unsigned>(size);
-    unsigned base = 24;
-    if (const char* env = std::getenv("XCURSOR_SIZE")) {
-        const long v = std::strtol(env, nullptr, 10);
-        if (v > 0 && v <= 256)
-            base = static_cast<unsigned>(v);
+    return cursor_logical_size(cursor_theme_arg(),
+                               static_cast<unsigned>(config_.current().cursor.size));
+}
+
+std::inplace_vector<unsigned, k_cursor_scales> compositor_impl::cursor_output_scales() const {
+    std::inplace_vector<unsigned, k_cursor_scales> scales;
+    for (unsigned s = 0; s < output_manager::k_max && scales.size() < scales.capacity(); ++s) {
+        if (!outputs.slot_live(s))
+            continue;
+        const auto s120 = static_cast<unsigned>(std::lround(outputs.slot_state(s).scale * 120.0));
+        if (!std::ranges::contains(scales, s120))
+            scales.push_back(s120);
     }
-    return base;
+    if (scales.empty())
+        scales.push_back(static_cast<unsigned>(std::lround(outputs.default_scale() * 120.0)));
+    return scales;
 }
 
 void compositor_impl::begin_cursor_theme() {
@@ -6274,9 +6329,7 @@ void compositor_impl::begin_cursor_theme() {
     // — what every output uses unless configured otherwise — is read now, beside it.
     const double scale = cfg.output_scale > 0.0 ? cfg.output_scale : 1.0;
     prefetched_scale120_ = static_cast<unsigned>(std::lround(scale * 120.0));
-    const unsigned base = cursor_base_px();
-    const long px = std::lround(static_cast<double>(base) * prefetched_scale120_ / 120.0);
-    const unsigned size = px > 0 ? static_cast<unsigned>(px) : base;
+    const unsigned size = cursor_device_size(cursor_base_px(), prefetched_scale120_);
     cursor_theme_thread_ =
         std::thread([this, size] { prefetched_theme_.load(cursor_theme_arg(), size); });
 }
@@ -8842,44 +8895,37 @@ void compositor_impl::reclamp_pointer() {
 void compositor_impl::sync_cursor_themes() {
     if (cursor_theme_count_ == 0)
         return; // before start's themes (or without a cursor at all)
-    std::inplace_vector<unsigned, output_manager::k_max> used;
-    for (unsigned s = 0; s < output_manager::k_max; ++s) {
-        if (!outputs.slot_live(s))
-            continue;
-        const unsigned s120 = static_cast<unsigned>(std::lround(outputs.slot_state(s).scale * 120.0));
-        if (!std::ranges::contains(used, s120))
-            used.push_back(s120);
-    }
-    bool changed = false;
-    for (const unsigned s120 : used) {
-        bool loaded = false;
-        for (unsigned i = 0; i < cursor_theme_count_ && !loaded; ++i)
-            loaded = cursor_theme_scale120_[i] == s120;
-        if (loaded)
-            continue;
-        int slot = cursor_theme_count_ < k_cursor_scales ? static_cast<int>(cursor_theme_count_) : -1;
-        for (unsigned i = 0; i < cursor_theme_count_ && slot < 0; ++i)
-            if (!std::ranges::contains(used, cursor_theme_scale120_[i]))
-                slot = static_cast<int>(i);
-        if (slot < 0)
-            break; // more distinct scales than themes: the nearest serves (§A.7)
-        const unsigned i = static_cast<unsigned>(slot);
-        const long px = std::lround(static_cast<double>(cursor_base_px_) * s120 / 120.0);
-        cursor_themes_[i].load(cursor_theme_arg(),
-                               px > 0 ? static_cast<unsigned>(px) : cursor_base_px_);
-        cursor_theme_scale120_[i] = s120;
-        if (i == cursor_theme_count_)
-            ++cursor_theme_count_;
-        changed = true;
-        log_cursor.info("cursor theme={} size={} scale={}/120 (new output scale)",
-                        cursor_themes_[i].name(), cursor_themes_[i].size(), s120);
-    }
-    if (!changed)
+    const auto used = cursor_output_scales();
+    if (std::ranges::equal(used, std::span{cursor_theme_scale120_, cursor_theme_count_}))
         return;
-    const xcursor_theme* themes[k_cursor_scales]{};
-    for (unsigned i = 0; i < cursor_theme_count_; ++i)
-        themes[i] = &cursor_themes_[i];
-    cursor_.set_themes(themes, cursor_theme_scale120_, cursor_theme_count_);
+
+    xcursor_theme themes[k_cursor_scales]{};
+    int matching[k_cursor_scales]{};
+    for (unsigned i = 0; i < used.size(); ++i) {
+        const unsigned s120 = used[i];
+        const std::span old{cursor_theme_scale120_, cursor_theme_count_};
+        const auto it = std::ranges::find(old, s120);
+        matching[i] = it != old.end() ? static_cast<int>(it - old.begin()) : -1;
+        if (matching[i] >= 0)
+            continue;
+        // Use the currently installed theme, not a configuration still loading on the
+        // worker. All variants share a native action sequence when they pick the same file.
+        themes[i].load(cursor_themes_[0].name(), cursor_device_size(cursor_base_px_, s120),
+                       &cursor_themes_[0]);
+        log_cursor.info("cursor theme={} size={} scale={}/120 (new output scale)", themes[i].name(),
+                        themes[i].size(), s120);
+    }
+    for (unsigned i = 0; i < used.size(); ++i)
+        if (matching[i] >= 0)
+            themes[i] = std::move(cursor_themes_[matching[i]]);
+    const xcursor_theme* active_themes[k_cursor_scales]{};
+    for (unsigned i = 0; i < k_cursor_scales; ++i) {
+        cursor_themes_[i] = std::move(themes[i]);
+        active_themes[i] = &cursor_themes_[i];
+    }
+    cursor_theme_count_ = static_cast<unsigned>(used.size());
+    std::ranges::copy(used, cursor_theme_scale120_);
+    cursor_.set_themes(active_themes, cursor_theme_scale120_, cursor_theme_count_, false);
 }
 
 void compositor_impl::outputs_changed_now() {
@@ -10064,12 +10110,34 @@ void compositor_impl::on_vsync(std::uint32_t forced, bool housekeeping) {
     tick.delta_seconds = delta > 0.0 ? delta : (1.0 / cfg.target_fps);
     tick.frame_index = frame_index.fetch_add(1, std::memory_order_relaxed) + 1;
     last_tick = tick;
+    auto retry = cursor_retry_ns_.load(std::memory_order_acquire);
+    while (retry != 0 && retry <= tick.timestamp_ns &&
+           !cursor_retry_ns_.compare_exchange_weak(retry, 0, std::memory_order_acq_rel)) {
+    }
 
-    // The outputs whose start is due (two in phase share this tick, M6), plus those the
-    // caller forces (the housekeeping tick).
-    std::uint32_t due = (clocks_.take_due(tick.timestamp_ns) | forced) & outputs.live_mask();
+    // A cue needs a snapshot (or a cursor-only KMS commit) even when every output's
+    // frame clock is stopped or reserved for a future target. It doesn't consume that start.
+    const auto clock_due = clocks_.take_due(tick.timestamp_ns);
+    const auto cue_due = cursor_repaint_plan(tick.timestamp_ns).due(tick.timestamp_ns);
+    std::uint32_t due = (clock_due | cue_due | forced) & outputs.live_mask();
     due &= ~hold_first_frames(due, tick.timestamp_ns);
     due_mask_ = due;
+    cursor_sample_ns_ = 0;
+    const auto cursor_deadline = cursor_.action_deadline();
+    if (cursor_deadline > tick.timestamp_ns) {
+        // A cue due after the reserved repaint starts, but in that same vblank window,
+        // belongs in the snapshot for that vblank rather than in a second commit.
+        for (std::uint32_t m = due & clock_due; m != 0; m &= m - 1) {
+            const unsigned slot = static_cast<unsigned>(std::countr_zero(m));
+            const auto sample = clocks_.reservation(slot).sample_for(cursor_deadline);
+            if (!sample)
+                continue;
+            const auto& output = outputs.slot_state(slot);
+            if (cursor_.action_intersects(output.logical_rect(), output.scale) &&
+                (cursor_sample_ns_ == 0 || sample < cursor_sample_ns_))
+                cursor_sample_ns_ = sample;
+        }
+    }
     // Health: the vblank each served output's repaint aims at (one store per output served).
     for (std::uint32_t m = due; m != 0; m &= m - 1) {
         const unsigned slot = static_cast<unsigned>(std::countr_zero(m));
@@ -10091,6 +10159,7 @@ void compositor_impl::on_vsync(std::uint32_t forced, bool housekeeping) {
     // one period instead of slipping to every other flip.
     release_due_callbacks();
     if (owner) owner->tick_ui(tick);
+    cursor_sample_ns_ = 0;
     in_vsync_ = false;
 
     // Render runs after every tick: composites of the views just published, a frame still
@@ -10104,7 +10173,7 @@ void compositor_impl::on_vsync(std::uint32_t forced, bool housekeeping) {
         }
         render_cv.notify_one();
     }
-    settle_frame_clocks(due, tick_quiet_mask_);
+    settle_frame_clocks(due & clock_due, tick_quiet_mask_);
 }
 
 void compositor_impl::render_loop() {
@@ -10677,37 +10746,24 @@ lx::result<void> compositor::start() {
     // plane per pipeline, then the manager that feeds them. Startup-only file I/O.
     {
         auto* impl = impl_;
-        // One theme per distinct output scale, at that scale's pixel size: XCURSOR_SIZE (or
-        // 24) is a logical size, so a 1.25 output shows 30 px images — sharp, not a 24 px
-        // image stretched (§A.7). At most k_cursor_scales; past that, the nearest is used.
+        // One variant per distinct output scale, sized from the logical cursor size.
         const unsigned base = impl->cursor_base_px();
-        unsigned scales[k_cursor_scales]{};
-        unsigned n = 0;
-        for (unsigned slot = 0; slot < output_manager::k_max; ++slot) {
-            if (!impl->outputs.slot_live(slot))
-                continue;
-            const unsigned s120 =
-                static_cast<unsigned>(std::lround(impl->outputs.slot_state(slot).scale * 120.0));
-            bool seen = false;
-            for (unsigned i = 0; i < n; ++i)
-                seen = seen || scales[i] == s120;
-            if (!seen && n < k_cursor_scales)
-                scales[n++] = s120;
-        }
-        if (n == 0)
-            scales[n++] = static_cast<unsigned>(std::lround(impl->outputs.default_scale() * 120.0));
+        const auto scales = impl->cursor_output_scales();
+        const unsigned n = static_cast<unsigned>(scales.size());
         unsigned need = 0;
         if (impl->cursor_theme_thread_.joinable())
             impl->cursor_theme_thread_.join();
-        bool adopted = false;
+        // Adopt the prefetched variant first so any other scale can share its native actions.
+        const auto prefetched = std::ranges::find(scales, impl->prefetched_scale120_);
+        const auto index = static_cast<unsigned>(prefetched - scales.begin());
+        if (index < n)
+            impl->cursor_themes_[index] = std::move(impl->prefetched_theme_);
         for (unsigned i = 0; i < n; ++i) {
-            if (!adopted && scales[i] == impl->prefetched_scale120_) {
-                impl->cursor_themes_[i] = std::move(impl->prefetched_theme_);
-                adopted = true;
-            } else {
-                const long px = std::lround(static_cast<double>(base) * scales[i] / 120.0);
+            if (i != index) {
+                const auto* source =
+                    index < n ? &impl->cursor_themes_[index] : &impl->prefetched_theme_;
                 impl->cursor_themes_[i].load(impl->cursor_theme_arg(),
-                                             px > 0 ? static_cast<unsigned>(px) : base);
+                                             cursor_device_size(base, scales[i]), source);
             }
             if (impl->cursor_themes_[i].max_dimension() > need)
                 need = impl->cursor_themes_[i].max_dimension();
@@ -10717,6 +10773,7 @@ lx::result<void> compositor::start() {
                             scales[i], impl->cursor_themes_[i].from_theme(),
                             impl->cursor_themes_[i].builtin());
         }
+        impl->prefetched_theme_ = {}; // no unused scale keeps native action frames alive
         impl->cursor_theme_count_ = n;
         impl->cursor_base_px_ = base;
         // The theme package's glow asset, on this startup thread beside the themes (a
@@ -11428,7 +11485,7 @@ void compositor::tick_ui(scheduler::frame_tick tick) {
         impl->cursor_.on_hardware_failed();
     {
         lx::trace::scoped_span cursor_span{"ui", "cursor"};
-        impl->cursor_.on_tick(tick.timestamp_ns);
+        impl->cursor_.on_tick(tick.timestamp_ns, impl->cursor_sample_ns_);
     }
 
     scheduler().on_vsync(tick);
@@ -11599,10 +11656,11 @@ void compositor::tick_ui(scheduler::frame_tick tick) {
     const std::uint32_t capture_waiting = capture_wanted_outputs(impl->wire_);
     impl->tick_quiet_mask_ =
         global_busy ? 0u : (quiet & ~waiting & ~fifo_waiting & ~capture_waiting);
-    // New damage on outputs this tick did not serve (a client of another output committed):
-    // their clocks start, on their own phase.
-    if (const std::uint32_t pending = scene().pending_damage_mask() & ~served & live & ~dark;
-        pending != 0 && !paused)
+    // Start clocks for unserved damage and dropped publications. A cue may have served
+    // an output with no running clock, and need not still be active when it retries.
+    // request_frame leaves any already-running (including reserved) starts in place.
+    if (const auto pending = cursor_repaint::pending_after_tick(
+            scene().pending_damage_mask(), served, dropped, live & ~dark, paused))
         impl->request_frame(pending);
     if (capture_waiting != 0 && !paused)
         impl->request_frame(capture_waiting & live & ~dark);
@@ -12073,6 +12131,7 @@ bool compositor_impl::composite_output(output_pipeline& p, unsigned slot,
             // rather than queued behind it.
             p.composited_slot = static_cast<int>(back);
             p.composited_frame = idx;
+            p.composited_content_ = snapshot.content_generation();
             rects = region.count;
             area = region.area();
             // Screen capture (CC1): the frame just composited is the one copied — sessions of
@@ -12314,7 +12373,6 @@ const char* compositor_impl::commit_output(output_pipeline& p, unsigned slot, bo
         return "deferred";
     if (p.composited_slot >= 0) {
         const auto present_slot = static_cast<unsigned>(p.composited_slot);
-        p.presentation.on_present_submitted(p.composited_frame, now_ns());
 
         drm::atomic_commit_request req{};
         req.request_page_flip = true;
@@ -12348,6 +12406,11 @@ const char* compositor_impl::commit_output(output_pipeline& p, unsigned slot, bo
             cursor_rode = true;
         }
 
+        // Check after preparing the request: a cue composited before the reservation's
+        // window may reach submission inside it. Keep the pending slot, fence and damage.
+        if (!gated && defer_cursor_commit(slot, p.composited_content_ == p.submitted_content_))
+            return "deferred";
+        p.presentation.on_present_submitted(p.composited_frame, now_ns());
         p.pending_flip_slot.store(present_slot, std::memory_order_release);
         p.last_commit_content.store(true, std::memory_order_release);
         publish_commit_timing(p, p.composited_fence);
@@ -12402,6 +12465,7 @@ const char* compositor_impl::commit_output(output_pipeline& p, unsigned slot, bo
                 post_flip_dispatch();
             p.content_committed_once = true;
             p.ever_lit.store(true, std::memory_order_release);
+            p.submitted_content_ = p.composited_content_;
             p.composited_slot = -1;
             // The KMS layer closed the in-fence (its word: the request's field came back -1).
             p.forget_consumed_fence();
@@ -12468,6 +12532,10 @@ const char* compositor_impl::commit_output(output_pipeline& p, unsigned slot, bo
     if (gated || flip_in_flight || !p.content_committed_once || !p.cursor.valid() ||
         !p.cursor.dirty() || !p.cursor.involves_crtc())
         return "none";
+    // A cursor-only flip must not take the CRTC before a timed client frame targeting
+    // the same vblank. Leave the staged cursor dirty so it rides the content commit.
+    if (defer_cursor_commit(slot, true))
+        return "deferred";
     // Nothing to composite, but the pointer moved on this output: a commit of the cursor
     // plane alone. The scene is not touched — this is what keeps pointer motion off the GPU.
     drm::atomic_commit_request req{};
@@ -12577,6 +12645,7 @@ void compositor_impl::commit_pending_modesets(const char** kinds) {
                 post_flip_dispatch();
             p.content_committed_once = true;
             p.ever_lit.store(true, std::memory_order_release);
+            p.submitted_content_ = p.composited_content_;
             p.composited_slot = -1;
             p.forget_consumed_fence(); // the grouped commit or the fallback consumed it
             p.kms_pending.clear();
