@@ -21,7 +21,7 @@ module;
 #include <time.h>
 #include <unistd.h>
 
-module lx.gfx;
+module lx.gfx:swapchain_gl;
 
 import std;
 
@@ -31,6 +31,7 @@ import lx.trace;
 import :gl_renderer;
 import :drm_timeline;
 import :swapchain;
+import lx.gfx;
 
 namespace lx::gfx {
 
