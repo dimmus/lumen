@@ -5,7 +5,7 @@ module;
 
 #include <stdlib.h>
 
-module lx.app;
+module lx.app:application;
 
 import std;
 
@@ -17,6 +17,7 @@ import lx.trace;
 import lx.ui;
 import lx.ui.host;
 import lx.wayland.client;
+import lx.app;
 
 namespace lx::app {
 
