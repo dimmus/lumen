@@ -8,7 +8,7 @@ module;
 // the objects are the same to their user. An offer keeps the mime types it was announced
 // with in a fixed table; the device keeps the offer being announced, the selection, the
 // drag's over this client and a dropped one until its data is read. The data itself moves
-// through pipes the caller makes and reads or writes on its own loop. Bodies in data.cpp.
+// through pipes the caller makes and reads or writes on its own loop.
 
 // Bodies of lx.wayland.client:data — wl_data_device / zwp_primary_selection_device_v1, their
 // offers and sources. The offers live in the device's fixed slots: no allocation per event.
