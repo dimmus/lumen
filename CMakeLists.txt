@@ -408,6 +408,15 @@ target_link_libraries(lumen-ui-demo PRIVATE lx.app lx.trace lx.ui lumen-ui-demo-
 lumen_apply_module_properties(lumen-ui-demo)
 lumen_check_executable_layers(lumen-ui-demo lx.app)
 
+# lumen-perf: EFL's elementary_perf on lx.ui — its six animated-rectangle workloads, pacing and
+# FPS accounting, so the two compositors' numbers compare. The pure half (test table, motion,
+# accounting, stdout lines, CLI) is a module of its own: test_lumen_perf drives the shipped code.
+add_library(lumen-perf-core STATIC)
+target_sources(lumen-perf-core PUBLIC FILE_SET CXX_MODULES TYPE CXX_MODULES
+    BASE_DIRS ${CMAKE_SOURCE_DIR} FILES executables/lumen-perf/perf_core.cppm)
+target_link_libraries(lumen-perf-core PUBLIC lx.foundation)
+lumen_apply_module_properties(lumen-perf-core)
+
 # lumen-video (the phase-0 video probe's successor): libmpv's render API
 # (MPV_RENDER_API_OPENGL) onto a wl_subsurface below the app window's translucent surface,
 # lx.ui draws the overlay controls. The controls' UI module is a static lib of its own,
@@ -2182,6 +2191,15 @@ if(LUMEN_BUILD_TESTS)
     target_compile_definitions(test_ui_demo PRIVATE
         LUMEN_TEST_FONT_DIR="${CMAKE_SOURCE_DIR}/tests/fonts")
     add_test(NAME test_ui_demo COMMAND test_ui_demo)
+
+    # lumen-perf against EFL's elementary_perf: lumen.perf.core's six tests, motion equations
+    # (goldens from the verbatim perf_test_01.c … 06.c), FPS accounting, stdout lines and
+    # argument loop.
+    add_executable(test_lumen_perf tests/test_lumen_perf.cpp)
+    target_link_libraries(test_lumen_perf PRIVATE lumen-perf-core)
+    lumen_apply_module_properties(test_lumen_perf)
+    target_include_directories(test_lumen_perf PRIVATE tests)
+    add_test(NAME test_lumen_perf COMMAND test_lumen_perf)
 
     # lx.layout:flex against Chrome's layout of Taffy's fixtures, and lx.ui's flex container
     # with the per-node measure cache (ADR-010 §4.7).
