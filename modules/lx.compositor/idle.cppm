@@ -4,7 +4,7 @@ module;
 // which notifications are idle, when the next one becomes due, and whether a visible inhibitor
 // holds the inhibitor-obeying ones back. Pure and Wayland-free: resources and clients are
 // opaque pointers, events leave through an `idle_sink` the wire unit implements
-// (wire_idle.cpp). UI affinity throughout. See docs/architecture.md, "Idle, inhibition and
+// (wire_idle.cppm). UI affinity throughout. See docs/architecture.md, "Idle, inhibition and
 // display power".
 //
 // Activity is real input only (design I2): key presses and releases, pointer motion, buttons,

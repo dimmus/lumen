@@ -531,7 +531,7 @@ struct protocol_context {
     /// xdg_wm_base.ping/pong liveness: pongs land here, and it receives its wire ops (send
     /// a ping, the not-responding change) from `install_protocols`.
     liveness_tracker* liveness = nullptr;
-    /// xdg-activation tokens issued to clients (wire_activation.cpp); the window manager
+    /// xdg-activation tokens issued to clients (wire_activation.cppm); the window manager
     /// decides what presenting one does.
     activation_tokens* activation = nullptr;
     /// Advertise zxdg_decoration_manager_v1 (`config::server_side_decorations`).
@@ -605,7 +605,7 @@ struct protocol_context {
     /// Set by `install_protocols`: config (when `fd` ≥ 0), every diagnostic and
     /// config_done to `shell_resource`, or to every bound v7 shell when it is null.
     void (*send_shell_config)(void* shell_resource, const shell_config_report& report) = nullptr;
-    /// zlm_panel_v1 (ADR 014 phase 1, wire_panel.cpp): a panel bound; the compositor sends
+    /// zlm_panel_v1 (ADR 014 phase 1, wire_panel.cppm): a panel bound; the compositor sends
     /// it the configuration in use (`send_panel_config` with that resource). Null: nothing
     /// is sent.
     void (*panel_config_on_bind)(void* user, void* panel_resource) = nullptr;
@@ -637,20 +637,20 @@ struct protocol_context {
     /// advertised.
     presentation_feedback_table* presentation = nullptr;
     /// ext_idle_notifier_v1 notifications and zwp_idle_inhibit_manager_v1 inhibitors
-    /// (wire_idle.cpp), owned by the compositor. Null: neither global is advertised.
+    /// (wire_idle.cppm), owned by the compositor. Null: neither global is advertised.
     idle_tracker* idle = nullptr;
     inhibitor_set* inhibitors = nullptr;
     /// A notification was added or removed, or an inhibitor came or went: the compositor
     /// re-arms its idle timer (and re-evaluates inhibition at the next tick).
     void (*idle_changed)(void* user) = nullptr;
-    /// zwlr_output_power_manager_v1 (wire_output_power.cpp): output `slot`'s power mode is
+    /// zwlr_output_power_manager_v1 (wire_output_power.cppm): output `slot`'s power mode is
     /// asked for (UI). Null without a display to power (headless, nested): every
     /// zwlr_output_power_v1 is sent `failed`.
     void (*set_output_power)(void* user, unsigned slot, bool on) = nullptr;
     /// What zwlr_output_power_v1.mode reports for output `slot` right now.
     bool (*output_power_on)(void* user, unsigned slot) = nullptr;
     void* idle_user = nullptr;
-    /// ext-session-lock-v1 (wire_session_lock.cpp): the lock state machine, owned by the
+    /// ext-session-lock-v1 (wire_session_lock.cppm): the lock state machine, owned by the
     /// compositor, and the scene layer lock surfaces map into (above everything a client
     /// draws, under the cursor). Null `lock`: the global is not advertised.
     session_lock* lock = nullptr;
@@ -664,19 +664,19 @@ struct protocol_context {
     void (*notify_lock_state)(unsigned state) = nullptr;
     /// True when a shell that speaks v5 was told (it may start a locker).
     bool (*notify_lock_requested)(unsigned reason) = nullptr;
-    /// text-input-v3 / input-method-v2 / virtual-keyboard-v1 (wire_text_input.cpp,
-    /// wire_input_method.cpp): the relay, owned by the compositor, and the scene layer input
+    /// text-input-v3 / input-method-v2 / virtual-keyboard-v1 (wire_text_input.cppm,
+    /// wire_input_method.cppm): the relay, owned by the compositor, and the scene layer input
     /// method popups map into (above the lock layer, under the cursor). Null `text_input`:
     /// none of the three globals is advertised.
     text_input_relay* text_input = nullptr;
     scene::container_node* ime_popup_layer = nullptr;
-    /// zwlr_output_manager_v1 (wire_output_management.cpp): an apply or test passed its
+    /// zwlr_output_manager_v1 (wire_output_management.cppm): an apply or test passed its
     /// protocol checks and was queued (`output_mgmt_jobs`); the compositor runs it when it is
     /// free (one at a time, ADR 008 §C.3). Null: the global is not advertised.
     void (*output_mgmt_kick)(void* user) = nullptr;
     void* output_mgmt_user = nullptr;
 
-    // ── content-update queue (wire_surface.cpp; design-app-compat-capture §3) ──
+    // ── content-update queue (wire_surface.cppm; design-app-compat-capture §3) ──
     /// When content applied now would first be presented on output `slot` (its frame
     /// clock's prediction; `cu_in_tick` while a tick builds that output's frame). Null:
     /// unknown, commit-timing targets count as reached.
@@ -729,7 +729,7 @@ struct protocol_context {
     /// warps (constraints still work; the pointer just stays where it is).
     void (*warp_pointer)(void* user, double x, double y) = nullptr;
     void* warp_user = nullptr;
-    /// zwlr_virtual_pointer_v1 (wire_virtual_pointer.cpp, ADR-007 Part 6): a client-created
+    /// zwlr_virtual_pointer_v1 (wire_virtual_pointer.cppm, ADR-007 Part 6): a client-created
     /// pointer's request became an lx::input event and re-enters the compositor's pointer
     /// path — as a device's, but never user activity (I2). `box` is the layout box a
     /// `motion_absolute` maps onto (the pointer's output's, else the layout's). UI affinity.
@@ -802,7 +802,7 @@ void presentation_discard(protocol_context& ctx, bool queued_only);
 void presentation_discard_output(protocol_context& ctx, unsigned slot);
 
 /// ext_idle_notification_v1.idled / resumed, as the compositor's idle tracker emits them
-/// (wire_idle.cpp). A sink with no functions without the protocol's glue.
+/// (wire_idle.cppm). A sink with no functions without the protocol's glue.
 [[nodiscard]] idle_sink idle_events(protocol_context& ctx);
 /// Whether an idle inhibitor is honoured: its surface is on screen on a lit output (the
 /// visibility pass of that view's newest frame — not covered, on the output). The caller
@@ -829,7 +829,7 @@ void session_lock_send(protocol_context& ctx, const lock_actions& a);
                                    void*& surface_res, lx::surface_id& surface, double& sx,
                                    double& sy);
 
-/// Screen capture (wire_capture.cpp; design-app-compat-capture Part D), UI affinity. Once per
+/// Screen capture (wire_capture.cppm; design-app-compat-capture Part D), UI affinity. Once per
 /// tick after the outputs published (frame `frame`): constraints follow their sources, frames
 /// are decided and their jobs posted, window sessions publish their capture views, the
 /// privacy indicator follows. `publish` false (outside a tick: outputs changed): window
@@ -858,7 +858,7 @@ void release_sync_point(unsigned timeline, unsigned long long point, bool signal
 /// of each tick, and when window animations are turned off. UI affinity.
 void flush_deferred_retires(protocol_context& ctx);
 
-// ── content-update queue (wire_surface.cpp) ──
+// ── content-update queue (wire_surface.cppm) ──
 /// The readiness poller's epoll fd (-1 before install): the compositor watches it as one
 /// event-loop source and calls `content_updates_poll` when it is readable.
 [[nodiscard]] int content_updates_poll_fd(protocol_context& ctx);
@@ -881,7 +881,7 @@ void content_updates_latched(protocol_context& ctx, unsigned slot, unsigned fram
 /// The wp_content_type_v1 type applied to `surface` (0 none, 1 photo, 2 video, 3 game).
 [[nodiscard]] unsigned surface_content_type(protocol_context& ctx, lx::surface_id surface);
 
-// ── keyboard-shortcuts-inhibit-unstable-v1 (wire_shortcuts_inhibit.cpp) ──
+// ── keyboard-shortcuts-inhibit-unstable-v1 (wire_shortcuts_inhibit.cppm) ──
 /// The surface with the keyboard has an inhibitor in effect (the user has not toggled it
 /// off; not while locked — the lock surface has the keyboard then). The shell's key grabs
 /// and taps without `not_inhibitable` are skipped while it holds. UI affinity.
@@ -889,8 +889,8 @@ void content_updates_latched(protocol_context& ctx, unsigned slot, unsigned fram
 /// Super+Escape: the focused surface's inhibitor is toggled (`inactive` / `active`). False
 /// when that surface has none — the key is then not the compositor's.
 bool shortcuts_inhibit_toggle(protocol_context& ctx);
-// ── pointer-constraints, relative-pointer, pointer-gestures (wire_pointer_constraints.cpp,
-//    wire_relative_pointer.cpp, wire_gestures.cpp; design-app-compat-capture Part C) ──
+// ── pointer-constraints, relative-pointer, pointer-gestures (wire_pointer_constraints.cppm,
+//    wire_relative_pointer.cppm, wire_gestures.cppm; design-app-compat-capture Part C) ──
 /// What an active pointer constraint did to a motion.
 enum class pointer_constraint_kind : unsigned char { none, locked, confined };
 /// A motion from the global point (`from_x`, `from_y`) to (`to_x`, `to_y`): with an active
@@ -920,7 +920,7 @@ bool relative_pointer_motion(protocol_context& ctx, unsigned long long time_us, 
 /// A touchpad gesture to the gesture objects of the client that had pointer focus when it
 /// began (latched until it ends). UI affinity.
 void pointer_gesture(protocol_context& ctx, const lx::input::gesture_event& event);
-// ── tablet-unstable-v2 (wire_tablet.cpp) ── the tablet event families from lx.input's
+// ── tablet-unstable-v2 (wire_tablet.cppm) ── the tablet event families from lx.input's
 //    capture to the clients' tablet objects. UI affinity. No-ops without the protocol's
 //    glue.
 /// A tablet device appeared (the sink's `tablet_added`): its descriptor reaches every
@@ -936,7 +936,7 @@ void tablet_tool(protocol_context& ctx, const lx::input::tablet_tool_event& even
 /// first event latches the pad to the pointer focus.
 void tablet_pad(protocol_context& ctx, const lx::input::tablet_pad_event& event);
 
-/// wlr-output-management (wire_output_management.cpp, ADR 008 Part C). The heads as the
+/// wlr-output-management (wire_output_management.cppm, ADR 008 Part C). The heads as the
 /// compositor sees them now: every bound zwlr_output_manager_v1 is sent what changed since
 /// the last call (heads introduced or finished, modes, state), then `done` with a new serial.
 /// Nothing at all when nothing changed. UI affinity; called when outputs or connectors
@@ -954,7 +954,7 @@ void output_mgmt_finish(protocol_context& ctx, unsigned long long token, mgmt_re
 /// `output_manager::generation` moved: every bound wl_output and zxdg_output_v1 is sent
 /// the new state (then `done`), and every surface's output membership is recomputed from
 /// its node rect. The zwlr_foreign_toplevel_handle_v1 objects follow the windows first
-/// (wire_wlr_foreign_toplevel.cpp). UI affinity; rare (a mode change, an output added or
+/// (wire_wlr_foreign_toplevel.cppm). UI affinity; rare (a mode change, an output added or
 /// removed).
 void notify_outputs_changed(protocol_context& ctx);
 /// The window manager's workspaces or memberships changed (its observer): every

@@ -6,6 +6,20 @@ current when an item closes.
 
 ## Now
 
+- [ ] **ADR 004's six `compositor_impl` line pins each open one line above the code they cite — the
+  cppm consolidation repaired the path token but not the +1 the rename's added import line caused**
+  (found 2026-12-29 in review of `zcode/task/cppm-compositor-consolidation`, fix round of tip
+  `9baba66`; low): `docs/adr/004-architecture-evaluation.md` :145, :187, :203, :226, :233, :245 read
+  `compositor_impl.cppm:656/690/654/702/337/385` and link `#L` the same numbers, but the rename's one
+  added line (`import lx.compositor;`, `compositor_impl.cppm:42`) moved every later line +1, so base
+  line 656 (`/// Render. The resume procedure (A.5) of one pipeline for generation `gen`.`) is
+  `compositor_impl.cppm:657`, and likewise 690→691, 654→655, 702→703, 337→338, 385→386. Left as it
+  is because the task card rules "the `#L` anchors are the ADR's dated pins" (9baba66's message says
+  so) — the one place where that rule and a working link disagree: the visible text now names the
+  `.cppm` with the `.cpp`'s number. Fix shape (owner's call, six numbers): shift both the visible
+  text and the anchor by +1, as `docs/invariants.md:30` and the ten
+  `tests/test_memory_pressure_cascade.cpp` pins were shifted in the same commit; or keep the numbers
+  as dated pins and restore the visible text to `compositor_impl.cpp:NNN`.
 - [ ] **The `event_loop` destructor's owner-matched swap-fill has no pin — dropping its `owners`
   column swap leaves the suite green** (found 2026-12-18 in review of
   `zcode/task/remove-source-owner-match`, merge `bae64fb`, whose pin

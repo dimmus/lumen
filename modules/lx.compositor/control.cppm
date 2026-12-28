@@ -9,7 +9,7 @@ module;
 // The partition knows nothing of the compositor: what a method returns comes through a
 // `control_host` table the compositor fills, in plain structs. Every handler runs on the UI
 // thread, inside `dispatch()`. Declarations only; the bodies (and every sd-* type) are in
-// control.cpp.
+// control_impl.cc.
 
 import lx.foundation;
 import lx.health;
@@ -193,7 +193,7 @@ public:
     void close();
     [[nodiscard]] const char* path() const { return path_; }
 
-    /// Internal (sd-varlink callbacks in control.cpp).
+    /// Internal (sd-varlink callbacks in control_impl.cc).
     struct impl;
 
 private:

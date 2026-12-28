@@ -4,7 +4,7 @@ module;
 // each wp_presentation_feedback object belongs to, when it was sampled into a frame, and
 // which flip presented it — or why it was discarded. Pure and Wayland-free: resources are
 // opaque pointers, events leave through a `feedback_sink` the wire unit implements
-// (wire_presentation.cpp). UI affinity throughout.
+// (wire_presentation.cppm). UI affinity throughout.
 //
 // The model (design P1, the wlroots "sampled → output commit → present" chain keyed by
 // frame index):

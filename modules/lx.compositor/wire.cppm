@@ -41,7 +41,7 @@ constexpr unsigned k_max_surfaces = 256;
 constexpr unsigned k_max_frame_cbs = 64;
 constexpr unsigned k_max_regions = 128;
 
-/// A frame-callback list (wire_surface.cpp): nodes in a shared pool, so a content update
+/// A frame-callback list (wire_surface.cppm): nodes in a shared pool, so a content update
 /// carries three words instead of an inline array — what makes queued updates cheap.
 struct frame_cb_list {
     unsigned head = 0; // pool index + 1; 0: empty
@@ -138,8 +138,8 @@ struct surface_pending {
 /// A wl_surface's role. Fixed for the surface's lifetime once assigned (wl_surface: a
 /// surface has at most one role), which is what lets a second role request be rejected.
 /// `dnd_icon`: wl_data_device.start_drag's icon (kept after the drag, as in wlroots).
-/// `lock`: ext_session_lock_v1.get_lock_surface (wire_session_lock.cpp).
-/// `input_popup`: zwp_input_method_v2.get_input_popup_surface (wire_input_method.cpp).
+/// `lock`: ext_session_lock_v1.get_lock_surface (wire_session_lock.cppm).
+/// `input_popup`: zwp_input_method_v2.get_input_popup_surface (wire_input_method.cppm).
 enum class surface_role : unsigned char {
     none,
     xdg_toplevel,
@@ -220,17 +220,17 @@ struct surface_obj {
     lock_surface_obj* lock_surface = nullptr;
     /// The live zwp_input_popup_surface_v2 for this surface, or null (the role stays).
     input_popup_obj* input_popup = nullptr;
-    /// Commit-path add-ons (wire_fifo.cpp, wire_tearing.cpp, wire_single_pixel.cpp,
-    /// wire_syncobj.cpp): the live object of each kind, or null.
+    /// Commit-path add-ons (wire_fifo.cppm, wire_tearing.cppm, wire_single_pixel.cppm,
+    /// wire_syncobj.cppm): the live object of each kind, or null.
     surface_addon* fifo = nullptr;
     surface_addon* timer = nullptr;
     surface_addon* tearing_ctl = nullptr;
     surface_addon* content_type_ctl = nullptr;
     surface_addon* alpha_ctl = nullptr;
     surface_addon* syncobj = nullptr;
-    /// ext_background_effect_surface_v1 (wire_background_effect.cpp).
+    /// ext_background_effect_surface_v1 (wire_background_effect.cppm).
     surface_addon* background_effect = nullptr;
-    /// wp_color_management_surface_v1 (wire_color_management.cpp).
+    /// wp_color_management_surface_v1 (wire_color_management.cppm).
     surface_addon* color_mgmt = nullptr;
     /// fifo-v1: the barrier, set when an update with set_barrier applied, and the frame that
     /// first showed that update (cleared after the next latch of its pace output).
@@ -263,7 +263,7 @@ struct surface_obj {
     /// Applied image description (wp_color_manager_v1; none by default: sRGB).
     bool color_has_current = false;
     lx::gfx::color_description color_current{};
-    /// Output membership (wire_output.cpp): one bit per output slot this surface's node
+    /// Output membership (wire_output.cppm): one bit per output slot this surface's node
     /// overlaps — what wl_surface.enter/leave have told the client.
     std::uint32_t outputs = 0;
     /// wl_surface.preferred_buffer_scale / _transform as last sent (v6), from the spec's
@@ -300,7 +300,7 @@ struct fractional_obj {
     bool used = false;
 };
 
-/// ext_session_lock_surface_v1 (wire_session_lock.cpp). Inert when `record` is 0: another
+/// ext_session_lock_surface_v1 (wire_session_lock.cppm). Inert when `record` is 0: another
 /// lock's, its lock ended, or its wl_surface went. Allocated per request.
 struct lock_surface_obj {
     wl_resource* resource = nullptr;
@@ -314,7 +314,7 @@ struct lock_surface_obj {
     lx::point2i origin{};
 };
 
-/// zwp_input_popup_surface_v2 (wire_input_method.cpp): the relay's record and the wl_surface.
+/// zwp_input_popup_surface_v2 (wire_input_method.cppm): the relay's record and the wl_surface.
 /// Inert once its surface or its input method is gone. Allocated per request.
 struct input_popup_obj {
     lx::compositor::input_popup_record record{};
@@ -349,7 +349,7 @@ struct buffer_obj {
     lx::gfx::dmabuf_desc dmabuf{};
     /// What has been staged for this buffer's texture (GL path, buffer-age uploads).
     buffer_upload_state upload{};
-    /// A screen capture imported it on the render thread (wire_capture.cpp): the import is
+    /// A screen capture imported it on the render thread (wire_capture.cppm): the import is
     /// dropped when the buffer goes.
     bool capture_imported = false;
     bool used = false;
@@ -370,7 +370,7 @@ struct shm_buffer_listener {
 struct xdg_wm_base_obj {
     wl_resource* resource = nullptr;
     protocol_context* ctx = nullptr;
-    /// The owning client, for liveness pings (wire_xdg_shell.cpp).
+    /// The owning client, for liveness pings (wire_xdg_shell.cppm).
     lx::client_id client{};
     /// The last liveness ping sent on this object: when the object goes before its pong,
     /// the ping is cancelled (nothing can answer it any more).
@@ -454,7 +454,7 @@ struct seat_obj {
 };
 
 // ── Data transfer: clipboard (wl_data_*) and primary selection (zwp_primary_selection_*) ──
-// Both families share one model (wire_selection.cpp); each family's unit only marshals.
+// Both families share one model (wire_selection.cppm); each family's unit only marshals.
 
 enum class xfer_family : unsigned char { clipboard, primary };
 /// `control`: an offer made to a data-control device (ext/wlr data control) — it does not
@@ -481,7 +481,7 @@ struct xfer_source_ops {
 
 /// wl_data_source / zwp_primary_selection_source_v1 / ext_data_control_source_v1 /
 /// zwlr_data_control_source_v1. Allocated per request, freed with its object
-/// (wire_selection.cpp).
+/// (wire_selection.cppm).
 struct xfer_source {
     wl_resource* resource = nullptr;
     wl_client* client = nullptr;
@@ -533,7 +533,7 @@ struct xfer_offer {
 
 /// wl_data_device / zwp_primary_selection_device_v1. Nothing holds one across calls:
 /// delivery scans the live ones of the focused client. Allocated per request, freed with
-/// its object, linked into one list (wire_selection.cpp).
+/// its object, linked into one list (wire_selection.cppm).
 struct xfer_device {
     wl_resource* resource = nullptr;
     wl_client* client = nullptr;
@@ -544,7 +544,7 @@ struct xfer_device {
 };
 
 /// What differs between the two families: the offer interface and the events. Filled by
-/// wire_data_device.cpp and wire_primary_selection.cpp at install.
+/// wire_data_device.cppm and wire_primary_selection.cppm at install.
 struct xfer_family_ops {
     const char* name = "";
     const wl_interface* offer_interface = nullptr;
@@ -586,11 +586,11 @@ inline bool client_dying(wl_client* client) {
 /// `compositor.surface`, which every wl_surface-facing unit logs to.
 inline constexpr lx::trace::category log_surface{"compositor.surface"};
 
-/// Every wl_surface record (wire_surface.cpp). Scanned by buffer and frame-callback
+/// Every wl_surface record (wire_surface.cppm). Scanned by buffer and frame-callback
 /// destructors, which must drop references to a dying object.
 extern surface_obj surfaces[k_max_surfaces];
 
-// ── wire_buffer.cpp ────────────────────────────────────────────────────────
+// ── wire_buffer.cppm ────────────────────────────────────────────────────────
 
 buffer_obj* alloc_buffer();
 void retire_texture(unsigned texture_id);
@@ -630,7 +630,7 @@ bool stage_image(void* user, unsigned texture_id, const uint32_t* argb, unsigned
                  unsigned height, unsigned stride_px, unsigned canvas_w, unsigned canvas_h);
 void retire_image(void*, unsigned texture_id);
 
-// ── wire_surface.cpp ───────────────────────────────────────────────────────
+// ── wire_surface.cppm ───────────────────────────────────────────────────────
 
 /// The surface's slot in `surfaces` + 1: its content queue key.
 [[nodiscard]] inline unsigned surface_slot(const surface_obj* s) {
@@ -660,7 +660,7 @@ void fire_release_callbacks_for_buffer(wl_resource* buffer);
 /// (released unless it is what the surface shows, or `dying`).
 void drop_state(surface_obj* s, surface_pending& st, bool dying);
 
-// ── the content-update queue (wire_surface.cpp) ────────────────────────────
+// ── the content-update queue (wire_surface.cppm) ────────────────────────────
 
 /// UI hooks into the compositor's clocks (`protocol_context::cu_*`): kept here so the
 /// queue code reads one place.
@@ -721,12 +721,12 @@ void fire_frames(unsigned frame_time_ms, bool throttle, unsigned slot, unsigned 
 /// Between bumps the masks are stable, so `surface_shown_mask` answers from the memo.
 void pace_state_invalidated();
 
-// ── wire_presentation.cpp (wp_presentation) ────────────────────────────────
+// ── wire_presentation.cppm (wp_presentation) ────────────────────────────────
 
-/// wp_presentation (a P1 protocol; defined only when its glue exists — wire_install.cpp
+/// wp_presentation (a P1 protocol; defined only when its glue exists — wire_install.cppm
 /// calls it under the same `LUMEN_PROTOCOL_*` guard).
 void bind_presentation(wayland::client_connection& client, unsigned id, int version);
-/// The content-update hooks of wl_surface (wire_surface.cpp calls them; no-ops without a
+/// The content-update hooks of wl_surface (wire_surface.cppm calls them; no-ops without a
 /// feedback table): cached → current, and the surface going away — destroyed
 /// (`presentation_surface_destroyed`: its pending and cached feedback too) or unmapped
 /// (`presentation_surface_unmapped`: what is in flight). Merges go through
@@ -742,9 +742,9 @@ void presentation_drop_list(unsigned& list);
 /// Merges update `from`'s feedback into `into`'s (whose own is superseded).
 void presentation_merge_lists(unsigned& from, unsigned& into);
 
-// ── commit-path protocols: wire_fifo.cpp (fifo-v1, commit-timing-v1), wire_tearing.cpp
-//    (tearing-control-v1, content-type-v1), wire_single_pixel.cpp (single-pixel-buffer-v1,
-//    alpha-modifier-v1), wire_syncobj.cpp (linux-drm-syncobj-v1) ───────────────
+// ── commit-path protocols: wire_fifo.cppm (fifo-v1, commit-timing-v1), wire_tearing.cppm
+//    (tearing-control-v1, content-type-v1), wire_single_pixel.cppm (single-pixel-buffer-v1,
+//    alpha-modifier-v1), wire_syncobj.cppm (linux-drm-syncobj-v1) ───────────────
 
 void bind_fifo_manager(wayland::client_connection& client, unsigned id, int version);
 void bind_commit_timing_manager(wayland::client_connection& client, unsigned id, int version);
@@ -753,16 +753,16 @@ void bind_content_type_manager(wayland::client_connection& client, unsigned id, 
 void bind_single_pixel_buffer_manager(wayland::client_connection& client, unsigned id,
                                       int version);
 void bind_alpha_modifier(wayland::client_connection& client, unsigned id, int version);
-/// ext_background_effect_manager_v1 (wire_background_effect.cpp): blur regions.
+/// ext_background_effect_manager_v1 (wire_background_effect.cppm): blur regions.
 void bind_background_effect_manager(wayland::client_connection& client, unsigned id,
                                     int version);
 void bind_syncobj_manager(wayland::client_connection& client, unsigned id, int version);
-/// wp_color_manager_v1 (wire_color_management.cpp): image descriptions, colour-managed
+/// wp_color_manager_v1 (wire_color_management.cppm): image descriptions, colour-managed
 /// surfaces.
 void bind_color_manager(wayland::client_connection& client, unsigned id, int version);
 /// A wl_surface is going: every add-on object of it goes inert.
 void surface_addons_destroyed(surface_obj* s);
-/// Creates the add-on resource for `s` and links it into `*slot` (wire_fifo.cpp). Null
+/// Creates the add-on resource for `s` and links it into `*slot` (wire_fifo.cppm). Null
 /// after posting no_memory. `destroy` must end in `addon_free`.
 surface_addon* addon_create(wl_client* client, const wl_interface* iface, int version,
                             uint32_t id, surface_obj* s, surface_addon** slot, const void* impl,
@@ -771,7 +771,7 @@ surface_addon* addon_create(wl_client* client, const wl_interface* iface, int ve
 [[nodiscard]] surface_addon* addon_from(wl_resource* resource);
 /// Unlinks the add-on from its surface (if any) and frees it.
 void addon_free(surface_addon* a);
-/// wl_surface.commit precheck of explicit sync (wire_syncobj.cpp): unsupported_buffer,
+/// wl_surface.commit precheck of explicit sync (wire_syncobj.cppm): unsupported_buffer,
 /// no_buffer, no_acquire_point, no_release_point, conflicting_points, in wlroots' order.
 /// False when an error was posted. True without a syncobj surface object.
 bool syncobj_precheck(surface_obj* s);
@@ -783,10 +783,10 @@ void sync_point_drop(sync_point& p);
 /// and drops it.
 void sync_point_signal_now(sync_point& p);
 
-// ── wire_viewporter.cpp, wire_fractional_scale.cpp ──────────────────────────
+// ── wire_viewporter.cppm, wire_fractional_scale.cppm ──────────────────────────
 
 /// wp_viewporter / wp_fractional_scale_manager_v1 (P1 protocols; defined only when their
-/// glue exists — wire_install.cpp calls them under the same `LUMEN_PROTOCOL_*` guard).
+/// glue exists — wire_install.cppm calls them under the same `LUMEN_PROTOCOL_*` guard).
 void bind_viewporter(wayland::client_connection& client, unsigned id, int version);
 void bind_fractional_scale(wayland::client_connection& client, unsigned id, int version);
 /// wl_surface commit precheck: `bad_size` / `out_of_buffer` on the state this commit
@@ -798,9 +798,9 @@ void viewport_surface_destroyed(surface_obj* s);
 /// surface was last told (no-op without a fractional-scale object or its glue).
 void fractional_scale_update(surface_obj* s, std::uint32_t scale120);
 
-// ── wire_session_lock.cpp (ext-session-lock-v1) ────────────────────────────
+// ── wire_session_lock.cppm (ext-session-lock-v1) ────────────────────────────
 
-/// ext_session_lock_manager_v1 (defined only when its glue exists — wire_install.cpp calls it
+/// ext_session_lock_manager_v1 (defined only when its glue exists — wire_install.cppm calls it
 /// under the same `LUMEN_PROTOCOL_*` guard).
 void bind_session_lock_manager(wayland::client_connection& client, unsigned id, int version);
 /// wl_surface commit precheck of a lock surface: commit_before_first_ack, null_buffer,
@@ -815,26 +815,26 @@ void lock_surface_committed(surface_obj* s);
 /// destroy request is defunct_role_object): the object goes inert.
 void lock_surface_surface_destroyed(surface_obj* s);
 /// Outputs changed: lock surfaces are configured to their output's new logical size and
-/// placed at its origin (wire_output.cpp calls it; a no-op without the glue).
+/// placed at its origin (wire_output.cppm calls it; a no-op without the glue).
 void session_lock_outputs_changed();
 
-// ── wire_text_input.cpp, wire_input_method.cpp (text-input-v3, input-method-v2, virtual
+// ── wire_text_input.cppm, wire_input_method.cppm (text-input-v3, input-method-v2, virtual
 //    keyboard v1) ─────────────────────────────────────────────────────────────
 
 /// zwp_text_input_manager_v3 v2 / zwp_input_method_manager_v2 v1 /
-/// zwp_virtual_keyboard_manager_v1 v1 (defined only when their glue exists — wire_install.cpp
+/// zwp_virtual_keyboard_manager_v1 v1 (defined only when their glue exists — wire_install.cppm
 /// calls them under the same `LUMEN_PROTOCOL_*` guards).
 void bind_text_input_manager(wayland::client_connection& client, unsigned id, int version);
 void bind_input_method_manager(wayland::client_connection& client, unsigned id, int version);
 void bind_virtual_keyboard_manager(wayland::client_connection& client, unsigned id, int version);
-/// zwlr_virtual_pointer_manager_v1 v2 (defined only when its glue exists — wire_install.cpp
+/// zwlr_virtual_pointer_manager_v1 v2 (defined only when its glue exists — wire_install.cppm
 /// calls it under the same `LUMEN_PROTOCOL_*` guard). The compositor's entries the unit
 /// calls back into are `protocol_context::virtual_pointer_*` (protocols.cppm).
 void bind_virtual_pointer_manager(wayland::client_connection& client, unsigned id, int version);
 /// The relay's sink (both halves), the router's focus hook and the seat keymap the router
 /// restores clients to. A no-op without a relay.
 void install_text_input(protocol_context& ctx);
-/// The zwp_text_input_v3 half of the relay's sink (wire_text_input.cpp; no-op without glue).
+/// The zwp_text_input_v3 half of the relay's sink (wire_text_input.cppm; no-op without glue).
 void text_input_sink_events(lx::compositor::text_input_sink& sink);
 /// wl_surface hooks: an input popup's commit was applied (it shows or hides, and is placed);
 /// whether its content is drawn; its surface is going (the object goes inert).
@@ -850,12 +850,12 @@ void text_input_outputs_changed();
 [[nodiscard]] bool input_popup_hit_impl(double x, double y, void*& surface_res,
                                         lx::surface_id& surface, double& sx, double& sy);
 
-// ── wire_subsurface.cpp ────────────────────────────────────────────────────
+// ── wire_subsurface.cppm ────────────────────────────────────────────────────
 
 void bind_subcompositor(wayland::client_connection& client, unsigned id, int version);
 
-// ── wire_xdg_shell.cpp, wire_xdg_popup.cpp, wire_decoration.cpp, wire_layer_shell.cpp,
-//    wire_dmabuf.cpp, wire_cursor_shape.cpp (protocol glue) ─────────────────
+// ── wire_xdg_shell.cppm, wire_xdg_popup.cppm, wire_decoration.cppm, wire_layer_shell.cppm,
+//    wire_dmabuf.cppm, wire_cursor_shape.cppm (protocol glue) ─────────────────
 
 wl_resource* wm_base_resource(const xdg_surface_obj* xs);
 #ifdef LUMEN_HAS_PROTOCOL_GLUE
@@ -891,7 +891,7 @@ void shape_devices_drop_pointer(wl_resource* pointer);
 void bind_cursor_shape(wayland::client_connection& client, unsigned id, int version);
 #endif
 
-// ── wire_seat.cpp, wire_shell.cpp, wire_output.cpp, wire_data_device.cpp ───
+// ── wire_seat.cppm, wire_shell.cppm, wire_output.cppm, wire_data_device.cppm ───
 
 bool cursor_request_allowed(wl_client* client, uint32_t serial);
 /// The seat's keymap as every wl_keyboard is sent it: a sealed memfd owned for the process
@@ -923,7 +923,7 @@ bool shell_send_lock_requested(unsigned reason);
 void shell_send_capture_state(bool active);
 void bind_output_ex(wayland::client_connection& client, unsigned id, int version, void* user);
 
-// ── wire_output.cpp: wl_output, xdg-output, output membership ───────────────
+// ── wire_output.cppm: wl_output, xdg-output, output membership ───────────────
 
 /// zxdg_output_manager_v1 (needs the generated glue).
 void bind_xdg_output_manager(wayland::client_connection& client, unsigned id, int version);
@@ -944,27 +944,27 @@ void for_each_output_resource(wl_client* client, unsigned slot, void (*fn)(wl_re
 /// The output slot a wl_output resource stands for now, or -1 (inert, or no output left).
 [[nodiscard]] int output_resource_slot(wl_resource* output);
 
-// ── wire_idle.cpp, wire_output_power.cpp (ext-idle-notify, idle-inhibit, wlr output power) ──
+// ── wire_idle.cppm, wire_output_power.cppm (ext-idle-notify, idle-inhibit, wlr output power) ──
 
 /// ext_idle_notifier_v1 v2 / zwp_idle_inhibit_manager_v1 v1 / zwlr_output_power_manager_v1
-/// v1 (P1 protocols; defined only when their glue exists — wire_install.cpp calls them under
+/// v1 (P1 protocols; defined only when their glue exists — wire_install.cppm calls them under
 /// the same `LUMEN_PROTOCOL_*` guards).
 void bind_idle_notifier(wayland::client_connection& client, unsigned id, int version);
 void bind_idle_inhibit_manager(wayland::client_connection& client, unsigned id, int version);
 void bind_output_power_manager(wayland::client_connection& client, unsigned id, int version);
-/// zwlr_output_manager_v1 v4 (wire_output_management.cpp; defined only with its glue).
+/// zwlr_output_manager_v1 v4 (wire_output_management.cppm; defined only with its glue).
 void bind_output_manager(wayland::client_connection& client, unsigned id, int version);
 /// Outputs changed: a zwlr_output_power_v1 whose wl_output stands for no output any more is
-/// sent `failed` and goes inert (wire_output.cpp calls it; a no-op without the glue).
+/// sent `failed` and goes inert (wire_output.cppm calls it; a no-op without the glue).
 void output_power_outputs_changed();
 
-// ── wire_xdg_shell.cpp: liveness ───────────────────────────────────────────
+// ── wire_xdg_shell.cppm: liveness ───────────────────────────────────────────
 
 /// Installs the liveness tracker's wire ops (ping, the not-responding change).
 void install_liveness(protocol_context& ctx);
 void bind_data_device_manager(wayland::client_connection& client, unsigned id, int version);
 
-// ── wire_selection.cpp (both families), wire_data_device.cpp, wire_primary_selection.cpp ──
+// ── wire_selection.cppm (both families), wire_data_device.cppm, wire_primary_selection.cppm ──
 
 extern xfer_family_ops xfer_ops[k_xfer_families];
 /// Allocates the slot and the resource (destructor installed). Null after posting
@@ -1005,11 +1005,11 @@ xfer_offer* xfer_create_control_offer(wl_client* client, wl_resource* device_res
 /// becomes the selection of `f` with no serial check — a clipboard manager acts for the
 /// user, not on an input event. The source must be unused (the caller posts used_source).
 void xfer_set_selection_control(xfer_family f, xfer_source* source);
-/// Family `f`'s selection changed (wire_data_control.cpp): every data-control device is
+/// Family `f`'s selection changed (wire_data_control.cppm): every data-control device is
 /// sent it, whatever has the keyboard.
 void data_control_selection_changed(xfer_family f);
 /// Super+Escape and the router's keyboard-focus hook for keyboard-shortcuts-inhibit
-/// (wire_shortcuts_inhibit.cpp; no-ops without its glue).
+/// (wire_shortcuts_inhibit.cppm; no-ops without its glue).
 void shortcuts_inhibit_focus(void* surface);
 void shortcuts_inhibit_surface_destroyed(surface_obj* s);
 [[nodiscard]] bool shortcuts_inhibit_effective();
@@ -1021,7 +1021,7 @@ void xfer_inert_offer(xfer_offer* offer);
 unsigned xfer_devices_of(wl_client* client, xfer_family family, xfer_device** out,
                          unsigned cap);
 
-// ── wire_dnd.cpp (drag-and-drop; the clipboard family only) ─────────────────
+// ── wire_dnd.cppm (drag-and-drop; the clipboard family only) ─────────────────
 
 /// wl_data_device.start_drag.
 void dnd_start_drag(xfer_device* device, wl_resource* source, wl_resource* origin,
@@ -1038,7 +1038,7 @@ void dnd_source_destroyed(xfer_source* source);
 void dnd_client_destroyed(wl_client* client);
 void install_dnd(protocol_context& ctx);
 
-// ── wire_toplevel_drag.cpp (xdg-toplevel-drag-v1, staging) ─────────────────
+// ── wire_toplevel_drag.cppm (xdg-toplevel-drag-v1, staging) ─────────────────
 
 /// The drag of `source` began (dnd_start_drag): its xdg_toplevel_drag_v1 object, when one
 /// exists, is the drag's — an attached toplevel starts moving with the pointer. A no-op
@@ -1052,30 +1052,30 @@ void toplevel_drag_ended();
 /// when one still holds it, forgets it — the mark and the object clear each other, so
 /// neither can dangle whichever dies first. A no-op without the glue.
 void toplevel_drag_source_destroyed(xfer_source* source);
-/// Defined only when the toplevel-drag glue exists (a staging protocol); wire_install.cpp
+/// Defined only when the toplevel-drag glue exists (a staging protocol); wire_install.cppm
 /// calls it under the same `LUMEN_PROTOCOL_*` guard.
 void bind_toplevel_drag_manager(wayland::client_connection& client, unsigned id, int version);
-/// Defined only when the primary-selection glue exists (a P1 protocol); wire_install.cpp
+/// Defined only when the primary-selection glue exists (a P1 protocol); wire_install.cppm
 /// calls them under the same `LUMEN_PROTOCOL_*` guard.
 void bind_primary_selection_manager(wayland::client_connection& client, unsigned id,
                                     int version);
 void install_primary_selection(protocol_context& ctx);
 
-// ── wire_activation.cpp (xdg-activation) ──────────────────────────────────
+// ── wire_activation.cppm (xdg-activation) ──────────────────────────────────
 
 /// wm_protocol_ops::last_user_serial: the newest key or button press delivered to the client
 /// owning `surface` (the user-time rule).
 unsigned wm_last_user_serial(void* user, void* surface);
 /// A wl_surface is going: tokens naming it as their requester forget it.
 void activation_surface_destroyed(lx::surface_id surface);
-/// Defined only when the xdg-activation glue exists (a P1 protocol); wire_install.cpp calls
+/// Defined only when the xdg-activation glue exists (a P1 protocol); wire_install.cppm calls
 /// it under the same `LUMEN_PROTOCOL_*` guard.
 void bind_activation(wayland::client_connection& client, unsigned id, int version);
 
 // ── window and session protocols (design-app-compat-capture Part B) ─────────
-//    wire_dialog.cpp, wire_toplevel_icon.cpp, wire_bell.cpp, wire_foreign.cpp,
-//    wire_shortcuts_inhibit.cpp, wire_data_control.cpp, wire_security_context.cpp.
-//    The bind functions exist only with their glue; wire_install.cpp calls them under the
+//    wire_dialog.cppm, wire_toplevel_icon.cppm, wire_bell.cppm, wire_foreign.cppm,
+//    wire_shortcuts_inhibit.cppm, wire_data_control.cppm, wire_security_context.cppm.
+//    The bind functions exist only with their glue; wire_install.cppm calls them under the
 //    same `LUMEN_PROTOCOL_*` guards.
 
 void bind_wm_dialog(wayland::client_connection& client, unsigned id, int version);
@@ -1097,12 +1097,12 @@ void toplevel_icon_commit(surface_obj* s);
 void toplevel_icon_released(lx::compositor::toplevel_record& rec);
 /// The toplevel is going: its xdg-foreign exports are withdrawn and every import told.
 void foreign_toplevel_destroyed(lx::toplevel_id id);
-/// The router's keyboard-focus hook of the text-input relay (wire_input_method.cpp).
+/// The router's keyboard-focus hook of the text-input relay (wire_input_method.cppm).
 void text_input_focus_hook(void* user, void* surface, void* client, void* destroyed);
 
 // ── pointer protocols (design-app-compat-capture Part C) ───────────────────
-//    wire_pointer_constraints.cpp, wire_relative_pointer.cpp, wire_gestures.cpp. The bind
-//    functions exist only with their glue; wire_install.cpp calls them under the same
+//    wire_pointer_constraints.cppm, wire_relative_pointer.cppm, wire_gestures.cppm. The bind
+//    functions exist only with their glue; wire_install.cppm calls them under the same
 //    `LUMEN_PROTOCOL_*` guards. The hooks are no-ops without it.
 
 void bind_pointer_constraints(wayland::client_connection& client, unsigned id, int version);
@@ -1133,24 +1133,24 @@ int pointer_constraints_filter(double from_x, double from_y, double& to_x, doubl
 /// A client is gone (the server's client-destroyed hook): a gesture latched to it ends.
 void pointer_gestures_client_destroyed(wl_client* client);
 
-// ── wire_tablet.cpp (tablet-unstable-v2) ────────────────────────────────────
-//    The bind function exists only with the protocol's glue; wire_install.cpp calls it
+// ── wire_tablet.cppm (tablet-unstable-v2) ────────────────────────────────────
+//    The bind function exists only with the protocol's glue; wire_install.cppm calls it
 //    under the same `LUMEN_PROTOCOL_*` guard. The hooks are no-ops without it.
 
-/// Defined only when the tablet glue exists; wire_install.cpp calls it under the same
+/// Defined only when the tablet glue exists; wire_install.cppm calls it under the same
 /// `LUMEN_PROTOCOL_*` guard.
 void bind_tablet_manager(wayland::client_connection& client, unsigned id, int version);
 /// A client is gone (the server's client-destroyed hook): a tool or pad latched to it
 /// clears.
 void tablet_client_destroyed(wl_client* client);
-/// `s` is being destroyed (wire_surface.cpp's destructor): a tool latched to it ends its
+/// `s` is being destroyed (wire_surface.cppm's destructor): a tool latched to it ends its
 /// proximity, a pad latched to it leaves.
 void tablet_surface_destroyed(surface_obj* s);
 
 // ── screen capture (design-app-compat-capture Part D) ─────────────────────
-//    wire_foreign_toplevel.cpp, wire_capture.cpp, wire_capture_cursor.cpp,
-//    wire_screencopy.cpp. The bind functions exist only with their glue; wire_install.cpp
-//    calls them under the same `LUMEN_PROTOCOL_*` guards. The hooks are no-ops without it.
+//    wire_foreign_toplevel.cppm, wire_capture.cppm, wire_capture_cursor.cppm. The bind
+//    functions exist only with their glue; wire_install.cppm calls them under the same
+//    `LUMEN_PROTOCOL_*` guards. The hooks are no-ops without it.
 
 void bind_foreign_toplevel_list(wayland::client_connection& client, unsigned id, int version);
 void bind_output_capture_source_manager(wayland::client_connection& client, unsigned id,
@@ -1179,7 +1179,7 @@ void capture_buffer_gone(wl_resource* buffer, buffer_obj* b);
 /// A window with a capture frame pending: its surfaces' frame callbacks are paced like a
 /// shown window's (CC2: a cast window keeps painting while covered).
 [[nodiscard]] bool capture_paces_surface(lx::surface_id surface);
-/// ext_image_copy_capture_manager_v1.create_pointer_cursor_session (wire_capture_cursor.cpp).
+/// ext_image_copy_capture_manager_v1.create_pointer_cursor_session (wire_capture_cursor.cppm).
 void capture_cursor_session_create(wl_client* client, wl_resource* manager, uint32_t id,
                                    wl_resource* source, wl_resource* pointer);
 /// Cursor sessions: per tick (enter / leave / position / hotspot, frames), and their window
@@ -1192,9 +1192,9 @@ bool cu_poll_add(int fd, unsigned key, unsigned generation);
 /// Drops (closes) every wait of `key`.
 void cu_poll_drop(unsigned key);
 
-// ── wire_wlr_foreign_toplevel.cpp (zwlr_foreign_toplevel_management_v1) ──
+// ── wire_wlr_foreign_toplevel.cppm (zwlr_foreign_toplevel_management_v1) ──
 //    The bind function exists only with the protocol's glue (a wlr-protocols protocol);
-//    wire_install.cpp calls it under the same `LUMEN_PROTOCOL_*` guard. The rest are no-ops
+//    wire_install.cppm calls it under the same `LUMEN_PROTOCOL_*` guard. The rest are no-ops
 //    without it, and return at once while no manager is bound.
 
 void bind_wlr_foreign_toplevel_manager(wayland::client_connection& client, unsigned id,
@@ -1214,7 +1214,7 @@ void wlr_toplevel_output_bound(wl_client* client, wl_resource* output, unsigned 
 // ── cross-unit: a client's wlr foreign-toplevel handle for a toplevel (ADR 014 phase 1) ──
 //    The wlr unit's handle tables are the one mapping toplevel → the client's
 //    zwlr_foreign_toplevel_handle_v1; the panel unit needs it to name the client's own
-//    objects. Registered from wire_wlr_foreign_toplevel.cpp — a function pointer, as the
+//    objects. Registered from wire_wlr_foreign_toplevel.cppm — a function pointer, as the
 //    shell bridge's workspace lookup is — and consumed through the accessor below.
 
 /// Resolves `client`'s (a `wl_client*`) zwlr_foreign_toplevel_handle_v1 resource for
@@ -1225,7 +1225,7 @@ void set_wlr_toplevel_handle_lookup(wlr_toplevel_handle_lookup_fn fn);
 /// The lookup, or null (no wlr glue): every caller treats null as "none yet".
 [[nodiscard]] void* wlr_toplevel_handle_for(void* client, lx::toplevel_id toplevel);
 
-// ── wire_panel.cpp (zlm_panel_v1, ADR 014 phase 1) ─────────────────────────
+// ── wire_panel.cppm (zlm_panel_v1, ADR 014 phase 1) ─────────────────────────
 //    The bind function and every export exist only with the protocol's glue; wire_install
 //    .cpp calls the bind under the LUMEN_PROTOCOL_ZLM_PANEL_V1 guard. The session state
 //    (capture, config) is the same report the shells get; the toplevel facts ride the
@@ -1235,7 +1235,7 @@ void bind_zlm_panel(wayland::client_connection& client, unsigned id, int version
 /// The shell bridge's panel observer (maps, unmaps, state, flags, icons, workspaces).
 void install_panel_observer(protocol_context& ctx);
 /// zlm_panel_v1.capture (v6 semantics as the shell's): the tracked state, sent at the
-/// panel's bind and on every change (wire_shell.cpp's capture sender calls this).
+/// panel's bind and on every change (wire_shell.cppm's capture sender calls this).
 void panel_capture_state(bool active);
 /// config + every diagnostic + config_done to `panel_resource`, or every bound panel when
 /// it is null — the same sealed memfd bytes and report the shells get. Installed as
@@ -1264,7 +1264,7 @@ void* wlr_toplevel_handle_for(void* client, lx::toplevel_id toplevel) {
                                                     : nullptr;
 }
 
-// ── ext-workspace-v1 (wire_workspace.cpp; design-session-and-wm W.4) ─────
+// ── ext-workspace-v1 (wire_workspace.cppm; design-session-and-wm W.4) ─────
 
 void bind_workspace_manager(wayland::client_connection& client, unsigned id, int version);
 /// A wl_output was bound: the client's workspace groups of that output get `output_enter`.
@@ -1272,7 +1272,7 @@ void workspace_output_bound(wl_client* client, wl_resource* output, unsigned slo
 /// Every bound manager follows the model (one `done` each that changed).
 void workspaces_sync_all();
 
-// ── wire_install.cpp ───────────────────────────────────────────────────────
+// ── wire_install.cppm ───────────────────────────────────────────────────────
 
 void install_core(protocol_context& ctx);
 
