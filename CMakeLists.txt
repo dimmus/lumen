@@ -1771,8 +1771,9 @@ if(LUMEN_BUILD_TESTS)
         lumen_link_platform(test_wayland_client_nolayer)
         lumen_link_platform_parts(test_wayland_client_nolayer wayland_client xkb)
         target_compile_definitions(test_wayland_client_nolayer PRIVATE LUMEN_HAS_PROTOCOL_GLUE=1)
-        # The three units are partition implementation units of lx.wayland.client now; their
-        # same-module `import :part;` lines resolve against the library target's BMIs here.
+        # The three units are module implementation units of lx.wayland.client (`module
+        # lx.wayland.client;`, no partition imports); the BMI path resolves their module
+        # declaration against the library target's primary interface here.
         target_compile_options(test_wayland_client_nolayer PRIVATE
             "-fprebuilt-module-path=${CMAKE_BINARY_DIR}/CMakeFiles/lx.wayland.client.dir"
             -ULUMEN_PROTOCOL_WLR_LAYER_SHELL_UNSTABLE_V1)
