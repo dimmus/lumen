@@ -78,6 +78,7 @@
 - [panel t1 closeout land](lumen-panel-t1-closeout-land.md) — t1-closeout-land (4defc5c..a44e4c2): merged be240ae, RED-FIRST line_owed_ pin (c499a2e), drop dead hover fields (a44e4c2), 160/161 + seat PASS, noise 1/1/0+0; BLOCKED on 2 stale c499a2e docs.
 - [panel t1 closeout](lumen-panel-t1-closeout.md) — t1 E2 fixed (be240ae latch, seat 2/2 PASS vs tip 2/2 FAIL); 0f8fc4d 'PASS ×3' = one pass; LUMEN_SMOKE_SCALE=1 or half coords; overwrite strike 2; close: NOT_READY, noise 6/6/0+1, latch unpinned.
 - [panel t1 land](lumen-panel-t1-land.md) — ADR-014 t1 strip damage-scoping LANDED — a44e4c2 merged 0eca013 + pushed after fresh tip-exact seat pair and provenance side-cars;
+- [perf elementary bench](lumen-perf-elementary-bench.md) — 2026-12-28: lumen-perf (elementary_perf port) landed 563a2b6+399621a READY; offset-form trap; redVerdict() flake recipe; conformance flip defect + seat preflight blind spot = 2 TODO rows
 - [perfetto bench baseline](lumen-perfetto-bench-baseline.md) — ui-bench --perfetto = traced pass refusing measurement flags; bench timeline instrumented (spans bracket their own clock reads); first hasvk baseline traces at 9aa7b4d
 - [portal appearance settings](lumen-portal-appearance-settings.md) — xdg-desktop-portal-lumen serves impl.portal.Settings v1 → org.freedesktop.appearance; Zed followed light/dark/live; Nov-16 seat reds were the concurrent-session family, closed by redo
 - [prime offload](lumen-prime-offload.md) — PrefersNonDefaultGPU / discrete-GPU launch in lumen-shell (2026-10-29): merged PR #71;

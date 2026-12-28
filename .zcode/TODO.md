@@ -2086,6 +2086,36 @@ current when an item closes.
   contract (AGENTS.md §4.4), the debt deserves a dedicated pass rather than permanent exit-1
   noise. Fix shape: one whole-tree reformat commit (or per-module format passes) after the
   consolidation lands; format-only diff, ctest green, no hunk touching compiled semantics.
+- [ ] **`test_protocol_conformance`'s harness never dispatches DRM page-flip events — the
+  stable session-lock failure family on the real card is a TEST-HARNESS defect, not a
+  compositor one** (found 2026-12-28 by the lumen-perf gated-change run dwfrun-2f27dc6c,
+  fixer-verified root cause, NOT fixed; medium; evidence in
+  `.zcode/memories/lumen-perf-elementary-bench.md`): the harness runs no event loop, so
+  kms dispatch is never reached (only compositor_impl.cpp:3276-3283,
+  finish_display_resume :7123 and the UI-executor post :7667-7671 call it — the test
+  calls none), the first flip stays pending, commit_output returns "deferred" for every
+  later frame (:12371-12373 — a LUMEN_LOG=debug run logged commit=deferred 54,134x vs
+  commit=content 1x), ever_lit set once (:12467) keeps output_dark (:7433-7446) false,
+  and "locked" only emits when a locked frame presents (:6776-6778, :11553-11555,
+  advance_lock :7462-7473). A one-line harness switch to `cfg.virtual_outputs =
+  "1920x1080"` was validated 3/3 (0 lock failures) but rejected as a coverage regression
+  — it moves the only real-KMS conformance coverage onto the headless path (binding
+  no-headless-verification rule). Fix shape: dispatch flips in the harness (wire the kms
+  dispatch into the test's loop), or take an owner policy decision on the
+  virtual_outputs switch; until then the stable family (row sets vary 7↔8 run-to-run)
+  stays the known_red the gates tolerate.
+- [ ] **`scripts/seat-lock.sh`'s preflight misses the lumen-dm/lumen-session comm names —
+  `status` said "ok: no compositor, no smoke" while the split-vt greeter was live on
+  tty3** (found 2026-12-28 during the lumen-perf gated-change run; low; evidence in
+  `.zcode/memories/lumen-perf-elementary-bench.md`; the second recorded seat-lock.sh
+  preflight defect, after `.zcode/memories/lumen-seat-lock-ppid-parse.md`): the
+  preflight's /proc comm pattern matches only lumen-compositor, while the live processes
+  are comm "lumen-dm"/"lumen-session" (an earlier session also left a root
+  uinput-mouse.py injector running) — seat evidence jobs can pass the preflight on a
+  host whose seat is actually held. Fix shape: add the DM/session comms to the
+  preflight's compositor-detection pattern (the preflight has exactly one
+  implementation, scripts/seat-lock.sh) before trusting "no compositor" on a lumen-dm
+  host.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 

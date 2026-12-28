@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (136 records, generated 2026-12-28)
+# Memory index by module (137 records, generated 2026-12-29)
 
 ## (general)
 
@@ -103,6 +103,7 @@
 
 ## harness
 
+- **perf elementary bench** (2026-12-28) — 2026-12-28: lumen-perf (elementary_perf port) landed 563a2b6+399621a READY; offset-form trap; redVerdict() flake recipe; conformance flip defect + seat preflight blind spot = 2 TODO rows  [topics: benchmark, elementary-perf, efl, fidelity, gated-change, known-red, flake-classification, session-lock, seat-broker, amendworkflow]
 - **adr014 phase4 mgates landing closeout** (2026-12-07) — Phase-4 mgates records pass 2026-12-07: review 5/5/0 all low fixed; M1 row quoted the superseded set → corrected 12.15–12.18 MB idle +0/+0.2/+0 (fix b71f5eb); b71f5eb landing owed.  [topics: review-noise, m-gates, pixel-parity, landing, ticket-loss]
 - **adr014 phase4 redesign regate closeout** (2026-12-07) — Detail for lumen-adr014-phase4-redesign-regate: per-commit chronology, 23-row cause table, evidence walk, findings 1–9 dispositions, provenance caveats  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, ctest]
 - **adr014 phase4 redesign regate** (2026-12-07) — ADR-014 phase-4 regate 2026-12-07: 7397f89=9553021+48da2b5; 23-row smoke FAIL was a stale shell binary (SHELL_PID bug); :notify_view restored; smoke PASS 175/0; ctest 165/160; READY; noise 9/9/0  [topics: adr014, phase-4, regate, switchover, app-smoke, review-noise, gate, ctest]
@@ -130,8 +131,13 @@
 
 - **panel service switch** (2026-12-08) — Settings switch [panel] enable (default true, live) stops/starts lumen-panel cleanly (rc=0, 12.0 MiB RssAnon -> 0) via config push + Varlink Reload + sd-bus Start/StopUnit; merged e9149b2.  [topics: panel, config, settings, systemd, memory, adr-014]
 
+## lumen.perf
+
+- **perf elementary bench** (2026-12-28) — 2026-12-28: lumen-perf (elementary_perf port) landed 563a2b6+399621a READY; offset-form trap; redVerdict() flake recipe; conformance flip defect + seat preflight blind spot = 2 TODO rows  [topics: benchmark, elementary-perf, efl, fidelity, gated-change, known-red, flake-classification, session-lock, seat-broker, amendworkflow]
+
 ## lx.app
 
+- **perf elementary bench** (2026-12-28) — 2026-12-28: lumen-perf (elementary_perf port) landed 563a2b6+399621a READY; offset-form trap; redVerdict() flake recipe; conformance flip defect + seat preflight blind spot = 2 TODO rows  [topics: benchmark, elementary-perf, efl, fidelity, gated-change, known-red, flake-classification, session-lock, seat-broker, amendworkflow]
 - **ui phase5** (2026-10-29) — ADR-010 Phase 5 (shell adoption + deletion) started 2026-10-29 on claude/ui-phase5; landed via PRs #73-#76 (through 25cade6); claude branches since removed
 - **ui bench noise and g7** (2026-10-28) — 2026-10-28 audit of ADR-010 Phases 0–4 \"regressions\": all host drift;
 
@@ -337,6 +343,7 @@
 ## lx.ui
 
 - **cppm noncompositor consolidation** (2026-12-28) — 2026-12-28: 46 .cpp outside lx.compositor → .cppm (33 merges, 8 orphans, 6 *_impl.cc), 6fed01b..49278fb; emitter emits partition shape; ctest no-new-red; smokes unrun → BLOCKED; noise 10/10/0+1  [topics: cppm, cxx-modules, consolidation, refactor, theme-emitter, review-noise, evidence-provenance, gate-blocked, host-detection]
+- **perf elementary bench** (2026-12-28) — 2026-12-28: lumen-perf (elementary_perf port) landed 563a2b6+399621a READY; offset-form trap; redVerdict() flake recipe; conformance flip defect + seat preflight blind spot = 2 TODO rows  [topics: benchmark, elementary-perf, efl, fidelity, gated-change, known-red, flake-classification, session-lock, seat-broker, amendworkflow]
 - **t1 click once anomaly** (2026-12-22) — Once-per-control click anomaly root-caused 2026-12-22: relabeled toggles resize under a resting pointer; delivery exonerated; fixed-width cells fix it; main 65fd857; noise 5/5/0+1  [topics: input, pointer, click, repro, seat]
 - **panel buildui hover split** (2026-12-05) — FOUND AND FIXED: build_ui's in-flow 100%-width group wrappers flex-split the root row and re-anchored the cells' absolute insets (+W/2); fixed by strip_group absolute at (0,0).  [topics: hover, panel, m2, flex, geometry, repro, absolute-positioning]
 - **panel m2 regate postfix** (2026-12-05) — M2 re-gate FAIL post-fix: 0/240 hover commits ×3; starvation refuted (post-fix cpu probe); press probe pins the live hover resolve — paint walk ≠ hit walk; next: build_ui in the hermetic repro.  [topics: hover, panel, m2, resolve, cursor-shape, press-probe]
@@ -349,6 +356,7 @@
 ## lx.ui.host
 
 - **cppm noncompositor consolidation** (2026-12-28) — 2026-12-28: 46 .cpp outside lx.compositor → .cppm (33 merges, 8 orphans, 6 *_impl.cc), 6fed01b..49278fb; emitter emits partition shape; ctest no-new-red; smokes unrun → BLOCKED; noise 10/10/0+1  [topics: cppm, cxx-modules, consolidation, refactor, theme-emitter, review-noise, evidence-provenance, gate-blocked, host-detection]
+- **perf elementary bench** (2026-12-28) — 2026-12-28: lumen-perf (elementary_perf port) landed 563a2b6+399621a READY; offset-form trap; redVerdict() flake recipe; conformance flip defect + seat preflight blind spot = 2 TODO rows  [topics: benchmark, elementary-perf, efl, fidelity, gated-change, known-red, flake-classification, session-lock, seat-broker, amendworkflow]
 - **t1 click once anomaly closeout** (2026-12-22) — Detail for lumen-t1-click-once-anomaly: review 5/5/0+1 disposition, cc67084, captured pre-fix A/B at both scales, provenance corrections, landing state 65fd857+cc67084  [topics: review-noise, gate, evidence-provenance, click]
 - **t1 click once anomaly** (2026-12-22) — Once-per-control click anomaly root-caused 2026-12-22: relabeled toggles resize under a resting pointer; delivery exonerated; fixed-width cells fix it; main 65fd857; noise 5/5/0+1  [topics: input, pointer, click, repro, seat]
 - **panel m2 regate postfix** (2026-12-05) — M2 re-gate FAIL post-fix: 0/240 hover commits ×3; starvation refuted (post-fix cpu probe); press probe pins the live hover resolve — paint walk ≠ hit walk; next: build_ui in the hermetic repro.  [topics: hover, panel, m2, resolve, cursor-shape, press-probe]
@@ -383,6 +391,7 @@
 ## scripts
 
 - **cppm noncompositor consolidation** (2026-12-28) — 2026-12-28: 46 .cpp outside lx.compositor → .cppm (33 merges, 8 orphans, 6 *_impl.cc), 6fed01b..49278fb; emitter emits partition shape; ctest no-new-red; smokes unrun → BLOCKED; noise 10/10/0+1  [topics: cppm, cxx-modules, consolidation, refactor, theme-emitter, review-noise, evidence-provenance, gate-blocked, host-detection]
+- **perf elementary bench** (2026-12-28) — 2026-12-28: lumen-perf (elementary_perf port) landed 563a2b6+399621a READY; offset-form trap; redVerdict() flake recipe; conformance flip defect + seat preflight blind spot = 2 TODO rows  [topics: benchmark, elementary-perf, efl, fidelity, gated-change, known-red, flake-classification, session-lock, seat-broker, amendworkflow]
 - **seat lock ppid parse** (2026-12-24) — seat-lock preflight died on every job: awk \$4 on /proc/PID/stat breaks on a comm with a space (minimax-code ap) → 'unbound variable'; ppid now parsed after the last ')'  [topics: seat, broker, proc, bash, measurement]
 - **video software decode memory** (2026-12-24) — lumen-video memory 2026-12-24: 106 MB private = ffmpeg software decode (VA-API lost H.264 High); vd-lavc-threads=2 → 86 MB (-19%) + a warning on the fallback  [topics: video, libmpv, memory, vaapi, mesa, hwdec]
 - **gamma delivery trunk** (2026-12-22) — gamma-delivery-trunk 2026-12-22: e10833b=092c2ff×086fb85 byte-identical carry; A/B 1/167≡1/166 no new failure; BLOCKED, no ticketed smokes; packet phantom-capture 3rd strike; noise 4/4/0+2  [topics: gamma, delivery-trunk, gate, review-noise, evidence-provenance, suite-known-red, build-tree]
@@ -437,6 +446,7 @@
 
 ## tests
 
+- **perf elementary bench** (2026-12-28) — 2026-12-28: lumen-perf (elementary_perf port) landed 563a2b6+399621a READY; offset-form trap; redVerdict() flake recipe; conformance flip defect + seat preflight blind spot = 2 TODO rows  [topics: benchmark, elementary-perf, efl, fidelity, gated-change, known-red, flake-classification, session-lock, seat-broker, amendworkflow]
 - **gamma delivery trunk** (2026-12-22) — gamma-delivery-trunk 2026-12-22: e10833b=092c2ff×086fb85 byte-identical carry; A/B 1/167≡1/166 no new failure; BLOCKED, no ticketed smokes; packet phantom-capture 3rd strike; noise 4/4/0+2  [topics: gamma, delivery-trunk, gate, review-noise, evidence-provenance, suite-known-red, build-tree]
 - **gamma integrate** (2026-12-22) — gamma-integrate 2026-12-22: t1 merged onto main 26c14df as 086fb85, byte-identical (0-line diff); A/B 4/167≡4/166 no new failure; gate BLOCKED on ticketed smokes; noise 3/3/0+3  [topics: gamma, integration, gate, review-noise, suite-known-red, evidence-provenance]
 - **t1 click once anomaly closeout** (2026-12-22) — Detail for lumen-t1-click-once-anomaly: review 5/5/0+1 disposition, cc67084, captured pre-fix A/B at both scales, provenance corrections, landing state 65fd857+cc67084  [topics: review-noise, gate, evidence-provenance, click]
