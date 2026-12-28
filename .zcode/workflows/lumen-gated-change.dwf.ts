@@ -149,6 +149,9 @@ async function ensureEvDir(dir: string): Promise<void> {
 
 // The role contracts live in .zcode/agents/*.md — the single source of truth.
 // The personas below only orient and point there; the files are binding.
+// Model routing (the studio's rule): the reasoning roles here pin the newest
+// GLM so quality does not depend on the launching session's model.
+const REASONING_MODEL = "GLM-5.4";
 const implementerPersona =
   "You are the implement stage of Lumen's gated change workflow. Your full contract is " +
   ".zcode/agents/lumen-implementer.md — read it first, it is binding. You work in the " +
@@ -291,7 +294,7 @@ if (wtConfigure.exitCode !== 0) {
 verified.push(`implementation worktree ${wt} on branch ${branch} — the main checkout stayed on its branch, untouched`);
 
 phase("Implement the change in the worktree");
-const implementer = agent("implementer", { system: implementerPersona });
+const implementer = agent("implementer", { system: implementerPersona, model: REASONING_MODEL });
 const impl = await implementer.ask<ImplResult>(
   `Implement this task in the Lumen worktree at ${wt} (branch ${branch}, uncommitted handoff; ` +
     `build directory ${wt}/build/test, tests-enabled):\n\n${task}\n\nKeep the diff minimal. ` +
@@ -329,7 +332,7 @@ verified.push(
     `goldens=${required.required.goldens} (host ${required.host})`,
 );
 
-const fixer = agent("fixer", { system: fixerPersona, budget: { webSearch: 0 } });
+const fixer = agent("fixer", { system: fixerPersona, model: REASONING_MODEL, budget: { webSearch: 0 } });
 let gateGreen = false;
 let gateRounds = 0;
 
@@ -369,7 +372,7 @@ if (!gateGreen) {
 verified.push(`change green after ${gateRounds} fix round(s): tests-enabled build+ctest in ${wt}/build/test (captures: ${suiteCapture.join(", ")})`);
 
 phase("Review the diff");
-const reviewer = agent("reviewer", { system: reviewerPersona, budget: { webSearch: 0 } });
+const reviewer = agent("reviewer", { system: reviewerPersona, model: REASONING_MODEL, budget: { webSearch: 0 } });
 const review = await reviewer.ask<Review>(
   `Review the uncommitted change in the worktree ${wt} on branch ${branch} (git -C ${wt} diff HEAD plus ` +
     `untracked files) against this task:\n\n${task}\n\nThe author's notes:\n${impl.notesForReviewer}\n\nReport every real ` +
@@ -386,7 +389,7 @@ const refuted: Finding[] = [];
 // share nothing mutable, so concurrency buys wall-clock time for nothing.
 const confirmations = await Promise.all(
   review.findings.map((finding, i) =>
-    agent(`confirmer-${i + 1}`, { system: confirmerPersona, budget: { webSearch: 0 } }).ask<Confirmation>(
+    agent(`confirmer-${i + 1}`, { system: confirmerPersona, model: REASONING_MODEL, budget: { webSearch: 0 } }).ask<Confirmation>(
       `Decide whether this finding is real — from its cited evidence, by reading those exact lines.\n\n` +
         `Change under review: the uncommitted diff in worktree ${wt} on branch ${branch} (git -C ${wt} diff HEAD plus untracked files).\n\n` +
         `Finding:\n${JSON.stringify(finding, null, 2)}\n\n` +
