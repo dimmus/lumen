@@ -794,18 +794,29 @@ void inject_escape() {
     g_comp->wayland().flush();
 }
 
+/// The process's one monotonic UI frame index. Every tick driver in this file draws from
+/// it: the compositor records a lock's start frame from its running clock
+/// (wire_.building_frame) and the session-lock gate compares that against later ticks, so
+/// a per-section counter restarting at 1'000'000 loses the comparison against frames an
+/// earlier section already ticked — the session-lock known-red (the first lock case
+/// misses note_lock_shown, locked never arrives, the destroy-after-locked family
+/// cascades).
+unsigned next_frame_index() {
+    static unsigned long long tick_frame = 1'000'000;
+    return static_cast<unsigned>(++tick_frame);
+}
+
 /// One UI tick: a toplevel drag's window move is applied per tick (the interactive-grab
 /// shape), as is the drag icon's.
 void pump_tick() {
     std::lock_guard<std::mutex> hold(*g_dispatch_lock);
     lx::runtime::set_current_affinity(lx::runtime::affinity::ui);
-    static unsigned long long tick_frame = 1'000'000;
     lx::scheduler::frame_tick t{};
     t.timestamp_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
                          std::chrono::steady_clock::now().time_since_epoch())
                          .count();
     t.delta_seconds = 1.0 / 30.0;
-    t.frame_index = static_cast<unsigned>(++tick_frame);
+    t.frame_index = next_frame_index();
     g_comp->tick_ui(t);
     g_comp->wayland().flush();
 }
@@ -3753,7 +3764,6 @@ a.c.created.push_back(reinterpret_cast<wl_proxy*>(a.source));
                 l->height = h;
                 ++l->configures;
             }};
-        unsigned long long tick_frame = 1'000'000;
         const auto tick = [&] {
             std::lock_guard<std::mutex> hold(dispatch_lock);
             lx::runtime::set_current_affinity(lx::runtime::affinity::ui);
@@ -3762,7 +3772,7 @@ a.c.created.push_back(reinterpret_cast<wl_proxy*>(a.source));
                                  std::chrono::steady_clock::now().time_since_epoch())
                                  .count();
             t.delta_seconds = 1.0 / 30.0;
-            t.frame_index = static_cast<unsigned>(++tick_frame);
+            t.frame_index = next_frame_index();
             comp.tick_ui(t);
             comp.wayland().flush();
         };
