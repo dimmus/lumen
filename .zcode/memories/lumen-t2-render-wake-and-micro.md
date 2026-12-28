@@ -1,7 +1,7 @@
 ---
 name: lumen-t2-render-wake-and-micro
 description: "2026-12-08 notebook: t2 render-wake + per-frame micro-opts (base b56293a, tip 1c51bbd, 15 commits): health pairing counter (instrument FIRST), deadline-bounded render wake, tearing-scan skip, needs_tick O(1), FB_DAMAGE_CLIPS blob reuse (dead code on this host), conversion memo 27200→90 ns, shown-mask epoch memo; drag p50 11.9→11.6 ms, app-smoke 175/4/0, suite 159/160 (environmental red); review noise 5/5/0; gate BLOCKED — seat evidence predates 619fd18/346a8a7, GL hover A/B flag unresolved"
-summary: "t2 render-wake+micro (b56293a..1c51bbd, 15 commits): pairing counter, bounded wake, O(1) needs_tick, blob reuse, 2 memos; drag 11.9→11.6 ms; noise 5/5/0; BLOCKED: seat evidence ≤5c47be2, GL hover flag"
+summary: "t2 render-wake+micro (b56293a..1c51bbd, 15 commits): pairing counter, bounded wake, O(1) needs_tick, 2 memos; drag 11.9→11.6 ms; noise 5/5/0; MERGED via c34a291"
 modules: lx.compositor, lx.drm, lx.health, lx.scene, tests
 topics: render-wake, pairing-counter, memoization, damage-blob, frame-pacing, drag-smoke, ui-bench, review-noise, evidence-currency
 metadata:

@@ -1,7 +1,7 @@
 ---
 name: lumen-panel-core-module
 description: "2026-12-03 notebook: ADR-014 phase 2 — modules/lx.shell.panel/ core (facade + 8 partitions :item :layout :toplevels :items :clock :calendar_popup :shell_link :app, 12 files) + CMake target + 3 unit tests; 8 commits 7d1cad4..8e1de0b on base cca95bb, 16 files 6145 insertions all-additive; ctest 156→159, 100% green, layer graph 882 edges green, both smokes brokered PASS with seat-lock lines; gate READY, not merged at record time; noise 11/10/1 + 0 preexisting"
-summary: "ADR-014 phase 2 panel core: lx.shell.panel facade+8 partitions, 7d1cad4..8e1de0b READY 2026-12-03; ctest 156→159 green, smokes brokered PASS; noise 11/10/1+0; not merged at record time"
+summary: "ADR-014 phase 2 panel core: lx.shell.panel facade+8 partitions, 7d1cad4..8e1de0b (2026-12-03 READY); ctest 156→159 green, smokes brokered PASS; MERGED via 6c41fe7; noise 11/10/1+0"
 modules: lx.shell.panel, lx.shell.shared, lx.ui, tests, cmake
 topics: adr014, panel, foreign-toplevel, dbus, review-noise
 metadata:

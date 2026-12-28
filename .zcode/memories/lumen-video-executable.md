@@ -1,7 +1,7 @@
 ---
 name: lumen-video-executable
 description: "2026-12-22 notebook: lumen-video delivered — libmpv MPV_RENDER_API_OPENGL on a desync wl_subsurface under a minimal lx.ui overlay (7 commits 1df4d02..9902e4e over video-egl-probe 7ca2076, 8 files/1182 ins, 0 modules diff, gate READY, unmerged when written); 8 brokered LIVE-session smoke attempts → VERDICT PASS (vaapi-copy, 5 controls, exit=0); smokes caught swap-deadlock + paused-starvation + fullscreen-polarity; ctest A/B 1/164≡1/165 no new failure; noise 6/6/0+1"
-summary: "lumen-video 2026-12-22: libmpv/EGL subsurface + lx.ui overlay, gate READY (unmerged); 8 LIVE-session smokes → PASS (vaapi-copy, 5 controls), 3 smoke-found defects fixed; A/B 1/164≡1/165; noise 6/6/0+1"
+summary: "lumen-video 2026-12-22: libmpv/EGL subsurface + lx.ui overlay; 8 LIVE-session smokes PASS (vaapi-copy, 5 controls), 3 defects fixed; A/B 1/164≡1/165; MERGED via 32f2533"
 modules: executables, cmake, tests, docs
 topics: video, libmpv, egl, vaapi, seat, uinput, review-noise, evidence-provenance
 metadata:

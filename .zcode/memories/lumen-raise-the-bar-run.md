@@ -1,6 +1,7 @@
 ---
 name: lumen-raise-the-bar-run
-description: "2026-10-28 gated workflow on claude/raise-the-bar implementing the review's features (corners/shadows, springs, blur, HDR) and small items; user's chosen defaults"
+description: "2026-10-28 gated workflow on claude/raise-the-bar (merged via PR #63 f42b085) implementing the review's features (corners/shadows, springs, blur, HDR) and small items; user's chosen defaults"
+summary: "Raise-the-bar run 2026-10-28: corners/shadows, springs, blur, HDR + small items on claude/raise-the-bar; merged via PR #63 (f42b085); user's chosen defaults"
 metadata:
   node_type: memory
   type: project

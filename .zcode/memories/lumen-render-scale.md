@@ -1,6 +1,7 @@
 ---
 name: lumen-render-scale
-description: "HiDPI supersampling (render_scale, umbriel PR 573 port) + area downsample filter, worktree claude/render-scale 2026-10-29, uncommitted; open question on filter cost"
+description: "HiDPI supersampling (render_scale, umbriel PR 573 port) + area downsample filter, landed 2026-10-29 via PR #70 (merge 4f6cc0e); open question on filter cost"
+summary: "Render scale: HiDPI supersampling per output + area downsample filter; landed via PR #70 (merge 4f6cc0e); filter-cost question open"
 metadata:
   node_type: memory
   type: project
