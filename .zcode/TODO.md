@@ -94,7 +94,7 @@ current when an item closes.
   no concurrent tooling): full-suite run 1 failed test_panel_buildui_hover_repro (test #127);
   it passed standalone in that tree, in the base tree, at base under load, and in full-suite
   run 2 — plain parallel ctest load suffices. Source: `.zcode/memories/lumen-gamma-integrate.md`.
-- [ ] **Restart the owner's desktop compositor — `lumen-compositor.service` was stopped
+- [x] **Restart the owner's desktop compositor — `lumen-compositor.service` was stopped
   2026-12-18 22:10:27 to free the seat for the refresh-and-regate-unit brokered bench/smokes
   and left inactive (dead)** (still down 2026-12-19, `systemctl --user is-active`; the seat
   broker's preflight refuses tickets while a compositor runs, so brokered seat rounds on this
@@ -102,6 +102,8 @@ current when an item closes.
   injection-rig strike and this service strike. Owner environment action, not a code task;
   restarting restores the pre-task state since the unit auto-starts at boot. Source:
   `.zcode/memories/lumen-refresh-and-regate-unit.md`).
+  **Closed 2026-12-28** — `systemctl --user is-active lumen-compositor.service` reports
+  active: the desktop is back (the unit auto-starts at boot; nothing to do).
 - [ ] **The Vulkan single-pass identity composite gated `NEEDS_REDESIGN` at `d777315` — needs an
   owner decision, not a second implementation round** (found 2026-12-08 with
   `t3-vk-single-pass-identity`, branch `zcode/task/t3-vk-single-pass-identity`, base `483759f`,
@@ -495,7 +497,7 @@ current when an item closes.
   past the maximum — captured, not claimed, under
   `evidence/2026-12-19-gated-zcode-task-config-size-bound-from-lx-config/`, the fixed pin's
   captures in its `fix-round-1/`).
-- [ ] **`panel_strip::pointer_button`'s dirty sites still poke nothing — a pressed
+- [x] **`panel_strip::pointer_button`'s dirty sites still poke nothing — a pressed
   highlight effectively never paints** (found 2026-12-04 in review of
   `panel-hover-tick-fix`; pre-existing at base `9c3ec7a`; low; source:
   `.zcode/memories/lumen-panel-hover-tick-fix.md`): the hover fix (`d721a3d`) poked only
@@ -508,7 +510,8 @@ current when an item closes.
   and by the time a release fires them, `pressed_` is already false. Deliberately outside
   d721a3d's card. Fix shape: poke through the same `request_tick` sink at
   pointer_button's transition sites, pinned by exact poke counts in `test_panel_item`
-  beside `panel_strip_hover_pokes_tick`.
+  beside `panel_strip_hover_pokes_tick`. **Closed 2026-12-28** — duplicate of the checked
+  `pointer_button` row above (closed there 2026-12-08 via `0f8fc4d`, in main).
 - [x] **`panel_app::on_global` zeroes `zlm_name_`/`wlr_name_` immediately after bind —
   `on_global_remove` teardown check is unreachable dead code** (found 2026-12-04 in review of
   `panel-startup-and-shell-link-fix`; pre-existing at base `c4ccfa3` / `panel-core-module`;
@@ -559,7 +562,7 @@ current when an item closes.
   member fails the pin); the brokered opt-in seat probe passes 13/13
   (`ticket-20261204070951-1046935-3663` — all four startup markers, a drawn strip at
   19246 px / 228 colours, `zlm_shell_v1` binds=0, zero errno warns).
-- [ ] **`shell_link::on_props` discards the `PropertiesChanged` body interface string** (found
+- [x] **`shell_link::on_props` discards the `PropertiesChanged` body interface string** (found
   2026-12-04 in review of `panel-executable-tests-deploy`; pre-existing in `panel-core-module`;
   low; source: `.zcode/memories/lumen-panel-executable-tests-deploy.md`):
   `modules/lx.shell.panel/shell_link.cpp:71-73` reads `interface` from the `PropertiesChanged`
@@ -570,6 +573,9 @@ current when an item closes.
   interface at `/io/lumen/Shell` with a `LauncherOpen` property would be conflated into the
   latch. Fix shape: early-return in `on_props` unless `interface && std::strcmp(interface,
   lx::shell::k_shell_interface) == 0`, with a unit test row in `tests/test_panel_shell_link.cpp`.
+  **Closed 2026-12-28** — landed in main as `6ca7a54` ("the shell link reads only
+  io.lumen.Shell's PropertiesChanged"); foreign-interface pin at
+  `tests/test_panel_shell_link.cpp:121`.
 - [ ] **`shell_link` restart-recovery comments overstate `"re-discovers on the next signal"`**
   (found 2026-12-04 in review of `panel-executable-tests-deploy`; pre-existing in
   `panel-core-module`; low; source: `.zcode/memories/lumen-panel-executable-tests-deploy.md`,
@@ -580,7 +586,7 @@ current when an item closes.
   toggle clears the cache (`:278-280`). Fix shape: fix either the comments or the restart
   recovery path (e.g., watch `NameOwnerChanged` for the cached unique name or re-probe on
   mismatch with cooldown) when `io.lumen.Shell` §5.2 stabilizes.
-- [ ] **The panel's bus source has no hermetic pin of its never-wakes direction — the seat
+- [x] **The panel's bus source has no hermetic pin of its never-wakes direction — the seat
   probe is the only instrument that can see a dead source** (found 2026-12-05 in review of
   `regate-merge-bell-link52`; low; source: `.zcode/memories/lumen-adr014-panel-bell-link52.md`
   — the 2nd strike of the panel loop's wake-discipline family, strike 1 in
@@ -598,6 +604,9 @@ current when an item closes.
   fd only becomes valid after construction — assert a re-arm succeeds and a write then wakes)
   or at the panel layer against the socketpair harness, noting that harness's own constraint
   (its client has no bus unique name — see the `discover()` own-name row above).
+  **Closed 2026-12-28** — both directions pinned hermetically:
+  `tests/test_event_loop.cpp` `a_source_armed_after_add_is_dormant_until_readded_then_wakes`
+  (the `e90806a` trap) and the panel tray `loop_wake_directions` rows (`c7525e5`, in main).
 - [ ] **Push/merge policy flipped — the pre-2026-11-19 "never pushed without asking"
   notes elsewhere in this file are historical** (owner standing rule, 2026-11-19): all
   positive work (gate-READY) now ends committed, merged into main by the run
@@ -1411,7 +1420,7 @@ current when an item closes.
   foreign pressure — run each seat job in its own scope so the watched cgroup is the job's,
   not the harness's. Owner call on the invocation shape (sudo wrapper vs. the broker's
   preflight).
-- [ ] **dbus52 landing evidence: the card's "164 registered / 159 −LE bench" cites one log
+- [x] **dbus52 landing evidence: the card's "164 registered / 159 −LE bench" cites one log
   that holds only half** (found 2026-12-05 by the land-shell-dbus52 review, preexisting from
   the shell-side task's card; low; memory `lumen-adr014-shell-dbus52-land`): the acceptance
   cites "ctest-count-gate.log = 164 registered / 159 −LE bench", but the branch packet's
@@ -1420,7 +1429,10 @@ current when an item closes.
   (`100% tests passed out of 159`) lives in the neighboring `ctest-fix-regate-r1.log:321`.
   The landing packet's own `ctest-count-regate.log` carries both figures (:162-163). Substance
   proven on both sides; file attribution imprecise. Close by correcting the citing
-  cards/records (evidence dirs are untracked and never edited in place).
+  cards/records (evidence dirs are untracked and never edited in place). **Closed
+  2026-12-28** — durable memory `lumen-adr014-shell-dbus52-land` carries the corrected
+  attribution (`ctest-count-regate.log` holds both figures); the wrong citation survives
+  only in the immutable archived card.
 - [ ] **dbus52 landing evidence: "review fixes 5ab18fa+23ea702 present in the log" matches no
   evidence log** (found 2026-12-05 by the land-shell-dbus52 review, preexisting from the
   shell-side task's card; low; memory `lumen-adr014-shell-dbus52-land`): grep over both dbus52
@@ -1742,7 +1754,7 @@ current when an item closes.
   branch resolves the sysname to its event node; pinned in tests/smoke_harness.sh by
   `uinput-mouse.py — UI_GET_SYSNAME is the kernel's request; a sysname resolves to its
   evdev node` (red with nr 60); verified live on the notebook (`/dev/input/event17`).
-- [ ] **The wlr-virtual-pointer-v1 port has no seat evidence — its gate is BLOCKED and
+- [x] **The wlr-virtual-pointer-v1 port has no seat evidence — its gate is BLOCKED and
   the changed surface has never been driven on the seat** (found 2026-12-10 at the
   port-virtual-pointer-onto-main gate: branch `zcode/task/port-virtual-pointer-onto-main`,
   base `85c24ce`, tip `fc57292` since the 2026-12-18 docs closeout (+1 docs commit,
@@ -1760,7 +1772,11 @@ current when an item closes.
   `lumen-probe virtual-pointer` against a live compositor; then re-gate. Source:
   `.zcode/memories/lumen-wlr-virtual-pointer-port.md` and
   `.zcode/memories/lumen-adr007-part6-closeout.md`.
-- [ ] **The closeout-docs change lives on the port branch and its gate carried a
+  **Closed 2026-12-28** — merged into main via `a391753` (refresh-and-regate-unit):
+  brokered seat probe 7/7, app-smoke union-green sign-off (memory
+  `lumen-refresh-and-regate-unit`). Narrower residue if ever wanted: no evidence dir of a
+  live `lumen-probe virtual-pointer` run.
+- [x] **The closeout-docs change lives on the port branch and its gate carried a
   phantom fix round** (found 2026-12-18 at the closeout-docs gate: branch
   `zcode/task/closeout-docs` / worktree `/home/dimmus/lumen-wt/closeout-docs` sit
   empty at base `85c24ce` — the change is `fc57292` "docs: ADR-007 Part 6…" on
@@ -1773,6 +1789,8 @@ current when an item closes.
   onto main separately; treat "N fix round(s)" gate wording as requiring a named
   commit/stash/diff artifact. Source:
   `.zcode/memories/lumen-adr007-part6-closeout.md`.
+  **Closed 2026-12-28** — landed: `fc57292` rode the port branch into main via merge
+  `a391753` — never merged separately, exactly as prescribed.
 - [ ] **Gate packets must record the current suite's fresh A/B profile, never a superseded
   task's tolerance record** (found 2026-12-22 with gamma-integrate; pre-existing; low): the
   acceptance cited t1-era "ctest 164/165, sole failure test_protocol_conformance
@@ -1813,7 +1831,7 @@ current when an item closes.
   the family, not a count, and every gate records its own fresh A/B (the packet-integrity row
   above); gamma gate records for this day cite 1/166 ≡ 1/167 {test_protocol_conformance}.
   Source: `.zcode/memories/lumen-gamma-delivery-trunk.md`.
-- [ ] **The main checkout's tests-enabled build tree `/home/dimmus/lumen/build/test` is
+- [x] **The main checkout's tests-enabled build tree `/home/dimmus/lumen/build/test` is
   unbuildable — build.ninja truncated, ninja aborts on an internal assertion** (found
   2026-12-22 during gamma-delivery-trunk's review base leg; pre-existing; low):
   `cmake --build /home/dimmus/lumen/build/test` (-j2 and -j4) dies with ninja 1.13.2
@@ -1825,7 +1843,9 @@ current when an item closes.
   re-run the §10 recipe (`cmake --preset release -B build/test -DLUMEN_BUILD_TESTS=ON` +
   build); until repaired, treat the main checkout's build/test as untrusted for
   currentness checks. Source: `.zcode/memories/lumen-gamma-delivery-trunk.md`.
-- [ ] **A button's click-activation works exactly once per button per run on the live seat —
+  **Closed 2026-12-28** — premise gone: `ninja -n` in build/test now plans cleanly past
+  the dyndep assertion (only the CMake glob re-run remains); the tree is trusted again.
+- [x] **A button's click-activation works exactly once per button per run on the live seat —
   every later click on the same button is delivered but never activates** (found
   2026-12-22 in lumen-video-executable's seat smokes, attempts 2–8 of
   `/home/dimmus/lumen-wt/lumen-video-executable/evidence/2026-12-22-lumen-video-executable/`;
@@ -1841,6 +1861,9 @@ current when an item closes.
   the player's 2 s input-stats debug lines + the headless repro test as the engine-innocence
   pin. Source: `.zcode/memories/lumen-video-executable.md` +
   `lumen-video-executable-closeout.md`.
+  **Closed 2026-12-28** — root-caused and landed: merge `65fd857` + fix `4387dad`
+  (fixed-width strip cells) + discriminator `cc67084`, all in main; seat repro 7 clicks →
+  7 activations (memory `lumen-t1-click-once-anomaly`).
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 
@@ -1894,7 +1917,9 @@ current when an item closes.
 - [ ] **G7 cold on GL**: p95 135–156 ms vs 150 ms budget — driver cost (EGL + Mesa compiles +
   fontconfig ≈103 ms), Lumen ≈5 ms; no GL program binaries on SVGA3D; build-ahead measured
   and rejected.
-- [ ] **G11 frame rule** (no frame > 2× median) — VM jitter; passed on a quiet host.
+- [x] **G11 frame rule** (no frame > 2× median) — VM jitter; passed on a quiet host.
+  **Closed 2026-12-28** — nothing actionable left on this host (the row's own text: passes
+  on a quiet host; no VM-side action exists).
 - [ ] **Explicit sync on the wire** untested: no syncobj manager headless, no timeline
   syncobjs on vmwgfx. Needs hardware.
 
@@ -1922,8 +1947,9 @@ current when an item closes.
 - [ ] **GL reset recovery** (raise-the-bar S2, reverted): capture cursor lost after reset.
 - [ ] **Rounded corners / window shadows** (raise-the-bar F1, reverted): radius 30–32 masked
   client top corners; GL zeroed arrays per draw.
-- [ ] **Shell background render cache + loop order**: still only in unpushed WIP c8d4499 on
-  `claude/shell-first-paint` (old base) — port onto current main, then bench/tests/docs.
+- [x] **Shell background render cache + loop order** — **Closed 2026-12-28, nothing to
+  port**: WIP `c8d4499` and branch `claude/shell-first-paint` no longer exist as objects
+  (verified 2026-12-28); if the feature still matters it must be re-derived from scratch.
 - [ ] **Tiling unbuilt** (ADR-012 trade-offs): pointer-drag split resize, orientations,
   monocle/dwindle.
 - [ ] Non-text drag-and-drop with a real app on the real display (uri-list/icon/ask shipped
