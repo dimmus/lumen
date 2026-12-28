@@ -237,6 +237,10 @@ private:
 
 } // namespace lx::panel
 
+// lx.shell.shared's names the tray speaks (its own stay lx::panel's): the menus'
+// entries (:menu_popup) and the icon resampler (:icon_theme). The markup stripper and
+// the square fitter are shared's too (:body_markup, :icon_theme) — the tray moved here
+// from the shell with them (ADR-014 §5.1).
 using lx::shell::fit_square;
 using lx::shell::menu_entry;
 using lx::shell::resample_icon;
