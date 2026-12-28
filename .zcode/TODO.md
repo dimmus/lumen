@@ -6,6 +6,181 @@ current when an item closes.
 
 ## Now
 
+- [ ] **The `event_loop` destructor's owner-matched swap-fill has no pin — dropping its `owners`
+  column swap leaves the suite green** (found 2026-12-18 in review of
+  `zcode/task/remove-source-owner-match`, merge `bae64fb`, whose pin
+  `a_live_loop_cannot_remove_another_live_loops_source` covers `remove_source` only; low):
+  `~event_loop` frees this loop's slots by moving the table's last entry into each
+  (`modules/lx.runtime/lx.runtime.cppm:375-383`: `sources[i] = sources[--source_count]`, then
+  `owners[i] = owners[source_count]`). Without the second line a moved entry keeps the departed
+  loop's owner beside a live source, so the survivor's owner-matched `remove_source` (`:590`, since
+  `1c20f0f`) can no longer remove that source, and the survivor's own destructor cannot free it
+  either — the slot is taken for the process's life. Fix shape: one test — two live loops each
+  owning a source, the survivor's added second; destroy the first, then remove the survivor's source
+  through the survivor and check the table is empty again; record the red/green pair with the swap
+  line removed.
+- [ ] **`tests/test_event_loop.cpp`'s header comment claims "No test here runs a loop" — three tests
+  call `run()`** (found 2026-12-18 in review of `zcode/task/remove-source-owner-match`; low): the
+  comment (`tests/test_event_loop.cpp:122-124 at main 8bac724`) justifies itself with it — "a leaked
+  slot's source is often already destroyed ..., which `run()` would dispatch through" — while
+  `:211`, `:334` and `:348` run loops whose sources outlive them. Fix shape: reword it to its true
+  scope (the add/remove/destroy bookkeeping tests do not run a loop) in the next touch of the file;
+  the pin row above is a natural carrier.
+- [ ] **`lumen-panel.service` ends `failed` when the compositor stops first at logout — the panel's
+  exit 1 on a lost connection is a restart signal, read as a failure when nothing restarts it**
+  (observed 2026-12-18 on the notebook's split-VT session while freeing the seat for the TODO rows:
+  after `systemctl --user stop lumen-compositor.service` the panel unit's result was `exit-code`;
+  low; no memory record): the unit (`deploy/systemd/lumen-panel.service.in`) is
+  `PartOf=graphical-session.target`, `After=lumen-compositor.service`, `Restart=on-failure`; the
+  binary exits 1 when the connection goes away so the unit restarts it
+  (`executables/lumen-panel/main.cpp:22-24`), and under a stopping session target systemd does not —
+  but `systemctl --user --failed` lists it after every logout. Fix shape (owner's call):
+  `PartOf=`/`BindsTo=lumen-compositor.service` so the panel stops cleanly before the compositor, or
+  a clean exit when the compositor's socket goes away under a stopping session; check
+  `lumen-shell.service` (the same exit-1 contract, docs/subsystems/shell-state-sync.md:467) for the
+  same result.
+- [ ] **`scripts/uinput-mouse.py`'s by-name fallback compares the untruncated `--name` with the
+  79-byte registered name, and a non-UTF-8 device name raises `UnicodeDecodeError` through it**
+  (found 2026-12-18 in review of `zcode/task/uinput-mouse-sysname-ioctl`, merge `4095f35`; low — the
+  fallback runs only when `UI_GET_SYSNAME` fails): `main` registers `args.name.encode()[:79]`
+  (`scripts/uinput-mouse.py:145`) but passes the untruncated `args.name` on (`:157`) into
+  `_events_by_name` (`:82-93`), so a name over 79 bytes never matches the device it created and the
+  script exits "its node did not appear"; the fallback reads `/sys/class/input/*/name` in text mode
+  (`:87`) and `_sysname` decodes with a bare `.decode()` (`:69`), so one non-UTF-8 name on the host
+  aborts the resolve — `except OSError` does not catch it. Fix shape: compare the same truncated
+  bytes and decode with an explicit `errors=`, with a row in tests/smoke_harness.sh.
+- [x] **`.zcode/skills/lumen-testing/references/script-catalog.md` says `uinput-mouse.py` creates
+  "REL_WHEEL only, not REL_X/Y" — the script sets REL_X, REL_Y and REL_WHEEL** (found 2026-12-18 in
+  review of `zcode/task/uinput-mouse-sysname-ioctl`; low; a knowledge skill is under eval,
+  `.zcode/evals/`): `scripts/uinput-mouse.py:139-141` sets all three REL bits (the X/Y pair so
+  libinput gives the device an acceleration config, per the comment above it). Fix shape: reword the
+  catalog row to the real bit set while keeping the warning that is still true (an ABS device is not
+  the `rel` injection path — verify that against scripts/inject-input.py before keeping it), then
+  re-run the `lumen-testing` eval.
+  **Closed 2026-12-28** — the catalog claim was corrected in the harness
+  hygiene pass (`c80cf08`): uinput-mouse.py creates ABS_X/Y, buttons and
+  REL_X/REL_Y/REL_WHEEL on one node; REL motion was never missing.
+- [ ] **Nine `sd_bus_call_method_async` calls in `modules/lx.shell.panel/tray_bus.cpp` still inherit
+  the bus default method timeout (25 s)** (found 2026-12-19 in review of
+  `zcode/task/tray-event-bounded-timeout`, merge `4f256e4`; low): that row made only the dbusmenu
+  `Event` no-reply; the remaining calls — `:720`, `:791`, `:796`, `:810`, `:813`, `:825`, `:835`,
+  `:873`, `:933` at main `4f256e4` — pass no timeout because the convenience wrapper has none, so a
+  stalled host, watcher or menu item parks its slot for 25 s. Fix shape: a bounded timeout per call
+  class through `sd_bus_call_async` (it takes an explicit `usec_t`) or the bus-wide
+  `sd_bus_set_method_call_timeout` set once where the bus opens — the same seam as the closed Event
+  row.
+- [ ] **Three `timerfd_settime` arms outside the panel are still unchecked `(void)` casts** (found
+  2026-12-19 in review of `zcode/task/panel-timerfd-arm-check`, `4cd461c`, which checked the panel's
+  two; low): `modules/lx.runtime/lx.runtime.cppm:411` (the loop's timer),
+  `modules/lx.shell/lx.shell.cppm:1409` and `modules/lx.ui.host/context.cpp:78` (a `.cpp`). The
+  panel's own clock disarm (`modules/lx.shell.panel/app.cppm:1351`) is a deliberate `(void)` disarm
+  and not one of them. Fix shape: check each return and log once at its boundary as the panel row
+  does; the runtime site sits on the loop's tick path, so the failure log must stay off the success
+  path.
+- [ ] **The saved `lumen-gated-change` workflow carries neither the owner-approved
+  `test_protocol_conformance` tolerance nor the notebook smoke environment — every row of the
+  2026-12-18 TODO round ran from a patched per-row draft instead** (observed 2026-12-18/19 across
+  that round's gated runs; low; harness): with a live seat session the saved workflow's baseline
+  red-aborts on the known session-lock flake (7 cases; the tolerance was approved by the owner
+  2026-12-08), and its two `--join-seat-session` smokes pass no `LUMEN_SMOKE_SCALE=1`, which on the
+  notebook's scale-2 eDP puts every injection at half the logical coordinates. Fix shape: fold both
+  into `.zcode/workflows/lumen-gated-change.dwf.ts` once (the generator that patched the drafts
+  lived under /tmp and is gone), then re-run the `lumen-gated-change` eval.
+- [ ] **`docs/api/README.md`'s `module -> partitions` list is stale for most of its modules** (found
+  2026-12-19 while closing the link-depth row in the docs-only pass
+  `zcode/task/doc-drift-family-pass`; low): the code block at `docs/api/README.md:237-261` is not
+  derived from the tree — `lx.compositor` is listed as surface, popup, cursor, output, toplevel, wm,
+  ... with "internal (not exported): wire", while `modules/lx.compositor/` holds 47 partitions
+  (among them surface_manager, window_manager, keybindings, session_lock, tiling, an exported
+  `wire`), and `lx.ui` names a `theme.compile` the tree spells `theme_compile`; only the `lx.shell`
+  entry was corrected in that pass. Fix shape: one mechanical pass — re-derive every entry from
+  `ls modules/<module>/*.cppm`, keeping the entry order — in the same change that next touches the
+  file, or on its own.
+- [ ] **`arm_clock_timer` writes a zero `it_value` when `now` lands exactly on a wall boundary,
+  which disarms the clock's timerfd despite the non-zero `it_interval` — a silent clock stop the arm
+  check cannot see** (found 2026-12-19 in review of `zcode/task/panel-timerfd-arm-check`, `4cd461c`;
+  pre-existing — that fix touched only the settime call; low — about one arm in a billion on a
+  fine-grained clock): `modules/lx.shell.panel/app.cppm:2281-2287` computes
+  `delta = boundary > now ? boundary - now : 0`, and `clock_next_boundary`
+  (`modules/lx.shell.panel/clock.cppm:202-206`) returns `realtime_ns` itself when the remainder is
+  0, so `it_value` becomes {0, 0}: a timerfd armed that way is stopped and never fires,
+  `timerfd_settime` returns 0, `on_clock_tick` (`app.cppm:2268-2275`) never re-arms, and the clock
+  stands still until the next config apply (`:1384`) or a restart (`:2316`). Probe on this host
+  (kernel 7.3.7-arch1-1): `it_value` {0,0} + `it_interval` {60,0} — `settime rc=0`,
+  `gettime it_value=0`, `poll(1500 ms)=0`; with `tv_nsec=1` it fires at once. Fix shape: the in-tree
+  precedent at `modules/lx.shell/lx.shell.cppm:1406-1407`
+  (`if (its.it_value.tv_sec == 0 && its.it_value.tv_nsec == 0) its.it_value.tv_nsec = 1;`) plus a
+  pin that arms exactly on a boundary.
+- [ ] **The shell bridge's `zlm_shell_v1.config` listener bound has no edge pin — only the normal
+  small-config path is driven** (found 2026-12-19 in review of
+  `zcode/task/config-size-bound-from-lx-config`, `2f6c140`; pre-existing — the bridge's bound never
+  had one; low): `modules/lx.shell/bridge.cppm:317` reads the memfd only when
+  `size <= lx::config::k_max_config_report_bytes`, and hands on an empty configuration (the
+  defaults) otherwise. `tests/test_shell_bridge.cpp` drives the listener end to end on the normal
+  path — its v7 block (`:757-814`: `set_config_handlers` at `:772`, asserted at `:799-801`) — but
+  never with a report at or past the bound, so a `<` for the `<=`, or a smaller constant there,
+  fails nothing. The commit message of `2f6c140` says the listener's use of the constant is
+  "compile-verified only" — that is wrong (the review corrected it): the normal path is
+  runtime-verified by the suite, the edge is not. Fix shape: in that v7 block, which already writes
+  a config file the compositor hands over, a case at the edge — the largest legitimate report is
+  handed on whole, one byte past it arrives empty.
+- [ ] **`docs/subsystems/errors-and-logging.md` never mentions 27 of the 106 log categories the tree
+  compiles, and ten more have no table row** (found 2026-12-19 by a lead audit, after the
+  `add_source` review noted `runtime.psi` and `scene.container` missing from the category table; low
+  — the doc makes no completeness claim, but it is "the contract future greps are written from"): at
+  main `8bac724` a regex audit of every `category log_…{"…"}` definition under modules/ and
+  executables/ finds 84 table rows; absent from the whole file are `compositor.foreign_toplevel`,
+  `compositor.panel`, `compositor.tile`, `panel.calendar`, `panel.link`, `panel.strip`,
+  `panel.toplevels`, `panel.tray`, `panel.wire` (this pass registers the `panel*` rows),
+  `app.clipboard`, `settings.ipc`, `shell.dbus`, `portal.settings`, `runtime.psi`,
+  `scene.container`, `ui.host`, `ui.host.input`, `ui.host.surface`, `ui_demo`, `dm.kms`, `lumen.dm`
+  and `wayland.client.{data,dmabuf,layer,seat,surface,xdg}`; named in the text but without a row:
+  `app`, `compositor.bell`, `compositor.foreign`, `compositor.icon`, `compositor.inhibit`,
+  `compositor.input`, `panel`, `settings`, `shell.icon`, `wayland.client`. Fix shape: one docs-only
+  pass — a table row per category, derived from its own log calls (level and text verbatim) — and,
+  if the owner wants the table kept honest, a check in the spirit of `layer_graph` that diffs the
+  category definitions against the table.
+- [ ] **`zwp_tablet_seat_v2.destroy` destroys every tablet, pad, group, ring, strip and tool object
+  the seat announced — an XML-conformant client that destroys only the seat and binds again is
+  disconnected** (found 2026-12-19 while pinning `zcode/task/tablet-v2-discriminating-tests`,
+  `6d34f25`; pre-existing on main since `579c265`; medium): the XML says "Objects created from this
+  object are unaffected and should be destroyed separately"
+  (`protocols/upstream/unstable/tablet/tablet-unstable-v2.xml:144-149`), but the seat's destroy
+  handler drains them — five `wl_resource_destroy` loops, for pad axes, pad groups, pads, tablets
+  and tools (`modules/lx.compositor/wire_tablet.cpp:1142-1175`). wlroots' seat destroy frees its
+  bookkeeping and leaves the child `wl_resource`s alive (`tablet_seat_client_v2_destroy` and the
+  `destroy_tablet_*_v2` helpers, which unlink and null the user data). Reproduced on the unmodified
+  product: the seat alone destroyed, its objects kept, then a re-bind — display error 22, "not a
+  valid new object id (4278190085), message tablet_added(n)" (the freed ids are reused under the
+  client's live proxies); the seat destroyed, then `zwp_tablet_v2.destroy` on a kept tablet — error
+  22, "invalid object"; the control with the proxies dropped first re-binds cleanly. Fix shape: on
+  seat destroy, unlink and free the per-seat bookkeeping and leave the objects' resources alive, as
+  wlroots does — each later destroy is the client's to send; pin it with the two scenarios above.
+- [ ] **A re-bound tablet seat streams the in-progress stroke's batches on the recreated tool object
+  with no `proximity_in` ahead of them — the tool's latch outlives the tool object** (found
+  2026-12-19 in review of `zcode/task/tablet-v2-discriminating-tests`; pre-existing; low): the latch
+  (`tool_state`'s `in_proximity` / `client` / `surface`,
+  `modules/lx.compositor/wire_tablet.cpp:147-149`) is cleared only by `proximity_end` (`:697-704`)
+  and `tablet_client_destroyed` (`:1210-1219`); the tool object's own destructor (`:448-460`) and
+  the seat's drain (`:1170-1174`) leave it, and the axis branch delivers on it (`:801-832`). So
+  after the client destroys the seat's objects and binds again mid-proximity, motion, pressure, up
+  and `proximity_out` follow the tool's description with no `proximity_in` — the suite's
+  `rebind_case` shows it in its detail string and pins only the announcements
+  (`tests/test_tablet_protocols.cpp:1645-1647`). wlroots clears `current_client` at seat-client
+  destroy and stays silent until the next hardware proximity-in. Fix shape: clear the latch when the
+  tool's object goes (its destructor and the seat's drain), so the next batch waits for a fresh
+  proximity — or decide the replay is wanted and pin it; either way it closes the residual the
+  ticked row left.
+- [ ] **Two tablet seats on one client: every seat gets each batch — the declared multi-seat edge
+  contradicts wlroots, which serves one tool and one pad object per client** (found 2026-12-10 at
+  the compositor-tablet-wire gate; left as a residual 2026-12-19 by
+  `zcode/task/tablet-v2-discriminating-tests`, `6d34f25`; low): the closed row's own "pin the
+  declared multi-seat edges ... or fix them to the wlroots shape" ends half-way — `second_seat_case`
+  asserts only what holds under both shapes. wlroots 0.19 keeps `tool->current_client` and
+  `pad->current_client` (`wlr_tablet_v2_tool.c`, `wlr_tablet_v2_pad.c`): one tool and one pad object
+  per client, whichever seat announced the device. Lumen sends every batch to each of the client's
+  seats. Fix shape (owner's call — a wire-behaviour decision): keep that and pin it as the declared
+  edge, or move to wlroots' single-object shape; say which in the closing sentence.
 - [ ] **VA-API video decode: fixed for lumen-video, still broken host-wide for mpv/ffmpeg**
   (found 2026-12-24 while measuring lumen-video's footprint on the seat; evidence
   `/tmp/lumen-video-mem/`, `.zcode/memories/lumen-video-software-decode-memory.md`):
@@ -1613,7 +1788,7 @@ current when an item closes.
   apparent citation error (PROTOCOL.md:43 citing config.toml ":152, actual :153") was
   itself refuted by the gate: `grep -n 'show-seconds' ~/.config/lumen/config.toml`
   returns `152:show-seconds = false`. Closed with no action.
-- [ ] **docs/subsystems/shell-state-sync.md:470 still says the compositor "keeps the dead
+- [x] **docs/subsystems/shell-state-sync.md:470 still says the compositor "keeps the dead
   shell's exclusive zones (the zone hold, ADR 011 S6)" — the retired pre-switchover
   shape** (found 2026-12-07 with phase4-zone-hold-owner; pre-existing at base `a1727b6`
   and on main, identical line verified both — mine; low; source:
@@ -1622,7 +1797,11 @@ current when an item closes.
   keeps the dead PANEL's zones (owners = `hold_exclusive_zones` enterers only; the
   shell's bind enters nothing). Fix shape: rewrite the sentence for the owner-set shape
   when the subsystem doc is next touched.
-- [ ] **docs/subsystems/errors-and-logging.md:159 quotes the zone-hold info line as
+  **Closed 2026-12-19** (branch `zcode/task/doc-drift-family-pass`, docs-only pass): the
+  paragraph now says the hold belongs to the `hold_exclusive_zones` enterers — a shell restart
+  holds nothing; the hold keeps a dead panel's zones until release
+  (`layer_shell::hold_zone_of` / `release_zone_hold`).
+- [x] **docs/subsystems/errors-and-logging.md:159 quotes the zone-hold info line as
   "(the shell went without a logout)" but the code emits "(a zone-hold owner went
   without a logout)"** (found 2026-12-07 with phase4-zone-hold-owner; pre-existing since
   phase 1, verified on main — mine; low; source:
@@ -1630,6 +1809,9 @@ current when an item closes.
   `modules/lx.compositor/layer_shell.cppm:970-971`; smoke scripts grep log text, so the
   spec is the contract future greps are written from. Fix shape: quote the actual line
   in the compositor.layer spec row.
+  **Closed 2026-12-19** (same pass): the `compositor.layer` row quotes the emitted lines
+  verbatim — `(a zone-hold owner went without a logout)` — and the two release lines beside
+  them.
 - [ ] **protocols/lumen/zlm_panel_v1.xml:69-70 "The hold the session core (zlm_shell_v1's
   shell) gets at its bind needs no request" is false since the owner flip** (found
   2026-12-07 by the phase4-zone-hold-owner gatekeeper — third of the doc-drift class the
@@ -1639,7 +1821,7 @@ current when an item closes.
   enterers. Fix shape: amend the request description through the protocol pipeline
   (`protocols/manifest.toml` + `protocol_manifest.py` regeneration / `wl-scanner-cpp`) —
   never a hand edit standing in for generated output.
-- [ ] **docs/adr/011-session-and-window-management.md N4 carries no explicit ownership
+- [x] **docs/adr/011-session-and-window-management.md N4 carries no explicit ownership
   amendment — ADR-014's Consequences commit five ADR-011 amendments and this one never
   landed** (found 2026-12-07 in the phase4-service-flip-smokes-docs review; pre-existing —
   the flip landed S2/S6/N1/N5 + the ADR-005 pointer (`5a54382`) but left N4; low; source:
@@ -1648,6 +1830,8 @@ current when an item closes.
   still has no ownership re-wording — its facts happen to read correctly under the new
   shape ("a middle click on the panel's bell"). Fix shape: one sentence in N4 in the
   N1/N5 style, folded into the next ADR-011 touch or the landing.
+  **Closed 2026-12-19** (same pass): N4 opens with the ownership amendment in the N1/N5 style —
+  the history menu is the panel's, per ADR-014's Consequences.
 - [ ] **tests/test_zlm_panel.cpp:1298 claims "the literal exit-under-the-hold row stays
   E5's seat row" but E5 asserts the hold does NOT fire on a shell restart — no
   exit-under-the-hold seat row exists anywhere** (found 2026-12-07 in the
@@ -1667,7 +1851,7 @@ current when an item closes.
   has 11 partitions, none `:panel`/`:shm_canvas` — the strip is lumen-panel's own process
   since ADR-014 phase 4. Fix shape: the ADR-014 "Panel process" rewrite of §2.2 when
   architecture.md is next touched.
-- [ ] **docs/api/README.md's module links mix two depths — 151 rows link `../modules/`
+- [x] **docs/api/README.md's module links mix two depths — 151 rows link `../modules/`
   (resolves to nonexistent docs/modules/) vs 3 rows `../../modules/` (the only depth that
   resolves from docs/api/)** (found 2026-12-07 with phase4-service-flip-smokes-docs;
   pre-existing, file-wide; low; source:
@@ -1675,7 +1859,11 @@ current when an item closes.
   deliberately kept each row's prior depth (:100 `../modules`, :101-102 `../../modules`,
   :112 `../modules`), so the defect persists. Fix shape: normalize to `../../modules/`
   (`ls docs/modules` fails; verified depth) in one mechanical pass.
-- [ ] **The panel-drift doc rows: shell-state-sync.md:497 names `lx.shell:panel` and :601
+  **Closed 2026-12-19** (same pass): 162 links normalized to `../../modules/`, the dead
+  `lx.shell.shm_canvas` row removed (the module was deleted in `b4745b5`) and the list's
+  `lx.shell` entry names the module's real partitions; the rest of the partition list is the
+  row opened in the same pass.
+- [x] **The panel-drift doc rows: shell-state-sync.md:497 names `lx.shell:panel` and :601
   lists the dead `shell.panel` category in its grep-context list; errors-and-logging.md:200
   still documents `shell.panel` as "lumen-shell's panel"** (found 2026-12-07 with
   phase4-service-flip-smokes-docs; pre-existing — untouched by the flip (0 diff lines on
@@ -1683,6 +1871,10 @@ current when an item closes.
   `.zcode/memories/lumen-adr014-phase4-service-flip.md`): the strip lives in lumen-panel
   and the `shell.panel` log category is gone — scripts grep these docs as the contract
   future greps are written from. Fix shape: fold into the doc-drift family's next pass.
+  **Closed 2026-12-19** (same pass): the Panel bullet names lumen-panel's process, the
+  launcher warm-up sentence names what the code does now, and the dead `shell.panel` log
+  entries are replaced by the panel's real `panel*` categories with their emitted levels and
+  text.
 - [ ] **The `346a8a7` render-wake past-deadline re-entry arm: a UI-thread stall longer
   than the 2 ms slack spins the render thread in a re-tick loop until the next aim
   store** (found 2026-12-08 in the t2-closeout review as the MINOR the t2 review's own
