@@ -396,7 +396,7 @@ LUMEN_TEST(shared_reader_loads_custom_compiled_paths) {
     LUMEN_CHECK(!lx::ui::load_theme_file(path));
     LUMEN_CHECK(lx::ui::active_theme().rgba8(tok::panel_background) == before);
     const auto source = lx::ui::builtin_theme_source(bytes, bytes, "test");
-    LUMEN_CHECK(source.find("module lx.theme;") != std::string::npos);
+    LUMEN_CHECK(source.find("module lx.theme:theme_builtin;") != std::string::npos);
 }
 
 LUMEN_TEST(load_rejects_truncated_wrong_magic_and_version) {
