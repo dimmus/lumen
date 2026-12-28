@@ -2071,6 +2071,21 @@ current when an item closes.
   **Closed 2026-12-28** — root-caused and landed: merge `65fd857` + fix `4387dad`
   (fixed-width strip cells) + discriminator `cc67084`, all in main; seat repro 7 clicks →
   7 activations (memory `lumen-t1-click-once-anomaly`).
+- [ ] **The cppm consolidation's renamed .cppm files carry base clang-format debt as added-file
+  whole-body flags — diff-hygiene exits 1 on the branch and the debt has no format pass of its
+  own** (found 2026-12-28 in review+gate of `zcode/task/cppm-noncompositor` (49278fb);
+  pre-existing carried debt, not introduced lines; low): `scripts/diff-hygiene.sh a34d3ba` on
+  the branch exits 1 with one whole-file-rewrite flag (modules/lx.shell.panel/items.cppm,
+  +1659/-0 of 543 lines) and 37 files "clang-format disagrees" (gate recount 38); the
+  reviewer checked every flagged line greps verbatim into its base counterpart
+  (`git show a34d3ba:<counterpart>`) — zero NOT-IN-BASE, e.g. swapchain.cppm's 61 flagged
+  lines all present in base swapchain.cpp/.cppm. The 2026-12-03 closure of the whole-file-debt
+  row above (1114ab6) made the script judge touched lines only on MODIFIED files, but a
+  rename's .cppm counterpart is an ADDED file to the script — whole-body check — so the base
+  debt re-homed by the renames surfaces as one wall of flags. Since .clang-format is the style
+  contract (AGENTS.md §4.4), the debt deserves a dedicated pass rather than permanent exit-1
+  noise. Fix shape: one whole-tree reformat commit (or per-module format passes) after the
+  consolidation lands; format-only diff, ctest green, no hunk touching compiled semantics.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 

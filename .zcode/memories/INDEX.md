@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (135 records, generated 2026-12-28)
+# Memory index by module (136 records, generated 2026-12-28)
 
 ## (general)
 
@@ -34,6 +34,7 @@
 
 ## cmake
 
+- **cppm noncompositor consolidation** (2026-12-28) — 2026-12-28: 46 .cpp outside lx.compositor → .cppm (33 merges, 8 orphans, 6 *_impl.cc), 6fed01b..49278fb; emitter emits partition shape; ctest no-new-red; smokes unrun → BLOCKED; noise 10/10/0+1  [topics: cppm, cxx-modules, consolidation, refactor, theme-emitter, review-noise, evidence-provenance, gate-blocked, host-detection]
 - **video executable** (2026-12-22) — lumen-video 2026-12-22: libmpv/EGL subsurface + lx.ui overlay; 8 LIVE-session smokes PASS (vaapi-copy, 5 controls), 3 defects fixed; A/B 1/164≡1/165; MERGED via 32f2533  [topics: video, libmpv, egl, vaapi, seat, uinput, review-noise, evidence-provenance]
 - **soname brick** (2026-12-21) — 2026-12-21 iritur: libdisplay-info .so.3→.so.4 bricked the /usr Lumen stack (lumen-dm greeter silent status=127); fix = rebuild main + cmake --install /usr; diagnose via prev-boot journal + ldd  [topics: environment, lumen-dm, packaging, install, soname, pacman, systemd, host-iritur]
 - **compositor tablet wire** (2026-12-10) — compositor tablet-v2 wire (ec706cf): 8 interfaces, 32-case suite, 3 review fixes, A/B noise-dispositioned; live-seat wire run still open; MERGED to main via 343c3af; noise 5/5/0  [topics: tablet, tablet-v2, wayland-protocol, wire, gate-ready, review-noise, evidence-provenance]
@@ -193,6 +194,7 @@
 
 ## lx.gfx
 
+- **cppm noncompositor consolidation** (2026-12-28) — 2026-12-28: 46 .cpp outside lx.compositor → .cppm (33 merges, 8 orphans, 6 *_impl.cc), 6fed01b..49278fb; emitter emits partition shape; ctest no-new-red; smokes unrun → BLOCKED; noise 10/10/0+1  [topics: cppm, cxx-modules, consolidation, refactor, theme-emitter, review-noise, evidence-provenance, gate-blocked, host-detection]
 - **nv12 dmabuf import closeout** (2026-12-22) — t2 close-out 2026-12-22: review 5/5/0+0; fixes 1b4d778/f2eefcc/11d2f13 branch-only (main has the maxSets 324<328 bug); BLOCKED: post-fix smokes died on a dead uinput holder; bench predates fixes.  [topics: review-noise, gate, landing, uinput, seat-smoke, evidence-currency, descriptor-pool, nv12, dmabuf]
 - **nv12 dmabuf import** (2026-12-22) — NV12 zero-copy 2026-12-22: modifier-ext import, k_ycbcr dual-plane sampling, derived advertisement; mpv H.264 hwdec=vaapi; 4 Vulkan traps; review 5/5/0 fixes on branch; landing BLOCKED.  [topics: dmabuf, nv12, vulkan, ycbcr, wayland, video, validation]
 - **video egl probe** (2026-12-22) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0  [topics: video, libmpv, egl, vaapi, dmabuf, seat, hermetic-tests, review-noise, evidence-provenance]
@@ -324,12 +326,17 @@
 - **invariant gap tests** (2026-11-24) — 4 invariants-GAP tests (f936cda..976b3a1): GPU-pool row closed on hasvk; 3 rows narrowed; 2 overflow departures found; ctest 142→146; start() takes the seat, 3rd start()/process fails  [topics: invariants, overflow, memory-pressure, present-mode]
 - **shell first paint wip** (2026-10-25) — Shell first-paint work: font-match persistence merged as PR #44 (2026-10-25);
 
+## lx.theme
+
+- **cppm noncompositor consolidation** (2026-12-28) — 2026-12-28: 46 .cpp outside lx.compositor → .cppm (33 merges, 8 orphans, 6 *_impl.cc), 6fed01b..49278fb; emitter emits partition shape; ctest no-new-red; smokes unrun → BLOCKED; noise 10/10/0+1  [topics: cppm, cxx-modules, consolidation, refactor, theme-emitter, review-noise, evidence-provenance, gate-blocked, host-detection]
+
 ## lx.trace
 
 - **perfetto bench baseline** (2026-11-18) — ui-bench --perfetto = traced pass refusing measurement flags; bench timeline instrumented (spans bracket their own clock reads); first hasvk baseline traces at 9aa7b4d  [topics: perfetto, bench]
 
 ## lx.ui
 
+- **cppm noncompositor consolidation** (2026-12-28) — 2026-12-28: 46 .cpp outside lx.compositor → .cppm (33 merges, 8 orphans, 6 *_impl.cc), 6fed01b..49278fb; emitter emits partition shape; ctest no-new-red; smokes unrun → BLOCKED; noise 10/10/0+1  [topics: cppm, cxx-modules, consolidation, refactor, theme-emitter, review-noise, evidence-provenance, gate-blocked, host-detection]
 - **t1 click once anomaly** (2026-12-22) — Once-per-control click anomaly root-caused 2026-12-22: relabeled toggles resize under a resting pointer; delivery exonerated; fixed-width cells fix it; main 65fd857; noise 5/5/0+1  [topics: input, pointer, click, repro, seat]
 - **panel buildui hover split** (2026-12-05) — FOUND AND FIXED: build_ui's in-flow 100%-width group wrappers flex-split the root row and re-anchored the cells' absolute insets (+W/2); fixed by strip_group absolute at (0,0).  [topics: hover, panel, m2, flex, geometry, repro, absolute-positioning]
 - **panel m2 regate postfix** (2026-12-05) — M2 re-gate FAIL post-fix: 0/240 hover commits ×3; starvation refuted (post-fix cpu probe); press probe pins the live hover resolve — paint walk ≠ hit walk; next: build_ui in the hermetic repro.  [topics: hover, panel, m2, resolve, cursor-shape, press-probe]
@@ -341,6 +348,7 @@
 
 ## lx.ui.host
 
+- **cppm noncompositor consolidation** (2026-12-28) — 2026-12-28: 46 .cpp outside lx.compositor → .cppm (33 merges, 8 orphans, 6 *_impl.cc), 6fed01b..49278fb; emitter emits partition shape; ctest no-new-red; smokes unrun → BLOCKED; noise 10/10/0+1  [topics: cppm, cxx-modules, consolidation, refactor, theme-emitter, review-noise, evidence-provenance, gate-blocked, host-detection]
 - **t1 click once anomaly closeout** (2026-12-22) — Detail for lumen-t1-click-once-anomaly: review 5/5/0+1 disposition, cc67084, captured pre-fix A/B at both scales, provenance corrections, landing state 65fd857+cc67084  [topics: review-noise, gate, evidence-provenance, click]
 - **t1 click once anomaly** (2026-12-22) — Once-per-control click anomaly root-caused 2026-12-22: relabeled toggles resize under a resting pointer; delivery exonerated; fixed-width cells fix it; main 65fd857; noise 5/5/0+1  [topics: input, pointer, click, repro, seat]
 - **panel m2 regate postfix** (2026-12-05) — M2 re-gate FAIL post-fix: 0/240 hover commits ×3; starvation refuted (post-fix cpu probe); press probe pins the live hover resolve — paint walk ≠ hit walk; next: build_ui in the hermetic repro.  [topics: hover, panel, m2, resolve, cursor-shape, press-probe]
@@ -351,6 +359,7 @@
 
 ## lx.wayland.client
 
+- **cppm noncompositor consolidation** (2026-12-28) — 2026-12-28: 46 .cpp outside lx.compositor → .cppm (33 merges, 8 orphans, 6 *_impl.cc), 6fed01b..49278fb; emitter emits partition shape; ctest no-new-red; smokes unrun → BLOCKED; noise 10/10/0+1  [topics: cppm, cxx-modules, consolidation, refactor, theme-emitter, review-noise, evidence-provenance, gate-blocked, host-detection]
 - **panel executable tests deploy** (2026-12-04) — ADR-014 p2 lumen-panel bin+unit+tests 1641c20..c4ccfa3 (2026-12-04 NOT_READY on blank seat probe): ctest 159→162, smokes PASS; merged via 4614e23 in the p2 closeout; noise 3/3/0+2  [topics: adr014, panel, dbus, systemd, wayland-client, seat-probe, review-noise]
 - **ui bench noise and g7** (2026-10-28) — 2026-10-28 audit of ADR-010 Phases 0–4 \"regressions\": all host drift;
 
@@ -373,6 +382,7 @@
 
 ## scripts
 
+- **cppm noncompositor consolidation** (2026-12-28) — 2026-12-28: 46 .cpp outside lx.compositor → .cppm (33 merges, 8 orphans, 6 *_impl.cc), 6fed01b..49278fb; emitter emits partition shape; ctest no-new-red; smokes unrun → BLOCKED; noise 10/10/0+1  [topics: cppm, cxx-modules, consolidation, refactor, theme-emitter, review-noise, evidence-provenance, gate-blocked, host-detection]
 - **seat lock ppid parse** (2026-12-24) — seat-lock preflight died on every job: awk \$4 on /proc/PID/stat breaks on a comm with a space (minimax-code ap) → 'unbound variable'; ppid now parsed after the last ')'  [topics: seat, broker, proc, bash, measurement]
 - **video software decode memory** (2026-12-24) — lumen-video memory 2026-12-24: 106 MB private = ffmpeg software decode (VA-API lost H.264 High); vd-lavc-threads=2 → 86 MB (-19%) + a warning on the fallback  [topics: video, libmpv, memory, vaapi, mesa, hwdec]
 - **gamma delivery trunk** (2026-12-22) — gamma-delivery-trunk 2026-12-22: e10833b=092c2ff×086fb85 byte-identical carry; A/B 1/167≡1/166 no new failure; BLOCKED, no ticketed smokes; packet phantom-capture 3rd strike; noise 4/4/0+2  [topics: gamma, delivery-trunk, gate, review-noise, evidence-provenance, suite-known-red, build-tree]
@@ -477,4 +487,8 @@
 ## tests/bench
 
 - **perfetto bench baseline** (2026-11-18) — ui-bench --perfetto = traced pass refusing measurement flags; bench timeline instrumented (spans bracket their own clock reads); first hasvk baseline traces at 9aa7b4d  [topics: perfetto, bench]
+
+## tools
+
+- **cppm noncompositor consolidation** (2026-12-28) — 2026-12-28: 46 .cpp outside lx.compositor → .cppm (33 merges, 8 orphans, 6 *_impl.cc), 6fed01b..49278fb; emitter emits partition shape; ctest no-new-red; smokes unrun → BLOCKED; noise 10/10/0+1  [topics: cppm, cxx-modules, consolidation, refactor, theme-emitter, review-noise, evidence-provenance, gate-blocked, host-detection]
 
