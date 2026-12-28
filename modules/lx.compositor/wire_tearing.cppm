@@ -32,7 +32,7 @@ module;
 #define LUMEN_HAS_CONTENT_TYPE 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_tearing;
 
 import std;
 
@@ -40,6 +40,7 @@ import lx.foundation;
 import lx.wayland.server;
 import :surface;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

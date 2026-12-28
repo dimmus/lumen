@@ -38,7 +38,7 @@ module;
 #define LUMEN_HAS_COMMIT_TIMING 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_fifo;
 
 import std;
 
@@ -46,6 +46,7 @@ import lx.foundation;
 import lx.wayland.server;
 import :surface;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

@@ -34,7 +34,7 @@ module;
 #define LUMEN_HAS_PRESENTATION 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_presentation;
 
 import std;
 
@@ -45,6 +45,7 @@ import :surface;
 import :output;
 import :presentation_feedback;
 import :wire;
+import lx.compositor;
 
 namespace {
 

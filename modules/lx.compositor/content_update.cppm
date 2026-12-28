@@ -12,7 +12,7 @@ module;
 // The content-update queue of wl_surface.commit (wayland.xml since 1.24: "A commit request
 // atomically creates a Content Update ... placed at the end of a per-surface queue"), and the
 // readiness poller that clears its fence blockers. Wayland-free: it holds indices, blockers
-// and fds; the wire (wire_surface.cpp) keeps each update's payload in a parallel pool. The
+// and fds; the wire (wire_surface.cppm) keeps each update's payload in a parallel pool. The
 // bodies are at the end of this unit.
 //
 // Model (design-app-compat-capture.md §3):

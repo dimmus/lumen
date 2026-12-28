@@ -11,7 +11,7 @@ module;
 
 #include <wayland-server.h>
 
-module lx.compositor;
+module lx.compositor:wire_subsurface;
 
 import std;
 
@@ -25,6 +25,7 @@ import :surface_tree;
 import :toplevel;
 import :output;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

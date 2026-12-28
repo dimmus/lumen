@@ -62,7 +62,7 @@ module;
 #define LUMEN_HAS_COLOR_MANAGEMENT 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_color_management;
 
 import std;
 
@@ -73,6 +73,7 @@ import lx.trace;
 import :surface;
 import :output;
 import :wire;
+import lx.compositor;
 
 #ifdef LUMEN_HAS_COLOR_MANAGEMENT
 

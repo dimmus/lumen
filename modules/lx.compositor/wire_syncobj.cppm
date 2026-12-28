@@ -44,7 +44,7 @@ module;
 #include <unistd.h>
 #include <signal.h>
 
-module lx.compositor;
+module lx.compositor:wire_syncobj;
 
 import std;
 
@@ -54,6 +54,7 @@ import lx.gfx;
 import lx.trace;
 import :surface;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

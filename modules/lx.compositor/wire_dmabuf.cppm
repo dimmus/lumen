@@ -26,7 +26,7 @@ module;
 #define DRM_FORMAT_XRGB8888 0x34325258u
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_dmabuf;
 
 import std;
 
@@ -40,6 +40,7 @@ import :surface_tree;
 import :toplevel;
 import :output;
 import :wire;
+import lx.compositor;
 
 #ifdef LUMEN_HAS_PROTOCOL_GLUE
 

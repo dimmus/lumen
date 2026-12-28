@@ -31,7 +31,7 @@ module;
 #define LUMEN_HAS_VIEWPORTER 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_viewporter;
 
 import std;
 
@@ -41,6 +41,7 @@ import lx.trace;
 import :surface;
 import :viewport;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

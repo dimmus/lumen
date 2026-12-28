@@ -23,7 +23,7 @@ module;
 #pragma clang diagnostic pop
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_layer_shell;
 
 import std;
 
@@ -37,6 +37,7 @@ import :surface_tree;
 import :toplevel;
 import :output;
 import :wire;
+import lx.compositor;
 
 #ifdef LUMEN_HAS_PROTOCOL_GLUE
 

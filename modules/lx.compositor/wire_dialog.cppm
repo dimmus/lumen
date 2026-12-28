@@ -28,7 +28,7 @@ module;
 #define LUMEN_HAS_XDG_DIALOG 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_dialog;
 
 import std;
 
@@ -36,6 +36,7 @@ import lx.foundation;
 import lx.wayland.server;
 import :toplevel;
 import :wire;
+import lx.compositor;
 
 #ifdef LUMEN_HAS_XDG_DIALOG
 

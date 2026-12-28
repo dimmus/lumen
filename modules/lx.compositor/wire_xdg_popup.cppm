@@ -14,7 +14,7 @@ module;
 #include "xdg-shell-server-protocol.h"
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_xdg_popup;
 
 import std;
 
@@ -28,6 +28,7 @@ import :surface_tree;
 import :toplevel;
 import :output;
 import :wire;
+import lx.compositor;
 
 #ifdef LUMEN_HAS_PROTOCOL_GLUE
 

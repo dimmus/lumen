@@ -25,7 +25,7 @@ module;
 #define LUMEN_HAS_BACKGROUND_EFFECT 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_background_effect;
 
 import std;
 
@@ -33,6 +33,7 @@ import lx.foundation;
 import lx.wayland.server;
 import :surface;
 import :wire;
+import lx.compositor;
 
 #ifdef LUMEN_HAS_BACKGROUND_EFFECT
 

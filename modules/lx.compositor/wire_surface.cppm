@@ -36,7 +36,7 @@ module;
 
 #include <unistd.h>
 
-module lx.compositor;
+module lx.compositor:wire_surface;
 
 import std;
 
@@ -56,6 +56,7 @@ import :popup;
 import :layer_shell;
 import :content_update;
 import :wire;
+import lx.compositor;
 
 namespace {
 

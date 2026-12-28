@@ -676,7 +676,7 @@ struct protocol_context {
     void (*output_mgmt_kick)(void* user) = nullptr;
     void* output_mgmt_user = nullptr;
 
-    // ── content-update queue (wire_surface.cpp; design-app-compat-capture §3) ──
+    // ── content-update queue (wire_surface.cppm; design-app-compat-capture §3) ──
     /// When content applied now would first be presented on output `slot` (its frame
     /// clock's prediction; `cu_in_tick` while a tick builds that output's frame). Null:
     /// unknown, commit-timing targets count as reached.
@@ -858,7 +858,7 @@ void release_sync_point(unsigned timeline, unsigned long long point, bool signal
 /// of each tick, and when window animations are turned off. UI affinity.
 void flush_deferred_retires(protocol_context& ctx);
 
-// ── content-update queue (wire_surface.cpp) ──
+// ── content-update queue (wire_surface.cppm) ──
 /// The readiness poller's epoll fd (-1 before install): the compositor watches it as one
 /// event-loop source and calls `content_updates_poll` when it is readable.
 [[nodiscard]] int content_updates_poll_fd(protocol_context& ctx);

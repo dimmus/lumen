@@ -34,7 +34,7 @@ module;
 #define LUMEN_HAS_ALPHA_MODIFIER 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_single_pixel;
 
 import std;
 
@@ -42,6 +42,7 @@ import lx.foundation;
 import lx.wayland.server;
 import :surface;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

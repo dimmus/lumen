@@ -29,7 +29,7 @@ module;
 #define LUMEN_HAS_FRACTIONAL_SCALE 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_fractional_scale;
 
 import std;
 
@@ -38,6 +38,7 @@ import lx.wayland.server;
 import lx.trace;
 import :surface;
 import :wire;
+import lx.compositor;
 
 namespace {
 
