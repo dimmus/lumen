@@ -1148,9 +1148,9 @@ void tablet_client_destroyed(wl_client* client);
 void tablet_surface_destroyed(surface_obj* s);
 
 // ── screen capture (design-app-compat-capture Part D) ─────────────────────
-//    wire_foreign_toplevel.cppm, wire_capture.cppm, wire_capture_cursor.cppm,
-//    wire_screencopy.cpp. The bind functions exist only with their glue; wire_install.cppm
-//    calls them under the same `LUMEN_PROTOCOL_*` guards. The hooks are no-ops without it.
+//    wire_foreign_toplevel.cppm, wire_capture.cppm, wire_capture_cursor.cppm. The bind
+//    functions exist only with their glue; wire_install.cppm calls them under the same
+//    `LUMEN_PROTOCOL_*` guards. The hooks are no-ops without it.
 
 void bind_foreign_toplevel_list(wayland::client_connection& client, unsigned id, int version);
 void bind_output_capture_source_manager(wayland::client_connection& client, unsigned id,

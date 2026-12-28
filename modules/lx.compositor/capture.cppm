@@ -2,11 +2,11 @@ module;
 
 // Screen capture policy (design-app-compat-capture Part D): ext-image-copy-capture-v1
 // sessions over ext-image-capture-source-v1 sources, and wlr-screencopy-unstable-v1 frames
-// as one-shot sessions of the same model. Wayland-free and pure: the wire (wire_capture.cppm,
-// wire_screencopy.cpp) keeps the protocol objects and asks this partition what a request
-// means — which protocol error, whether a buffer fits the session's constraints, and what a
-// requested frame gets now (a copy, the lock curtain, nothing yet, or `stopped`). The
-// render-side work (blits, read-backs, re-composites) is `:capture_engine`'s.
+// as one-shot sessions of the same model. Wayland-free and pure: the wire (wire_capture.cppm)
+// keeps the protocol objects and asks this partition what a request means — which protocol
+// error, whether a buffer fits the session's constraints, and what a requested frame gets
+// now (a copy, the lock curtain, nothing yet, or `stopped`). The render-side work (blits,
+// read-backs, re-composites) is `:capture_engine`'s.
 //
 // The rules, in short (design §0 CC1–CC10):
 //   - one frame per session (the protocol's), at most `k_capture_sessions` sessions, 16 per
