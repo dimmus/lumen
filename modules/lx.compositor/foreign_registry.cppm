@@ -10,7 +10,7 @@ module;
 //
 // Handles are 32 hex digits from 128 random bits (getrandom): a sandboxed app that could
 // guess another app's handle could parent its windows onto it. UI affinity. The bodies are
-// in foreign_registry.cpp (the Clang 23 partition rule, see session_lock.cpp).
+// in foreign_registry.cpp (the Clang 23 partition rule, see session_lock.cppm).
 
 import lx.foundation;
 

@@ -20,7 +20,7 @@ module;
 //   - a paused (VT away) or dark output holds its sessions' frames (CC8);
 //   - an output or window that goes stops its sessions (CC9).
 //
-// UI affinity. Bodies in capture.cpp (the Clang 23 partition rule, see session_lock.cpp).
+// UI affinity. Bodies in capture.cpp (the Clang 23 partition rule, see session_lock.cppm).
 
 export module lx.compositor:capture;
 

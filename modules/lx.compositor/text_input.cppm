@@ -7,7 +7,7 @@ module;
 // the wire units implement (wire_text_input.cpp, wire_input_method.cpp). UI affinity
 // throughout. See docs/architecture.md, "Text input and input methods". The member bodies are
 // in text_input.cpp: this interface carries declarations only (the reason is in
-// session_lock.cpp — Clang 23 mis-merges foundation value types copied in partition bodies).
+// session_lock.cppm — Clang 23 mis-merges foundation value types copied in partition bodies).
 //
 // Focus (TI1). Text-input focus is the keyboard focus, and only while an input method is
 // bound (sway): `enter` goes to every text input of the focused surface's client when both

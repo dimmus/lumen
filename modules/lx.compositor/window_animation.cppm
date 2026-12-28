@@ -11,7 +11,7 @@ module;
 // Visual only: the window manager's geometry, hit-testing, configures and the client never see
 // an animation (the scene maps the window's draws, `scene::node_animation`). UI affinity
 // throughout; a fixed table, no allocation; nothing at all happens while disabled or idle. The
-// member bodies are in window_animation.cpp (why: session_lock.cpp).
+// member bodies are in window_animation.cpp (why: session_lock.cppm).
 
 export module lx.compositor:window_animation;
 

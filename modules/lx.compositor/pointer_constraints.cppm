@@ -18,7 +18,7 @@ module;
 // doubles; a rect is half-open, and the farthest a pointer gets towards a right or bottom
 // edge is one wl_fixed step (1/256) short of it, so the client is never told a position
 // outside the region. UI affinity; no allocation. The bodies are in pointer_constraints.cpp
-// (the Clang 23 partition rule, see session_lock.cpp).
+// (the Clang 23 partition rule, see session_lock.cppm).
 
 import lx.foundation;
 

@@ -4,7 +4,7 @@ module;
 // pure function of the area and the window count. The window manager applies it
 // (`window_manager::flush_tiling`); which window is where in the order lives in its records
 // (`toplevel_record::tile_order`), the layout's parameters in the workspace's record. Pure and
-// Wayland-free; no allocation. The bodies are in tiling.cpp (why: session_lock.cpp).
+// Wayland-free; no allocation. The bodies are in tiling.cpp (why: session_lock.cppm).
 
 export module lx.compositor:tiling;
 

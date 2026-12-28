@@ -13,7 +13,7 @@ module;
 // `k_icon_pixel_budget` bytes of pixels in all; beyond the budget only the image nearest
 // the panel's size is kept. Entries are refcounted: a toplevel's applied and staged icons
 // hold one reference each. UI affinity. The bodies are in toplevel_icon.cpp (the Clang 23
-// partition rule, see session_lock.cpp).
+// partition rule, see session_lock.cppm).
 
 export module lx.compositor:toplevel_icon;
 

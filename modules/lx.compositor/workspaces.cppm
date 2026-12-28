@@ -22,7 +22,7 @@ module;
 // their old index, and the workspace that was active there is active again
 // (`output_added` → `home_workspace` per returning window → `settle`). With no output left
 // the workspaces wait, stranded, for the next one. The member bodies are in workspaces.cpp
-// (Clang 23: bodies in a partition interface miscompile; see session_lock.cpp).
+// (Clang 23: bodies in a partition interface miscompile; see session_lock.cppm).
 
 export module lx.compositor:workspaces;
 

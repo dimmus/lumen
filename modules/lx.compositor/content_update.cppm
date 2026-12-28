@@ -6,7 +6,7 @@ module;
 // atomically creates a Content Update ... placed at the end of a per-surface queue"), and the
 // readiness poller that clears its fence blockers. Wayland-free: it holds indices, blockers
 // and fds; the wire (wire_surface.cpp) keeps each update's payload in a parallel pool. The
-// bodies are in content_update.cpp (the Clang 23 partition rule, see session_lock.cpp).
+// bodies are in content_update.cpp (the Clang 23 partition rule, see session_lock.cppm).
 //
 // Model (design-app-compat-capture.md §3):
 // - A commit of a surface that is not effectively synchronized makes a DCU. When the
