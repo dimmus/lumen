@@ -79,7 +79,7 @@ compositor has no key grabs; the launcher is then reachable from the panel only.
 ### Version 5: the session lock
 
 The family moves to version 5 together. Two `zlm_shell_v1` events, both Wayland-free on the
-compositor side (`:session_lock` decides, `wire_shell.cpp` sends):
+compositor side (`:session_lock` decides, `wire_shell.cppm` sends):
 
 - `lock_state(state)` — `unlocked` 0, `locking` 1 (a locker asked: input has left normal
   clients; the scene locks within 1 s), `locked` 2, `abandoned` 3 (locked, and the locker
@@ -260,14 +260,14 @@ window manager; nothing of zlm changes for it.
   of them zero, is `invalid_rectangle`. After `closed` the handle is inert; `stop` is
   answered with `finished` and the manager object goes, its handles staying the client's.
 
-The unit (`wire_wlr_foreign_toplevel.cpp`) follows the windows through the shell bridge's
+The unit (`wire_wlr_foreign_toplevel.cppm`) follows the windows through the shell bridge's
 third observer slot (`set_list_observer`, beside the capture list's and the control stream's):
 map, unmap, state and focus, and an `updated` callback for moves, parents and workspace
 changes — event-driven, with the workspace and outputs entry points as the two places every
 handle is compared again. Session-wide, so hidden from sandboxed clients like ext-workspace.
 With no manager bound it costs nothing: every entry returns before iterating.
 
-**What the public wlr manager lacks is `zlm_panel_v1`'s** (ADR 014 phase 1, `wire_panel.cpp`):
+**What the public wlr manager lacks is `zlm_panel_v1`'s** (ADR 014 phase 1, `wire_panel.cppm`):
 window icons (zlm v6's group — an XDG icon name, then sealed memfds of premultiplied
 ARGB8888), the attention and not-responding flags (`not_responding` 0x1, `demands_attention`
 0x2, `sticky` 0x4, `modal` 0x8 — the modality the shell is told as `toplevel_state::modal`),

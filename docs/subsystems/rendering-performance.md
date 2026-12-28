@@ -1382,7 +1382,7 @@ through `color_convert` (a 256-entry decode table per draw for opaque texels, th
 for translucent ones, the blend tables to encode); a solid colour is converted once. All three
 draw blit and UI-stream frames, and screen captures, through the same code.
 
-**Protocol** (`wire_color_management.cpp`, color-management-v1 version 3). Offered where the
+**Protocol** (`wire_color_management.cppm`, color-management-v1 version 3). Offered where the
 backend draws it: the perceptual intent; features parametric, set_primaries, set_tf_power,
 set_luminances, set_mastering_display_primaries, windows_bt2100; gamma22, ext_linear,
 st2084_pq, compound_power_2_4 (srgb to version 1); all ten named primaries of version 1.

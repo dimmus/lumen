@@ -559,7 +559,7 @@ Still to build:
 - Feeding merged damage into `kms_damage_region` — **done, was stale**: the composite's
   frame damage (missed frames + snapshot rects) has flowed through `kms_pending` into
   `FB_DAMAGE_CLIPS` on every atomic commit since ADR-008's real-monitor work
-  (`commit_output` in compositor_impl.cpp; exercised by every smoke run's commits)
+  (`commit_output` in compositor_impl.cppm; exercised by every smoke run's commits)
 - A design-system layer (shell chrome: scaffold, rows, toolbars) as a separate module
   above `lx.ui`, keeping primitives and opinionated components apart — **started**:
   `lx.ui:chrome` holds the shared palette (the values the canvas views drew, named) and

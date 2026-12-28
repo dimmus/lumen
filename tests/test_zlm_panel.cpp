@@ -44,7 +44,7 @@
 #include "zlm_panel_v1-client-protocol.h"
 #include "zlm_shell_v1-client-protocol.h"
 // The layer shell's surface request names an argument `namespace`, a C++ keyword; renamed
-// for this header only (Wayfire and wire_install.cpp do the same).
+// for this header only (Wayfire and wire_install.cppm do the same).
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wkeyword-macro"
 #define namespace name_space

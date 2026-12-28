@@ -142,7 +142,7 @@ that quietly caps what Lumen can ever display.
 carries 13 fields. `blit_command`
 ([modules/lx.gfx/renderer.cppm:11](../../modules/lx.gfx/renderer.cppm#L11)) carries 4.
 `tick_render` translates one to the other
-([compositor_impl.cpp:656](../../modules/lx.compositor/compositor_impl.cpp#L656)):
+([compositor_impl.cppm:656](../../modules/lx.compositor/compositor_impl.cppm#L656)):
 
 | `draw_command` field | Reaches the GPU? | Protocol it is needed for |
 |---|---|---|
@@ -184,7 +184,7 @@ display right now, and the compositor's blending stage is where it is won or los
 #### P1 — Per-frame CPU↔GPU serialization
 
 `tick_render`'s own comment states it:
-[compositor_impl.cpp:690](../../modules/lx.compositor/compositor_impl.cpp#L690) —
+[compositor_impl.cppm:690](../../modules/lx.compositor/compositor_impl.cppm#L690) —
 "The composite above waits for GPU completion". `vulkan_compositor` blocks on
 `vkWaitForFences(..., 1'000'000'000ull)` in the submit path
 ([vk_renderer.cppm:1125](../../modules/lx.gfx/vk_renderer.cppm#L1125)).
@@ -200,7 +200,7 @@ frames, and buffer release driven by timeline value rather than a blocking wait.
 `batch_for_render()` puts `unsigned indices[4096]` (16 KiB) **and**
 `draw_command tmp[4096]` on the stack. `draw_command` is ~120 B, so that is ~500 KiB of
 stack touched on every sort, sized by the constant rather than by `count_`.
-[compositor_impl.cpp:654](../../modules/lx.compositor/compositor_impl.cpp#L654) adds
+[compositor_impl.cppm:654](../../modules/lx.compositor/compositor_impl.cppm#L654) adds
 another `blit_command blits[4096]` (~115 KiB) per `tick_render`.
 
 Neither overflows an 8 MiB thread stack, but both evict the working set from L1/L2 every
@@ -223,14 +223,14 @@ same list — a text-heavy panel produces hundreds of quads per frame. The decla
 - One `VkQueue` ([lx.gfx.cppm:76](../../modules/lx.gfx/lx.gfx.cppm#L76)): texture staging
   uploads serialize against composite on the same queue.
 - `req.connector = 0` hardcoded and a single `scanout_fbs_[]` set
-  ([compositor_impl.cpp:702](../../modules/lx.compositor/compositor_impl.cpp#L702)). The
+  ([compositor_impl.cppm:702](../../modules/lx.compositor/compositor_impl.cppm#L702)). The
   frame loop composites one draw list into one target and flips one connector.
   Multi-monitor is not a missing feature here — it is a missing dimension in the loop.
 
 #### P5 — Frame pacing is inverted
 
 `on_vsync()` → `tick_ui()` → notify render thread
-([compositor_impl.cpp:337](../../modules/lx.compositor/compositor_impl.cpp#L337)).
+([compositor_impl.cppm:337](../../modules/lx.compositor/compositor_impl.cppm#L337)).
 The compositor builds the frame at the *start* of the interval and presents whenever the
 render thread finishes. Modern compositors schedule the repaint to *end* just before the
 deadline, sampling input as late as possible — that is the difference between ~2 frames
@@ -242,7 +242,7 @@ knows the next presentation time. `lx.scheduler.presentation` exists as the righ
 the loop is wired the other way around.
 
 The worker thread meanwhile polls on a 16 ms `wait_for`
-([compositor_impl.cpp:385](../../modules/lx.compositor/compositor_impl.cpp#L385)) — a
+([compositor_impl.cppm:385](../../modules/lx.compositor/compositor_impl.cppm#L385)) — a
 wakeup every frame whether or not there is work.
 
 #### P6 — The executor cannot carry work

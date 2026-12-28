@@ -526,12 +526,12 @@ flowchart LR
 | `lx.compositor.ui_composite` | How a backend draws a snapshot (ADR-010 §4.11): the draws as blits when it carries no UI primitive (the path unchanged), its sorted stream through `lx.gfx:ui_cpu` / `:ui_gl` when it does, on Vulkan inside the compositor's linear pass through `lx.gfx:ui_vk` (`paint_vk`); screen-capture re-composites through the CPU and GL primitive renderers (`paint_cpu_capture`, `paint_gl_capture`); the stream lowered to blits only where there is no primitive renderer (GLES 2, Vulkan without a ready `ui_vk`), which drops titles. Render affinity |
 | `lx.compositor.tiling` | Master-stack tiling (ADR 012), pure: `master_stack_layout` (frame rects for a window count, master count, ratio and gaps), `workspace_layout`, `tiling_config`. The window manager applies it (`flush_tiling`) |
 | `lx.compositor.window_animation` | Window animations (`[animations]`, off by default): `spring_step` / `spring_reach` (a damped spring in closed form), `spring_value`, `window_animator` (open, close via a ghost, minimize, workspace slide, placement; posed per tick on `scene::node_animation`). Driven by the window manager |
-| `lx.compositor.workspaces` | The workspace model, Wayland-free and pure (bodies in `workspaces.cpp`): every output's ordered workspaces and its active one, dynamic (one empty last, empty inactive ones go) or static, focus memory, urgency, hotplug (merge, append, return, strand), `assign`; tells the window manager when windows or a workspace move (`workspace_sink`). 64 workspaces, 16 per output. UI affinity |
+| `lx.compositor.workspaces` | The workspace model, Wayland-free and pure (bodies in `workspaces.cppm`): every output's ordered workspaces and its active one, dynamic (one empty last, empty inactive ones go) or static, focus memory, urgency, hotplug (merge, append, return, strand), `assign`; tells the window manager when windows or a workspace move (`workspace_sink`). 64 workspaces, 16 per output. UI affinity |
 | `lx.compositor.shell_bridge` | Creates `zlm_toplevel_v1` handles; emits snapshot/deltas (created, destroyed, state — `modal` for an effectively modal dialog, `minimized` —, geometry, focus, flags — `sticky` from v7 —; v6: icon with its memfds, parent, bell; v7: `toplevel_workspace` with the shell's ext-workspace handle) on `zlm_policy_bridge_v1`; receives WM requests |
 | `lx.compositor.toplevel_icon` | xdg-toplevel-icon-v1's icon store, Wayland-free: a set_icon snapshot (name + up to four buffers, edge ≤ 256, nearest the panel's 32 px first) copied into sealed memfds, refcounted by the toplevel records, 128 icons and 16 MiB of pixels at most. UI affinity |
 | `lx.compositor.foreign_registry` | xdg-foreign's handle table for v1 and v2 (one registry: either imports what either exported), handles of 128 random bits as 32 hex digits, 64 exports. UI affinity |
-| `lx.compositor.pointer_constraints` | pointer-constraints' policy, Wayland-free and pure (bodies in `pointer_constraints.cpp`): the effective region (region ∩ input region ∩ the surface's box, ≤ 32 rects, overflow only confines more), `confine_motion` (the motion segment walked across the rects, sliding along the edge that stops it, one wl_fixed short of far edges), `nearest_inside`, the activation predicate `constraint_wanted` and when a lock's cursor hint is usable |
-| `lx.compositor.capture` | Screen capture's policy, Wayland-free and pure (bodies in `capture.cpp`): session constraints (buffer size, shm XRGB/ARGB, LINEAR XR24/AR24 dma-buf with the render node on GL) and whether a buffer fits them, the frame requests and their errors, the session table (64, 16 per client, a generation per open), `capture_decide` (copy, the lock curtain, held, stopped — CC7–CC9), the per-output composite damage ring (`capture_damage_ring`), the pointer's placement and premultiplied blend, wlr-screencopy's per-client damage points. UI affinity |
+| `lx.compositor.pointer_constraints` | pointer-constraints' policy, Wayland-free and pure (bodies in `pointer_constraints.cppm`): the effective region (region ∩ input region ∩ the surface's box, ≤ 32 rects, overflow only confines more), `confine_motion` (the motion segment walked across the rects, sliding along the edge that stops it, one wl_fixed short of far edges), `nearest_inside`, the activation predicate `constraint_wanted` and when a lock's cursor hint is usable |
+| `lx.compositor.capture` | Screen capture's policy, Wayland-free and pure (bodies in `capture.cppm`): session constraints (buffer size, shm XRGB/ARGB, LINEAR XR24/AR24 dma-buf with the render node on GL) and whether a buffer fits them, the frame requests and their errors, the session table (64, 16 per client, a generation per open), `capture_decide` (copy, the lock curtain, held, stopped — CC7–CC9), the per-output composite damage ring (`capture_damage_ring`), the pointer's placement and premultiplied blend, wlr-screencopy's per-client damage points. UI affinity |
 | `lx.compositor.capture_engine` | Screen capture's render side, Wayland-free: jobs UI → render and completions render → UI (`capture_channel`, fixed queues under one lock), client shm under a guard render writes through (`capture_shm_guards`: the pool referenced, a buffer's destruction waits for a copy in progress), and `capture_renderer`, which runs jobs on the active backend — on a composite of their output, from an output's newest composited frame (first frames, pointer moves), or on a window's capture view — and keeps no per-session state but GL objects and a Vulkan staging buffer |
 | `lx.compositor.cursor` | Pointer image and position (grab override → frame hover → client → default). Hardware cursor plane (`lx.drm:cursor`) by default: pointer motion is a plane update on the next atomic commit — or a cursor-only commit when nothing else changed — and never a composite. Software fallback is a node in the scene's overlay layer, damaged old+new. Images from the Xcursor theme (`lx.compositor.xcursor`, the bundled Enlightenment theme by default — the E-look package installed onto the Xcursor search path, `Inherits=default` for the shapes it does not carry) with a compiled-in vector set, `wp_cursor_shape_v1` and `wl_pointer.set_cursor`. Idle show/hide (`[cursor] idle-hide-ms`, 5000 default): after the timeout without real input (touch never wakes it; a held button or a grab pause it) the pointer fades and scales toward its hotspot and back on the next input — the published frame is gated, the resolved state stays, and a client-hidden pointer stays hidden. Idle glow (`[cursor] idle-glow`, on): while the pointer is idle and shown, the theme package's glow asset (`pointer_glow.xcur`, read with the theme parser; no asset = no glow) is baked under the published image — one image, riding plane, software node, the fade and capture — breathing sinusoidally between 128 and 255 in steps of 16 after 2/5 of the timeout (E's 10 s when it never hides), a handful of rebuilds a second; any real input stops it at once |
 | `lx.compositor.output` | The outputs, in **stable slots** (an output keeps its slot while its connector stays connected): geometry, refresh, name (the kernel's connector name, "Virtual-1"), physical size, scale, transform, present mode, KMS damage flags, and a `generation` that moves only when something a client sees changed. Without a connected connector there is one virtual output, HEADLESS-1 (1920x1080 at 60 Hz). Pure membership helpers: the outputs a rect is on (one bit per slot), the primary output (largest overlap), the preferred buffer scale (ceiling of the largest) and transform. UI affinity |
@@ -542,7 +542,7 @@ flowchart LR
 | `lx.compositor.activation` | xdg-activation's focus-stealing-prevention policy, Wayland-free: `decide_grantable` (at token commit) and `decide_activation` (at `activate`, and again at map for a window that asked before mapping) — pure functions over what the wire and the window manager gather; the token table (64 fixed slots, 128-bit random text from `getrandom`, single use, 30 s lifetime, constant-time lookup, eviction of expired then oldest). UI affinity |
 | `lx.compositor.data_transfer` | Wayland-free data-transfer pieces: `mime_list` (a source's offered types, inline, never allocating) and drag-and-drop action negotiation (`negotiate_dnd_action`, the modifier-chosen user action) |
 | `lx.compositor.dnd` | The drag-and-drop grab, Wayland-free: a third pointer mode beside the implicit grab and move/resize, driven by the window manager's pointer path (hit test, button mask, Escape, modifiers) and calling the wire through `dnd_ops` (focus, motion, drop, cancel, user action). Owns the drag icon's placement (a `dnd_icon` surface-tree root in its own scene layer, moved once per tick with the pointer) and the pointer shape that shows the negotiated action. No allocation per motion. UI affinity |
-| `lx.compositor.wire` (internal) | The libwayland glue, one translation unit per protocol area: `wire_surface.cpp` (wl_compositor v7 — the `get_release` release callback — wl_surface, wl_region, frame callbacks, the commit), `wire_subsurface.cpp`, `wire_buffer.cpp` (wl_buffer tracking, shm staging, texture retirement), `wire_xdg_shell.cpp` (xdg_wm_base, xdg_surface, xdg_toplevel, xdg_positioner, the window manager's wire ops), `wire_xdg_popup.cpp`, `wire_decoration.cpp`, `wire_layer_shell.cpp`, `wire_dmabuf.cpp`, `wire_seat.cpp`, `wire_cursor_shape.cpp`, `wire_shell.cpp` (zlm_shell_v1, policy bridge), `wire_output.cpp` (wl_output, xdg-output, wl_surface.enter/leave and the preferred buffer scale/transform), `wire_selection.cpp` (the selection model both selection families share), `wire_data_device.cpp` (wl_data_*), `wire_primary_selection.cpp` (zwp_primary_selection_*_v1), `wire_dnd.cpp` (start_drag, drag offers and action negotiation), `wire_activation.cpp` (xdg_activation_v1: token builders, the grant decision at commit, `activate`), `wire_idle.cpp` (ext_idle_notifier_v1, zwp_idle_inhibit_manager_v1), `wire_output_power.cpp` (zwlr_output_power_manager_v1), `wire_output_management.cpp` (zwlr_output_manager_v1: heads, modes, configurations), `wire_session_lock.cpp` (ext_session_lock_manager_v1, lock objects, lock surfaces), `wire_text_input.cpp` (zwp_text_input_manager_v3, text inputs and the events the relay sends them), `wire_input_method.cpp` (zwp_input_method_manager_v2, input-method popups and keyboard grabs, zwp_virtual_keyboard_manager_v1, the relay's installation), the commit-path add-ons — `wire_fifo.cpp` (wp_fifo_v1, wp_commit_timer_v1, and the add-on object plumbing they all share), `wire_tearing.cpp` (wp_tearing_control_v1, wp_content_type_v1), `wire_single_pixel.cpp` (wp_single_pixel_buffer_manager_v1, wp_alpha_modifier_v1), `wire_background_effect.cpp` (ext_background_effect_manager_v1: blur regions), `wire_color_management.cpp` (wp_color_manager_v1: image descriptions, colour-managed surfaces, the outputs' description), `wire_syncobj.cpp` (wp_linux_drm_syncobj_manager_v1: timelines, acquire/release points, the commit checks) —, the window and session protocols — `wire_dialog.cpp` (xdg_wm_dialog_v1), `wire_toplevel_icon.cpp` (xdg_toplevel_icon_manager_v1), `wire_bell.cpp` (xdg_system_bell_v1), `wire_foreign.cpp` (zxdg_exporter/importer v2 and v1), `wire_shortcuts_inhibit.cpp` (zwp_keyboard_shortcuts_inhibit_manager_v1), `wire_data_control.cpp` (ext_data_control_manager_v1, zwlr_data_control_manager_v1 v2), `wire_security_context.cpp` (wp_security_context_manager_v1), `wire_pointer_constraints.cpp` (zwp_pointer_constraints_v1), `wire_relative_pointer.cpp` (zwp_relative_pointer_manager_v1), `wire_gestures.cpp` (zwp_pointer_gestures_v1 v3) —, screen capture — `wire_foreign_toplevel.cpp` (ext_foreign_toplevel_list_v1, and the shell bridge's toplevel observer), `wire_capture.cpp` (the two ext_image_capture_source managers, ext_image_copy_capture_manager_v1 sessions and frames, zwlr_screencopy_manager_v1 v3 on the same core, the capture tick and completions), `wire_capture_cursor.cpp` (ext_image_copy_capture_cursor_session_v1) —, `wire_workspace.cpp` (ext_workspace_manager_v1: groups, workspace handles, the per-manager diff, commit), `wire_wlr_foreign_toplevel.cpp` (zwlr_foreign_toplevel_management_v1 v3: the mapped windows with their title, app id, state, outputs and parent for bars, and the window requests they make, on the shell bridge's list observer), `wire_panel.cpp` (zlm_panel_v1, ADR 014 phase 1: the session state — capture, the configuration's report — and the window facts the wlr list lacks — icons, attention flags, stickiness, modality, workspace membership, creation order — for a panel process, its toplevel events naming the client's own wlr handles, on the shell bridge's panel observer) — and `wire_install.cpp` (every global, in registry order, and the `:protocols` entry points). The implementation partition `:wire` (`wire.cppm`, not exported) holds the wire object records and what more than one unit uses; everything else stays in each unit's anonymous namespace. The Wayland-free state stays in the partitions above. UI affinity |
+| `lx.compositor.wire` (internal) | The libwayland glue, one translation unit per protocol area: `wire_surface.cppm` (wl_compositor v7 — the `get_release` release callback — wl_surface, wl_region, frame callbacks, the commit), `wire_subsurface.cppm`, `wire_buffer.cppm` (wl_buffer tracking, shm staging, texture retirement), `wire_xdg_shell.cppm` (xdg_wm_base, xdg_surface, xdg_toplevel, xdg_positioner, the window manager's wire ops), `wire_xdg_popup.cppm`, `wire_decoration.cppm`, `wire_layer_shell.cppm`, `wire_dmabuf.cppm`, `wire_seat.cppm`, `wire_cursor_shape.cppm`, `wire_shell.cppm` (zlm_shell_v1, policy bridge), `wire_output.cppm` (wl_output, xdg-output, wl_surface.enter/leave and the preferred buffer scale/transform), `wire_selection.cppm` (the selection model both selection families share), `wire_data_device.cppm` (wl_data_*), `wire_primary_selection.cppm` (zwp_primary_selection_*_v1), `wire_dnd.cppm` (start_drag, drag offers and action negotiation), `wire_activation.cppm` (xdg_activation_v1: token builders, the grant decision at commit, `activate`), `wire_idle.cppm` (ext_idle_notifier_v1, zwp_idle_inhibit_manager_v1), `wire_output_power.cppm` (zwlr_output_power_manager_v1), `wire_output_management.cppm` (zwlr_output_manager_v1: heads, modes, configurations), `wire_session_lock.cppm` (ext_session_lock_manager_v1, lock objects, lock surfaces), `wire_text_input.cppm` (zwp_text_input_manager_v3, text inputs and the events the relay sends them), `wire_input_method.cppm` (zwp_input_method_manager_v2, input-method popups and keyboard grabs, zwp_virtual_keyboard_manager_v1, the relay's installation), the commit-path add-ons — `wire_fifo.cppm` (wp_fifo_v1, wp_commit_timer_v1, and the add-on object plumbing they all share), `wire_tearing.cppm` (wp_tearing_control_v1, wp_content_type_v1), `wire_single_pixel.cppm` (wp_single_pixel_buffer_manager_v1, wp_alpha_modifier_v1), `wire_background_effect.cppm` (ext_background_effect_manager_v1: blur regions), `wire_color_management.cppm` (wp_color_manager_v1: image descriptions, colour-managed surfaces, the outputs' description), `wire_syncobj.cppm` (wp_linux_drm_syncobj_manager_v1: timelines, acquire/release points, the commit checks) —, the window and session protocols — `wire_dialog.cppm` (xdg_wm_dialog_v1), `wire_toplevel_icon.cppm` (xdg_toplevel_icon_manager_v1), `wire_bell.cppm` (xdg_system_bell_v1), `wire_foreign.cppm` (zxdg_exporter/importer v2 and v1), `wire_shortcuts_inhibit.cppm` (zwp_keyboard_shortcuts_inhibit_manager_v1), `wire_data_control.cppm` (ext_data_control_manager_v1, zwlr_data_control_manager_v1 v2), `wire_security_context.cppm` (wp_security_context_manager_v1), `wire_pointer_constraints.cppm` (zwp_pointer_constraints_v1), `wire_relative_pointer.cppm` (zwp_relative_pointer_manager_v1), `wire_gestures.cppm` (zwp_pointer_gestures_v1 v3) —, screen capture — `wire_foreign_toplevel.cppm` (ext_foreign_toplevel_list_v1, and the shell bridge's toplevel observer), `wire_capture.cppm` (the two ext_image_capture_source managers, ext_image_copy_capture_manager_v1 sessions and frames, zwlr_screencopy_manager_v1 v3 on the same core, the capture tick and completions), `wire_capture_cursor.cppm` (ext_image_copy_capture_cursor_session_v1) —, `wire_workspace.cppm` (ext_workspace_manager_v1: groups, workspace handles, the per-manager diff, commit), `wire_wlr_foreign_toplevel.cppm` (zwlr_foreign_toplevel_management_v1 v3: the mapped windows with their title, app id, state, outputs and parent for bars, and the window requests they make, on the shell bridge's list observer), `wire_panel.cppm` (zlm_panel_v1, ADR 014 phase 1: the session state — capture, the configuration's report — and the window facts the wlr list lacks — icons, attention flags, stickiness, modality, workspace membership, creation order — for a panel process, its toplevel events naming the client's own wlr handles, on the shell bridge's panel observer) — and `wire_install.cppm` (every global, in registry order, and the `:protocols` entry points). The implementation partition `:wire` (`wire.cppm`, not exported) holds the wire object records and what more than one unit uses; everything else stays in each unit's anonymous namespace. The Wayland-free state stays in the partitions above. UI affinity |
 | `lx.scene` | Scene graph (layers bottom→top: layer-shell background and bottom, windows — per-window tree containers —, layer-shell top and overlay, popups, drag icon, session-lock surfaces, cursor), a clear colour per snapshot (the lock's solid colour), multi-rect damage (`gfx::damage_region`), a per-node tint (the not-responding dim), `build_draw_list_into`. Views 0–15 are the outputs; views 16–23 are *capture views* (`output_view_config::root`: one window's tree container projected into a capture client's buffer, with their own damage and snapshot buffers) |
 | `lx.scene.snapshot` | Triple-buffered handoff (v2: index swap, back-pressure policy) |
 | `lx.gfx` | Vulkan 1.3 device, swapchain, dmabuf import, composite passes (dynamic rendering); `:color`, the colour-management transform all three backends draw |
@@ -562,14 +562,14 @@ flowchart LR
 | `lx.compositor.presentation_feedback` | wp_presentation bookkeeping: sampled → flipped → presented / discarded |
 | `lx.compositor.idle` | ext-idle-notify notifications (lazy single timer, real input only) and idle-inhibitor objects, Wayland-free. UI affinity |
 | `lx.compositor.display_power` | The output's power state machine (on → off_pending → off / soft_blank → on_pending → on), Wayland- and libdrm-free; the compositor executes its actions (the power gate, the render thread's ACTIVE=0 commit, the resume modeset, `mode` events). UI affinity |
-| `lx.compositor.session_lock` | ext-session-lock's state machine (unlocked → awaiting_surfaces → locking → locked; abandoned), the lock surfaces' configure/ack bookkeeping and commit rules, keyboard focus among lock surfaces; Wayland-free, returns actions the compositor and `wire_session_lock.cpp` execute. UI affinity |
+| `lx.compositor.session_lock` | ext-session-lock's state machine (unlocked → awaiting_surfaces → locking → locked; abandoned), the lock surfaces' configure/ack bookkeeping and commit rules, keyboard focus among lock surfaces; Wayland-free, returns actions the compositor and `wire_session_lock.cppm` execute. UI affinity |
 | `lx.compositor.text_input` | The text-input ↔ input-method relay: text-input focus (the keyboard's, while an input method is bound), the double-buffered text-input state and commit count, activation and state of the input method, its commit serial rule, input-method popup visibility and placement at the cursor rectangle; Wayland-free, events leave through a sink the wire units implement. UI affinity |
 | `lx.scheduler.budget` | Hot-path CPU budgets per tick |
 
 ### Content updates and subsurfaces
 
 `wl_surface.commit` creates a **content update** (wayland.xml since 1.24: "placed at the end
-of a per-surface queue … applied atomically"). In `wire_surface.cpp`: role pre-checks on the
+of a per-surface queue … applied atomically"). In `wire_surface.cppm`: role pre-checks on the
 pending state (every protocol error that rejects the whole commit — xdg rules, viewport,
 explicit sync — validation only), **merge** pending into the surface's cached state (later
 state replaces earlier, damage and frame callbacks accumulate, a buffer superseded before use
@@ -797,7 +797,7 @@ commit; doing that later is `xdg_wm_base.invalid_popup_parent` (the spec names n
 
 `wl_data_device_manager` (v4; v3 without libwayland's `release`) and
 `zwp_primary_selection_device_manager_v1` (v1, built only when its glue is
-generated) share one model in `wire_selection.cpp`; each family's unit only marshals. There
+generated) share one model in `wire_selection.cppm`; each family's unit only marshals. There
 is one selection per seat and family, owned by a source.
 
 - **Who may set it.** `set_selection` must quote the serial of an input or focus event the
@@ -833,7 +833,7 @@ is one selection per seat and family, owned by a source.
   `selection(NULL)` (wlroots). One client may hold 32 live offers; past that, or with the
   table full, it is sent `selection(NULL)` and one warning per client is logged.
 - **Data control.** `ext-data-control-v1` and `zwlr-data-control-unstable-v1` v2 (one
-  implementation, `wire_data_control.cpp`) are a third kind of device and source on the same
+  implementation, `wire_data_control.cppm`) are a third kind of device and source on the same
   model: every source carries its own `send`/`cancelled` marshalling, so a data-control
   source may own the clipboard or the primary selection and a `wl_data_source` may be read by
   a data-control offer; data-control devices are sent both selections when created and every
@@ -853,7 +853,7 @@ is one selection per seat and family, owned by a source.
 `wl_data_device.start_drag` begins a drag; the grab is the Wayland-free `:dnd` partition,
 driven by the window manager's pointer path (which already owns hit-testing, the implicit
 grab and Escape), and everything with a `wl_resource` — offers, negotiation, events — is
-`wire_dnd.cpp` (its `dnd_ops`). The offers come from the selection tables, so the clipboard's
+`wire_dnd.cppm` (its `dnd_ops`). The offers come from the selection tables, so the clipboard's
 lifetime rules (destructor hooks, inert offers, the per-client cap) hold for drags too.
 
 - **Starting.** The serial must be the last button press delivered to that client with the
@@ -971,7 +971,7 @@ output set is a bit mask by slot); an `output_id` is never reused, a slot is.
   output's flips; `sync_output` names that output.
 - **Membership from node rects** (wlroots' scene does the same). `surface_tree` reports every
   change of a node's global rect — created, moved, resized, dropped — through one hook, at
-  the three places it sets them; `wire_output.cpp` turns the rect into a slot mask and sends
+  the three places it sets them; `wire_output.cppm` turns the rect into a slot mask and sends
   `wl_surface.enter` / `leave` for the difference to every `wl_output` the surface's client
   bound for that output (each output has its own global). Toplevels, subsurfaces, popups, layer surfaces and the drag icon
   are all tree nodes; unmapping sends `leave` (wlroots, Mutter). A cursor surface follows
@@ -1045,7 +1045,7 @@ output set is a bit mask by slot); an `output_id` is never reused, a slot is.
 `zwlr_output_manager_v1` v4 (ADR 008 Part C, C1–C8) and `outputs.toml`. The model —
 heads, mode identity, every protocol error, validation, the job queue — is
 `lx.compositor:output_management` (pure, `test_output_management`); the wire is
-`wire_output_management.cpp`; what an apply does is `compositor_impl`'s.
+`wire_output_management.cppm`; what an apply does is `compositor_impl`'s.
 
 - **Heads**: one per connected monitor, enabled or not (a disabled one keeps its last
   explicit position and mode, as wlroots keeps head state), and per virtual output. A
@@ -1255,7 +1255,7 @@ screen never blanks (as in sway, niri, Weston). lumen-shell is the default polic
 
 `ext_session_lock_manager_v1` (ADR 007, L1–L3): the lock surfaces are the client's, the
 guarantee is the compositor's. `:session_lock` holds the state; the compositor and
-`wire_session_lock.cpp` execute what it returns.
+`wire_session_lock.cppm` execute what it returns.
 
 - **Sequence (L1).** A `lock` request from an unlocked session takes input from normal
   clients **at once** — pointer and keyboard focus leave them, a move/resize ends as Escape
@@ -1304,11 +1304,16 @@ guarantee is the compositor's. `:session_lock` holds the state; the compositor a
   `dimensions_mismatch` (checked on the state the commit produces), `invalid_serial` (an
   unknown, re-acked or older serial). Output changes send a new configure and move the
   surface to its output's origin.
-- **Build note.** The machine's bodies live in `session_lock.cpp`, not in the partition:
-  compiled into the partition interface they made Clang 23.1 merge the implicit assignment
-  operators of the foundation value types they copy badly in every unit importing the module
-  (`surface_pending`'s became invalid in wire_surface.cpp — "cannot compile this l-value
-  expression yet"). Partitions that copy foundation value types keep their bodies in a unit.
+- **Build note.** The machine's bodies live in `session_lock.cppm`, at the end of the
+  partition — where every body of this module lives since the 2026-12-28 consolidation (the
+  one exception is `control_impl.cc`, whose body exposes a TU-local type once it sits in an
+  interface). Until then they were kept in a separate unit: compiled into the partition
+  interface they had made Clang 23.1 merge the implicit assignment operators of the
+  foundation value types they copy badly in every unit importing the module
+  (`surface_pending`'s became invalid in the unit that is now `wire_surface.cppm` — "cannot
+  compile this l-value expression yet"). On Clang 23.1.7 the consolidated module builds
+  without that diagnostic, so the rule no longer holds; the record stays for the day a
+  compiler shows it again.
 
 ### Text input and input methods
 
@@ -1553,12 +1558,12 @@ it and is its only caller, and each window's membership is `toplevel_record::wor
   `suspended` (sent at the end of the operation with the new `activated`), its frame
   callbacks fall to the 995 ms throttle, and its commits damage capture views only. A capture
   view draws its window even while hidden. A fullscreen window's backdrop hides with it.
-- **ext-workspace-v1** (`wire_workspace.cpp`): groups per output, handles per workspace,
+- **ext-workspace-v1** (`wire_workspace.cppm`): groups per output, handles per workspace,
   diffed per bound manager after every operation and closed by one `done`; requests run on
   `commit` (assigns, then activates; one change); nothing changes while locked; not offered
   to sandboxed clients. zlm v7 `toplevel_workspace` gives the shell each window's workspace
   as its own handle.
-- **wlr-foreign-toplevel-management-unstable-v1** (`wire_wlr_foreign_toplevel.cpp`, ADR 009
+- **wlr-foreign-toplevel-management-unstable-v1** (`wire_wlr_foreign_toplevel.cppm`, ADR 009
   Part 4 amendment): the public toplevel surface for shell chrome and waybar-class bars —
   one handle per mapped window (title, app id, state, outputs, parent; changes diffed against
   what each handle was last told and closed by one `done`) and the window requests a bar
@@ -1567,7 +1572,7 @@ it and is its only caller, and each window's membership is `toplevel_record::wor
   the output is the one whose active workspace lists the window. Nothing changes while
   locked; not offered to sandboxed clients. zlm_shell_v1 is unchanged: the shell keeps its
   own channel.
-- **zlm_panel_v1** (`wire_panel.cpp`, ADR 014 phase 1): what the public wlr list lacks, for a
+- **zlm_panel_v1** (`wire_panel.cppm`, ADR 014 phase 1): what the public wlr list lacks, for a
   panel process — icons (zlm v6's group: an XDG name, sealed memfds), attention flags
   (`not_responding`, `demands_attention`, `sticky`, `modal`), workspace membership as the
   client's own `ext_workspace_handle_v1` (ADR-011 W3's ordering: after the ext-workspace done
@@ -1726,8 +1731,8 @@ the window manager and the shell decide.
 ### Pointer constraints, relative pointer and gestures
 
 The pointer protocols of design-app-compat-capture Part C, on the UI thread in the motion
-path. `:pointer_constraints` is the pure policy; `wire_pointer_constraints.cpp`,
-`wire_relative_pointer.cpp` and `wire_gestures.cpp` own the objects.
+path. `:pointer_constraints` is the pure policy; `wire_pointer_constraints.cppm`,
+`wire_relative_pointer.cppm` and `wire_gestures.cppm` own the objects.
 
 - **When a constraint holds.** Its surface has pointer focus (the router's `enter` was sent),
   its window (the surface's root) has the keyboard, the pointer is inside region ∩ input
