@@ -754,6 +754,7 @@ if(LUMEN_PORTAL_BUILT)
     target_link_options(xdg-desktop-portal-lumen PRIVATE "LINKER:--enable-new-dtags")
 endif()
 install(TARGETS lumen-compositor lumen-shell lumen-panel lumen-settings lumen-ui-demo
+    lumen-perf
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 if(LUMEN_VIDEO_BUILT)
     install(TARGETS lumen-video RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
