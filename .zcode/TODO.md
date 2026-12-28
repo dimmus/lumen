@@ -19,13 +19,15 @@ current when an item closes.
   owning a source, the survivor's added second; destroy the first, then remove the survivor's source
   through the survivor and check the table is empty again; record the red/green pair with the swap
   line removed.
-- [ ] **`tests/test_event_loop.cpp`'s header comment claims "No test here runs a loop" — three tests
+- [x] **`tests/test_event_loop.cpp`'s header comment claims "No test here runs a loop" — three tests
   call `run()`** (found 2026-12-18 in review of `zcode/task/remove-source-owner-match`; low): the
   comment (`tests/test_event_loop.cpp:122-124 at main 8bac724`) justifies itself with it — "a leaked
   slot's source is often already destroyed ..., which `run()` would dispatch through" — while
   `:211`, `:334` and `:348` run loops whose sources outlive them. Fix shape: reword it to its true
   scope (the add/remove/destroy bookkeeping tests do not run a loop) in the next touch of the file;
   the pin row above is a natural carrier.
+  **Closed 2026-12-28** — the comment now states its true scope (bookkeeping tests don't run a
+  loop; the three deadline tests do and are exactly where a leaked slot would dispatch).
 - [ ] **`lumen-panel.service` ends `failed` when the compositor stops first at logout — the panel's
   exit 1 on a lost connection is a restart signal, read as a failure when nothing restarts it**
   (observed 2026-12-18 on the notebook's split-VT session while freeing the seat for the TODO rows:
@@ -96,6 +98,13 @@ current when an item closes.
   entry was corrected in that pass. Fix shape: one mechanical pass — re-derive every entry from
   `ls modules/<module>/*.cppm`, keeping the entry order — in the same change that next touches the
   file, or on its own.
+  **Narrowed 2026-12-28** (the doc-drift merge `6c93d05` landed the link depths, removed the dead
+  `lx.shell/shm_canvas` module row and corrected the `lx.shell` block; the `lx.ui` claim is false —
+  the partition really is `theme.compile` per `theme_compile.cppm:8`, and "internal (not exported):
+  wire" is now true per `wire.cppm:14`): what remains is the `lx.compositor` entry — it lists ~32
+  partitions vs the tree's 44 (missing keybindings, session_lock, session_state, tiling,
+  window_animation, window_rules, display_power, idle, presentation_feedback, protocols,
+  protocol_managers, among others).
 - [ ] **`arm_clock_timer` writes a zero `it_value` when `now` lands exactly on a wall boundary,
   which disarms the clock's timerfd despite the non-zero `it_interval` — a silent clock stop the arm
   check cannot see** (found 2026-12-19 in review of `zcode/task/panel-timerfd-arm-check`, `4cd461c`;
@@ -136,7 +145,13 @@ current when an item closes.
   `scene.container`, `ui.host`, `ui.host.input`, `ui.host.surface`, `ui_demo`, `dm.kms`, `lumen.dm`
   and `wayland.client.{data,dmabuf,layer,seat,surface,xdg}`; named in the text but without a row:
   `app`, `compositor.bell`, `compositor.foreign`, `compositor.icon`, `compositor.inhibit`,
-  `compositor.input`, `panel`, `settings`, `shell.icon`, `wayland.client`. Fix shape: one docs-only
+  `compositor.input`, `panel`, `settings`, `shell.icon`, `wayland.client`. **Refreshed
+  2026-12-28** — `6c93d05` registered the `panel*` rows (`panel`, `panel.wire/strip/link/
+  toplevels/tray/calendar`): still absent are **25 of 107** — `compositor.panel`,
+  `compositor.foreign_toplevel`, `compositor.tile`, `app`, `app.clipboard`, `settings`,
+  `settings.ipc`, `shell.dbus`, `portal.settings`, `runtime.psi`, `scene.container`,
+  `ui.host{,.input,.surface}`, `ui_demo`, `dm.kms`, `lumen.dm`, `video` (new since the video
+  campaign), `wayland.client.{data,dmabuf,layer,seat,surface,xdg}`. Fix shape: one docs-only
   pass — a table row per category, derived from its own log calls (level and text verbatim) — and,
   if the owner wants the table kept honest, a check in the spirit of `layer_graph` that diffs the
   category definitions against the table.
