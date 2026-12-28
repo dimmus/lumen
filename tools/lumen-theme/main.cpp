@@ -1,9 +1,10 @@
 // lumen-theme: compiles a theme family in Zed's JSON schema into Lumen's .lxtheme format
 // (ADR-010 §4.8) through lx::ui::theme_compiler. The build runs it over the bundled
 // assets/themes/one/one.json (One Dark, One Light); `--emit-cpp` regenerates
-// modules/lx.theme/theme_builtin.cpp, the copies compiled into lx.theme:
+// modules/lx.theme/theme_builtin.cppm, the partition implementation unit compiled
+// into lx.theme:
 //
-//   ./build/release/lumen-theme --emit-cpp modules/lx.theme/theme_builtin.cpp \
+//   ./build/release/lumen-theme --emit-cpp modules/lx.theme/theme_builtin.cppm \
 //       assets/themes/one/one.json
 
 #include <stdio.h>

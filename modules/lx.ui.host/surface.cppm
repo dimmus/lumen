@@ -5,7 +5,8 @@ module;
 // client pixel path of §4.10 (a `client_swapchain` on the context's shared `client_gpu`,
 // whose images become wl_buffers here) and the frame loop of §4.9. The role — xdg_toplevel,
 // zwlr_layer_surface_v1, xdg_popup, wl_subsurface (`:roles`) — feeds it configures and acks
-// them at the commit that shows them; nothing here knows which role it is.
+// them at the commit that shows them; nothing here knows which role it is. Bodies in
+// surface_impl.cc.
 //
 // Frame loop. Input, a reducer, a timer or a configure leaves work in the root's ledger; the
 // surface's frame source sees it in the same loop iteration. With no frame callback

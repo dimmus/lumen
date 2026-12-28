@@ -12,13 +12,14 @@ module;
 #include <time.h>
 #include <unistd.h>
 
-module lx.shell;
+module lx.shell:shell_desktop;
 
 import std;
 import lx.foundation;
 import lx.trace;
 import lx.config;
 import lx.wayland.client;
+import lx.shell;
 
 namespace {
 

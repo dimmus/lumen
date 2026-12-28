@@ -13,13 +13,14 @@ module;
 #include <systemd/sd-bus.h>
 #endif
 
-module lx.shell.panel;
+module lx.shell.panel:tray_bus;
 
 import std;
 import lx.foundation;
 import lx.trace;
 import lx.shell.shared;
 import :tray;
+import lx.shell.panel;
 
 // lx.shell.shared's names the tray speaks (its own stay lx::panel's): the menus'
 // entries (:menu_popup) and the user bus (:user_bus).

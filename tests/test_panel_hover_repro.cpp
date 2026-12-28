@@ -1,11 +1,11 @@
 // ADR-014 phase 2, M2: the standalone lumen-panel strip never repaints on hover —
-// strip_cell_node::on_interaction_changed (modules/lx.shell.panel/items.cpp:100) never runs
+// strip_cell_node::on_interaction_changed (modules/lx.shell.panel/items.cppm:628) never runs
 // on pointer-MOTION transitions — while clicks work and the in-shell strip redraws 240/240
 // under the identical protocol. The live wire (evidence/2026-12-04-panel-p2-m-gates/
 // optin-r1/panel-wire-10.readable — grep counts 239/240 motion→frame pairs) is clean: the
 // enter produced its commit, wl_buffer releases flowed — and after the first motion not one
 // commit or new wl_surface.frame request appears. The wire cannot say whether run_frame's
-// early return (modules/lx.ui.host/surface.cpp:656) ran either: a flush without a hover
+// early return (modules/lx.ui.host/surface_impl.cc:656) ran either: a flush without a hover
 // change is wire-silent. So this repro drives the whole chain in-process — the test_ui_host
 // pattern (the compositor in this process on a private socket, the client in a forked child
 // that closes every inherited descriptor but stdio and its command socketpair, the parent
@@ -13,11 +13,11 @@
 //
 //   L1  input_router::on_pointer reached        stats().motions (input.cppm:49)
 //   L2  the frame loop ran the pending motion   stats().hit_tests (flush → pointer_move,
-//       (frame_source → frame_due → run_frame)  input.cpp:289-297; frame_due at surface.cpp:625)
+//       (frame_source → frame_due → run_frame)  input.cppm:467-475; frame_due at surface_impl.cc:625)
 //   L4  set_hovered reached the cell node       the cell's on_interaction_changed count +
 //                                               root().pointer().hovered() (interact.cppm:498)
-//   L5  cell_notify → pointer_motion → dirty    the notify mirror's counters (items.cpp:485)
-//   L6  the engine repainted (damage → frame)   stats().frames (draw committed, surface.cpp:833)
+//   L5  cell_notify → pointer_motion → dirty    the notify mirror's counters (items.cppm:1242)
+//   L6  the engine repainted (damage → frame)   stats().frames (draw committed, surface_impl.cc:833)
 //   L7  the commit landed                       stats().commits
 //
 // At a stalled link the phase probes the surface's state (frame_due, wl frame_pending,
@@ -26,14 +26,15 @@
 // engine's hover resolve, or the commit layer. Two counterfactuals follow on the same
 // surface: the identical alternation with the test harness's 1 ms poll timer (test_ui_host's
 // run_until shape — forcing frequent check-all passes), and a direct surface::run_frame()
-// kick (the panel itself calls it from after_dispatch, items.cpp:1093-1094). Forcing the
+// kick (the panel itself calls it from after_dispatch, items.cppm:2169-2171). Forcing the
 // suspected link and seeing the hover commit appear (or not) pins the layer.
 //
 // The strip is the panel's cell design mirrored, not the panel module: the cell node is
-// items.cpp:86-114 (a control_node carrying notify/event callbacks, on_interaction_changed
+// items.cppm:605-642 (a control_node carrying notify/event callbacks, on_interaction_changed
 // forwards to notify) verbatim plus counters, the notify → pointer_motion state machine is
-// items.cpp:485-495 and :556-567 (the task-cell half), the tick/repaint mirror is
-// items.cpp:951-959 and :1071-1094, and the surface/role setup is items.cpp:719-752
+// items.cppm:1242-1252 and items.cpp:556-567 (the task-cell half; hover moved to the
+// engine), the tick/repaint mirror is items.cppm:1939-1959 and :2117-2202, and the
+// surface/role setup is items.cppm:1575-1586
 // (layer top, anchored top/left/right, 32 px, exclusive zone 32, namespace suffixed). The
 // engine chain under test — input_router, frame_source, ui_root, pointer_state,
 // control_node — is production code unmodified. The two task cells sit at fixed boxes
@@ -304,7 +305,7 @@ void run_pure_for(int ms) {
 }
 
 /// The poll window with the run_frame kick: after `kick_after_ms` the poll task forces
-/// `surface.run_frame()` once (the panel's own call from after_dispatch, items.cpp:1094)
+/// `surface.run_frame()` once (the panel's own call from after_dispatch, items.cppm:2171)
 /// if the frame still looks due and no commit landed — the strongest counterfactual.
 template <typename F>
 bool run_poll_until_kick(F done, int timeout_ms, int kick_after_ms, host::surface* kick_surface,
@@ -372,21 +373,21 @@ cell_probe g_cells[2];
 /// The strip mirror's state machine (the items.cpp:485-567 half that concerns task cells).
 struct strip_probe {
     int hovered = -1;                 ///< the strip's hovered_ (items.cpp:564-565)
-    bool dirty = false;               ///< the strip's dirty_ (items.cpp:566)
+    bool dirty = false;               ///< the strip's dirty_ (items.cppm:419)
     std::uint64_t notify_calls = 0;   ///< cell_notify reached (L5)
-    std::uint64_t notify_guarded = 0; ///< the items.cpp:487-488 guard returned early
+    std::uint64_t notify_guarded = 0; ///< the items.cppm:1244-1245 guard returned early
     std::uint64_t motion_calls = 0;   ///< the state machine's pointer_motion entered
     std::uint64_t leave_calls = 0;    ///< pointer_leave entered
     std::uint64_t repaints = 0;       ///< request_repaint calls (L5's output)
     std::uint64_t tick_runs = 0;      ///< after_dispatch did work
-    std::uint64_t tick_frames = 0;    ///< frames run_frame ran from the tick (items.cpp:1094)
+    std::uint64_t tick_frames = 0;    ///< frames run_frame ran from the tick (items.cppm:2171)
 };
 
 strip_probe g_strip_probe{};
 host::surface* g_strip_surface = nullptr;
 host::context* g_strip_ui = nullptr;
 
-/// items.cpp:485-495 verbatim, counted. The guard is the (d) candidate: `!p.ui_ ||
+/// items.cppm:1242-1252 verbatim, counted. The guard is the (d) candidate: `!p.ui_ ||
 /// !p.surface_.valid()` returning early would mute every notify.
 void cell_notify_mirror(void*) {
     if (!g_strip_ui || !g_strip_surface || !g_strip_surface->valid()) {
@@ -406,8 +407,8 @@ void cell_notify_mirror(void*) {
     }
 }
 
-/// items.cpp:86-114 (the cell node) with counters. `control_node::on_interaction_changed`
-/// first, then the notify — the real order (items.cpp:100-104).
+/// items.cppm:605-642 (the cell node) with counters. `control_node::on_interaction_changed`
+/// first, then the notify — the real order (items.cppm:628-632).
 struct probe_cell_props {
     lx::ui::control_props control{};
     unsigned tag = 0;
@@ -455,8 +456,8 @@ private:
     unsigned tag_ = 0;
 };
 
-/// The strip's describer (items.cpp:451-454 shape): the background root, the group, the
-/// two cells. The cells carry strip_button's paint (items.cpp:174-192) on the mirror node.
+/// The strip's describer (items.cppm:1961-2101 shape): the background root, the group, the
+/// two cells. The cells carry strip_button's paint (items.cppm:703-721) on the mirror node.
 [[nodiscard]] lx::ui::child strip_describe(lx::ui::build_context&) {
     using namespace lx::ui;
     if (!g_strip_ui)
@@ -574,17 +575,17 @@ struct link_snapshot {
         }
         if (post.frame_pending) {
             why = "a wl_surface.frame callback was still outstanding for the whole window: "
-                  "frame_due() false at surface.cpp:644-645, the motion held in "
+                  "frame_due() false at surface_impl.cc:644-645, the motion held in "
                   "motion_pending until a done that never came";
             return "L2b host frame throttle (wl frame callback outstanding)";
         }
         if (post.no_image > pre.no_image) {
             why = "the frame ran but every swapchain image was with the compositor: "
-                  "waiting_release_ set (surface.cpp:699-703) blocks frame_due()";
+                  "waiting_release_ set (surface_impl.cc:699-703) blocks frame_due()";
             return "L2c host swapchain release (waiting_release_ starved)";
         }
         if (post.failures > pre.failures) {
-            why = "a draw failed (broken_ set): frame_due() false at surface.cpp:626";
+            why = "a draw failed (broken_ set): frame_due() false at surface_impl.cc:626";
             return "L2d host draw failure (broken_)";
         }
         why = std::format("frame_due() false with motion_pending={} at the stall",
@@ -613,7 +614,7 @@ struct link_snapshot {
     return nullptr;
 }
 
-// ── the strip's tick mirror (panel_app's tick_source shape; items.cpp:1071-1094) ──
+// ── the strip's tick mirror (panel_app's tick_source shape; items.cppm:2117-2202) ──
 
 bool g_tick_pending = false;
 
@@ -625,8 +626,8 @@ struct tick_source_probe final : lx::runtime::event_source {
     bool check() override { return g_tick_pending; }
     bool dispatch() override {
         g_tick_pending = false;
-        // after_dispatch's work when dirty (items.cpp:1074-1089): relayout (the mirror has
-        // no layout to redo), then request_repaint (items.cpp:951-959).
+        // after_dispatch's work when dirty (items.cppm:2154-2159): relayout (the mirror has
+        // no layout to redo), then request_repaint (items.cppm:1939-1959).
         if (g_strip_probe.dirty) {
             ++g_strip_probe.tick_runs;
             g_strip_probe.dirty = false;
@@ -636,7 +637,7 @@ struct tick_source_probe final : lx::runtime::event_source {
                 g_strip_surface->root().add_repaint({0, 0, 1280, 32});
             }
         }
-        // The strip draws from the tick too when the frame is due (items.cpp:1093-1094).
+        // The strip draws from the tick too when the frame is due (items.cppm:2169-2171).
         if (g_strip_surface && g_strip_surface->valid() && g_strip_surface->frame_due()) {
             ++g_strip_probe.tick_frames;
             g_strip_surface->run_frame();
@@ -686,7 +687,7 @@ int client_main(int fd, const lx::gfx::client_tier want) {
     tick_source_probe tick{};
     loop.add_source(&tick);
 
-    // The strip mirror: the panel's surface/role setup (items.cpp:719-752).
+    // The strip mirror: the panel's surface/role setup (items.cppm:1575-1586).
     host::surface strip{};
     host::layer_role strip_role{};
     host::surface_options so{};
@@ -794,7 +795,7 @@ int client_main(int fd, const lx::gfx::client_tier want) {
     }
 
     // ── counterfactual 2: the run_frame kick — force the frame the loop owes (the panel's
-    // own after_dispatch call, items.cpp:1094). If the commit appears here and nowhere
+    // own after_dispatch call, items.cppm:2171). If the commit appears here and nowhere
     // else, everything after run_frame works and the break is strictly upstream.
     {
         const link_snapshot pre = snapshot(strip);

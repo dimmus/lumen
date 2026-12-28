@@ -1073,10 +1073,10 @@ LUMEN_TEST(overflow_caps_report_names_what_is_not_pinned_or_driven) {
          "client_swapchain::retire: images a resize left with the compositor "
          "(k_swapchain_retired = 6, warn_and_drop)",
          "a live Wayland connection and seven resized images a compositor still holds"},
-        {"lx.wayland.client/dmabuf.cpp:109-112",
+        {"lx.wayland.client/dmabuf.cppm:167-170",
          "dmabuf_feedback: a tranche's formats (k_max_tranche_formats, warn_and_drop)",
          "zwp_linux_dmabuf_feedback_v1 events from a compositor over a live connection"},
-        {"lx.wayland.client/surface.cpp:485-487",
+        {"lx.wayland.client/surface_impl.cc:485-487",
          "surface: presentation feedback slots in flight (drop_newest)",
          "wp_presentation_feedback from a compositor over a live connection"},
     };
@@ -1097,7 +1097,7 @@ LUMEN_TEST(overflow_caps_report_names_what_is_not_pinned_or_driven) {
     // Anything else is a site nobody has accounted for.
     const char* const commented[]{
         "lx.gfx/swapchain.cppm",        // `k_swapchain_retired`, the cap `retire` keeps
-        "lx.wayland.client/types.cppm", // `dmabuf_tranche::dropped`, dmabuf.cpp's counter
+        "lx.wayland.client/types.cppm", // `dmabuf_tranche::dropped`, dmabuf.cppm's counter
     };
     const std::filesystem::path modules{LUMEN_TEST_MODULES_DIR};
     expect(std::filesystem::is_directory(modules),

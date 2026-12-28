@@ -10,11 +10,12 @@ module;
 #endif
 #include <sys/stat.h>
 
-module lx.ui;
+module lx.ui:icon_raster;
 
 import std;
 import lx.foundation;
 import lx.trace;
+import lx.ui;
 
 namespace {
 

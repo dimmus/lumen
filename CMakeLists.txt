@@ -1763,15 +1763,19 @@ if(LUMEN_BUILD_TESTS)
     # the not_implemented paths compile, link and run, and the rest of the wrapper is real.
     if(TARGET lumen-protocol-glue AND WAYLAND_CLIENT_FOUND)
         add_executable(test_wayland_client_nolayer tests/test_wayland_client_nolayer.cpp
-            modules/lx.wayland.client/display.cpp modules/lx.wayland.client/layer.cpp
-            modules/lx.wayland.client/xdg.cpp)
+            modules/lx.wayland.client/display_impl.cc modules/lx.wayland.client/layer_impl.cc
+            modules/lx.wayland.client/xdg_impl.cc)
         target_link_libraries(test_wayland_client_nolayer PRIVATE lx.compositor lx.wayland.client
             lumen-protocol-glue)
         lumen_apply_module_properties(test_wayland_client_nolayer)
         lumen_link_platform(test_wayland_client_nolayer)
         lumen_link_platform_parts(test_wayland_client_nolayer wayland_client xkb)
         target_compile_definitions(test_wayland_client_nolayer PRIVATE LUMEN_HAS_PROTOCOL_GLUE=1)
+        # The three units are module implementation units of lx.wayland.client (`module
+        # lx.wayland.client;`, no partition imports); the BMI path resolves their module
+        # declaration against the library target's primary interface here.
         target_compile_options(test_wayland_client_nolayer PRIVATE
+            "-fprebuilt-module-path=${CMAKE_BINARY_DIR}/CMakeFiles/lx.wayland.client.dir"
             -ULUMEN_PROTOCOL_WLR_LAYER_SHELL_UNSTABLE_V1)
         add_test(NAME test_wayland_client_nolayer COMMAND test_wayland_client_nolayer)
         set_tests_properties(test_wayland_client_nolayer PROPERTIES TIMEOUT 30)
