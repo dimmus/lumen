@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (137 records, generated 2026-12-29)
+# Memory index by module (138 records, generated 2026-12-29)
 
 ## (general)
 
@@ -34,6 +34,7 @@
 
 ## cmake
 
+- **cppm compositor consolidation** (2026-12-28) — 2026-12-28: lx.compositor's 69 .cpp → .cppm (15 merges, 53 orphans, control→.cc fallback), c3e0b88..d84eb95; ctest/smokes ok; bench refused ×5 + FAIL vs stale baseline → BLOCKED; noise 7/7/0+3  [topics: cppm, cxx-modules, consolidation, refactor, review-noise, gate-blocked, bench-stale-baseline, host-load, tu-local]
 - **cppm noncompositor consolidation** (2026-12-28) — 2026-12-28: 46 .cpp outside lx.compositor → .cppm (33 merges, 8 orphans, 6 *_impl.cc), 6fed01b..49278fb; emitter emits partition shape; ctest no-new-red; smokes unrun → BLOCKED; noise 10/10/0+1  [topics: cppm, cxx-modules, consolidation, refactor, theme-emitter, review-noise, evidence-provenance, gate-blocked, host-detection]
 - **video executable** (2026-12-22) — lumen-video 2026-12-22: libmpv/EGL subsurface + lx.ui overlay; 8 LIVE-session smokes PASS (vaapi-copy, 5 controls), 3 defects fixed; A/B 1/164≡1/165; MERGED via 32f2533  [topics: video, libmpv, egl, vaapi, seat, uinput, review-noise, evidence-provenance]
 - **soname brick** (2026-12-21) — 2026-12-21 iritur: libdisplay-info .so.3→.so.4 bricked the /usr Lumen stack (lumen-dm greeter silent status=127); fix = rebuild main + cmake --install /usr; diagnose via prev-boot journal + ldd  [topics: environment, lumen-dm, packaging, install, soname, pacman, systemd, host-iritur]
@@ -56,6 +57,7 @@
 
 ## docs
 
+- **cppm compositor consolidation** (2026-12-28) — 2026-12-28: lx.compositor's 69 .cpp → .cppm (15 merges, 53 orphans, control→.cc fallback), c3e0b88..d84eb95; ctest/smokes ok; bench refused ×5 + FAIL vs stale baseline → BLOCKED; noise 7/7/0+3  [topics: cppm, cxx-modules, consolidation, refactor, review-noise, gate-blocked, bench-stale-baseline, host-load, tu-local]
 - **video executable** (2026-12-22) — lumen-video 2026-12-22: libmpv/EGL subsurface + lx.ui overlay; 8 LIVE-session smokes PASS (vaapi-copy, 5 controls), 3 defects fixed; A/B 1/164≡1/165; MERGED via 32f2533  [topics: video, libmpv, egl, vaapi, seat, uinput, review-noise, evidence-provenance]
 - **adr007 part6 closeout** (2026-12-18) — ADR-007 Part 6 + README/manifest closeout docs = fc57292 on the BLOCKED port branch (9bbb502→fc57292); empty-diff READY, unmerged; noise 4/3/1/1; gate's fix-round claim has no artifact  [topics: virtual-pointer, adr-007, documentation, empty-diff, review-noise]
 - **adr014 phase4 service flip** (2026-12-07) — ADR-014 service flip 2026-12-07: 4b9c834..d6f4f09 Wants= lumen-panel (default shape), optin kept, monitor-smoke VM-owed, ctest 160/160, 6 seat runs PASS, READY, landing owed; noise 8/8/0+6  [topics: adr014, phase-4, systemd, service-flip, panel, review-noise, seat-smoke, monitor-smoke]
@@ -143,6 +145,7 @@
 
 ## lx.compositor
 
+- **cppm compositor consolidation** (2026-12-28) — 2026-12-28: lx.compositor's 69 .cpp → .cppm (15 merges, 53 orphans, control→.cc fallback), c3e0b88..d84eb95; ctest/smokes ok; bench refused ×5 + FAIL vs stale baseline → BLOCKED; noise 7/7/0+3  [topics: cppm, cxx-modules, consolidation, refactor, review-noise, gate-blocked, bench-stale-baseline, host-load, tu-local]
 - **nv12 dmabuf import closeout** (2026-12-22) — t2 close-out 2026-12-22: review 5/5/0+0; fixes 1b4d778/f2eefcc/11d2f13 branch-only (main has the maxSets 324<328 bug); BLOCKED: post-fix smokes died on a dead uinput holder; bench predates fixes.  [topics: review-noise, gate, landing, uinput, seat-smoke, evidence-currency, descriptor-pool, nv12, dmabuf]
 - **nv12 dmabuf import** (2026-12-22) — NV12 zero-copy 2026-12-22: modifier-ext import, k_ycbcr dual-plane sampling, derived advertisement; mpv H.264 hwdec=vaapi; 4 Vulkan traps; review 5/5/0 fixes on branch; landing BLOCKED.  [topics: dmabuf, nv12, vulkan, ycbcr, wayland, video, validation]
 - **video egl probe** (2026-12-22) — Phase-0 video probe 2026-12-22 (13 commits, video-egl-probe): GO — libmpv/EGL renders on lumen (3796 frames, vaapi-copy); dmabuf-wayland NO-GO = NV12/YCbCr import gap (TODO row cab4dd3); noise 7/7/0+0  [topics: video, libmpv, egl, vaapi, dmabuf, seat, hermetic-tests, review-noise, evidence-provenance]
@@ -390,6 +393,7 @@
 
 ## scripts
 
+- **cppm compositor consolidation** (2026-12-28) — 2026-12-28: lx.compositor's 69 .cpp → .cppm (15 merges, 53 orphans, control→.cc fallback), c3e0b88..d84eb95; ctest/smokes ok; bench refused ×5 + FAIL vs stale baseline → BLOCKED; noise 7/7/0+3  [topics: cppm, cxx-modules, consolidation, refactor, review-noise, gate-blocked, bench-stale-baseline, host-load, tu-local]
 - **cppm noncompositor consolidation** (2026-12-28) — 2026-12-28: 46 .cpp outside lx.compositor → .cppm (33 merges, 8 orphans, 6 *_impl.cc), 6fed01b..49278fb; emitter emits partition shape; ctest no-new-red; smokes unrun → BLOCKED; noise 10/10/0+1  [topics: cppm, cxx-modules, consolidation, refactor, theme-emitter, review-noise, evidence-provenance, gate-blocked, host-detection]
 - **perf elementary bench** (2026-12-28) — 2026-12-28: lumen-perf (elementary_perf port) landed 563a2b6+399621a READY; offset-form trap; redVerdict() flake recipe; conformance flip defect + seat preflight blind spot = 2 TODO rows  [topics: benchmark, elementary-perf, efl, fidelity, gated-change, known-red, flake-classification, session-lock, seat-broker, amendworkflow]
 - **seat lock ppid parse** (2026-12-24) — seat-lock preflight died on every job: awk \$4 on /proc/PID/stat breaks on a comm with a space (minimax-code ap) → 'unbound variable'; ppid now parsed after the last ')'  [topics: seat, broker, proc, bash, measurement]

@@ -2086,6 +2086,13 @@ current when an item closes.
   contract (AGENTS.md §4.4), the debt deserves a dedicated pass rather than permanent exit-1
   noise. Fix shape: one whole-tree reformat commit (or per-module format passes) after the
   consolidation lands; format-only diff, ctest green, no hunk touching compiled semantics.
+  Compositor half re-measured 2026-12-29 (`zcode/task/cppm-compositor-consolidation`
+  d84eb95, review): `scripts/diff-hygiene.sh 8d0e3e6` exits 1 with the same class —
+  capture_engine.cppm whole-file-rewrite (+1457/-0 of 538) plus 62 files/1102 flagged
+  lines under modules/lx.compositor, every flag in-base (1081) except the 21 added
+  `import lx.compositor;` lines flagged only because they sit before the base .cpp's own
+  double blank (evidence hygiene-tip-adjacent-proof.txt: all 21 clean once collapsed);
+  zero NOT-IN-BASE, no carried line reformatted.
 - [ ] **`test_protocol_conformance`'s harness never dispatches DRM page-flip events — the
   stable session-lock failure family on the real card is a TEST-HARNESS defect, not a
   compositor one** (found 2026-12-28 by the lumen-perf gated-change run dwfrun-2f27dc6c,
@@ -2116,6 +2123,34 @@ current when an item closes.
   preflight's compositor-detection pattern (the preflight has exactly one
   implementation, scripts/seat-lock.sh) before trusting "no compositor" on a lumen-dm
   host.
+- [ ] **tests/test_memory_pressure_cascade.cpp's ten compositor_impl line pins and
+  docs/invariants.md:30 cite the wrong code — already wrong at base 8d0e3e6, only shifted
+  +1 by the cppm consolidation** (found 2026-12-29 in review of
+  `zcode/task/cppm-compositor-consolidation` d84eb95; pre-existing staleness the task
+  knowingly carried; low): the 6 comments (:4, :14, :19, :28, :33, :83) and the 4 printed
+  provenance strings (:399, :426, :428, :430) say the pressure handler is
+  compositor_impl.cppm:2643-2650 and that start() registered it at :10281; invariants.md:30
+  pins the private pool at :1007. At tip those lines are `wm_.cancel_for_pause()` /
+  pointer-button dispatch (:2643-2650), `compositor::~compositor() {` (:10281) and a
+  `setup_config` declaration (:1007); the real sites are the
+  `log_memory.warn("critical pressure … evicting caches` at compositor_impl.cppm:3149,
+  the `set_pressure_handler` registration at :11066 and `shm_upload_pool shm_pool_{};` at
+  :1141 (base −1 each). Fix shape: re-anchor all eleven pins by grepping those three real
+  lines in the .cppm and rewriting by reading, never arithmetic — and say next to each pin
+  what it names, so the next file move updates them by meaning.
+- [ ] **scripts/check-layer-graph.py scans only .cppm/.cpp — `.cc` implementation units
+  are invisible to the "machine-checked" layer graph while AGENTS.md §4.1 now blesses the
+  category** (found 2026-12-29 in review of the cppm-compositor consolidation;
+  scripts/check-layer-graph.py:86 `if not fname.endswith((".cppm", ".cpp")):`; pre-existing
+  for the six lx.wayland.client/lx.ui.host `*_impl.cc`, now a seventh —
+  lx.compositor/control_impl.cc; low): `python3 scripts/check-layer-graph.py` prints "281
+  files, 815 import edges … all imports resolve" and never opens a `.cc` unit, so an
+  upward `import lx.*` inside one would pass unchecked (AGENTS.md §3.1 claims the rule is
+  machine-checked). No known bad edge today — control_impl.cc is an R100 rename of
+  control.cpp, which the checker did scan at base. Fix shape: add `.cc` to the suffix
+  tuple (one line) plus a guard that every `.cc` under modules/ is one of the disclosed
+  units (AGENTS.md §4.1 names lx.wayland.client, lx.ui.host, lx.compositor's
+  control_impl.cc), so a new `.cc` cannot slip past both the checker and the convention.
 
 ## Host-limited gates (ADR-010; VM cannot close these)
 
