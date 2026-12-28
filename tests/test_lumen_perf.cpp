@@ -10,7 +10,9 @@
 #include "lumen_test.hpp"
 
 import lx.foundation;
+import lx.ui.host;
 import lumen.perf.core;
+import lumen.perf.ui;
 
 namespace {
 
@@ -485,6 +487,54 @@ LUMEN_TEST(perf_cli_refuses_a_test_number_perf_c_indexes_past_its_table) {
     const lumen::perf::cli_result last = parse({"lumen-perf", "-t", "6"});
     LUMEN_CHECK(last.action == cli_action::run);
     LUMEN_CHECK(last.opts.tests_to_do.size() == 1 && last.opts.tests_to_do[0] == 6);
+}
+
+// ── the window side: the frame ring ──────────────────────────────────────────────────────
+
+// The harness reads each frame's production time through lumen.perf.ui's frame_record_index.
+// The ring here is lx.ui.host's (surface_impl.cc): every committed frame writes its record
+// into `ring[frame % capacity]`, and `frame_at(i)` reads the newest `min(frames, capacity)` of
+// them oldest first — the lockstep the pairing is made for.
+LUMEN_TEST(perf_ui_pairs_the_frame_count_with_the_frame_ring) {
+    using lumen::perf::frame_record_index;
+    // A tick that has seen `seen` frames finds `committed` of them: the frames whose records
+    // it reads, oldest first, through the shipped arithmetic.
+    const auto drained = [](unsigned capacity, std::uint64_t seen, std::uint64_t committed) {
+        std::vector<unsigned> ring(capacity);
+        for (std::uint64_t frame = 0; frame < committed; ++frame)
+            ring[frame % capacity] = static_cast<unsigned>(frame);
+        const unsigned kept = static_cast<unsigned>(std::min(committed, std::uint64_t{capacity}));
+        std::vector<unsigned> found;
+        for (std::uint64_t frame = seen; frame < committed; ++frame)
+            if (const auto slot = frame_record_index(committed, frame, kept, capacity))
+                found.push_back(ring[(*slot + committed - kept) % capacity]);
+        return found;
+    };
+    // Steady state: a tick two frames behind reads both, the older first; the first tick of
+    // all, five frames back; nothing new, nothing read.
+    LUMEN_CHECK(drained(256, 998, 1000) == std::vector<unsigned>({998, 999}));
+    LUMEN_CHECK(drained(256, 0, 5) == std::vector<unsigned>({0, 1, 2, 3, 4}));
+    LUMEN_CHECK(drained(256, 300, 300).empty());
+    // A tick that comes late finds the newest `capacity` records; the frames before them are
+    // gone, and count with no time.
+    std::vector<unsigned> newest;
+    for (unsigned frame = 600 - 256; frame < 600; ++frame)
+        newest.push_back(frame);
+    LUMEN_CHECK(drained(256, 0, 600) == newest);
+    LUMEN_CHECK(drained(8, 3, 11) == std::vector<unsigned>({3, 4, 5, 6, 7, 8, 9, 10}));
+    LUMEN_CHECK(drained(8, 3, 20) == std::vector<unsigned>({12, 13, 14, 15, 16, 17, 18, 19}));
+
+    // No record to read: a ring that is not kept, a frame the ring wrapped past, a frame never
+    // committed — and a ring out of step with the count, whatever it holds.
+    const std::optional<unsigned> none{};
+    LUMEN_CHECK(frame_record_index(5, 0, 0, 256) == none);
+    LUMEN_CHECK(frame_record_index(600, 0, 256, 256) == none);
+    LUMEN_CHECK(frame_record_index(5, 5, 5, 256) == none);
+    LUMEN_CHECK(frame_record_index(300, 299, 200, 256) == none);
+    LUMEN_CHECK(frame_record_index(100, 99, 256, 256) == none);
+    LUMEN_CHECK(frame_record_index(256, 0, 256, 8) == none);
+    // The ring the harness pairs is lx.ui.host's own size.
+    LUMEN_CHECK(lx::ui::host::k_frame_ring == 256);
 }
 
 int main(int argc, char** argv) {

@@ -416,6 +416,15 @@ target_sources(lumen-perf-core PUBLIC FILE_SET CXX_MODULES TYPE CXX_MODULES
     BASE_DIRS ${CMAKE_SOURCE_DIR} FILES executables/lumen-perf/perf_core.cppm)
 target_link_libraries(lumen-perf-core PUBLIC lx.foundation)
 lumen_apply_module_properties(lumen-perf-core)
+add_library(lumen-perf-ui STATIC)
+target_sources(lumen-perf-ui PUBLIC FILE_SET CXX_MODULES TYPE CXX_MODULES
+    BASE_DIRS ${CMAKE_SOURCE_DIR} FILES executables/lumen-perf/perf_ui.cppm)
+target_link_libraries(lumen-perf-ui PUBLIC lumen-perf-core lx.ui lx.ui.host lx.runtime)
+lumen_apply_module_properties(lumen-perf-ui)
+add_executable(lumen-perf executables/lumen-perf/main.cpp)
+target_link_libraries(lumen-perf PRIVATE lx.app lumen-perf-ui)
+lumen_apply_module_properties(lumen-perf)
+lumen_check_executable_layers(lumen-perf lx.app)
 
 # lumen-video (the phase-0 video probe's successor): libmpv's render API
 # (MPV_RENDER_API_OPENGL) onto a wl_subsurface below the app window's translucent surface,
@@ -2194,9 +2203,9 @@ if(LUMEN_BUILD_TESTS)
 
     # lumen-perf against EFL's elementary_perf: lumen.perf.core's six tests, motion equations
     # (goldens from the verbatim perf_test_01.c … 06.c), FPS accounting, stdout lines and
-    # argument loop.
+    # argument loop, and lumen.perf.ui's pairing of the frame count with the frame ring.
     add_executable(test_lumen_perf tests/test_lumen_perf.cpp)
-    target_link_libraries(test_lumen_perf PRIVATE lumen-perf-core)
+    target_link_libraries(test_lumen_perf PRIVATE lumen-perf-core lumen-perf-ui)
     lumen_apply_module_properties(test_lumen_perf)
     target_include_directories(test_lumen_perf PRIVATE tests)
     add_test(NAME test_lumen_perf COMMAND test_lumen_perf)
