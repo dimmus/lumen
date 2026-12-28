@@ -5,7 +5,7 @@ module;
 // the watch, and what changed between two snapshots — so a reload applies only what moved.
 // Also the conversions from the file's terms to the subsystems' (the binding table, a
 // device's libinput settings, the keymap's names). Executing a change is the compositor's
-// (compositor_impl.cpp): this partition knows no compositor internals. UI affinity. The bodies
+// (compositor_impl.cppm): this partition knows no compositor internals. UI affinity. The bodies
 // are at the end of this unit.
 
 export module lx.compositor:config_apply;

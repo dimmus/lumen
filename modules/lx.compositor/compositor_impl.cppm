@@ -36,9 +36,10 @@ import lx.config;
 import lx.text;
 import lx.theme;
 
-module lx.compositor;
+module lx.compositor:compositor_impl;
 
 import std;
+import lx.compositor;
 
 namespace {
 

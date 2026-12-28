@@ -6,7 +6,7 @@ module;
 // them with every protocol error the spec defines, their validation into a complete target
 // state, and the queue of apply/test jobs. Pure; the wire half is
 // wire_output_management.cppm, the compositor's half (test, switch, commit, persistence) is in
-// compositor_impl.cpp. `test_output_management` drives this model alone.
+// compositor_impl.cppm. `test_output_management` drives this model alone.
 //
 // Strictness. Every error of the protocol is raised, including the two wlroots and niri do
 // not check — `already_set` (a property set twice, or a mode and a custom mode) and
