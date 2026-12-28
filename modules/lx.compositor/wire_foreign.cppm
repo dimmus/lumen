@@ -47,7 +47,7 @@ module;
 #define LUMEN_HAS_FOREIGN_V1 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_foreign;
 
 import std;
 
@@ -57,6 +57,7 @@ import lx.trace;
 import :toplevel;
 import :foreign_registry;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

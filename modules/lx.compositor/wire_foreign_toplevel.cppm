@@ -31,7 +31,7 @@ module;
 #define LUMEN_HAS_FOREIGN_TOPLEVEL_LIST 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_foreign_toplevel;
 
 import std;
 
@@ -41,6 +41,7 @@ import lx.trace;
 import :toplevel;
 import :shell_bridge;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

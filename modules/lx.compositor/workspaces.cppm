@@ -12,7 +12,7 @@ module;
 // workspaces (a merge on hotplug or on a smaller static count) or a workspace between
 // outputs (ext-workspace `assign`), it tells the window manager through `workspace_sink`,
 // which updates its records and their geometry. The window manager is the model's only
-// caller; ext-workspace (wire_workspace.cpp) and the shell bridge read it.
+// caller; ext-workspace (wire_workspace.cppm) and the shell bridge read it.
 //
 // Hotplug (W.6): an output that goes hands its active workspace's windows to the fallback
 // output's active workspace (nothing visible vanishes) and appends its other non-empty

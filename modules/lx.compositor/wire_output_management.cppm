@@ -40,7 +40,7 @@ module;
 #define LUMEN_HAS_OUTPUT_MANAGEMENT 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_output_management;
 
 import std;
 
@@ -49,6 +49,7 @@ import lx.wayland.server;
 import lx.trace;
 import :output_management;
 import :wire;
+import lx.compositor;
 
 namespace mg = lx::compositor::mgmt;
 

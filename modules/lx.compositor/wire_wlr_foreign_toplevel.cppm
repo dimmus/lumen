@@ -41,7 +41,7 @@ module;
 #define LUMEN_HAS_WLR_FOREIGN_TOPLEVEL 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_wlr_foreign_toplevel;
 
 import std;
 
@@ -53,6 +53,7 @@ import :shell_bridge;
 import :workspaces;
 import :session_lock;
 import :wire;
+import lx.compositor;
 
 namespace lx::compositor::wire {
 

@@ -33,7 +33,7 @@ module;
 #define LUMEN_HAS_OUTPUT_POWER 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_output_power;
 
 import std;
 
@@ -42,6 +42,7 @@ import lx.wayland.server;
 import lx.trace;
 import :output;
 import :wire;
+import lx.compositor;
 
 namespace {
 

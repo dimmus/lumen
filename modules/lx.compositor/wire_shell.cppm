@@ -14,7 +14,7 @@ module;
 #include "zlm_shell_v1-server-protocol.h"
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_shell;
 
 import std;
 
@@ -32,6 +32,7 @@ import :input_router;
 import :session_lock;
 import :wire;
 import :window_rules;
+import lx.compositor;
 
 namespace {
 

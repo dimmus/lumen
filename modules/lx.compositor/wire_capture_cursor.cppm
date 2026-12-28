@@ -33,7 +33,7 @@ module;
 #define LUMEN_HAS_IMAGE_CAPTURE 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_capture_cursor;
 
 import std;
 
@@ -50,6 +50,7 @@ import :xcursor;
 import :capture;
 import :capture_engine;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

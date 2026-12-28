@@ -40,7 +40,7 @@ module;
 #define LUMEN_HAS_TOPLEVEL_DRAG 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_toplevel_drag;
 
 import std;
 
@@ -49,6 +49,7 @@ import lx.wayland.server;
 import :toplevel;
 import :wm;
 import :wire;
+import lx.compositor;
 
 #ifdef LUMEN_HAS_TOPLEVEL_DRAG
 

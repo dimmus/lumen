@@ -22,7 +22,7 @@ module;
 #define LUMEN_HAS_SYSTEM_BELL 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_bell;
 
 import std;
 
@@ -35,6 +35,7 @@ import :toplevel;
 import :popup;
 import :session_lock;
 import :wire;
+import lx.compositor;
 
 namespace {
 

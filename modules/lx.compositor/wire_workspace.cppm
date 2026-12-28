@@ -31,7 +31,7 @@ module;
 #define LUMEN_HAS_EXT_WORKSPACE 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_workspace;
 
 import std;
 
@@ -45,6 +45,7 @@ import :wm;
 import :workspaces;
 import :session_lock;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

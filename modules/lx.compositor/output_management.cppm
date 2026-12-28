@@ -5,7 +5,7 @@ module;
 // snapshots of them (the events a bound manager is sent), configurations as a client builds
 // them with every protocol error the spec defines, their validation into a complete target
 // state, and the queue of apply/test jobs. Pure; the wire half is
-// wire_output_management.cpp, the compositor's half (test, switch, commit, persistence) is in
+// wire_output_management.cppm, the compositor's half (test, switch, commit, persistence) is in
 // compositor_impl.cpp. `test_output_management` drives this model alone.
 //
 // Strictness. Every error of the protocol is raised, including the two wlroots and niri do

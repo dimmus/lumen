@@ -64,7 +64,7 @@ module;
 #define LUMEN_HAS_ZLM_PANEL 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_panel;
 
 import std;
 
@@ -76,6 +76,7 @@ import :toplevel_icon;
 import :shell_bridge;
 import :workspaces;
 import :wire;
+import lx.compositor;
 
 namespace lx::compositor::wire {
 

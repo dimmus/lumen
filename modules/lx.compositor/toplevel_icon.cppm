@@ -11,7 +11,7 @@ module;
 #endif
 
 // xdg-toplevel-icon-v1's icon store (design-app-compat-capture B.2, I1). Wayland-free: the
-// wire (wire_toplevel_icon.cpp) hands it pixels it read from a client's wl_shm buffer at
+// wire (wire_toplevel_icon.cppm) hands it pixels it read from a client's wl_shm buffer at
 // set_icon; this keeps them as sealed memfds the shell maps read-only (zlm_policy_bridge_v1
 // v6 toplevel_icon_buffer) — the compositor never decodes or draws an icon, and the pixels
 // cross the process boundary as an fd, not over the wire.

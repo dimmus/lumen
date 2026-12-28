@@ -115,10 +115,10 @@ public:
     /// A second observer: the control socket's event stream (lumen-ctl monitor).
     void set_control_observer(toplevel_observer observer) { control_observer_ = observer; }
     /// A third, with a slot of its own (a second `set_observer` would drop the first):
-    /// zwlr_foreign_toplevel_management_v1 (wire_wlr_foreign_toplevel.cpp), which also
+    /// zwlr_foreign_toplevel_management_v1 (wire_wlr_foreign_toplevel.cppm), which also
     /// follows focus, moves, parents and workspaces through `focused` and `updated`.
     void set_list_observer(toplevel_observer observer) { list_observer_ = observer; }
-    /// A fourth: zlm_panel_v1 (wire_panel.cpp, ADR 014 phase 1), which re-diffs each
+    /// A fourth: zlm_panel_v1 (wire_panel.cppm, ADR 014 phase 1), which re-diffs each
     /// record off the toplevel records through `changed` and `updated` — state, flags
     /// (`emit_toplevel_flags` reaches no other observer), icons and workspace membership.
     void set_panel_observer(toplevel_observer observer) { panel_observer_ = observer; }

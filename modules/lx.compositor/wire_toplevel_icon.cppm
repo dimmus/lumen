@@ -32,7 +32,7 @@ module;
 #define LUMEN_HAS_TOPLEVEL_ICON 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_toplevel_icon;
 
 import std;
 
@@ -42,6 +42,7 @@ import lx.trace;
 import :toplevel;
 import :toplevel_icon;
 import :wire;
+import lx.compositor;
 
 namespace {
 

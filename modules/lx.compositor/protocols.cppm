@@ -605,7 +605,7 @@ struct protocol_context {
     /// Set by `install_protocols`: config (when `fd` ≥ 0), every diagnostic and
     /// config_done to `shell_resource`, or to every bound v7 shell when it is null.
     void (*send_shell_config)(void* shell_resource, const shell_config_report& report) = nullptr;
-    /// zlm_panel_v1 (ADR 014 phase 1, wire_panel.cpp): a panel bound; the compositor sends
+    /// zlm_panel_v1 (ADR 014 phase 1, wire_panel.cppm): a panel bound; the compositor sends
     /// it the configuration in use (`send_panel_config` with that resource). Null: nothing
     /// is sent.
     void (*panel_config_on_bind)(void* user, void* panel_resource) = nullptr;
@@ -643,7 +643,7 @@ struct protocol_context {
     /// A notification was added or removed, or an inhibitor came or went: the compositor
     /// re-arms its idle timer (and re-evaluates inhibition at the next tick).
     void (*idle_changed)(void* user) = nullptr;
-    /// zwlr_output_power_manager_v1 (wire_output_power.cpp): output `slot`'s power mode is
+    /// zwlr_output_power_manager_v1 (wire_output_power.cppm): output `slot`'s power mode is
     /// asked for (UI). Null without a display to power (headless, nested): every
     /// zwlr_output_power_v1 is sent `failed`.
     void (*set_output_power)(void* user, unsigned slot, bool on) = nullptr;
@@ -670,7 +670,7 @@ struct protocol_context {
     /// none of the three globals is advertised.
     text_input_relay* text_input = nullptr;
     scene::container_node* ime_popup_layer = nullptr;
-    /// zwlr_output_manager_v1 (wire_output_management.cpp): an apply or test passed its
+    /// zwlr_output_manager_v1 (wire_output_management.cppm): an apply or test passed its
     /// protocol checks and was queued (`output_mgmt_jobs`); the compositor runs it when it is
     /// free (one at a time, ADR 008 §C.3). Null: the global is not advertised.
     void (*output_mgmt_kick)(void* user) = nullptr;
@@ -829,7 +829,7 @@ void session_lock_send(protocol_context& ctx, const lock_actions& a);
                                    void*& surface_res, lx::surface_id& surface, double& sx,
                                    double& sy);
 
-/// Screen capture (wire_capture.cpp; design-app-compat-capture Part D), UI affinity. Once per
+/// Screen capture (wire_capture.cppm; design-app-compat-capture Part D), UI affinity. Once per
 /// tick after the outputs published (frame `frame`): constraints follow their sources, frames
 /// are decided and their jobs posted, window sessions publish their capture views, the
 /// privacy indicator follows. `publish` false (outside a tick: outputs changed): window
@@ -936,7 +936,7 @@ void tablet_tool(protocol_context& ctx, const lx::input::tablet_tool_event& even
 /// first event latches the pad to the pointer focus.
 void tablet_pad(protocol_context& ctx, const lx::input::tablet_pad_event& event);
 
-/// wlr-output-management (wire_output_management.cpp, ADR 008 Part C). The heads as the
+/// wlr-output-management (wire_output_management.cppm, ADR 008 Part C). The heads as the
 /// compositor sees them now: every bound zwlr_output_manager_v1 is sent what changed since
 /// the last call (heads introduced or finished, modes, state), then `done` with a new serial.
 /// Nothing at all when nothing changed. UI affinity; called when outputs or connectors
@@ -954,7 +954,7 @@ void output_mgmt_finish(protocol_context& ctx, unsigned long long token, mgmt_re
 /// `output_manager::generation` moved: every bound wl_output and zxdg_output_v1 is sent
 /// the new state (then `done`), and every surface's output membership is recomputed from
 /// its node rect. The zwlr_foreign_toplevel_handle_v1 objects follow the windows first
-/// (wire_wlr_foreign_toplevel.cpp). UI affinity; rare (a mode change, an output added or
+/// (wire_wlr_foreign_toplevel.cppm). UI affinity; rare (a mode change, an output added or
 /// removed).
 void notify_outputs_changed(protocol_context& ctx);
 /// The window manager's workspaces or memberships changed (its observer): every

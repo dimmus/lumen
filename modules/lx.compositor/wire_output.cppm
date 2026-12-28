@@ -27,7 +27,7 @@ module;
 #include "xdg-output-unstable-v1-server-protocol.h"
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_output;
 
 import std;
 
@@ -41,6 +41,7 @@ import :surface_tree;
 import :toplevel;
 import :output;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

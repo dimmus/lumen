@@ -179,7 +179,7 @@ module;
 #endif
 #include <signal.h>
 
-module lx.compositor;
+module lx.compositor:wire_install;
 
 import std;
 
@@ -195,6 +195,7 @@ import :output;
 import :content_update;
 import :capture_engine;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {
