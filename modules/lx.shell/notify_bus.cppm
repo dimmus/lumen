@@ -12,12 +12,13 @@ module;
 #include <systemd/sd-bus.h>
 #endif
 
-module lx.shell;
+module lx.shell:notify_bus;
 
 import std;
 import lx.foundation;
 import lx.trace;
 import :notifications;
+import lx.shell;
 
 namespace {
 
