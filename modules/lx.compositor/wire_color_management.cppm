@@ -21,7 +21,7 @@ module;
 //     image_description_changed and preferred_changed are never sent.
 //   - set_image_description is double-buffered (wl_surface.commit, the surface's cached
 //     state for synchronized subsurfaces); the applied description becomes the surface's
-//     `gfx::color_transform` in the scene (wire_surface.cpp).
+//     `gfx::color_transform` in the scene (wire_surface.cppm).
 //
 // Every error:
 //   wp_color_manager_v1.surface_exists                    a second get_surface for a surface

@@ -3,8 +3,8 @@ module;
 // The selection model shared by the clipboard (wl_data_*) and the primary selection
 // (zwp_primary_selection_*_v1): one selection per seat and family, offered to the client
 // with keyboard focus — before its `enter`, again on every change — and data passed
-// source-to-target by fd. The family units (wire_data_device.cpp,
-// wire_primary_selection.cpp) only marshal; every rule lives here. Part of the protocol
+// source-to-target by fd. The family units (wire_data_device.cppm,
+// wire_primary_selection.cppm) only marshal; every rule lives here. Part of the protocol
 // wire split; shared declarations live in the :wire partition (wire.cppm).
 //
 // Choices, against the peers (wlroots, Mutter, KWin):
@@ -22,7 +22,7 @@ module;
 //   with a per-client cap: running out there only withholds that client's selection.
 // - receive is forwarded only for a type the source offered (Smithay); the fd is always
 //   closed here after marshalling (libwayland dups it into the message).
-// - Data control (ext-data-control-v1, zwlr-data-control v2; wire_data_control.cpp) is a
+// - Data control (ext-data-control-v1, zwlr-data-control v2; wire_data_control.cppm) is a
 //   third kind of device and source on the same model: any source kind may own either
 //   selection (each source carries its own send/cancelled ops), data-control devices hear
 //   of every change of both selections whatever has the keyboard, and their offers do not

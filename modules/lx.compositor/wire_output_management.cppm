@@ -4,7 +4,7 @@ module;
 // and modes on the wire, configurations and their protocol errors. Part of the protocol wire
 // split; shared declarations live in the :wire partition (wire.cppm), the model — what
 // changed, every error, validation, the job queue — in :output_management (pure, unit-tested
-// on its own), and what an apply does in compositor_impl.cpp.
+// on its own), and what an apply does in compositor_impl.cppm.
 //
 // Objects. Per bound manager there is one head object per head, and per head object one mode
 // object per mode (plus one for a custom mode in use — wlroots' virtual mode). All are

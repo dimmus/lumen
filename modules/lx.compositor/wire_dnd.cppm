@@ -5,7 +5,7 @@ module;
 // enter / motion / drop / leave sequence a target sees. The grab itself — who is under the
 // pointer, when the buttons let go, Escape, the icon following the pointer — is the
 // Wayland-free `:dnd` partition, driven by the window manager's pointer path; this unit is
-// its `dnd_ops`. Offers come from the shared selection tables (wire_selection.cpp). Part of
+// its `dnd_ops`. Offers come from the shared selection tables (wire_selection.cppm). Part of
 // the protocol wire split; shared declarations live in the :wire partition (wire.cppm).
 //
 // Choices, against the peers (wlroots/sway, Mutter, KWin, Weston, Smithay):

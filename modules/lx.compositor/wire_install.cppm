@@ -127,7 +127,7 @@ module;
 #include "xdg-foreign-unstable-v2-server-protocol.h"
 #endif
 #ifdef LUMEN_PROTOCOL_XDG_FOREIGN_UNSTABLE_V1
-// v1's exporter request is named `export`, a C++ keyword (see wire_foreign.cpp).
+// v1's exporter request is named `export`, a C++ keyword (see wire_foreign.cppm).
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wkeyword-macro"
 #define export export_
@@ -560,7 +560,7 @@ void install_core(protocol_context& ctx) {
 #endif
 #ifdef LUMEN_PROTOCOL_COLOR_MANAGEMENT_V1
     // Colour management: always the outputs' description; parametric descriptions where the
-    // composite backend draws them (`color_management`, wire_color_management.cpp).
+    // composite backend draws them (`color_management`, wire_color_management.cppm).
     ctx.server->add_global({.interface_name = "wp_color_manager_v1",
                             .version = 3,
                             .privileged = false,
@@ -781,7 +781,7 @@ void install_core(protocol_context& ctx) {
 #endif
 #ifdef LUMEN_PROTOCOL_WLR_FOREIGN_TOPLEVEL_MANAGEMENT_UNSTABLE_V1
     // zwlr_foreign_toplevel_management_v1 v3: the same windows for bars and switchers, with
-    // the window requests they make (wire_wlr_foreign_toplevel.cpp). Its handles follow the
+    // the window requests they make (wire_wlr_foreign_toplevel.cppm). Its handles follow the
     // windows through the bridge's list observer, shell or no shell. Session-wide, so hidden
     // from sandboxed clients like the list above.
     install_wlr_toplevel_observer(ctx);
@@ -796,7 +796,7 @@ void install_core(protocol_context& ctx) {
 #ifdef LUMEN_PROTOCOL_ZLM_PANEL_V1
     // zlm_panel_v1 (ADR 014 phase 1): the session state (capture, the configuration) and
     // the window facts the wlr list lacks — icons, attention flags, stickiness, modality,
-    // workspace membership, creation order — for a panel process (wire_panel.cpp). Its
+    // workspace membership, creation order — for a panel process (wire_panel.cppm). Its
     // toplevel events name the client's own wlr handles, so the global needs the wlr
     // manager beside it; it is session-wide and hidden from sandboxed clients like it.
     // The panel observer is installed even while no panel is bound: a panel binding later
@@ -825,7 +825,7 @@ void install_core(protocol_context& ctx) {
 #if defined(LUMEN_PROTOCOL_EXT_IMAGE_CAPTURE_SOURCE_V1) &&                                    \
     defined(LUMEN_PROTOCOL_EXT_IMAGE_COPY_CAPTURE_V1)
     // ext-image-capture-source + ext-image-copy-capture: outputs and windows into client
-    // buffers, one copy from the composited frame (wire_capture.cpp).
+    // buffers, one copy from the composited frame (wire_capture.cppm).
     if (ctx.capture && ctx.capture->backend != capture_backend::none) {
         ctx.server->add_global(
             {.interface_name = "ext_output_image_capture_source_manager_v1",

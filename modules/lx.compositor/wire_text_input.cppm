@@ -3,7 +3,7 @@ module;
 // zwp_text_input_manager_v3 (text-input-unstable-v3.xml, v2): text inputs and the events the
 // relay sends them. Part of the protocol wire split; shared declarations live in the :wire
 // partition (wire.cppm), the rules in :text_input (pure, tested on its own), the input method
-// side in wire_input_method.cpp.
+// side in wire_input_method.cppm.
 //
 // Every error of the protocol:
 //   zwp_text_input_v3.invalid_action   set_available_actions (v2) with `none`, an action twice,

@@ -11,7 +11,7 @@ module;
 // Identifiers are 32 hex digits from 128 random bits, new at every map: "If the toplevel is
 // unmapped the identifier must not be reused", and an unguessable one keeps a client from
 // naming a window it was never shown. A handle is the source of a window capture
-// (ext_foreign_toplevel_image_capture_source_manager_v1, wire_capture.cpp).
+// (ext_foreign_toplevel_image_capture_source_manager_v1, wire_capture.cppm).
 //
 // Session-wide, so hidden from sandboxed clients (SC2): they share their screen through the
 // portal. The window manager's map / unmap / state changes reach here through the shell

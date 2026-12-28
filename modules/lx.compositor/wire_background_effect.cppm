@@ -5,7 +5,7 @@ module;
 //     on GL ES 3 and Vulkan, nothing on the CPU path, where a region is accepted and ignored.
 //   - set_blur_region copies the wl_region (null: none); it is double-buffered, applied with
 //     the wl_surface.commit, clipped to the surface and made disjoint there
-//     (wire_surface.cpp `blur_rects`), and becomes the surface node's blur draws.
+//     (wire_surface.cppm `blur_rects`), and becomes the surface node's blur draws.
 //     Destroying the object removes the region at the next commit.
 //
 // Every error:

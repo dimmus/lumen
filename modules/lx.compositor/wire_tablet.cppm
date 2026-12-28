@@ -11,7 +11,7 @@ module;
 // absolute device's motion first (compositor_impl::on_input_tablet_tool), so the cursor
 // and the pointer focus follow the pen; proximity latches the surface and the client
 // the pointer focus names (`pointer_focus` / `pointer_focus_client`), the way a gesture
-// latches at begin (wire_gestures.cpp) — and the latch follows the pointer focus on every
+// latches at begin (wire_gestures.cppm) — and the latch follows the pointer focus on every
 // tool event (the pad's on every pad event), so a pen that crosses onto another surface
 // mid-stroke re-latches there without waiting for a new hardware proximity: the old
 // client is closed out (releases, proximity_out, frame) and the new one gets the XML's
@@ -19,7 +19,7 @@ module;
 // Surface-local coordinates are the pointer's own on the latched surface (the router's —
 // the position wl_pointer.motion carried for the same hardware report). A client muted
 // for not answering pings gets nothing, like its wl_pointer.motion
-// (wire_relative_pointer.cpp).
+// (wire_relative_pointer.cppm).
 //
 // Device and tool objects are per seat: each zwp_tablet_seat_v2 carries its own tablet,
 // pad and tool objects (wlroots' per-seat-client lists), announced through that seat
@@ -1225,7 +1225,7 @@ void tablet_client_destroyed(wl_client* client) {
         }
 }
 
-/// A wl_surface is going (wire_surface.cpp's destructor, before its resource is freed): a
+/// A wl_surface is going (wire_surface.cppm's destructor, before its resource is freed): a
 /// tool latched to it ends its presence there — the tool stays in physical proximity, so
 /// the still-down tip and buttons are kept for the next latch's re-entry burst — and a
 /// pad latched to it leaves; the resource is still valid here, so the leave's surface

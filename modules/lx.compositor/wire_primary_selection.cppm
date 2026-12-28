@@ -3,7 +3,7 @@ module;
 // zwp_primary_selection_device_manager_v1 and its device, source and offer: the primary
 // selection's marshalling ("select to copy, middle-click to paste"). The model — one per
 // seat, offered to the keyboard-focused client before its `enter`, serial-checked — is the
-// clipboard's (wire_selection.cpp). Version 1 has no actions, no drag-and-drop and no error
+// clipboard's (wire_selection.cppm). Version 1 has no actions, no drag-and-drop and no error
 // enum: a reused source is refused and cancelled instead of being a protocol error.
 //
 // A P1 protocol: without its generated glue this unit compiles to nothing and the global is

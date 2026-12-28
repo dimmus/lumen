@@ -17,7 +17,7 @@ module;
 //   and workspace — one done after the whole dump. A window whose wlr handle does not exist
 //   yet (the client bound this global before its wlr manager, or destroyed the handle) is
 //   deferred: its record keeps the seq, and created goes when the handle appears —
-//   wire_wlr_foreign_toplevel.cpp's open() calls panel_toplevel_handle_ready then. A new
+//   wire_wlr_foreign_toplevel.cppm's open() calls panel_toplevel_handle_ready then. A new
 //   handle for a window already told (the wlr manager destroyed and re-bound, or bound
 //   again beside the old one) re-tells the record's whole batch to it, the seq the window
 //   keeps.
@@ -39,14 +39,14 @@ module;
 //   ext-workspace done that introduced the workspace (the window manager flushes the
 //   dirty windows after the ext-workspace sync), and for every window again after the
 //   first done of an ext-workspace manager this client bound after this object
-//   (wire_workspace.cpp's finish_manager calls panel_workspaces_resent). Null for a sticky
+//   (wire_workspace.cppm's finish_manager calls panel_workspaces_resent). Null for a sticky
 //   window and while the client holds no handle.
 // - Session state on change: capture rides the shell's sender; the config report rides
 //   protocol_context::send_panel_config, which compositor_impl fans the reload out through.
 // - Requests: hold_exclusive_zones enters the client's PID in the zone-hold owners
 //   (layer_shell::add_zone_hold_owner, ADR 014 §5.4); logout is zlm_shell_v1
 //   .request_logout (session_ending first, every window asked to close, a 5 s grace). A
-//   client going drops its owner entry (wire_selection.cpp's client-destroyed hook calls
+//   client going drops its owner entry (wire_selection.cppm's client-destroyed hook calls
 //   panel_client_gone). The object has no error enum and no refusal events: a request the
 //   compositor cannot honour is ignored (logged), and repeated holds enter the same PID
 //   once.
@@ -130,7 +130,7 @@ struct panel_obj {
 
 panel_obj* g_panels = nullptr;
 unsigned g_panel_count = 0;
-/// zlm_panel_v1.capture as last sent: the shell's sender (wire_shell.cpp) keeps this in
+/// zlm_panel_v1.capture as last sent: the shell's sender (wire_shell.cppm) keeps this in
 /// step — it calls panel_capture_state on every indicator flip, shells bound or not.
 bool g_capture_active = false;
 

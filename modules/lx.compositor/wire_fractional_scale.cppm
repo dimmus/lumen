@@ -6,7 +6,7 @@ module;
 //
 // The value is the largest scale among the outputs the surface is on (wlroots' scene; a
 // surface that spans a 1x and a 1.5x output renders for the sharper one), sent on change
-// only. Membership changes drive it (wire_output.cpp `update_membership` calls
+// only. Membership changes drive it (wire_output.cppm `update_membership` calls
 // `fractional_scale_update`), so it follows a window across outputs, the pointer's output
 // for a cursor surface, and an output scale change.
 //

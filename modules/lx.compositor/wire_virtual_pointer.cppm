@@ -337,7 +337,7 @@ void bind_virtual_pointer_manager(wayland::client_connection& client, unsigned i
 
 // Without the protocol's glue nothing here is linked from another unit: no global is
 // advertised, so no pointer is ever created, and the compositor's hooks are
-// `protocol_context`'s own, called by nobody. (wire_relative_pointer.cpp keeps a stub for
+// `protocol_context`'s own, called by nobody. (wire_relative_pointer.cppm keeps a stub for
 // the one function of it the compositor calls; this unit has none such.)
 
 #endif

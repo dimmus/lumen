@@ -16,7 +16,7 @@ module;
 //   wp_alpha_modifier_v1.already_constructed       get_surface on a surface that has one
 //   wp_alpha_modifier_surface_v1.no_surface        set_multiplier after the wl_surface
 // (single-pixel-buffer-v1 defines none; explicit sync on such a buffer is
-// wp_linux_drm_syncobj_surface_v1.unsupported_buffer, wire_syncobj.cpp.)
+// wp_linux_drm_syncobj_surface_v1.unsupported_buffer, wire_syncobj.cppm.)
 
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE

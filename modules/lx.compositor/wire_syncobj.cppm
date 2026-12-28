@@ -10,7 +10,7 @@ module;
 //     (vmwgfx has no syncobjs).
 //   - Acquire: the content update is held in the queue until the point has *signalled* —
 //     queried first, then an eventfd from DRM_IOCTL_SYNCOBJ_EVENTFD watched by the readiness
-//     poller (wire_surface.cpp) — so the composite never waits on a client's GPU work
+//     poller (wire_surface.cppm) — so the composite never waits on a client's GPU work
 //     (Mutter, KWin; wlroots waits only for materialization and lets the GPU wait).
 //   - Release: a buffer that is never sampled (superseded, dropped, its surface gone) has
 //     its point signalled at once; a sampled one when the buffer lifecycle retires it — only

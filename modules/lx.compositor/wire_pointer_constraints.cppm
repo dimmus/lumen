@@ -12,7 +12,7 @@ module;
 // so at most one is active for the seat.
 //
 // While a lock holds the pointer does not move: the compositor restores the position,
-// relative motion still goes out (wire_relative_pointer.cpp) and `wl_pointer.motion` never
+// relative motion still goes out (wire_relative_pointer.cppm) and `wl_pointer.motion` never
 // does (the router's motion lock). On unlock the pointer is warped to the cursor hint when
 // one is set, lies inside the surface, and the surface still has the pointer (sway and
 // Mutter warp; a warp makes no relative motion). A confined pointer's motion is clipped

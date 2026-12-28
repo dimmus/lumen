@@ -204,7 +204,7 @@ void im_grab_keyboard(struct wl_client* client, struct wl_resource* im_res, uint
     if (seat_keymap(fd, size))
         zwp_input_method_keyboard_grab_v2_send_keymap(res, WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1, fd,
                                                       size);
-    // wl_keyboard's (wire_seat.cpp): one repeat rate for the seat.
+    // wl_keyboard's (wire_seat.cppm): one repeat rate for the seat.
     zwp_input_method_keyboard_grab_v2_send_repeat_info(res, g_ctx->repeat_rate,
                                                        g_ctx->repeat_delay);
     g->im = im;
@@ -728,7 +728,7 @@ void install_text_input(protocol_context& ctx) {
     sink.popup_rect = &ev_popup_rect;
 #endif
     ctx.text_input->set_sink(sink);
-    // The router's focus-surface hook is wire_install.cpp's, which calls
+    // The router's focus-surface hook is wire_install.cppm's, which calls
     // `text_input_focus_hook` (and keyboard-shortcuts-inhibit's).
     if (ctx.input)
         ctx.input->set_seat_keymap_source(&seat_keymap);

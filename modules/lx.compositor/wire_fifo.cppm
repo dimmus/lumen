@@ -3,7 +3,7 @@ module;
 // fifo-v1 and commit-timing-v1 (staging): the display-refresh and target-time constraints
 // of a content update, which Mesa's Vulkan WSI uses for FIFO present (set_barrier +
 // wait_barrier every frame; a timestamp for present timing). Both only set double-buffered
-// flags here; the content-update queue (wire_surface.cpp, `:content_update`) holds updates
+// flags here; the content-update queue (wire_surface.cppm, `:content_update`) holds updates
 // back on them, and the frame clocks release them (design-app-compat-capture §A.3, §A.4):
 //   - the barrier set by an applied update clears after the next latch of the surface's
 //     pace output, so a waiting update joins the following frame: one update per refresh;

@@ -2,8 +2,8 @@ module;
 
 // wl_data_device_manager, wl_data_device, wl_data_source and wl_data_offer: the clipboard
 // family's marshalling and its version-specific request checks. The selection model itself
-// is shared with the primary selection (wire_selection.cpp); drag-and-drop lives in
-// wire_dnd.cpp. Part of the protocol wire split; shared declarations live in the :wire
+// is shared with the primary selection (wire_selection.cppm); drag-and-drop lives in
+// wire_dnd.cppm. Part of the protocol wire split; shared declarations live in the :wire
 // partition (wire.cppm).
 
 #ifndef _GNU_SOURCE

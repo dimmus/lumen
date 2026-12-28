@@ -4,7 +4,7 @@ module;
 // and command-line tools (wl-clipboard's wl-copy/wl-paste, cliphist through
 // `wl-paste --watch`) read and set both selections without keyboard focus
 // (design-app-compat-capture B.6, DC1). One implementation serves both protocols — they are
-// the same protocol under two names — on the selection model of wire_selection.cpp: a
+// the same protocol under two names — on the selection model of wire_selection.cppm: a
 // data-control source may own the clipboard or the primary selection, every data-control
 // device is sent both selections when it is created and every change after, and its offers
 // stay valid until the selection moves on.

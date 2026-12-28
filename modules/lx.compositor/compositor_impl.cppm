@@ -428,8 +428,8 @@ struct compositor_impl {
     /// sit above the overlay layer so no panel or window ever covers a menu; the drag icon
     /// above everything a client draws. The four layer-shell containers hold layer surfaces'
     /// tree containers (`:layer_shell`); the lock layer holds lock surfaces'
-    /// (wire_session_lock.cpp). While the session is locked every layer below the lock layer
-    /// is hidden. Input-method popups (wire_input_method.cpp) are above the lock layer: they
+    /// (wire_session_lock.cppm). While the session is locked every layer below the lock layer
+    /// is hidden. Input-method popups (wire_input_method.cppm) are above the lock layer: they
     /// are only ever shown for the focused text input, which while locked is a lock
     /// surface's.
     scene::container_node background_layer_{};
@@ -617,7 +617,7 @@ struct compositor_impl {
     /// the compositor execute what it returns (`apply_lock_actions`).
     session_lock lock_{};
     /// UI affinity. text-input-v3 ↔ input-method-v2 relay (`:text_input`); the wire units
-    /// (wire_text_input.cpp, wire_input_method.cpp) send what it decides, the router routes
+    /// (wire_text_input.cppm, wire_input_method.cppm) send what it decides, the router routes
     /// keys to the input method's grab while it is active.
     text_input_relay text_input_{};
     /// UI affinity. Which outputs have shown a locked frame since the scene locked (M14):
@@ -1426,7 +1426,7 @@ struct compositor_impl {
     void on_input_tablet_tool(const lx::input::tablet_tool_event& event);
     void on_input_tablet_pad(const lx::input::tablet_pad_event& event);
     void on_input_tablet_removed(const lx::input::tablet_device_info& info);
-    /// A virtual pointer's request (wire_virtual_pointer.cpp), as an lx::input event again:
+    /// A virtual pointer's request (wire_virtual_pointer.cppm), as an lx::input event again:
     /// through the pointer path a device's takes, never user activity.
     void virtual_pointer_motion(const lx::input::pointer_motion_event& request, lx::rect2i box);
     void virtual_pointer_button(const lx::input::pointer_button_event& request);
@@ -2682,7 +2682,7 @@ void compositor_impl::on_input_pointer_axis(const lx::input::pointer_axis_event&
     wm_.on_pointer_axis(scaled);
 }
 
-// ── virtual pointer (zwlr_virtual_pointer_v1; wire_virtual_pointer.cpp) ────
+// ── virtual pointer (zwlr_virtual_pointer_v1; wire_virtual_pointer.cppm) ────
 
 void compositor_impl::virtual_pointer_motion(const lx::input::pointer_motion_event& request,
                                              lx::rect2i box) {
@@ -8846,7 +8846,7 @@ void compositor_impl::remove_output(unsigned slot, bool connector_gone, const ch
         seat.set_pointer_position(l.x + l.width / 2, l.y + l.height / 2);
     }
     // Membership first (leave on the objects that still stand for it), then the global goes,
-    // its power objects fail, its lock surfaces drop (wire_output.cpp `outputs_changed`).
+    // its power objects fail, its lock surfaces drop (wire_output.cppm `outputs_changed`).
     outputs_changed_now();
     if (pointer_moved) {
         cursor_.on_motion(seat.pointer_x(), seat.pointer_y(), 0, wm_.grab_active() || wm_.drag_active());
