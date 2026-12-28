@@ -5,7 +5,7 @@ module;
 // the frame callback (requested only on demand, one outstanding), wp_viewport,
 // wp_fractional_scale_v1, wp_presentation feedback per commit, and the
 // wp_linux_drm_syncobj_v1 acquire / release points; and wl_subsurface, which composites one
-// surface inside another. Bodies in surface.cpp.
+// surface inside another. Bodies in surface_impl.cc.
 
 struct wl_surface;
 struct wl_subsurface;

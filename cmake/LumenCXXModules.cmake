@@ -58,6 +58,7 @@ function(lumen_add_module_library target source_dir)
     )
     file(GLOB module_impls CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/${source_dir}/*.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/${source_dir}/*.cc"
     )
 
     if(NOT module_interfaces AND NOT module_impls AND NOT ARG_GENERATED)
