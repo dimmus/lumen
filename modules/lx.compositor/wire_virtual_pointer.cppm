@@ -49,7 +49,7 @@ module;
 #define LUMEN_HAS_VIRTUAL_POINTER 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_virtual_pointer;
 
 import std;
 
@@ -59,6 +59,7 @@ import lx.input;
 import :output;
 import :input_router;
 import :wire;
+import lx.compositor;
 
 namespace lx::compositor::wire {
 

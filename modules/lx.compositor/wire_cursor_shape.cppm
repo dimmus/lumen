@@ -14,7 +14,7 @@ module;
 #include "cursor-shape-v1-server-protocol.h"
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_cursor_shape;
 
 import std;
 
@@ -28,6 +28,7 @@ import :surface_tree;
 import :toplevel;
 import :output;
 import :wire;
+import lx.compositor;
 
 #ifdef LUMEN_HAS_PROTOCOL_GLUE
 

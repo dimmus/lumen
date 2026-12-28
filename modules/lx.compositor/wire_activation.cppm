@@ -21,7 +21,7 @@ module;
 #define LUMEN_HAS_XDG_ACTIVATION 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_activation;
 
 import std;
 
@@ -34,6 +34,7 @@ import :surface_tree;
 import :toplevel;
 import :activation;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

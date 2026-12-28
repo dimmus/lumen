@@ -39,7 +39,7 @@ module;
 #define LUMEN_HAS_IDLE_INHIBIT 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_idle;
 
 import std;
 
@@ -49,6 +49,7 @@ import lx.trace;
 import :surface;
 import :idle;
 import :wire;
+import lx.compositor;
 
 namespace {
 

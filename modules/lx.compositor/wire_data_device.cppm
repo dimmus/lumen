@@ -16,7 +16,7 @@ module;
 
 #include <wayland-server.h>
 
-module lx.compositor;
+module lx.compositor:wire_data_device;
 
 import std;
 
@@ -25,6 +25,7 @@ import lx.wayland.server;
 import lx.trace;
 import :data_transfer;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

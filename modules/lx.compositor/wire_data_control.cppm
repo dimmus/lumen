@@ -36,7 +36,7 @@ module;
 #define LUMEN_HAS_WLR_DATA_CONTROL 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_data_control;
 
 import std;
 
@@ -44,6 +44,7 @@ import lx.foundation;
 import lx.wayland.server;
 import lx.trace;
 import :wire;
+import lx.compositor;
 
 namespace {
 

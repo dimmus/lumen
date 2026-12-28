@@ -40,7 +40,7 @@ module;
 
 #include <wayland-server.h>
 
-module lx.compositor;
+module lx.compositor:wire_selection;
 
 import std;
 
@@ -50,6 +50,7 @@ import lx.trace;
 import :data_transfer;
 import :input_router;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

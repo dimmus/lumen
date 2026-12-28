@@ -38,7 +38,7 @@ module;
 #define LUMEN_HAS_SECURITY_CONTEXT 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_security_context;
 
 import std;
 
@@ -46,6 +46,7 @@ import lx.foundation;
 import lx.wayland.server;
 import lx.trace;
 import :wire;
+import lx.compositor;
 
 namespace {
 

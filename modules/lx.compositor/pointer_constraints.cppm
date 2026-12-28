@@ -2,7 +2,7 @@ module;
 
 // The policy half of pointer-constraints-unstable-v1 (design-app-compat-capture C.3, PC1):
 // Wayland-free, pure, unit-tested (test_pointer_constraints). The wire
-// (wire_pointer_constraints.cpp) owns the objects and asks these functions when a
+// (wire_pointer_constraints.cppm) owns the objects and asks these functions when a
 // constraint may hold and where a confined pointer may go.
 //
 // Activation (Mutter's `should_constraint_be_enabled`, stricter than niri's focus + region):

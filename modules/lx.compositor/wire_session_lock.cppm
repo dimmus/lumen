@@ -43,7 +43,7 @@ module;
 #define LUMEN_HAS_SESSION_LOCK 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_session_lock;
 
 import std;
 
@@ -58,6 +58,7 @@ import :output;
 import :viewport;
 import :session_lock;
 import :wire;
+import lx.compositor;
 
 namespace {
 

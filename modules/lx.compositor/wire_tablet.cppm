@@ -73,7 +73,7 @@ module;
 #define LUMEN_HAS_TABLET 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_tablet;
 
 import std;
 
@@ -83,6 +83,7 @@ import lx.trace;
 import lx.input;
 import :input_router;
 import :wire;
+import lx.compositor;
 
 namespace lx::compositor::wire {
 

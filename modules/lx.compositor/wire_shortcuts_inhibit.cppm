@@ -36,7 +36,7 @@ module;
 #define LUMEN_HAS_SHORTCUTS_INHIBIT 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_shortcuts_inhibit;
 
 import std;
 
@@ -45,6 +45,7 @@ import lx.wayland.server;
 import lx.trace;
 import :session_lock;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

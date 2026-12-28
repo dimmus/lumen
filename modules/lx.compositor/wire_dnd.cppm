@@ -33,7 +33,7 @@ module;
 
 #include <wayland-server.h>
 
-module lx.compositor;
+module lx.compositor:wire_dnd;
 
 import std;
 
@@ -46,6 +46,7 @@ import :surface_tree;
 import :wm;
 import :dnd;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

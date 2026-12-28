@@ -3,7 +3,7 @@ module;
 // The session lock (ext-session-lock-v1, staging, v1): who holds the lock, what the session
 // shows, which lock surface has the keyboard, and each lock surface's configure bookkeeping.
 // Pure and Wayland-free — resources are opaque pointers, every decision is returned as
-// `lock_actions` for the compositor and the wire unit (wire_session_lock.cpp) to execute.
+// `lock_actions` for the compositor and the wire unit (wire_session_lock.cppm) to execute.
 // UI affinity throughout. See docs/architecture.md, "Session lock". The member bodies are at
 // the end of this unit (the Build note there keeps the earlier arrangement's record).
 //

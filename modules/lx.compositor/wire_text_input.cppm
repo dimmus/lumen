@@ -30,7 +30,7 @@ module;
 #define LUMEN_HAS_TEXT_INPUT 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_text_input;
 
 import std;
 
@@ -40,6 +40,7 @@ import lx.trace;
 import :surface;
 import :text_input;
 import :wire;
+import lx.compositor;
 
 namespace {
 

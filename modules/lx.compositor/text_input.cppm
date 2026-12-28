@@ -6,7 +6,7 @@ module;
 // relay between the focused client's zwp_text_input_v3 objects and the seat's one
 // zwp_input_method_v2, and where the input method's popups go. Pure and Wayland-free:
 // resources and clients are opaque pointers, every event leaves through a `text_input_sink`
-// the wire units implement (wire_text_input.cpp, wire_input_method.cpp). UI affinity
+// the wire units implement (wire_text_input.cppm, wire_input_method.cppm). UI affinity
 // throughout. See docs/architecture.md, "Text input and input methods". The member bodies are
 // at the end of this unit.
 //

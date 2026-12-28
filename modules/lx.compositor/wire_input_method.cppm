@@ -52,7 +52,7 @@ module;
 #endif
 #include <time.h>
 
-module lx.compositor;
+module lx.compositor:wire_input_method;
 
 import std;
 
@@ -66,6 +66,7 @@ import :output;
 import :input_router;
 import :text_input;
 import :wire;
+import lx.compositor;
 
 namespace {
 

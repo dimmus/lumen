@@ -24,7 +24,7 @@ module;
 #define LUMEN_HAS_PRIMARY_SELECTION 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_primary_selection;
 
 import std;
 
@@ -32,6 +32,7 @@ import lx.foundation;
 import lx.wayland.server;
 import lx.trace;
 import :wire;
+import lx.compositor;
 
 #ifdef LUMEN_HAS_PRIMARY_SELECTION
 

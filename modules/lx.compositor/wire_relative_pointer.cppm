@@ -26,7 +26,7 @@ module;
 #define LUMEN_HAS_RELATIVE_POINTER 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_relative_pointer;
 
 import std;
 
@@ -35,6 +35,7 @@ import lx.wayland.server;
 import lx.trace;
 import :input_router;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

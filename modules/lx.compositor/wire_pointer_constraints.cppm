@@ -44,7 +44,7 @@ module;
 #define LUMEN_HAS_POINTER_CONSTRAINTS 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_pointer_constraints;
 
 import std;
 
@@ -60,6 +60,7 @@ import :wm;
 import :popup;
 import :pointer_constraints;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {

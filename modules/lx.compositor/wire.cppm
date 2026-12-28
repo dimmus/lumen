@@ -138,8 +138,8 @@ struct surface_pending {
 /// A wl_surface's role. Fixed for the surface's lifetime once assigned (wl_surface: a
 /// surface has at most one role), which is what lets a second role request be rejected.
 /// `dnd_icon`: wl_data_device.start_drag's icon (kept after the drag, as in wlroots).
-/// `lock`: ext_session_lock_v1.get_lock_surface (wire_session_lock.cpp).
-/// `input_popup`: zwp_input_method_v2.get_input_popup_surface (wire_input_method.cpp).
+/// `lock`: ext_session_lock_v1.get_lock_surface (wire_session_lock.cppm).
+/// `input_popup`: zwp_input_method_v2.get_input_popup_surface (wire_input_method.cppm).
 enum class surface_role : unsigned char {
     none,
     xdg_toplevel,
@@ -300,7 +300,7 @@ struct fractional_obj {
     bool used = false;
 };
 
-/// ext_session_lock_surface_v1 (wire_session_lock.cpp). Inert when `record` is 0: another
+/// ext_session_lock_surface_v1 (wire_session_lock.cppm). Inert when `record` is 0: another
 /// lock's, its lock ended, or its wl_surface went. Allocated per request.
 struct lock_surface_obj {
     wl_resource* resource = nullptr;
@@ -314,7 +314,7 @@ struct lock_surface_obj {
     lx::point2i origin{};
 };
 
-/// zwp_input_popup_surface_v2 (wire_input_method.cpp): the relay's record and the wl_surface.
+/// zwp_input_popup_surface_v2 (wire_input_method.cppm): the relay's record and the wl_surface.
 /// Inert once its surface or its input method is gone. Allocated per request.
 struct input_popup_obj {
     lx::compositor::input_popup_record record{};
@@ -454,7 +454,7 @@ struct seat_obj {
 };
 
 // ── Data transfer: clipboard (wl_data_*) and primary selection (zwp_primary_selection_*) ──
-// Both families share one model (wire_selection.cpp); each family's unit only marshals.
+// Both families share one model (wire_selection.cppm); each family's unit only marshals.
 
 enum class xfer_family : unsigned char { clipboard, primary };
 /// `control`: an offer made to a data-control device (ext/wlr data control) — it does not
@@ -481,7 +481,7 @@ struct xfer_source_ops {
 
 /// wl_data_source / zwp_primary_selection_source_v1 / ext_data_control_source_v1 /
 /// zwlr_data_control_source_v1. Allocated per request, freed with its object
-/// (wire_selection.cpp).
+/// (wire_selection.cppm).
 struct xfer_source {
     wl_resource* resource = nullptr;
     wl_client* client = nullptr;
@@ -533,7 +533,7 @@ struct xfer_offer {
 
 /// wl_data_device / zwp_primary_selection_device_v1. Nothing holds one across calls:
 /// delivery scans the live ones of the focused client. Allocated per request, freed with
-/// its object, linked into one list (wire_selection.cpp).
+/// its object, linked into one list (wire_selection.cppm).
 struct xfer_device {
     wl_resource* resource = nullptr;
     wl_client* client = nullptr;
@@ -544,7 +544,7 @@ struct xfer_device {
 };
 
 /// What differs between the two families: the offer interface and the events. Filled by
-/// wire_data_device.cpp and wire_primary_selection.cpp at install.
+/// wire_data_device.cppm and wire_primary_selection.cppm at install.
 struct xfer_family_ops {
     const char* name = "";
     const wl_interface* offer_interface = nullptr;
@@ -798,7 +798,7 @@ void viewport_surface_destroyed(surface_obj* s);
 /// surface was last told (no-op without a fractional-scale object or its glue).
 void fractional_scale_update(surface_obj* s, std::uint32_t scale120);
 
-// ── wire_session_lock.cpp (ext-session-lock-v1) ────────────────────────────
+// ── wire_session_lock.cppm (ext-session-lock-v1) ────────────────────────────
 
 /// ext_session_lock_manager_v1 (defined only when its glue exists — wire_install.cpp calls it
 /// under the same `LUMEN_PROTOCOL_*` guard).
@@ -818,7 +818,7 @@ void lock_surface_surface_destroyed(surface_obj* s);
 /// placed at its origin (wire_output.cpp calls it; a no-op without the glue).
 void session_lock_outputs_changed();
 
-// ── wire_text_input.cpp, wire_input_method.cpp (text-input-v3, input-method-v2, virtual
+// ── wire_text_input.cppm, wire_input_method.cppm (text-input-v3, input-method-v2, virtual
 //    keyboard v1) ─────────────────────────────────────────────────────────────
 
 /// zwp_text_input_manager_v3 v2 / zwp_input_method_manager_v2 v1 /
@@ -834,7 +834,7 @@ void bind_virtual_pointer_manager(wayland::client_connection& client, unsigned i
 /// The relay's sink (both halves), the router's focus hook and the seat keymap the router
 /// restores clients to. A no-op without a relay.
 void install_text_input(protocol_context& ctx);
-/// The zwp_text_input_v3 half of the relay's sink (wire_text_input.cpp; no-op without glue).
+/// The zwp_text_input_v3 half of the relay's sink (wire_text_input.cppm; no-op without glue).
 void text_input_sink_events(lx::compositor::text_input_sink& sink);
 /// wl_surface hooks: an input popup's commit was applied (it shows or hides, and is placed);
 /// whether its content is drawn; its surface is going (the object goes inert).
@@ -855,7 +855,7 @@ void text_input_outputs_changed();
 void bind_subcompositor(wayland::client_connection& client, unsigned id, int version);
 
 // ── wire_xdg_shell.cppm, wire_xdg_popup.cppm, wire_decoration.cppm, wire_layer_shell.cppm,
-//    wire_dmabuf.cppm, wire_cursor_shape.cpp (protocol glue) ─────────────────
+//    wire_dmabuf.cppm, wire_cursor_shape.cppm (protocol glue) ─────────────────
 
 wl_resource* wm_base_resource(const xdg_surface_obj* xs);
 #ifdef LUMEN_HAS_PROTOCOL_GLUE
@@ -891,7 +891,7 @@ void shape_devices_drop_pointer(wl_resource* pointer);
 void bind_cursor_shape(wayland::client_connection& client, unsigned id, int version);
 #endif
 
-// ── wire_seat.cpp, wire_shell.cpp, wire_output.cpp, wire_data_device.cpp ───
+// ── wire_seat.cppm, wire_shell.cpp, wire_output.cpp, wire_data_device.cppm ───
 
 bool cursor_request_allowed(wl_client* client, uint32_t serial);
 /// The seat's keymap as every wl_keyboard is sent it: a sealed memfd owned for the process
@@ -944,7 +944,7 @@ void for_each_output_resource(wl_client* client, unsigned slot, void (*fn)(wl_re
 /// The output slot a wl_output resource stands for now, or -1 (inert, or no output left).
 [[nodiscard]] int output_resource_slot(wl_resource* output);
 
-// ── wire_idle.cpp, wire_output_power.cpp (ext-idle-notify, idle-inhibit, wlr output power) ──
+// ── wire_idle.cppm, wire_output_power.cpp (ext-idle-notify, idle-inhibit, wlr output power) ──
 
 /// ext_idle_notifier_v1 v2 / zwp_idle_inhibit_manager_v1 v1 / zwlr_output_power_manager_v1
 /// v1 (P1 protocols; defined only when their glue exists — wire_install.cpp calls them under
@@ -964,7 +964,7 @@ void output_power_outputs_changed();
 void install_liveness(protocol_context& ctx);
 void bind_data_device_manager(wayland::client_connection& client, unsigned id, int version);
 
-// ── wire_selection.cpp (both families), wire_data_device.cpp, wire_primary_selection.cpp ──
+// ── wire_selection.cppm (both families), wire_data_device.cppm, wire_primary_selection.cppm ──
 
 extern xfer_family_ops xfer_ops[k_xfer_families];
 /// Allocates the slot and the resource (destructor installed). Null after posting
@@ -1005,11 +1005,11 @@ xfer_offer* xfer_create_control_offer(wl_client* client, wl_resource* device_res
 /// becomes the selection of `f` with no serial check — a clipboard manager acts for the
 /// user, not on an input event. The source must be unused (the caller posts used_source).
 void xfer_set_selection_control(xfer_family f, xfer_source* source);
-/// Family `f`'s selection changed (wire_data_control.cpp): every data-control device is
+/// Family `f`'s selection changed (wire_data_control.cppm): every data-control device is
 /// sent it, whatever has the keyboard.
 void data_control_selection_changed(xfer_family f);
 /// Super+Escape and the router's keyboard-focus hook for keyboard-shortcuts-inhibit
-/// (wire_shortcuts_inhibit.cpp; no-ops without its glue).
+/// (wire_shortcuts_inhibit.cppm; no-ops without its glue).
 void shortcuts_inhibit_focus(void* surface);
 void shortcuts_inhibit_surface_destroyed(surface_obj* s);
 [[nodiscard]] bool shortcuts_inhibit_effective();
@@ -1021,7 +1021,7 @@ void xfer_inert_offer(xfer_offer* offer);
 unsigned xfer_devices_of(wl_client* client, xfer_family family, xfer_device** out,
                          unsigned cap);
 
-// ── wire_dnd.cpp (drag-and-drop; the clipboard family only) ─────────────────
+// ── wire_dnd.cppm (drag-and-drop; the clipboard family only) ─────────────────
 
 /// wl_data_device.start_drag.
 void dnd_start_drag(xfer_device* device, wl_resource* source, wl_resource* origin,
@@ -1061,7 +1061,7 @@ void bind_primary_selection_manager(wayland::client_connection& client, unsigned
                                     int version);
 void install_primary_selection(protocol_context& ctx);
 
-// ── wire_activation.cpp (xdg-activation) ──────────────────────────────────
+// ── wire_activation.cppm (xdg-activation) ──────────────────────────────────
 
 /// wm_protocol_ops::last_user_serial: the newest key or button press delivered to the client
 /// owning `surface` (the user-time rule).
@@ -1074,7 +1074,7 @@ void bind_activation(wayland::client_connection& client, unsigned id, int versio
 
 // ── window and session protocols (design-app-compat-capture Part B) ─────────
 //    wire_dialog.cppm, wire_toplevel_icon.cpp, wire_bell.cpp, wire_foreign.cpp,
-//    wire_shortcuts_inhibit.cpp, wire_data_control.cpp, wire_security_context.cpp.
+//    wire_shortcuts_inhibit.cppm, wire_data_control.cppm, wire_security_context.cppm.
 //    The bind functions exist only with their glue; wire_install.cpp calls them under the
 //    same `LUMEN_PROTOCOL_*` guards.
 
@@ -1097,11 +1097,11 @@ void toplevel_icon_commit(surface_obj* s);
 void toplevel_icon_released(lx::compositor::toplevel_record& rec);
 /// The toplevel is going: its xdg-foreign exports are withdrawn and every import told.
 void foreign_toplevel_destroyed(lx::toplevel_id id);
-/// The router's keyboard-focus hook of the text-input relay (wire_input_method.cpp).
+/// The router's keyboard-focus hook of the text-input relay (wire_input_method.cppm).
 void text_input_focus_hook(void* user, void* surface, void* client, void* destroyed);
 
 // ── pointer protocols (design-app-compat-capture Part C) ───────────────────
-//    wire_pointer_constraints.cpp, wire_relative_pointer.cpp, wire_gestures.cpp. The bind
+//    wire_pointer_constraints.cppm, wire_relative_pointer.cppm, wire_gestures.cppm. The bind
 //    functions exist only with their glue; wire_install.cpp calls them under the same
 //    `LUMEN_PROTOCOL_*` guards. The hooks are no-ops without it.
 
@@ -1133,7 +1133,7 @@ int pointer_constraints_filter(double from_x, double from_y, double& to_x, doubl
 /// A client is gone (the server's client-destroyed hook): a gesture latched to it ends.
 void pointer_gestures_client_destroyed(wl_client* client);
 
-// ── wire_tablet.cpp (tablet-unstable-v2) ────────────────────────────────────
+// ── wire_tablet.cppm (tablet-unstable-v2) ────────────────────────────────────
 //    The bind function exists only with the protocol's glue; wire_install.cpp calls it
 //    under the same `LUMEN_PROTOCOL_*` guard. The hooks are no-ops without it.
 

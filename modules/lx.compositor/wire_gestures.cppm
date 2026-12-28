@@ -26,7 +26,7 @@ module;
 #define LUMEN_HAS_POINTER_GESTURES 1
 #endif
 
-module lx.compositor;
+module lx.compositor:wire_gestures;
 
 import std;
 
@@ -36,6 +36,7 @@ import lx.trace;
 import lx.input;
 import :input_router;
 import :wire;
+import lx.compositor;
 
 
 namespace lx::compositor::wire {
