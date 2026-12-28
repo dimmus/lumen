@@ -1058,6 +1058,12 @@ int main() {
     lx::compositor::config cfg{};
     cfg.socket_name = k_socket;
     cfg.target_fps = 30.0;
+    // Hermetic on purpose: without this the compositor grabs the real card whenever the
+    // seat's DRM master is free, and the KMS present path stalls under a foreign-VT
+    // console — the session-lock family then fails 7 rows (2026-12-28/29, configure row
+    // 1600x900 vs the headless path's 1920x1080). This suite tests protocol conformance,
+    // not KMS; the sibling tests set virtual_outputs for the same reason.
+    cfg.virtual_outputs = "1280x800";
     lx::compositor::compositor comp{cfg};
     if (auto started = comp.start(); !started) {
         std::fprintf(stderr, "compositor start failed\n");
