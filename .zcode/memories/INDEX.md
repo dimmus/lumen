@@ -23,7 +23,7 @@
 
 ## .zcode
 
-- **gamma delivery trunk land** (2026-12-29) — gamma trunk land 2026-12-29: main integrated into 119d758 (TODO-only conflict), suite 173/173, ticketed drag+app-smoke PASS at the tip, tree-identity gate, merged to main  [topics: gamma, wlr-gamma-control, commit-timing, landing, seat-evidence, integration, broker; supersedes lumen-gamma-delivery-trunk]
+- **gamma delivery trunk land** (2026-12-29) — gamma trunk land 2026-12-29: main integrated 119d758, suite 173/173, ticketed smokes PASS, merged; landed = gamma-LUT commit path, NOT the gamma-control wire (deferred, TODO row 9)  [topics: gamma, wlr-gamma-control, commit-timing, landing, seat-evidence, integration, broker; supersedes lumen-gamma-delivery-trunk]
 - **gamma delivery trunk** (2026-12-22) — gamma-delivery-trunk 2026-12-22: e10833b=092c2ff×086fb85 byte-identical carry; A/B 1/167≡1/166 no new failure; BLOCKED, no ticketed smokes; packet phantom-capture 3rd strike; noise 4/4/0+2  [topics: gamma, delivery-trunk, gate, review-noise, evidence-provenance, suite-known-red, build-tree]
 - **panel p2 closeout rounds** (2026-12-04) — panel-p2 review+gate 2026-12-04: noise 6/6/0 +2 preexisting; tip 7a6e81b unmerged/unpushed → NOT_READY; GATES final-tree claim stale, tip probe missing, smokes uncited; on_config size cap row added  [topics: adr014, panel, review-noise, gate-provenance, seat-probe, todo-bookkeeping]
 - **panel p2 closeout** (2026-12-04) — ADR-014 p2 close-out 2026-12-04: fixes merged (4614e23/6f20701/76f780e), ctest 157/157, probe 13/13; discover() self-skip left open; NOT_READY landing gap on tip 7a6e81b — see closeout-rounds  [topics: adr014, panel, wayland-client, dbus-harness, seat-probe, review-noise]
@@ -146,7 +146,7 @@
 
 ## lx.compositor
 
-- **gamma delivery trunk land** (2026-12-29) — gamma trunk land 2026-12-29: main integrated into 119d758 (TODO-only conflict), suite 173/173, ticketed drag+app-smoke PASS at the tip, tree-identity gate, merged to main  [topics: gamma, wlr-gamma-control, commit-timing, landing, seat-evidence, integration, broker; supersedes lumen-gamma-delivery-trunk]
+- **gamma delivery trunk land** (2026-12-29) — gamma trunk land 2026-12-29: main integrated 119d758, suite 173/173, ticketed smokes PASS, merged; landed = gamma-LUT commit path, NOT the gamma-control wire (deferred, TODO row 9)  [topics: gamma, wlr-gamma-control, commit-timing, landing, seat-evidence, integration, broker; supersedes lumen-gamma-delivery-trunk]
 - **cppm compositor consolidation** (2026-12-28) — 2026-12-28: lx.compositor's 69 .cpp → .cppm (15 merges, 53 orphans, control→.cc fallback), c3e0b88..d84eb95; ctest/smokes ok; bench refused ×5 + FAIL vs stale baseline → BLOCKED; noise 7/7/0+3  [topics: cppm, cxx-modules, consolidation, refactor, review-noise, gate-blocked, bench-stale-baseline, host-load, tu-local]
 - **nv12 dmabuf import closeout** (2026-12-22) — t2 close-out 2026-12-22: review 5/5/0+0; fixes 1b4d778/f2eefcc/11d2f13 branch-only (main has the maxSets 324<328 bug); BLOCKED: post-fix smokes died on a dead uinput holder; bench predates fixes.  [topics: review-noise, gate, landing, uinput, seat-smoke, evidence-currency, descriptor-pool, nv12, dmabuf]
 - **nv12 dmabuf import** (2026-12-22) — NV12 zero-copy 2026-12-22: modifier-ext import, k_ycbcr dual-plane sampling, derived advertisement; mpv H.264 hwdec=vaapi; 4 Vulkan traps; review 5/5/0 fixes on branch; landing BLOCKED.  [topics: dmabuf, nv12, vulkan, ycbcr, wayland, video, validation]
@@ -189,7 +189,7 @@
 
 ## lx.drm
 
-- **gamma delivery trunk land** (2026-12-29) — gamma trunk land 2026-12-29: main integrated into 119d758 (TODO-only conflict), suite 173/173, ticketed drag+app-smoke PASS at the tip, tree-identity gate, merged to main  [topics: gamma, wlr-gamma-control, commit-timing, landing, seat-evidence, integration, broker; supersedes lumen-gamma-delivery-trunk]
+- **gamma delivery trunk land** (2026-12-29) — gamma trunk land 2026-12-29: main integrated 119d758, suite 173/173, ticketed smokes PASS, merged; landed = gamma-LUT commit path, NOT the gamma-control wire (deferred, TODO row 9)  [topics: gamma, wlr-gamma-control, commit-timing, landing, seat-evidence, integration, broker; supersedes lumen-gamma-delivery-trunk]
 - **gamma delivery trunk** (2026-12-22) — gamma-delivery-trunk 2026-12-22: e10833b=092c2ff×086fb85 byte-identical carry; A/B 1/167≡1/166 no new failure; BLOCKED, no ticketed smokes; packet phantom-capture 3rd strike; noise 4/4/0+2  [topics: gamma, delivery-trunk, gate, review-noise, evidence-provenance, suite-known-red, build-tree]
 - **gamma integrate** (2026-12-22) — gamma-integrate 2026-12-22: t1 merged onto main 26c14df as 086fb85, byte-identical (0-line diff); A/B 4/167≡4/166 no new failure; gate BLOCKED on ticketed smokes; noise 3/3/0+3  [topics: gamma, integration, gate, review-noise, suite-known-red, evidence-provenance]
 - **drm gamma commit path closeout** (2026-12-21) — close-out: gamma task's 5 confirmed findings fixed (48a0e16..5fef3d5) + gate-blocker chronology — exit-2 smokes mislabeled FAIL, no ticket, sway held seat; rule proposal inside  [topics: review-noise, seat-smoke, gate, evidence-provenance]
@@ -453,7 +453,7 @@
 
 ## tests
 
-- **gamma delivery trunk land** (2026-12-29) — gamma trunk land 2026-12-29: main integrated into 119d758 (TODO-only conflict), suite 173/173, ticketed drag+app-smoke PASS at the tip, tree-identity gate, merged to main  [topics: gamma, wlr-gamma-control, commit-timing, landing, seat-evidence, integration, broker; supersedes lumen-gamma-delivery-trunk]
+- **gamma delivery trunk land** (2026-12-29) — gamma trunk land 2026-12-29: main integrated 119d758, suite 173/173, ticketed smokes PASS, merged; landed = gamma-LUT commit path, NOT the gamma-control wire (deferred, TODO row 9)  [topics: gamma, wlr-gamma-control, commit-timing, landing, seat-evidence, integration, broker; supersedes lumen-gamma-delivery-trunk]
 - **perf elementary bench** (2026-12-28) — 2026-12-28: lumen-perf (elementary_perf port) landed 563a2b6+399621a READY; offset-form trap; redVerdict() flake recipe; conformance flip defect + seat preflight blind spot = 2 TODO rows  [topics: benchmark, elementary-perf, efl, fidelity, gated-change, known-red, flake-classification, session-lock, seat-broker, amendworkflow]
 - **gamma delivery trunk** (2026-12-22) — gamma-delivery-trunk 2026-12-22: e10833b=092c2ff×086fb85 byte-identical carry; A/B 1/167≡1/166 no new failure; BLOCKED, no ticketed smokes; packet phantom-capture 3rd strike; noise 4/4/0+2  [topics: gamma, delivery-trunk, gate, review-noise, evidence-provenance, suite-known-red, build-tree]
 - **gamma integrate** (2026-12-22) — gamma-integrate 2026-12-22: t1 merged onto main 26c14df as 086fb85, byte-identical (0-line diff); A/B 4/167≡4/166 no new failure; gate BLOCKED on ticketed smokes; noise 3/3/0+3  [topics: gamma, integration, gate, review-noise, suite-known-red, evidence-provenance]

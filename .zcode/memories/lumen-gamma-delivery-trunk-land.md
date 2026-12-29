@@ -1,7 +1,7 @@
 ---
 name: lumen-gamma-delivery-trunk-land
-description: "2026-12-29 notebook: the gamma delivery trunk LANDED — integrated main into 119d758 (TODO-only conflict), suite 173/173 no known-red, ticketed drag+app-smoke PASS at the tip, merged to main, wlr-gamma-control-v1 + the t1 commit-path shipped"
-summary: "gamma trunk land 2026-12-29: main integrated into 119d758 (TODO-only conflict), suite 173/173, ticketed drag+app-smoke PASS at the tip, tree-identity gate, merged to main"
+description: "2026-12-29: gamma trunk LANDED — main integrated 119d758, suite 173/173, ticketed smokes PASS, merged; landed = gamma-LUT commit path only; gamma-control wire deferred (TODO row 9)"
+summary: "gamma trunk land 2026-12-29: main integrated 119d758, suite 173/173, ticketed smokes PASS, merged; landed = gamma-LUT commit path, NOT the gamma-control wire (deferred, TODO row 9)"
 modules: lx.drm, lx.compositor, tests, .zcode
 topics: gamma, wlr-gamma-control, commit-timing, landing, seat-evidence, integration, broker
 supersedes: lumen-gamma-delivery-trunk
@@ -45,3 +45,12 @@ The 2026-12-22 BLOCKED state (ticketed smokes owed, seat occupied) closed this s
 - TODO row "Ticketed seat smokes still owed on the gamma delivery trunk" closed with the
   evidence pointer. Still open in the gamma family: the trunk's own row — the lx.drm gamma
   commit path landed without its doc rows.
+- **PROVENANCE CORRECTION (2026-12-29, later the same day):** the landing commit message
+  (ee6b1e6) says "wlr-gamma-control-v1 lands" — that OVERSTATES what the trunk carried.
+  The trunk's commits are the lx.drm gamma-LUT commit path (a49e52e) + fixes + tests; the
+  `zwlr_gamma_control_manager_v1` wire layer, ADR-007 Part 7, the protocols/README and
+  manifest updates and a brokered lumen-probe gamma client round were a DELIBERATE
+  DEFERRAL recorded in the trunk's own TODO row ("...ride the wire-layer unit, as one
+  gated delivery"). wlr-gamma-control-unstable-v1 is fetched + manifested but NOT
+  advertised as of this landing. The merge commit message is immutable (pushed); this
+  record and TODO row 9 are the corrected attribution.
