@@ -1,10 +1,10 @@
 # Bundled icons: Lucide
 
 The icons of ADR-010 §5.5: a subset of [Lucide](https://lucide.dev) (ISC; the icons Lucide
-derives from Feather are also MIT, as `LICENSE` states), the 53 the first component set
-(§5.6) and the shell panel use. Every file is copied byte for byte from the release tag
+derives from Feather are also MIT, as `LICENSE` states), used by the components (§5.6),
+the shell panel, and the video player. Every file is copied byte for byte from the release tag
 [`1.61.0`](https://github.com/lucide-icons/lucide/tree/1.61.0/icons) (`icons/<name>.svg`);
-`LICENSE` is the repository's `LICENSE` at that tag. 17566 bytes of SVG.
+`LICENSE` is the repository's `LICENSE` at that tag.
 
 Lucide icons are 24-unit, stroke-only (`stroke="currentColor"`, width 2), monochrome.
 `lx.ui:icon` rasterises each (icon, device size) once with librsvg into the atlas's R8
@@ -52,11 +52,15 @@ LICENSE: `b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57`
 | keyboard.svg | `f509925ca81964ed06251ad4702e989bb81a566ffc74d15c2226b4f07ded67be` |
 | lock.svg | `d2cfe60cac8deaef36442b5c8218c1e61abe18222784b2a370ea090d13fca840` |
 | log-out.svg | `f24b5b45c05a3acc346af8095408f6ba197ff58ea1641a4f2cb25a9702d2c0ac` |
+| maximize.svg | `1f790856b0de805ab62e871609f1990b89d227d472022e57a11fde015aad4826` |
 | menu.svg | `af6491988ac1ba30dc5414f485bc48713e957e1edb0fbef4a0dd8691c3c21598` |
+| minimize.svg | `7daa304bc3dccac1f100304e66a41139662cc6c0ba3eba67480d97466a9ce02b` |
 | minus.svg | `a0c743ab6dbf545d8a6e19ef3874f48ede686ce68d25e231bd81f540d97b1f19` |
 | monitor.svg | `d1a443233345724859de8e4fb48968ba91e885e12ddbd710701548bd91b39428` |
 | moon.svg | `205b959e940d5841f0ce1d09c933153da9d9c94130a54d5cc0c68c2af1d403da` |
+| pause.svg | `f122ec4ea7f5693a0b1baafa9c708b53980dc87b4aacb297c6e6f71c1a4c115c` |
 | pencil.svg | `7e1ca7a6f5c1eb949671df762f2baadd32f5bd841d43153c3a15279af7d78d0c` |
+| play.svg | `d7c34786135922a92b6896f6c2384ceeb0346afbf6041dc79982011411409833` |
 | plus.svg | `7f6af73bf1ff6c4bca3f18351c8d1bdec6749c0c2530c4de5da85d520c21df17` |
 | power.svg | `1e6b84a659aa43f826cdd8df0a63d349720004e2ccb10c33e415a990a311aa05` |
 | refresh-cw.svg | `2e10dd403c85a24f163d59fc6151aa21147fe9402e1305dfc8979208caee8944` |

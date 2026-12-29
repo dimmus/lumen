@@ -23,9 +23,8 @@ Groups: core (gdb/strace/heaptrack/sysstat/time/lsof), memory (heaptrack/Valgrin
 
 (The DSH-era "Docker on this Windows host" section that followed here was dropped
 with the port — containers are ruled out for this project, see
-`.zcode/skills/lumen-build-run/SKILL.md`.)
-
-For a chosen container, use `docker exec --workdir <actual-source-path> <name> python3 ...` and capture its real exit code. A container based on old Debian can validate Python/shell helpers while being unable to build Lumen. Separate those claims. Start no replacement graphical session.
+`.zcode/skills/lumen-build-run/SKILL.md`. Never validate helpers in a container:
+no seat, no KMS master, no input — any verdict from one is INVALID.)
 
 ## Tools outside the helper
 

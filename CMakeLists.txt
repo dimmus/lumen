@@ -377,6 +377,8 @@ configure_file("${CMAKE_SOURCE_DIR}/deploy/applications/org.lumen.Settings.deskt
     "${CMAKE_BINARY_DIR}/share/applications/org.lumen.Settings.desktop" @ONLY)
 configure_file("${CMAKE_SOURCE_DIR}/deploy/applications/org.lumen.UIDemo.desktop"
     "${CMAKE_BINARY_DIR}/share/applications/org.lumen.UIDemo.desktop" COPYONLY)
+configure_file("${CMAKE_SOURCE_DIR}/deploy/applications/org.lumen.Performance.desktop"
+    "${CMAKE_BINARY_DIR}/share/applications/org.lumen.Performance.desktop" COPYONLY)
 
 # Diagnostic: exercises lx.input alone, so "typing does nothing" can be narrowed to
 # permissions, devices, translation or routing instead of testing all four at once.
@@ -407,6 +409,57 @@ add_executable(lumen-ui-demo executables/lumen-ui-demo/main.cpp)
 target_link_libraries(lumen-ui-demo PRIVATE lx.app lx.trace lx.ui lumen-ui-demo-ui)
 lumen_apply_module_properties(lumen-ui-demo)
 lumen_check_executable_layers(lumen-ui-demo lx.app)
+
+# lumen-perf: EFL's elementary_perf on lx.ui — its six animated-rectangle workloads, pacing and
+# FPS accounting, so the two compositors' numbers compare. The pure half (test table, motion,
+# accounting, stdout lines, CLI) is a module of its own: test_lumen_perf drives the shipped code.
+add_library(lumen-perf-core STATIC)
+target_sources(lumen-perf-core PUBLIC FILE_SET CXX_MODULES TYPE CXX_MODULES
+    BASE_DIRS ${CMAKE_SOURCE_DIR} FILES executables/lumen-perf/perf_core.cppm)
+target_link_libraries(lumen-perf-core PUBLIC lx.foundation)
+lumen_apply_module_properties(lumen-perf-core)
+add_library(lumen-perf-ui STATIC)
+target_sources(lumen-perf-ui PUBLIC FILE_SET CXX_MODULES TYPE CXX_MODULES
+    BASE_DIRS ${CMAKE_SOURCE_DIR} FILES executables/lumen-perf/perf_ui.cppm)
+target_link_libraries(lumen-perf-ui PUBLIC lumen-perf-core lx.ui lx.ui.host lx.runtime)
+lumen_apply_module_properties(lumen-perf-ui)
+add_executable(lumen-perf executables/lumen-perf/main.cpp)
+target_link_libraries(lumen-perf PRIVATE lx.app lumen-perf-ui)
+lumen_apply_module_properties(lumen-perf)
+lumen_check_executable_layers(lumen-perf lx.app)
+
+# lumen-video (the phase-0 video probe's successor): libmpv's render API
+# (MPV_RENDER_API_OPENGL) onto a wl_subsurface below the app window's translucent surface,
+# lx.ui draws the overlay controls. The controls' UI module is a static lib of its own,
+# test_video_ui drives the same tree headlessly. System libmpv only; without it (or the
+# EGL/Wayland client glue the video path needs) the executable is skipped.
+set(LUMEN_VIDEO_BUILT FALSE)
+if(LUMEN_BUILD_VIDEO)
+    if(PkgConfig_FOUND)
+        pkg_check_modules(LUMEN_MPV QUIET IMPORTED_TARGET mpv)
+        pkg_check_modules(LUMEN_WAYLAND_EGL QUIET IMPORTED_TARGET wayland-egl)
+    endif()
+    if(LUMEN_MPV_FOUND AND LUMEN_WAYLAND_EGL_FOUND AND WAYLAND_FOUND AND LIBEGL_FOUND)
+        add_library(lumen-video-ui STATIC)
+        target_sources(lumen-video-ui PUBLIC FILE_SET CXX_MODULES TYPE CXX_MODULES
+            BASE_DIRS ${CMAKE_SOURCE_DIR} FILES executables/lumen-video/player_ui.cppm)
+        target_link_libraries(lumen-video-ui PUBLIC lx.ui lx.runtime lx.wayland.client
+            PRIVATE lx.foundation)
+        lumen_apply_module_properties(lumen-video-ui)
+        add_executable(lumen-video executables/lumen-video/main.cpp)
+        target_link_libraries(lumen-video PRIVATE lx.app lx.trace lumen-video-ui
+            PkgConfig::LUMEN_MPV ${LIBEGL_LIBRARIES} ${WAYLAND_LIBRARIES}
+            ${LUMEN_WAYLAND_EGL_LIBRARIES})
+        target_include_directories(lumen-video PRIVATE ${LUMEN_MPV_INCLUDE_DIRS}
+            ${LIBEGL_INCLUDE_DIRS} ${WAYLAND_INCLUDE_DIRS} ${LUMEN_WAYLAND_EGL_INCLUDE_DIRS})
+        lumen_apply_module_properties(lumen-video)
+        lumen_check_executable_layers(lumen-video lx.app)
+        set(LUMEN_VIDEO_BUILT TRUE)
+    else()
+        message(STATUS "lumen-video skipped: needs libmpv, wayland-client, wayland-egl and "
+            "EGL (pkg-config)")
+    endif()
+endif()
 
 # The greeter uses the seat and KMS directly, without a Wayland client or server.
 if(LUMEN_BUILD_DM)
@@ -703,7 +756,11 @@ if(LUMEN_PORTAL_BUILT)
     target_link_options(xdg-desktop-portal-lumen PRIVATE "LINKER:--enable-new-dtags")
 endif()
 install(TARGETS lumen-compositor lumen-shell lumen-panel lumen-settings lumen-ui-demo
+    lumen-perf
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+if(LUMEN_VIDEO_BUILT)
+    install(TARGETS lumen-video RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()
 if(TARGET lumen-ctl)
     install(TARGETS lumen-ctl RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
@@ -720,11 +777,18 @@ install(FILES ${LUMEN_THEME_OUTPUTS} DESTINATION ${CMAKE_INSTALL_DATADIR}/lumen/
 install(FILES assets/themes/one/LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/lumen/themes
     RENAME LICENSE-one)
 install(DIRECTORY assets/icons/ DESTINATION ${CMAKE_INSTALL_DATADIR}/lumen/icons)
+# The lumen-perf app icon: hicolor scalable, so the desktop entry's Icon=
+# resolves through the standard icon-theme search path.
+install(FILES deploy/icons/org.lumen.Performance.svg
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 # The Enlightenment cursor theme, on the standard Xcursor search path (the
-# loader's default_search_path: XDG data home, then the data dirs' icons); its
-# LICENSE carries the EFL BSD-2-Clause notice the images come under.
+# loader's default_search_path: XDG data home, then the data dirs' icons).
+# Install the source art and generator alongside the derived files and notices.
 install(DIRECTORY assets/cursors/enlightenment/
     DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/Enlightenment)
+install(DIRECTORY assets/cursors/enlightenment-src/
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/Enlightenment/source
+    FILES_MATCHING PATTERN "*.png" PATTERN "make_theme.py" PATTERN "__pycache__" EXCLUDE)
 if(LUMEN_PORTAL_BUILT)
     install(TARGETS xdg-desktop-portal-lumen RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR})
     install(FILES deploy/portal/lumen.portal
@@ -1724,15 +1788,19 @@ if(LUMEN_BUILD_TESTS)
     # the not_implemented paths compile, link and run, and the rest of the wrapper is real.
     if(TARGET lumen-protocol-glue AND WAYLAND_CLIENT_FOUND)
         add_executable(test_wayland_client_nolayer tests/test_wayland_client_nolayer.cpp
-            modules/lx.wayland.client/display.cpp modules/lx.wayland.client/layer.cpp
-            modules/lx.wayland.client/xdg.cpp)
+            modules/lx.wayland.client/display_impl.cc modules/lx.wayland.client/layer_impl.cc
+            modules/lx.wayland.client/xdg_impl.cc)
         target_link_libraries(test_wayland_client_nolayer PRIVATE lx.compositor lx.wayland.client
             lumen-protocol-glue)
         lumen_apply_module_properties(test_wayland_client_nolayer)
         lumen_link_platform(test_wayland_client_nolayer)
         lumen_link_platform_parts(test_wayland_client_nolayer wayland_client xkb)
         target_compile_definitions(test_wayland_client_nolayer PRIVATE LUMEN_HAS_PROTOCOL_GLUE=1)
+        # The three units are module implementation units of lx.wayland.client (`module
+        # lx.wayland.client;`, no partition imports); the BMI path resolves their module
+        # declaration against the library target's primary interface here.
         target_compile_options(test_wayland_client_nolayer PRIVATE
+            "-fprebuilt-module-path=${CMAKE_BINARY_DIR}/CMakeFiles/lx.wayland.client.dir"
             -ULUMEN_PROTOCOL_WLR_LAYER_SHELL_UNSTABLE_V1)
         add_test(NAME test_wayland_client_nolayer COMMAND test_wayland_client_nolayer)
         set_tests_properties(test_wayland_client_nolayer PROPERTIES TIMEOUT 30)
@@ -1783,6 +1851,25 @@ if(LUMEN_BUILD_TESTS)
     target_include_directories(test_ui_host PRIVATE tests "${LUMEN_GENERATED_DIR}")
     add_test(NAME test_ui_host COMMAND test_ui_host)
     set_tests_properties(test_ui_host PROPERTIES TIMEOUT 180)
+
+    # t1-click-once-anomaly: the once-per-control click repro over the real wire, against
+    # lumen-video's own controls tree — the relabeled toggles must take every press pair at
+    # the same position (no motion in between), including an edge point that pre-fix falls
+    # outside the shrunken control. Only with the player itself (lumen.video.ui). Two
+    # registrations: the output scales the anomaly was measured at (the seat ran the window
+    # at scale 2).
+    if(LUMEN_VIDEO_BUILT)
+        add_executable(test_ui_host_click tests/test_ui_host_click.cpp)
+        target_link_libraries(test_ui_host_click PRIVATE lx.compositor lx.wayland.client
+            lx.ui.host lx.text lumen-video-ui)
+        lumen_apply_module_properties(test_ui_host_click)
+        lumen_link_platform(test_ui_host_click)
+        target_include_directories(test_ui_host_click PRIVATE tests "${LUMEN_GENERATED_DIR}")
+        add_test(NAME test_ui_host_click COMMAND test_ui_host_click --scale 1)
+        add_test(NAME test_ui_host_click_scale2 COMMAND test_ui_host_click --scale 2)
+        set_tests_properties(test_ui_host_click PROPERTIES TIMEOUT 120)
+        set_tests_properties(test_ui_host_click_scale2 PROPERTIES TIMEOUT 120)
+    endif()
 
     # ADR-014 phase 2 M2 (t1-panel-hover-repro): the hermetic hover-chain repro — the
     # panel's cell design on an lx.ui.host surface against the in-process compositor,
@@ -2029,6 +2116,22 @@ if(LUMEN_BUILD_TESTS)
     add_test(NAME test_dmabuf_composite COMMAND test_dmabuf_composite)
     set_tests_properties(test_dmabuf_composite PROPERTIES TIMEOUT 60)
 
+    # NV12 zero-copy dmabuf import: the fourcc→VkFormat map, the hardware import, the
+    # derived advertisement. The mapping pins run everywhere; the GPU cases on real Vulkan.
+    add_executable(test_dmabuf_nv12 tests/test_dmabuf_nv12.cpp)
+    target_link_libraries(test_dmabuf_nv12 PRIVATE lx.gfx gbm)
+    lumen_apply_module_properties(test_dmabuf_nv12)
+    lumen_link_platform(test_dmabuf_nv12)
+    target_include_directories(test_dmabuf_nv12 PRIVATE tests)
+    add_test(NAME test_dmabuf_nv12 COMMAND test_dmabuf_nv12)
+    set_tests_properties(test_dmabuf_nv12 PROPERTIES TIMEOUT 60)
+    if(LUMEN_VK_VALIDATION_LAYER)
+        # The import path again under VK_LAYER_KHRONOS_validation, which must log nothing.
+        add_test(NAME test_dmabuf_nv12_vk_validation COMMAND test_dmabuf_nv12)
+        set_tests_properties(test_dmabuf_nv12_vk_validation PROPERTIES TIMEOUT 60 ENVIRONMENT
+            "LUMEN_VULKAN_VALIDATION=1;LUMEN_VK_VALIDATION_LAYER=${LUMEN_VK_VALIDATION_LAYER}")
+    endif()
+
     # ADR-010 §4.8, §5: the theme compiler over the bundled Zed themes, the .lxtheme format,
     # styles, styled boxes, the theme watcher and Lucide icons (SKIP without librsvg).
     add_executable(test_ui_theme tests/test_ui_theme.cpp)
@@ -2079,6 +2182,20 @@ if(LUMEN_BUILD_TESTS)
         LUMEN_TEST_FONT_DIR="${CMAKE_SOURCE_DIR}/tests/fonts")
     add_test(NAME test_ui_inputs COMMAND test_ui_inputs)
 
+    # lumen-video's overlay controls (lumen.video.ui): the reducer's transitions, the five
+    # controls in the described tree, the engine bridge. Only with the player itself.
+    if(LUMEN_VIDEO_BUILT)
+        add_executable(test_video_ui tests/test_video_ui.cpp)
+        target_link_libraries(test_video_ui PRIVATE lx.ui lx.scene lx.gfx lx.text lx.runtime
+            lx.a11y lumen-video-ui)
+        lumen_apply_module_properties(test_video_ui)
+        lumen_link_platform(test_video_ui)
+        target_include_directories(test_video_ui PRIVATE tests)
+        target_compile_definitions(test_video_ui PRIVATE
+            LUMEN_TEST_FONT_DIR="${CMAKE_SOURCE_DIR}/tests/fonts")
+        add_test(NAME test_video_ui COMMAND test_video_ui)
+    endif()
+
     # ADR-013 Phase B: the settings surface — catalog totality, search reachability,
     # pane switching, value edits (lumen.settings_ui).
     add_executable(test_settings_ui tests/test_settings_ui.cpp)
@@ -2097,6 +2214,15 @@ if(LUMEN_BUILD_TESTS)
     target_compile_definitions(test_ui_demo PRIVATE
         LUMEN_TEST_FONT_DIR="${CMAKE_SOURCE_DIR}/tests/fonts")
     add_test(NAME test_ui_demo COMMAND test_ui_demo)
+
+    # lumen-perf against EFL's elementary_perf: lumen.perf.core's six tests, motion equations
+    # (goldens from the verbatim perf_test_01.c … 06.c), FPS accounting, stdout lines and
+    # argument loop, and lumen.perf.ui's pairing of the frame count with the frame ring.
+    add_executable(test_lumen_perf tests/test_lumen_perf.cpp)
+    target_link_libraries(test_lumen_perf PRIVATE lumen-perf-core lumen-perf-ui)
+    lumen_apply_module_properties(test_lumen_perf)
+    target_include_directories(test_lumen_perf PRIVATE tests)
+    add_test(NAME test_lumen_perf COMMAND test_lumen_perf)
 
     # lx.layout:flex against Chrome's layout of Taffy's fixtures, and lx.ui's flex container
     # with the per-node measure cache (ADR-010 §4.7).
@@ -2258,9 +2384,9 @@ if(LUMEN_BUILD_TESTS)
         endif()
     endif()
 
-    set_tests_properties(test_dmabuf_composite test_kms_vulkan_scanout test_downsample
+    set_tests_properties(test_dmabuf_composite test_dmabuf_nv12 test_kms_vulkan_scanout test_downsample
         PROPERTIES ENVIRONMENT "${LUMEN_SANITIZER_ENV_VULKAN_ICD}")
-    list(APPEND LUMEN_SANITIZER_EXCLUDES test_dmabuf_composite test_kms_vulkan_scanout test_downsample)
+    list(APPEND LUMEN_SANITIZER_EXCLUDES test_dmabuf_composite test_dmabuf_nv12 test_kms_vulkan_scanout test_downsample)
     # It brings up a Vulkan device for its semaphore pool: the ICD's teardown needs the same
     # settings, and a wedged driver must not hang the suite.
     set_tests_properties(test_gpu_pools PROPERTIES TIMEOUT 120

@@ -1,0 +1,10 @@
+{
+ "player": "vlc",
+ "clip": "h264",
+ "rep": 3,
+ "verdict": "startup-failed",
+ "exit_code": 0,
+ "t0_ns": 1797924046240961556,
+ "window": null,
+ "scale": null
+}

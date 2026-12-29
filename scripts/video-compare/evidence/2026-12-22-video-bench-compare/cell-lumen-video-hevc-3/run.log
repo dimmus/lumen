@@ -1,0 +1,19 @@
+seat-lock: acquired class bench owner video-compare ticket ticket-20261222131904-953883-16359
+cell: compositor pid=509228 ticket=ticket-20261222131904-953883-16359
+cell: scale=2 output=1600x900
+cell: player=lumen-video pid=954047 clip=hevc rep=3 (phase 1: windowed)
+cell: window id=55 at 320,214 960x540 focused=1
+cell: sampling window done (64 s)
+     injection: pointer /dev/input/event2 (default: no 'Lumen Inject Mouse'), relative /dev/input/event3 (default), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
+     injection: pointer /dev/input/event16 ('Lumen Inject Mouse'), relative /dev/input/event16 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
+cell: paused via overlay click
+cell: frozen position=73.1
+     injection: pointer /dev/input/event16 ('Lumen Inject Mouse'), relative /dev/input/event16 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
+cell: grab-window ok (13:20:22.399)
+/home/dimmus/lumen-wt/video-bench-compare/scripts/video-compare/run-cell.sh: line 188: stop_wiggle: command not found
+cell: phase 1 exit=0
+cell: player pid=955289 (phase 2: fullscreen)
+     injection: pointer /dev/input/event16 ('Lumen Inject Mouse'), relative /dev/input/event16 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
+cell: WARN fullscreen click not confirmed — no fs grab
+cell: phase 2 exit=0
+cell: cell done

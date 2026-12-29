@@ -52,7 +52,8 @@ file(INSTALL DESTINATION "${_data}/wayland-sessions" TYPE FILE FILES
 # script gets the build tree through LUMEN_BINARY_DIR (not CMAKE_BINARY_DIR).
 file(INSTALL DESTINATION "${_data}/applications" TYPE FILE FILES
     "${LUMEN_BINARY_DIR}/share/applications/org.lumen.Settings.desktop"
-    "${LUMEN_BINARY_DIR}/share/applications/org.lumen.UIDemo.desktop")
+    "${LUMEN_BINARY_DIR}/share/applications/org.lumen.UIDemo.desktop"
+    "${LUMEN_BINARY_DIR}/share/applications/org.lumen.Performance.desktop")
 
 lumen_stage(scripts/lumen-session.in lumen-session)
 file(INSTALL DESTINATION "${LUMEN_BINDIR}" TYPE PROGRAM FILES "${LUMEN_STAGE_DIR}/lumen-session")

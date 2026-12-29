@@ -174,7 +174,7 @@ LUMEN_TEST(virtual_outputs_start_takes_no_session_and_no_input_seat) {
 
     // The seat-less start still answers keyboards: the keymap is compiled even when no
     // device will ever report through it ("a compositor that never found a keyboard still
-    // has to answer it" — begin_input's contract, compositor_impl.cpp).
+    // has to answer it" — begin_input's contract, compositor_impl.cppm).
     LUMEN_CHECK(fixture.comp->seats().seat().keymap().valid());
 }
 

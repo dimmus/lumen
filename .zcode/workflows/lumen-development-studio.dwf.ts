@@ -334,6 +334,11 @@ const finishRun = async (r: WorkflowReport): Promise<WorkflowReport> => {
 // The role contracts live in .zcode/agents/*.md — the single source of truth
 // (agents and workflows drifted before; the files are binding, the personas
 // below only orient and point there).
+// Model routing: reasoning-heavy roles pin the newest GLM so run quality does
+// not depend on the launching session's model; cheap mechanical roles
+// (low-severity confirmation, memory records) stay on Flash on purpose.
+const REASONING_MODEL = "GLM-5.4";
+const CHEAP_MODEL = "GLM-5.3-Flash";
 const plannerPersona =
   "You are the planning stage of Lumen's development studio. Your full contract is " +
   ".zcode/agents/lumen-planner.md — read it first, it is binding (disjoint scopes, topological " +
@@ -414,7 +419,7 @@ artifact.board("tasks", {
 });
 
 phase("Plan the request into gated tasks");
-const plan = await agent("Planner", { system: plannerPersona }).ask<Plan>(
+const plan = await agent("Planner", { system: plannerPersona, model: REASONING_MODEL }).ask<Plan>(
   `Turn this Lumen request into a minimal set of gated tasks:\n\n${task}\n\n` +
     `The main checkout is at ${MAIN_WS}. Answer with the objective, the ordered task cards, and what is out of scope.`,
 );
@@ -640,7 +645,7 @@ for (const card of tasks) {
 
   phase("Implement the task in its worktree");
   report({ id: card.id, title: card.title, branch, state: "implementing", verdict: "" }, "tasks");
-  const implementer = agent(`Implementer ${card.id}`, { system: implementerPersona });
+  const implementer = agent(`Implementer ${card.id}`, { system: implementerPersona, model: REASONING_MODEL });
   const impl = resumeMode
     ? await implementer.ask<ImplResult>(
         `This task was already implemented on branch ${branch} in the worktree ${wt} (resuming an interrupted run). ` +
@@ -699,7 +704,7 @@ for (const card of tasks) {
   }
 
   phase("Build and test the change");
-  const fixer = agent(`Fixer ${card.id}`, { system: fixerPersona, budget: { webSearch: 0 } });
+  const fixer = agent(`Fixer ${card.id}`, { system: fixerPersona, model: REASONING_MODEL, budget: { webSearch: 0 } });
   let gateGreen = false;
   let gateRounds = 0;
   let designEscalations = 0;
@@ -765,7 +770,7 @@ for (const card of tasks) {
 
   phase("Independent review of the diff");
   report({ id: card.id, title: card.title, branch, state: "review", verdict: "" }, "tasks");
-  const reviewer = agent(`Reviewer ${card.id}`, { system: reviewerPersona, budget: { webSearch: 0 } });
+  const reviewer = agent(`Reviewer ${card.id}`, { system: reviewerPersona, model: REASONING_MODEL, budget: { webSearch: 0 } });
   const review = await reviewer.ask<Review>(
     `Review the committed change on branch ${branch} in the worktree ${wt} — the diff is ` +
       `\`git -C ${wt} diff ${effBase}..HEAD\` (plus anything untracked). Task card:\n${JSON.stringify(card, null, 2)}\n\n` +
@@ -786,8 +791,8 @@ for (const card of tasks) {
       agent(
         `Confirmer ${card.id} ${i + 1}`,
         f.severity === "low"
-          ? { system: confirmerPersona, model: "GLM-5.3-Flash", budget: { webSearch: 0 } }
-          : { system: confirmerPersona, budget: { webSearch: 0 } },
+          ? { system: confirmerPersona, model: CHEAP_MODEL, budget: { webSearch: 0 } }
+          : { system: confirmerPersona, model: REASONING_MODEL, budget: { webSearch: 0 } },
       ).ask<Confirmation>(
         `Decide whether this finding is real — from its cited evidence, by reading those exact lines.\n\n` +
           `Change under review: "${card.title}" on branch ${branch} (diff base ${effBase}). Changed files:\n` +
@@ -1032,7 +1037,7 @@ for (const card of tasks) {
 
   phase("Independent analysis of the evidence");
   report({ id: card.id, title: card.title, branch, state: "verify", verdict: "analysis" }, "tasks");
-  const analysis = await agent(`Analyst ${card.id}`, { system: analystPersona, budget: { webSearch: 0 } }).ask<Analysis>(
+  const analysis = await agent(`Analyst ${card.id}`, { system: analystPersona, model: REASONING_MODEL, budget: { webSearch: 0 } }).ask<Analysis>(
     `Analyze what this task's evidence does and does not establish. You did not run any of ` +
       `it — judge provenance (counts computed, broker lines present), coverage against the ` +
       `diff's required evidence, and whether any failure is environmental rather than the ` +
@@ -1134,7 +1139,7 @@ for (const card of tasks) {
   if (bootEvidenceMissing) {
     notCovered.push(`task ${card.id}: display-manager boot and PAM/VT handoff require an owner-approved native seat test (ADR 015)`);
   }
-  const modelGate = await agent(`Gatekeeper ${card.id}`, { system: gatekeeperPersona, budget: { webSearch: 0 } }).ask<GateVerdict>(
+  const modelGate = await agent(`Gatekeeper ${card.id}`, { system: gatekeeperPersona, model: REASONING_MODEL, budget: { webSearch: 0 } }).ask<GateVerdict>(
     `Gate this finished Lumen task. Verify the packet against the worktree at ${wt} yourself ` +
       `(read the diff, the tests, the suite definition) before deciding.\n\n${JSON.stringify(packet, null, 2)}`,
   );
@@ -1184,7 +1189,7 @@ for (const card of tasks) {
   log(`Task ${card.id}: gate ${gate.verdict}`);
 
   phase("Write the memory record and the PR text");
-  const memory = await agent(`Memory writer ${card.id}`, { system: memoryPersona, model: "GLM-5.3-Flash", budget: { webSearch: 0 } }).ask<MemoryRecord>(
+  const memory = await agent(`Memory writer ${card.id}`, { system: memoryPersona, model: CHEAP_MODEL, budget: { webSearch: 0 } }).ask<MemoryRecord>(
     `Write the memory record for this finished Lumen task (main checkout ${MAIN_WS}; the worktree at ${wt} ` +
       `holds the evidence — cite its commits). Record what was built, the decisions and their reasons, the ` +
       `measured/tested evidence, any fuckups and their fixes, and host findings. Include the review noise ` +

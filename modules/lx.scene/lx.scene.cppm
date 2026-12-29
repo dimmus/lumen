@@ -362,6 +362,8 @@ public:
     /// resampled draw's linear filter reaches up to half a source texel past its own pixels.
     /// Kept as separate rects, merged only where cheap — see `gfx::damage_region`.
     void note_damage(lx::rect2i region, int margin_px = 0);
+    /// Animation pixels of a stationary software cursor, with no ordinary scene change.
+    void note_cursor_cue_damage(lx::rect2i region);
     /// The same for the views in `view_mask` only (bit per view): a window that is not shown
     /// (another workspace, minimized) damages the capture views that may draw it, never an
     /// output (design-session-and-wm W.3).
@@ -426,7 +428,11 @@ private:
         lx::gfx::damage_region damage{};
         snapshot_buffer snapshots{};
         unsigned last_culled = 0;
+        std::uint64_t content_generation = 0;
+        bool content_damaged = false;
     };
+    void note_damage_views(lx::rect2i region, int margin_px, std::uint32_t view_mask,
+                           bool cursor_cue);
     void emit_node(scene_node* node, draw_list& out, const emit_context& ctx);
     /// An anchor container whose `node_animation` is active: its subtree, mapped.
     void emit_animated(container_node& box, draw_list& out, const emit_context& ctx);
@@ -890,6 +896,7 @@ void lx::scene::scene_graph::set_output_view(unsigned slot, const output_view_co
     live_views_ |= 1u << slot;
     // Every pixel moved (or none was drawn yet).
     v.damage.set_full();
+    v.content_damaged = true;
 }
 
 void lx::scene::scene_graph::remove_output_view(unsigned slot) {
@@ -897,8 +904,10 @@ void lx::scene::scene_graph::remove_output_view(unsigned slot) {
     if (slot >= k_max_views)
         return;
     live_views_ &= ~(1u << slot);
-    if (view* v = view_at(slot))
+    if (view* v = view_at(slot)) {
         v->damage.clear();
+        v->content_damaged = false;
+    }
 }
 
 bool lx::scene::scene_graph::has_view(unsigned slot) const {
@@ -937,8 +946,17 @@ void lx::scene::scene_graph::note_damage(lx::rect2i region, int margin_px) {
     note_damage_views(region, margin_px, ~0u);
 }
 
+void lx::scene::scene_graph::note_cursor_cue_damage(lx::rect2i region) {
+    note_damage_views(region, 0, ~0u, true);
+}
+
 void lx::scene::scene_graph::note_damage_views(lx::rect2i region, int margin_px,
                                                std::uint32_t view_mask) {
+    note_damage_views(region, margin_px, view_mask, false);
+}
+
+void lx::scene::scene_graph::note_damage_views(lx::rect2i region, int margin_px,
+                                               std::uint32_t view_mask, bool cursor_cue) {
     lx::runtime::assert_affinity(lx::runtime::affinity::ui);
     if (region.width <= 0 || region.height <= 0)
         return;
@@ -978,27 +996,36 @@ void lx::scene::scene_graph::note_damage_views(lx::rect2i region, int margin_px,
             r = {x0, y0, x1 - x0, y1 - y0};
         }
         v.damage.add(r);
+        v.content_damaged |= !cursor_cue;
     }
 }
 
 void lx::scene::scene_graph::note_damage_output(unsigned slot, lx::rect2i region) {
     lx::runtime::assert_affinity(lx::runtime::affinity::ui);
-    if (!has_view(slot))
+    if (!has_view(slot) || region.width <= 0 || region.height <= 0)
         return;
-    view_at(slot)->damage.add(region);
+    view& v = *view_at(slot);
+    v.damage.add(region);
+    v.content_damaged = true;
 }
 
 void lx::scene::scene_graph::note_full_damage() {
     lx::runtime::assert_affinity(lx::runtime::affinity::ui);
     for (unsigned slot = 0; slot < k_max_views; ++slot)
-        if ((live_views_ >> slot) & 1u)
-            view_at(slot)->damage.set_full();
+        if ((live_views_ >> slot) & 1u) {
+            view& v = *view_at(slot);
+            v.damage.set_full();
+            v.content_damaged = true;
+        }
 }
 
 void lx::scene::scene_graph::note_full_damage_output(unsigned slot) {
     lx::runtime::assert_affinity(lx::runtime::affinity::ui);
-    if (has_view(slot))
-        view_at(slot)->damage.set_full();
+    if (has_view(slot)) {
+        view& v = *view_at(slot);
+        v.damage.set_full();
+        v.content_damaged = true;
+    }
 }
 
 std::uint32_t lx::scene::scene_graph::pending_damage_mask() const {
@@ -1531,11 +1558,14 @@ bool lx::scene::scene_graph::commit_frame(unsigned slot, unsigned frame_index) {
             emitters_[i]->on_shown(frame_index, slot);
     draws.batch_for_render();
 
-    const bool published = v.snapshots.publish(lease, v.damage, frame_index, clear_color_);
-    // Damage accumulates per frame. Retain it when the publish was dropped, otherwise the
-    // region would be lost and the next presented frame would under-report its damage.
-    if (published)
+    // Ordinary damage survives both a dropped publish and subsequent cue-only snapshots.
+    const auto content = v.content_generation + static_cast<unsigned>(v.content_damaged);
+    const bool published = v.snapshots.publish(lease, v.damage, frame_index, clear_color_, content);
+    if (published) {
+        v.content_generation = content;
+        v.content_damaged = false;
         v.damage.clear();
+    }
     return published;
 }
 

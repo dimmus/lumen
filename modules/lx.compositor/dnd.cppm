@@ -39,7 +39,7 @@ struct dnd_target {
     double sy = 0.0;
 };
 
-/// The wire side of a drag (offers, negotiation, events), installed by wire_dnd.cpp so no
+/// The wire side of a drag (offers, negotiation, events), installed by wire_dnd.cppm so no
 /// Wayland type appears here. All called on the UI thread, from the grab below.
 struct dnd_ops {
     /// The pointer target changed (`surface_res` null: none). Leave the old target, offer

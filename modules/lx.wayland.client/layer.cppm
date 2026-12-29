@@ -6,7 +6,7 @@ module;
 // displays, wallpapers, notification stacks. Like the xdg roles: creating it commits nothing;
 // set the state the first configure depends on, commit the surface without a buffer, draw
 // for the configure, `ack_configure` its serial before the commit that shows it. A popup on a
-// layer surface is `popup::create(…, layer_surface&, …)` (:xdg). Bodies in layer.cpp.
+// layer surface is `popup::create(…, layer_surface&, …)` (:xdg). Bodies in layer_impl.cc.
 //
 // Built with the protocol's glue (LUMEN_PROTOCOL_WLR_LAYER_SHELL_UNSTABLE_V1); without it
 // `create` returns not_implemented and the rest of lx.wayland.client is unaffected.

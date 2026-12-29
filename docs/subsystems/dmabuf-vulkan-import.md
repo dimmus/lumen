@@ -120,11 +120,25 @@ rasterizer whose import fails outright (`vkAllocateMemory`), which is why the UI
 import is not attempted there.
 
 `zwp_linux_dmabuf_v1` v4+ feedback sends what the protocol requires: `format_table` (one
-sealed memfd for the process: ARGB8888/XRGB8888, linear), `main_device` and one tranche
-for it (the render node of the KMS card, found through sysfs at startup), then `done`. The
-legacy `format`/`modifier` events go only to v1–v3 binds. A feedback with no format table
-crashed GTK 4 at display open. Formats and modifiers beyond linear 8888 are a follow-up
-(they need the EGL/Vulkan query per format).
+sealed memfd for the process), `main_device` and one tranche for it (the render node of
+the KMS card, found through sysfs at startup), then `done`. The legacy
+`format`/`modifier` events go only to v1–v3 binds. A feedback with no format table
+crashed GTK 4 at display open. The table is **derived from the renderer's import set**
+(`dmabuf_importer::import_formats()`, the driver's per-format DRM modifier properties —
+RGB32 linear where there is no `VK_EXT_image_drm_format_modifier`), so the wire only
+ever promises what an import can honour: NV12 with the hardware's own modifiers
+(INTEL X-tiled on Broadwell) among them. mpv's `--vo=dmabuf-wayland` builds its vaapi
+buffers straight from this table.
+
+NV12 is imported as `VK_FORMAT_G8_B8R8_2PLANE_420_UNORM` (two explicit plane layouts
+through `VK_EXT_image_drm_format_modifier`; `not_implemented` without the extension) and
+sampled dual-plane: plane 0 (luma, R8) on descriptor binding 0, plane 1 (interleaved
+CbCr, R8G8) on binding 1, converted full-range BT.601 in `composite.frag`'s `k_ycbcr`
+pipelines — the wire carries no colour metadata, and linux-dmabuf has no range field;
+the conversion lives in one inspectable place instead of a feature-gated
+`samplerYcbcrConversion`. Colour-managed draws never see YCbCr (nothing on the wire to
+decode), and the cells that would carry real colourimetry are future
+color-management work.
 
 ### How an imported buffer is drawn
 

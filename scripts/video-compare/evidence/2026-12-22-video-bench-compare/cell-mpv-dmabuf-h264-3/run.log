@@ -1,0 +1,5 @@
+seat-lock: acquired class bench owner video-compare ticket ticket-20261222122047-869729-23340
+cell: compositor pid=509228 ticket=ticket-20261222122047-869729-23340
+cell: scale=2 output=1600x900
+cell: player=mpv-dmabuf pid=869888 clip=h264 rep=3
+cell: FAIL player exited during startup rc=2

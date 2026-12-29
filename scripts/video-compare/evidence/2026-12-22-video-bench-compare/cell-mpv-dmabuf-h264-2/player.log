@@ -1,0 +1,23 @@
+● Video  --vid=1  (h264 1920x1080 60 fps 7184 kbps) [default]
+[ffmpeg] AVHWFramesContext: Unsupported format: gray.
+[vo/dmabuf-wayland/vaapi] failed to init libavutil frame context
+[ffmpeg] CUDA: Cannot load libcuda.so.1
+[ffmpeg] CUDA: Could not dynamically load CUDA
+Using hardware decoding (vaapi-copy).
+[hwupload] no support for this hw format
+[hwupload] hardware format not supported
+[autoconvert] HW-uploading to drm_prime
+[hwupload] upload nv12 -> drm_prime[nv12]
+[hwupload] failed to upload frame
+Cannot convert decoder/filter output to any format supported by the output.
+Attempting next decoding method after failure of h264-vaapi-copy.
+[hwupload] no support for this hw format
+[hwupload] hardware format not supported
+[autoconvert] HW-uploading to drm_prime
+[hwupload] upload yuv420p -> drm_prime[yuv420p]
+[hwupload] failed to upload frame
+Cannot convert decoder/filter output to any format supported by the output.
+Could not initialize video chain.
+Video: no video
+: 00:00:00 / 00:02:00 (0%)
+Exiting... (Errors when loading file)

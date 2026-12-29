@@ -1,0 +1,46 @@
+[INFO] compositor.session: RLIMIT_NOFILE soft limit 524288 -> 524288
+[INFO] compositor.drm: card /dev/dri/card1 (i915): 1 connected of 2 connectors, boot VGA
+[INFO] compositor.drm: KMS device open — page-flip present path
+[INFO] compositor.drm: framebuffer hand-over at exit: CLOSEFB (no black frame between masters)
+[INFO] compositor.gfx: Vulkan device Intel(R) HD Graphics 5500 (BDW GT2) (integrated) for card 226:1: matched by primary node
+[INFO] compositor.gfx: Vulkan composite path active
+[INFO] compositor.drm: output 0 pipeline crtc=54 (index 0) primary=35 connector=96 mode=3200x1800@59982 cursor_plane=47
+[INFO] compositor.drm: CRTC allocation: 1 output, 1 TEST_ONLY, 2 steps
+[INFO] compositor.output: output 0 mode=3200x1800 refresh_mhz=59982 scale=2 (240/120) logical=1600x900
+[INFO] compositor.output: output 0 name=eDP-1 mode=3200x1800 refresh_mhz=59982 scale=2 (240/120) logical=1600x900+0+0 render_scale=2 identifier="Sharp Corporation 0x141C Unknown"
+[INFO] wayland: client pidfds: SO_PEERPIDFD, /proc/<pid> checks race-free
+[INFO] compositor.cursor: cursor theme=default size=48 scale=240/120 from_theme=36 builtin=0
+[INFO] compositor.cursor: hardware cursor planes=1 size=64x64 hotspot=0
+[INFO] compositor.capture: capabilities read-back=1 window-capture=1 dmabuf=1
+[INFO] compositor.gfx: explicit sync (linux-drm-syncobj-v1): offered; async page flips (tearing-control-v1): available
+[INFO] compositor.memory: GPU memory: DRM fdinfo of i915 (3 clients, 2 regions)
+[INFO] compositor.input: seat open took 61 ms: keymap 5 ms, libinput 56 ms of which 17 device opens 10 ms (slowest /dev/input/event8 1 ms)
+[INFO] compositor.input: libinput seat opened
+[INFO] compositor.input: input device "SynPS/2 Synaptics TouchPad" (touchpad): tap=on tap-button-map=lrm drag=on drag-lock=off disable-while-typing=on natural-scroll=on accel-profile=default accel-speed=0.00 left-handed=off middle-emulation=off
+[INFO] compositor.input: input device "Lumen Inject Mouse" (mouse): natural-scroll=off accel-profile=default accel-speed=0.00 left-handed=off middle-emulation=off
+[INFO] compositor.input: input device "Lumen Inject Mouse" (mouse): natural-scroll=off accel-profile=default accel-speed=0.00 left-handed=off middle-emulation=off
+[INFO] wayland: shell binary /usr/bin/lumen-shell
+[INFO] compositor.hotplug: hotplug: udev monitor on drm 226:1
+[INFO] runtime.psi: kernel memory pressure: /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/com.zhipu.zcode.server.3b44f6b5.service/memory.pressure (some 150 ms → moderate, full 100 ms → critical, per 2 s)
+[INFO] compositor.session: session 7 vt=2 can_switch_vt=1 active=1 drm=226:1 found=process type=tty
+[INFO] compositor: threads: ui(main)+render+worker; frame clocks armed
+[INFO] compositor.session: control socket /run/user/1000/lumen-0.varlink (io.lumen.Compositor)
+[INFO] config: config: generation 1 from ~/.config/lumen/config.toml (0 errors, 0 warnings; 57 bindings)
+[INFO] compositor.wm: map id=1 app_id=mpv x=320 y=198 w=960 h=540
+[INFO] compositor.texture: texture import id=1
+[INFO] compositor.texture: texture import id=2
+[INFO] compositor.texture: texture import id=3
+[INFO] compositor.texture: texture import id=2
+[INFO] compositor.texture: texture import id=4
+[INFO] compositor.texture: texture import id=3
+[INFO] compositor.texture: texture import id=2
+[INFO] compositor.texture: texture import id=4
+[INFO] compositor.texture: texture import id=5
+[INFO] compositor.texture: texture import id=2
+[INFO] compositor.texture: texture import id=3
+[INFO] compositor.texture: texture import id=2
+[INFO] compositor.texture: texture import id=5
+[INFO] compositor.texture: texture import id=2
+[INFO] compositor.texture: texture import id=3
+[INFO] compositor.texture: texture import id=5 (trace ends here)
+[INFO] compositor.wm: unmap id=1 reason=destroyed

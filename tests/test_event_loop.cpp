@@ -119,9 +119,10 @@ void fill_table(lx::runtime::event_loop& loop, std::array<slot_filler, k_table_s
 // start() in one process. A loop that dies must return the slots it filled: otherwise a
 // later loop inherits a table of dead sources (dispatch walks them) and its add_source
 // silently drops once the table is full — the "no event source slot for theme
-// completion" start failure. No test here runs a loop: the add/remove/destroy
-// bookkeeping is the behavior under test, and a leaked slot's source is often already
-// destroyed (declared after its loop), which run() would dispatch through.
+// completion" start failure. The add/remove/destroy bookkeeping below does not run a
+// loop; the three deadline tests that do (:211, :334, :348) run loops whose sources
+// outlive them — a leaked slot's source is often already destroyed (declared after
+// its loop), which their run() would dispatch through.
 //
 // The full-table branch itself is pinned below: it still drops — add_source returns
 // nothing — but no longer silently: one warn per overflow episode.

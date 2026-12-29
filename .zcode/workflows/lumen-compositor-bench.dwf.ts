@@ -66,7 +66,10 @@ interface WorkflowReport {
   notCovered: string[];
 }
 
-const CMP = "/home/dimmus/lumen-compare";
+// Sibling harness and the repo under test derive from the run's cwd — no
+// machine-specific absolutes (the studio's rule).
+const MAIN_WS = (await world.run("pwd", [], { output: { tail: 256 } })).stdout.trim();
+const CMP = `${MAIN_WS}/../lumen-compare`;
 const rounds = typeof args.rounds === "number" ? args.rounds : 5;
 const includeHyprland = args.include_hyprland === true;
 const targetsArg = Array.isArray(args.targets) ? args.targets.map(String) : ["lumen", "weston", "sway"];
@@ -102,7 +105,7 @@ artifact.table("comparison", {
 phase("Check the harness, the comparators and a quiet seat");
 const harness = await world.run(
   "bash",
-  ["-c", `test -x ${CMP}/pres-probe && test -f ${CMP}/compare.sh && test -x /home/dimmus/lumen/build/release/lumen-compositor && echo harness-ok`],
+  ["-c", `test -x ${CMP}/pres-probe && test -f ${CMP}/compare.sh && test -x ${MAIN_WS}/build/release/lumen-compositor && echo harness-ok`],
   { output: { tail: 2048 } },
 );
 if (harness.exitCode !== 0 || !harness.stdout.includes("harness-ok")) {
@@ -143,6 +146,10 @@ log(`Preflight ok (load ${load1}); targets: ${targets.join(", ")}`);
 phase("Run the interleaved comparison rounds on the seat");
 // The whole comparison holds one broker ticket (class bench) — a smoke or
 // screenshot interleaving with it contaminates the measurements.
+// Snapshot the newest results dir BEFORE the run: the post-run pickup then
+// proves its dir was created by THIS run (compare.sh mkdirs results/<ts> at
+// start), so a crashed earlier run's dir can never be attributed.
+const preLatest = await world.run("bash", ["-c", `cd ${CMP} && ls -t results 2>/dev/null | head -1`], { output: { tail: 256 } });
 const compare = await world.run(
   "bash",
   ["-c", `exec ./scripts/seat-lock.sh with bench compare --wait 1800 -- bash -c 'ROUNDS=${rounds} NAMES=${targets.join(",")} exec ${CMP}/compare.sh'`],
@@ -157,7 +164,20 @@ if (compare.exitCode !== 0) {
   };
   return failed;
 }
-const outDir = await world.run("bash", ["-c", `cd ${CMP} && ls -t results | head -1`], { output: { tail: 1024 } });
+const outDir = await world.run(
+  "bash",
+  ["-c", `cd ${CMP} && latest=$(ls -t results | head -1) && test -n "$latest" && test "$latest" != "${preLatest.stdout.trim()}" && test -s "results/$latest/rows.csv" && echo "$latest"`],
+  { output: { tail: 1024 } },
+);
+if (outDir.exitCode !== 0) {
+  const noResults: WorkflowReport = {
+    conclusion: "compare.sh exited 0 but no fresh results dir with rows.csv appeared for this run; nothing was attributed.",
+    findings: [{ where: "results", what: "no fresh results dir created by this run", evidence: `pre-run newest dir: "${preLatest.stdout.trim()}"`, status: "verified", severity: "medium" }],
+    verified: [`compare.sh exit 0 (ROUNDS=${rounds} NAMES=${targets.join(",")})`],
+    notCovered: ["the summary — no per-run results dir to attribute"],
+  };
+  return noResults;
+}
 const resultsDir = `${CMP}/results/${outDir.stdout.trim()}`;
 const csv = await world.run("bash", ["-c", `cat '${resultsDir}/rows.csv'`], { output: { tail: 32_768 } });
 log(`Results in ${resultsDir}`);

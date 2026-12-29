@@ -1,0 +1,36 @@
+Lumen 0.3.0 (zlm v7, vulkan composite), up 6h 37m: critical
+  wayland       ok        serving lumen-0
+  display       ok        KMS page flips
+  graphics      ok        vulkan composite
+  render        ok        answered in 0 ms
+  input         ok        10 devices on the seat
+  session       ok        logind session 22, in control
+  presentation  ok        every output paced by page flips
+  systemd       ok        ready, environment exported, watchdog on
+  compositor    ok        pid 509228, bound 1×
+  shell         ok        pid 509272, bound 1×
+  memory        ok        71 MiB resident, pressure normal, staging 0 KiB, import cache 2/512, GPU system0 230 MiB, GPU stolen-system0 0 B
+  gpu           i915      3 DRM clients
+    system0     total 230 MiB, resident 230 MiB, shared 133 MiB, purgeable 408 KiB, active 0 B
+    stolen-system0 total 0 B, resident 0 B, shared 0 B, purgeable 0 B, active 0 B
+  frames        106417 published, 106415 rendered (2 without a composite of their own)
+  eDP-1         critical  59.98 Hz, 94456 presented, 41103 missed (116 of the last 128); tick ui 23 us, render 62 us; over budget ui 20, render 199
+configuration: generation 1, 0 error(s), 0 warning(s)
+Lumen 0.3.0 (zlm v7, vulkan composite), up 6h 37m: critical
+  compositor    ok        pid 509228, bound 1×
+  shell         ok        pid 509272, bound 1×
+  memory        ok        71 MiB resident, pressure normal, staging 0 KiB, import cache 2/512, GPU system0 230 MiB, GPU stolen-system0 0 B
+  frames        106417 published, 106415 rendered (2 without a composite of their own)
+  eDP-1         critical  59.98 Hz, 94456 presented, 41103 missed (116 of the last 128)
+configuration: generation 1, 0 error(s), 0 warning(s)
+units:
+  lumen-compositor.service           active (running) pid 509228
+  lumen-shell.service                active (running) pid 509272
+  graphical-session.target           active (active)
+  xdg-desktop-autostart.target       active (active)
+  xdg-desktop-portal.service         inactive (dead)
+  xdg-desktop-portal-lumen.service   inactive (dead)
+  xdg-desktop-portal-wlr.service     inactive (dead)
+  xdg-desktop-portal-gtk.service     inactive (dead)
+eDP-1  3200x1800@59.982 Hz  at 0,0  logical 1600x900  scale 2  normal  workspace 1
+    Sharp Corporation 0x141C (eDP-1)

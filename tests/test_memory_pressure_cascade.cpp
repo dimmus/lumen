@@ -1,7 +1,7 @@
 // The memory-pressure cascade (AGENTS.md §5: "Memory pressure: `memory_budget_coordinator`
 // → evict import cache, flush buffer lifecycle, evict surface pool"; docs/invariants.md, the
 // "Memory-pressure cascade" row). One signal, three consumers: the compositor's handler
-// (compositor_impl.cpp:2642-2649) answers the coordinator's level by evicting from the
+// (compositor_impl.cppm:2643-2650) answers the coordinator's level by evicting from the
 // import cache, releasing from the buffer lifecycle, and trimming the staging pool.
 //
 // What makes this the cascade and not three unit tests is who triggers it. Pressure is
@@ -11,12 +11,12 @@
 // consumer's `on_memory_pressure`, never builds a coordinator, a cache or a tracker of its
 // own, and reaches the consumers only through the facade: the compositor's import cache
 // (`import_cache()`, :198) and its buffer lifecycle (`buffer_lifecycle()`, :207) — which the
-// compositor built on that very cache (compositor_impl.cpp:1296-1297).
+// compositor built on that very cache (compositor_impl.cppm:1297-1298).
 //
 // The compositor is started in-process, as the other compositor tests start one, with one
 // difference that keeps a card out of it: virtual outputs ("no card is opened when set" —
 // no DRM master, no KMS). Without a card the present path asked for below has nothing to
-// run on (compositor_impl.cpp:5406-5408), no Vulkan device is created, and the compositor
+// run on (compositor_impl.cppm:5407-5409), no Vulkan device is created, and the compositor
 // stays on its default device, whose importer is the bookkeeping one (dmabuf_import.cppm:
 // 303-312): its own import cache takes plain descriptors. The lifecycle's records carry no
 // wl_buffer, so the tracker never calls the compositor's release callback
@@ -25,12 +25,12 @@
 //
 // What `compositor::start()` does to the session is `start()`'s to do, and on virtual
 // outputs it is a seat-less start: no logind session is taken and no libinput seat opened
-// (compositor_impl.cpp's `seat_less` decision), so this fixture is hermetic — it may run
+// (compositor_impl.cppm's `seat_less` decision), so this fixture is hermetic — it may run
 // anywhere, no seat, no broker ticket. This is unit evidence about the wiring on one
 // started compositor — one start per process, since a third `compositor::start()` in a
 // process fails ("no event source slot") — and it is not a claim about a seat.
 //
-// Not driven: the third leg, `shm_pool_.trim()` (compositor_impl.cpp:2648-2649). The pool is
+// Not driven: the third leg, `shm_pool_.trim()` (compositor_impl.cppm:2649-2650). The pool is
 // private (:1006) and nothing on the facade exposes it. Its bytes are readable only as
 // `health_inputs::staging_bytes` (:4114), built by `answer_health` (:4077) for the control
 // socket, and filling its cache takes a client committing shm buffers. The report at the
@@ -80,7 +80,7 @@ struct started_compositor {
         expect(outputs.count() == 1, "one virtual output must be up");
         expect(outputs.state(outputs.nth(0)).virtual_output,
                "the output must be a virtual one: no card is to be opened");
-        // The handler is registered by `start()` (compositor_impl.cpp:10280): the cascade
+        // The handler is registered by `start()` (compositor_impl.cppm:10281): the cascade
         // does not exist on a compositor that was only constructed.
         expect(comp->memory().current_pressure() == rt::memory_pressure::normal,
                "a started compositor must begin under no pressure");
@@ -396,7 +396,7 @@ LUMEN_TEST(cascade_from_the_coordinator_to_the_compositor_s_own_consumers) {
     auto& cache = c.comp->import_cache();
     auto& life = c.comp->buffer_lifecycle();
     std::println("    compositor started on one virtual output, on its default device; the");
-    std::println("    pressure handler is the one start() registered (compositor_impl.cpp:10280)");
+    std::println("    pressure handler is the one start() registered (compositor_impl.cppm:10281)");
 
     unsigned frame = 0;
     unsigned failed = 0;
@@ -423,11 +423,11 @@ LUMEN_TEST(cascade_from_the_coordinator_to_the_compositor_s_own_consumers) {
     }
     std::println("  driven through the compositor's coordinator, on a started compositor:");
     std::println(
-        "    import cache eviction    compositor_impl.cpp:2644 -> import_cache.cppm:227-233");
+        "    import cache eviction    compositor_impl.cppm:2645 -> import_cache.cppm:227-233");
     std::println(
-        "    buffer lifecycle release  compositor_impl.cpp:2645 -> buffer_lifecycle.cppm:404-417");
+        "    buffer lifecycle release  compositor_impl.cppm:2646 -> buffer_lifecycle.cppm:404-417");
     std::println(
-        "  not driven: shm_pool_.trim() (compositor_impl.cpp:2648-2649) — the pool is private");
+        "  not driven: shm_pool_.trim() (compositor_impl.cppm:2649-2650) — the pool is private");
     std::println(
         "    (:1006), nothing on the facade exposes it, and its bytes are readable only as");
     std::println("    health_inputs::staging_bytes (:4114) over the control socket");

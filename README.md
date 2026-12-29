@@ -61,6 +61,13 @@ from a Wayland session. The searchable catalog pairs live widget and layout exam
 with a list of what `lx.ui` supports natively, what it can compose, and what is still missing.
 Pass `--theme one-light` or `--theme one-dark` to preview a built-in theme.
 
+For a media file, run `./build/release/lumen-video FILE` — a minimal player on the
+same UI stack (play/pause, seek, time, volume, fullscreen) with libmpv's render API
+drawing the video onto a subsurface under the controls. Needs `libmpv` at build
+time; the build skips it when it is absent (`-DLUMEN_BUILD_VIDEO=OFF` forces that).
+One log line a second carries the player stats (`hwdec=`, `drop=`, `fps=`) under
+`LUMEN_LOG=info`.
+
 ### Graphical login at boot
 
 `lumen-dm` is Lumen's display manager. The login screen is drawn directly through

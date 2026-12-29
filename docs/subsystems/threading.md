@@ -127,14 +127,14 @@ commit. Escape is intercepted in the key path (`window_manager::on_key`) before
 Selections (clipboard, primary) are UI state with no render involvement: the per-client
 input serial log is written by `input_router` as it delivers each event, the focus-client
 hook runs inside `input_router::set_keyboard_focus` between the `leave`s and the `enter`s,
-and every source, offer and device table in `wire_selection.cpp` is touched only from
+and every source, offer and device table in `wire_selection.cppm` is touched only from
 protocol handlers and that hook. The data itself never passes through the compositor: a
 `receive` hands the reader's fd to the owner as `send` (libwayland dups it) and the
 compositor closes its copy at once — no I/O on the UI thread.
 
 Drag-and-drop is UI state too. The grab (`dnd_grab`, Wayland-free) is driven from the
 window manager's pointer path, key path (Escape) and modifier path, all on the UI thread;
-the wire side (`wire_dnd.cpp`) runs in protocol handlers and in the grab's `dnd_ops`. The
+the wire side (`wire_dnd.cppm`) runs in protocol handlers and in the grab's `dnd_ops`. The
 icon is moved once per tick in `window_manager::on_tick` (after the move/resize grab, before
 `flush_configures`), and during a drag the cursor manager publishes the pointer at the tick
 as for a grab, so icon and pointer reach KMS in the same commit. Render only sees the icon
@@ -181,7 +181,14 @@ The software cursor is a scene node and crosses threads in the snapshot like any
 The cursor frame is in logical layout coordinates; render places it on each pipeline's
 cursor plane with that output's origin and scale (and hides it on outputs it is not on),
 using the image of that output's scale. UI resamples client cursor images to each scale
-when they change, so render only ever copies pixels.
+when they change, so render only ever copies pixels. For a visible themed action cursor,
+UI selects the timed frame and schedules its next deadline even when the output clock has
+stopped. Each frame has the same dimensions and hotspot at a given scale, so a cursor
+capture session receives new pixels without renegotiating its buffer on every frame.
+Static and hidden cursors do not schedule action-frame deadlines. On the software path,
+the snapshot carries each view's latest ordinary-damage generation. This lets render defer
+an action-only flip for a reserved client vblank without deferring ordinary damage that
+an intervening cursor snapshot carried forward.
 
 **Debug screenshot (UI → render).** `compositor::request_screenshot` (SIGUSR1) stores
 `screenshot_requested_` (async-signal-safe) and wakes the loop; the UI thread turns it into
@@ -383,7 +390,7 @@ probe is forced); the resume waits ≤ 250 ms for a full probe before its modese
 
 | Step | Thread | What |
 |------|--------|------|
-| Configuration requests | UI | `wire_output_management.cpp` checks every protocol error and queues a passed apply/test (`mgmt::job_queue`, a copy of the configuration) |
+| Configuration requests | UI | `wire_output_management.cppm` checks every protocol error and queues a passed apply/test (`mgmt::job_queue`, a copy of the configuration) |
 | Validation | UI | `mgmt::resolve` against the heads clients were last told about; one job at a time, none while an output is being added or retired |
 | TEST_ONLY | UI → render → UI | one `config_test` (a single slot under `ops_mutex_`) taken by `run_output_ops`: staged targets at new modes (kept in the pipeline for the switch), disables, new outputs through the CRTC allocator; the answer is a UI task (`on_config_tested`) |
 | Switch | UI | the logical state, then the usual ops (`add`, `switch_mode`, `retire`, `set_vrr`) carrying a ticket |
@@ -429,7 +436,7 @@ warp is a synthetic motion on UI.
 
 | Step | Thread | What |
 |------|--------|------|
-| Protocol, policy | UI | Sessions, frames, constraints and `capture_decide` (`wire_capture.cpp`, `:capture`) once per tick after the publish and when a frame is requested; window sessions publish their capture view (scene views 16–23) in that tick, so it is built from the same UI state as the outputs' frames |
+| Protocol, policy | UI | Sessions, frames, constraints and `capture_decide` (`wire_capture.cppm`, `:capture`) once per tick after the publish and when a frame is requested; window sessions publish their capture view (scene views 16–23) in that tick, so it is built from the same UI state as the outputs' frames |
 | Jobs | UI → render | `capture_channel`: a fixed queue under one lock (a dup'd dma-buf plane or a guarded shm mapping per job); posting wakes render. Never dropped: a job that does not fit waits for the next tick |
 | Copies | render | On the output's composite (`composite_output`) or, for a first frame or a pointer move, from its newest composited slot; window views composited from their own snapshot after the drain of the texture updates its frame may show. GL objects of capture (`gl_capture`: dma-buf framebuffers, offscreen buffers, pixel-pack buffers) are created and destroyed on render only |
 | shm read-back | worker | A shm frame is blitted on render into the session's LINEAR GBM buffer behind a native fence; one worker task waits on the fence, maps the buffer and copies the damaged rows into the client's shm under its guard, completes on the channel and posts the UI task. The session is busy until then: render skips its next job, and a session closed meanwhile is torn down by render once the worker let go. Without workers (or GBM) the read goes through a pixel-pack buffer and a second render job. Vulkan: render records a copy of the changed rects into the session's persistent mapped buffer and submits it with its own fence, no wait; the worker waits on the fence and writes the rows |

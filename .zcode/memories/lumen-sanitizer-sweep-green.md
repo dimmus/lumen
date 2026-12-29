@@ -1,6 +1,6 @@
 ---
 name: lumen-sanitizer-sweep-green
-description: "2026-11-18 notebook: first-ever sanitizer runs on this host — ASan+UBSan 97/136 → 136/136, TSan 7-target link failure → 97/136 (62 races) → 136/136, normal gate 136/136 at tip 7870383 (branch zcode/task/sanitizer-sweep-green from 95372af, unmerged, gate NOT_READY on the seat-smoke acceptance only); eight defect classes fixed incl. the libwayland 1.26 no-free-at-disconnect contract and libstdc++ 16's stable_sort buffer; review noise 12/12/0/0; open: app-smoke mass-fail + notification_view SEGV identical on both trees — the user's call"
+description: "2026-11-18 notebook: first-ever sanitizer runs on this host — ASan+UBSan 97/136 → 136/136, TSan 7-target link failure → 97/136 (62 races) → 136/136, normal gate 136/136 at tip 7870383 (branch zcode/task/sanitizer-sweep-green from 95372af, unmerged at record time, gate NOT_READY on the seat-smoke acceptance only, since merged via 615954f); eight defect classes fixed incl. the libwayland 1.26 no-free-at-disconnect contract and libstdc++ 16's stable_sort buffer; review noise 12/12/0/0; open: app-smoke mass-fail + notification_view SEGV identical on both trees — the user's call"
 metadata:
   node_type: memory
   type: project

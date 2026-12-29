@@ -4,6 +4,7 @@ description: "2026-12-06 notebook: the landing task merged zcode/task/optin-tray
 summary: "ADR-014 land 2026-12-06: e0e94cd → main true-merge dde8d6f (product diff vs tip empty), merged-tree re-gate 161/161 ×4, seat validity by source identity; pushed main+branch; noise 3/3/0"
 modules: lx.shell.panel, scripts, tests
 topics: adr014, tray, landing, merge, evidence-freshness, provenance, review-noise
+supersedes: lumen-adr014-optin-tray-bell-smokes
 metadata:
   node_type: memory
   type: project

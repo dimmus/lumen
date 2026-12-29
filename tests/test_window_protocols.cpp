@@ -1358,6 +1358,7 @@ int main() {
     lx::compositor::config cfg{};
     cfg.socket_name = k_socket;
     cfg.target_fps = 30.0;
+    cfg.virtual_outputs = "1600x900"; // seat-less: no logind session, no real input seat
     lx::compositor::compositor comp{cfg};
     if (auto started = comp.start(); !started) {
         std::fprintf(stderr, "compositor start failed\n");

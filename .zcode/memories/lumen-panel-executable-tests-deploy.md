@@ -1,7 +1,7 @@
 ---
 name: lumen-panel-executable-tests-deploy
 description: "2026-12-04 notebook: ADR-014 phase 2 — lumen-panel executable, opt-in systemd unit, no-lx.shell link ctest, and panel unit tests; 4 commits 1641c20..c4ccfa3 on base 8e1de0b (panel-core-module), 9 files +988/-7; ctest 159→162 (157/157 -LE bench) green, default smokes brokered PASS, systemd-analyze verify exit 0; gate NOT_READY on gatekeeper brokered seat probe (lumen-panel draws no strip: app.cppm:912 sets global_handler after client_.connect() at :895); noise 3/3/0 + 2 preexisting"
-summary: "ADR-014 p2 lumen-panel bin+unit+tests (1641c20..c4ccfa3) NOT_READY 2026-12-04: ctest 159→162 green, smokes PASS, seat probe blank (set_global_handler after connect); noise 3/3/0+2"
+summary: "ADR-014 p2 lumen-panel bin+unit+tests 1641c20..c4ccfa3 (2026-12-04 NOT_READY on blank seat probe): ctest 159→162, smokes PASS; merged via 4614e23 in the p2 closeout; noise 3/3/0+2"
 modules: executables/lumen-panel, lx.shell.panel, lx.wayland.client, deploy, tests, cmake
 topics: adr014, panel, dbus, systemd, wayland-client, seat-probe, review-noise
 metadata:

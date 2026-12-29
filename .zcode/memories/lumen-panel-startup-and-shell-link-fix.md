@@ -1,7 +1,7 @@
 ---
 name: lumen-panel-startup-and-shell-link-fix
 description: "2026-12-04 notebook: ADR-014 phase 2 panel fixes on base c4ccfa3 — pre-connect global_handler, shell_link interface filter, wlr_manager name fix, 50 ms D-Bus probe bound, connection-guarded teardown; 11 commits 4562cb8..adb1845, 6 files +300/-33; ctest 157/157 (162 reg), brokered opt-in seat probe 11/11 PASS (19234 px / 229 colours, zlm_shell_v1 binds=0); gate NOT_READY on ad930b1 pin bypass + stale default smokes; noise 10/10/0 + 3 preexisting"
-summary: "ADR-014 p2 panel fixes (4562cb8..adb1845) NOT_READY 2026-12-04: ctest 157/157, seat probe 11/11 PASS, blocked by pin bypass (ad930b1) + stale smokes; noise 10/10/0+3"
+summary: "ADR-014 p2 panel fixes 4562cb8..adb1845 (2026-12-04): ctest 157/157, seat probe 11/11 PASS; merged via 4614e23 in the p2 closeout; noise 10/10/0+3"
 modules: lx.shell.panel, lx.shell.shared, tests, cmake
 topics: adr014, panel, dbus, wayland-client, seat-probe, review-noise
 metadata:

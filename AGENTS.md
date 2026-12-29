@@ -269,7 +269,7 @@ When replacing a stub, remove `not_implemented` and use proper domain error code
 
 - One module per logical unit under `modules/lx.*/`
 - Partitions: `export module lx.foo:bar` in separate `.cppm` files; re-export from facade with `export import :bar`
-- Implementation: `module :private;` section at bottom of `.cppm`, or `*.cpp` with `module lx.foo;`
+- Implementation: the bodies after the declarations in the partition's `.cppm`, or a non-export partition unit (`module lx.foo:bar;` in its own `.cppm`); the primary facades keep their `module :private;` sections (lx.drm, lx.input, lx.gfx among them). No `.cpp` under `modules/`; a `.cc` implementation unit (`module lx.foo;`) only where a test target compiles the source or a disclosed build blocker keeps a body out of its partition (lx.wayland.client, lx.ui.host, lx.compositor's `control_impl.cc`)
 - **Imports:** `import lx.foundation;` — prefer facade imports over deep partition imports
 - **Standard library:** `import std;` right after the module declaration, never `#include <vector>`
   or `<cstdio>`. Only C and platform headers (`<wayland-server.h>`, `<unistd.h>`, `<errno.h>`)

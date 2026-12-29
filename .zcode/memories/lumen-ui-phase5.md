@@ -1,6 +1,7 @@
 ---
 name: lumen-ui-phase5
-description: ADR-010 Phase 5 (shell adoption + deletion) started 2026-10-29 by workflows on branch claude/ui-phase5; user's design decisions and where the plan lives
+description: ADR-010 Phase 5 (shell adoption + deletion) started 2026-10-29 on claude/ui-phase5, landed via PRs #73-#76 (through 25cade6); user's design decisions and where the plan lives
+summary: "ADR-010 Phase 5 (shell adoption + deletion) started 2026-10-29 on claude/ui-phase5; landed via PRs #73-#76 (through 25cade6); claude branches since removed"
 metadata:
   type: project
 ---

@@ -917,9 +917,11 @@ multiplies per draw in `project_node`, none per pixel; nothing allocates.
 - **Buffer damage stays partial at any scale**: `damage` and `damage_buffer` are converted
   into each other's space at apply (`:viewport`), so the shm upload copies the buffer
   region that changed, not the whole buffer, for scaled, cropped and rotated clients.
-- **Compositor-drawn pixels**: titles rasterized at `10 pt·s` and drawn 1:1, xcursor themes
-  loaded at `round(24·s)`, client cursor images resampled once per change — never per frame.
-  A scale that appears later (an output configuration) loads its theme then, once.
+- **Compositor-drawn pixels**: titles are rasterized at `10 pt·s` and drawn 1:1. Named cursor
+  images use `round(cursor logical size·s)` device pixels for each output scale. A configured
+  size or `XCURSOR_SIZE` overrides the automatic size (32 logical pixels for Enlightenment,
+  24 for other themes). Static cursor images are resampled when their theme or scale changes,
+  not on pointer motion; client cursor surfaces keep their own logical size.
 - **Output transform** (ADR 008 §C.4): emitters draw in the untransformed content space;
   the view turns each draw once after emission (`gfx::transform_rect` on its rect and clip,
   `gfx::compose_output_transform` on its buffer transform — integer arithmetic, a table
@@ -1380,7 +1382,7 @@ through `color_convert` (a 256-entry decode table per draw for opaque texels, th
 for translucent ones, the blend tables to encode); a solid colour is converted once. All three
 draw blit and UI-stream frames, and screen captures, through the same code.
 
-**Protocol** (`wire_color_management.cpp`, color-management-v1 version 3). Offered where the
+**Protocol** (`wire_color_management.cppm`, color-management-v1 version 3). Offered where the
 backend draws it: the perceptual intent; features parametric, set_primaries, set_tf_power,
 set_luminances, set_mastering_display_primaries, windows_bt2100; gamma22, ext_linear,
 st2084_pq, compound_power_2_4 (srgb to version 1); all ten named primaries of version 1.

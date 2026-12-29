@@ -1,0 +1,30 @@
+host drivers: i915 nouveau 
+seat ticket:  ticket-20261222071214-482961-24004 (class bench)
+wayland:      XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=lumen-0
+mpv:          mpv v0.42.0 Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+libmpv API:   2.6.0
+vaapi:        vainfo: Driver version: Intel i965 driver for Intel(R) Broadwell - 2.4.5
+hwdec flag:   vaauto unsupported by this mpv — using --hwdec=auto (auto == vaapi here; ipc hwdec-current is the recorded evidence)
+
+== mpv h264-gpu: probe-h264-1080p60.mp4 --gpu-context=wayland --hwdec=auto ==
+   exit=0  ipc_samples=58  hwdec_seen: hwdec-current= hwdec-current={"data":"vaapi","request_id":0,"error":"success"} 
+   verdict=PLAYED
+== mpv h264-dmabuf: probe-h264-1080p60.mp4 --vo=dmabuf-wayland --hwdec=auto ==
+   exit=2  ipc_samples=1  hwdec_seen: hwdec-current= 
+   verdict=FAILED
+== mpv hevc-gpu: probe-hevc-1080p.mp4 --gpu-context=wayland --hwdec=auto ==
+   exit=0  ipc_samples=57  hwdec_seen: hwdec-current= hwdec-current={"data":"no","request_id":0,"error":"success"} 
+   verdict=PLAYED
+== mpv hevc-dmabuf: probe-hevc-1080p.mp4 --vo=dmabuf-wayland --hwdec=auto ==
+   exit=2  ipc_samples=1  hwdec_seen: hwdec-current= 
+   verdict=FAILED
+== probe.c: libmpv render API on Lumen-provided EGL surface ==
+   exit=0
+   | PROBE: frames=3691 time-pos=117.3s hwdec-current=vaapi-copy
+   | PROBE: frames=3728 time-pos=118.3s hwdec-current=vaapi-copy
+   | PROBE: frames=3769 time-pos=119.3s hwdec-current=vaapi-copy
+   | PROBE: done frames=3796 elapsed=120.1s
+   verdict=RENDERED
+
+DECISION (phase-0 gate): GO — libmpv/EGL/Wayland client path proven on lumen-compositor (gpu-context playbacks 2/2 with IPC hwdec-current, probe rendered via MPV_RENDER_API_OPENGL).
+dmabuf-wayland baseline: 0/2 played — failures exit inside mpv (vo init), see the mpv-*-dmabuf.log and the evidence NOTE for the NV12 feedback/import gap.

@@ -32,7 +32,7 @@ An absent tool is reported as absent — **never installed** (see §6).
 
 A Lumen desktop session is brought up by `scripts/run-desktop.sh`; the portal stack rides
 on `scripts/portal-session.sh`, sourced from it (bring-up `run-desktop.sh:585`, teardown
-via `portal_session_stop` in `cleanup()` `run-desktop.sh:518`). `portal-session.sh`
+via `portal_session_stop` in `cleanup()` `run-desktop.sh:549`). `portal-session.sh`
 exports `WAYLAND_DISPLAY`/`XDG_CURRENT_DESKTOP=Lumen`/`XDG_SESSION_TYPE=wayland` to the
 systemd user manager (`portal-session.sh:113-128`), starts the backends including
 xdg-desktop-portal-wlr for ScreenCast (`:144-160`) and xdg-desktop-portal-lumen, restarts

@@ -1,0 +1,25 @@
+{
+ "player": "lumen-video",
+ "clip": "h264",
+ "rep": 3,
+ "verdict": "ok",
+ "exit_code": 0.0,
+ "t0_ns": 1797927447807799452,
+ "window_start_ns": 1797927454963245145,
+ "window_end_ns": 1797927521947662318,
+ "grab_window_ns": 1797927526620731298,
+ "window": {
+  "x": 320.0,
+  "y": 214.0,
+  "w": 960.0,
+  "h": 540.0
+ },
+ "scale": 2.0,
+ "output_px": [
+  1600.0,
+  900.0
+ ],
+ "frozen_pos_s": 76.1,
+ "fs_pos_s": null,
+ "hwdec_seen": "hwdec active: vaapi-copy"
+}

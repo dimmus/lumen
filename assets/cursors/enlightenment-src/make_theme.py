@@ -1,22 +1,16 @@
 #!/usr/bin/env python3
-"""Builds the Enlightenment Xcursor theme package from the EFL v1.25.0 pointer images.
+"""Build the bundled Enlightenment Xcursor theme from the source PNGs.
 
-The E theme (data/elementary/themes/img, EFL v1.25.0, BSD-2-Clause) is an Edje
-collection: one group per pointer shape, each a 32x32 canvas with an
-"e.swallow.hotspot" swallow at fractional geometry. This script renders each
-group's static first frame (the animated glow boxes and pulses are out of
-scope) into standard single-image Xcursor files named after the CSS/X11 cursor
-shape they stand for, plus pointer_glow.xcur — the runtime idle-glow asset the
-compositor breathes under the cursor (see the package README for the full
-group-to-shape map and the reasoning).
+The static arrow, text, and runtime idle glow keep the EFL v1.25.0 artwork.
+Action frames sample the desktop pointer.edc geometry and transitions at EFL
+commit 7e1359b1. See the package README for sources, notices, and the shape map.
 
-Pure stdlib: zlib to inflate the PNGs, hand-rolled unfilter, hand-rolled
-9-slice (Edje image.border) scaling. No build step depends on this script; its
-outputs are committed under assets/cursors/enlightenment/ and it is kept with
-the source PNGs so the derivation stays auditable.
+Pure stdlib: zlib to inflate the PNGs, hand-rolled unfilter and scaling.
+No build step depends on this script; its outputs are checked in.
 
-Usage: python3 make_theme.py <png-dir> <out-package-dir>
+Usage: python3 -I make_theme.py <png-dir> <out-package-dir>
 """
+import math
 import struct
 import sys
 import zlib
@@ -32,7 +26,7 @@ def die(msg):
     raise SystemExit(f"make_theme: {msg}")
 
 
-# ── PNG decode (8-bit RGBA, non-interlaced — all six sources are) ────────────
+# ── PNG decode (8-bit, non-interlaced) ──────────────────────────────────────
 
 def decode_png(path):
     data = Path(path).read_bytes()
@@ -119,24 +113,6 @@ def decode_png(path):
             a = trns[idx] if idx < len(trns) else 255
             rgba[i * 4:i * 4 + 4] = bytes((r, g, b, a))
     return width, height, bytes(rgba)
-
-
-def alpha_bbox(img):
-    """(x0, y0, x1, y1) of the pixels with alpha > 0, inclusive; None when empty."""
-    w, h, px = img
-    box = None
-    for y in range(h):
-        for x in range(w):
-            if px[(y * w + x) * 4 + 3]:
-                box = (x, y, x, y) if box is None else (
-                    min(box[0], x), min(box[1], y), max(box[2], x), max(box[3], y))
-    return box
-
-
-def inspect(img, name):
-    w, h, _ = img
-    box = alpha_bbox(img)
-    print(f"{name}: {w}x{h} alpha bbox {box}")
 
 
 # ── compositing ───────────────────────────────────────────────────────────────
@@ -237,137 +213,140 @@ def resize_to(src, dw, dh):
 
 
 def px_rect(rel_x0, rel_y0, rel_x1, rel_y1):
-    """A part's rel rect on the 32 px base, as pixel bounds (lround, Edje-style)."""
-    x0 = round(rel_x0 * SIZE)
-    y0 = round(rel_y0 * SIZE)
-    x1 = round(rel_x1 * SIZE)
-    y1 = round(rel_y1 * SIZE)
-    return x0, y0, max(x0 + 1, x1), max(y0 + 1, y1)
+    """Snap a positive Edje relative rectangle to half-open pixel bounds."""
+    return tuple(int(edge * SIZE) for edge in (rel_x0, rel_y0, rel_x1, rel_y1))
 
 
-# ── the groups (pointer_v1.25.0.edc, static first frames) ────────────────────
-# Every group inherits e/pointer/enlightenment/default/color: the pointer.png
-# base over which pointer_glow.png sits at alpha 0 in the resting state, and the
-# e.swallow.hotspot at rel (5/32, 5/32) — hotspot (5, 5) on the 32 px base. The
-# per-group deltas below are the "box"/"add"/"shine" parts in their default
-# (resting) state; the p1..p4 animations and the glow pulse are out of scope.
-
-# rel rect of the mini_box_glow box per resize group (default state).
+# Desktop pointer.edc (EFL 7e1359b1): resize default → p1 → default, hand
+# default → p1 → p2 → p3 → p4 → default, and plus default → faded → default.
+# Coordinates are rel1 and rel2. Most resize groups share the same p1 bounds.
 RESIZE_BOX = {
-    "resize_br": (0.3, 0.3, 0.7, 0.7),
-    "resize_tr": (0.3, 0.3, 0.7, 0.7),  # E's resting state (p1 is 0.3,0.0-1.0,0.7):
-                                        # statically identical to resize_br, as in E
-    "resize_tl": (0.6, 0.6, 1.0, 1.0),
-    "resize_bl": (0.7, 0.3, 1.0, 0.7),
-    "resize_b": (0.3, 0.3, 1.0, 0.7),
-    "resize_t": (0.3, 0.6, 1.0, 1.0),
-    "resize_l": (0.6, 0.3, 1.0, 1.0),
-    "resize_r": (0.3, 0.3, 0.7, 1.0),
+    "nw-resize": (0.6, 0.6, 1.0, 1.0),  # resize_tl
+    "ne-resize": (0.3, 0.3, 0.7, 0.7),  # resize_tr
+    "se-resize": (0.3, 0.3, 0.7, 0.7),  # resize_br
+    "sw-resize": (0.7, 0.3, 1.0, 0.7),  # resize_bl
+    "n-resize": (0.3, 0.6, 1.0, 1.0),   # resize_t
+    "s-resize": (0.3, 0.3, 1.0, 0.7),   # resize_b
+    "w-resize": (0.6, 0.3, 1.0, 1.0),   # resize_l
+    "e-resize": (0.3, 0.3, 0.7, 1.0),   # resize_r
 }
-HAND_BOX = (0.5, 0.5, 1.0, 1.0)  # hand and move (move inherits hand)
+RESIZE_GROWN = (0.3, 0.3, 1.0, 1.0)
+RESIZE_NE_GROWN = (0.3, 0.0, 1.0, 0.7)
+HAND_BOXES = (
+    (0.5, 0.5, 1.0, 1.0),
+    (0.5, 0.2, 1.0, 0.7),
+    (0.0, 0.5, 0.5, 1.0),
+    (0.2, 0.2, 0.7, 0.7),
+    (0.3, 0.5, 0.8, 1.0),
+)
+MANIPULATOR = (51, 153, 255, 192)  # /fg/normal/pointer/manipulator, default palette
+LEG_MS = 500
+SAMPLES_PER_LEG = 15
+ACTION_HOTSPOT = (5, 5)
 
 
-def render_group(images, deltas, with_base=True):
+def sample_cycle(states):
+    """Yield the eased state at each frame start and the delay to its successor."""
+    boundaries = [round(i * LEG_MS / SAMPLES_PER_LEG) for i in range(SAMPLES_PER_LEG + 1)]
+    for i, start in enumerate(states):
+        end = states[(i + 1) % len(states)]
+        for t, next_t in zip(boundaries, boundaries[1:]):
+            mix = (1 - math.cos(math.pi * t / LEG_MS)) / 2
+            state = tuple(a + (b - a) * mix for a, b in zip(start, end))
+            yield state, next_t - t
+
+
+def render_arrow(arrow, overlay=None, x=0, y=0):
     c = canvas()
-    if with_base:
-        # Every group that inherits default/color keeps the pointer.png base.
-        # The entry group is standalone (no inherit): its base part is the bar.
-        blit_over(c, images["pointer"], 0, 0)
-    for kind, spec in deltas:
-        if kind == "box":  # mini_box_glow, image.border 7 7 7 7
-            x0, y0, x1, y1 = px_rect(*spec)
-            box = nine_slice(images["mini_box_glow"], 7, 7, 7, 7, x0, y0, x1 - x0, y1 - y0)
-            blit_over(c, box, x0, y0)
-        elif kind == "add":  # add_glow_small, 21x21 (max) at the area's bottom-right
-            area = px_rect(*spec)
-            w = h = 21
-            blit_over(c, resize_to(images["add_glow_small"], w, h), area[2] - w, area[3] - h)
-        elif kind == "entry":
-            bar_img, dot = images["pointer_entry_bar"], images["led_dot_white"]
-            # base: the group rect offset (0, 2)..(-1, -3), min/max 15 wide, then the
-            # bar (image.border 0 0 10 10) stretched to it; centred for the group.
-            bx0, by0, bx1, by1 = 8, 2, 23, 30  # (32-15)//2, the 28 px tall area
-            bar = nine_slice(bar_img, 0, 0, 0, 10, bx0, by0, bx1 - bx0, by1 - by0)
-            blit_over(c, bar, bx0, by0)
-            # shine: led_dot_white (max 27 27, aspect 1:1, aspect_preference VERTICAL
-            # — the width follows the base's 28 px height) centred on the base part.
-            dw = dh = min(27, by1 - by0)
-            shine = resize_to(dot, dw, dh)
-            cx = bx0 + (bx1 - bx0 - dw) // 2
-            cy = by0 + (by1 - by0 - dh) // 2
-            blit_over(c, shine, cx, cy)
-    return bytes(round(v) for v in c)  # straight RGBA
+    blit_over(c, arrow, 0, 0)
+    if overlay is not None:
+        blit_over(c, overlay, x, y)
+    return bytes(round(v) for v in c)
 
 
-# Shape files: name → (deltas, hotspot). Two file names may share a rendering
-# (the loader tries the CSS name first, then the legacy X11 name; shipping both
-# keeps Xcursor clients on the same look).
-SHAPES = [
-    ("default", [], (5, 5)),
-    ("left_ptr", None, (5, 5)),          # alias of default
-    ("nw-resize", [("box", RESIZE_BOX["resize_tl"])], (5, 5)),
-    ("ne-resize", [("box", RESIZE_BOX["resize_tr"])], (5, 5)),
-    ("se-resize", [("box", RESIZE_BOX["resize_br"])], (5, 5)),
-    ("sw-resize", [("box", RESIZE_BOX["resize_bl"])], (5, 5)),
-    ("n-resize", [("box", RESIZE_BOX["resize_t"])], (5, 5)),
-    ("s-resize", [("box", RESIZE_BOX["resize_b"])], (5, 5)),
-    ("w-resize", [("box", RESIZE_BOX["resize_l"])], (5, 5)),
-    ("e-resize", [("box", RESIZE_BOX["resize_r"])], (5, 5)),
-    ("hand2", [("box", HAND_BOX)], (5, 5)),
-    ("pointer", None, (5, 5)),           # alias of hand2
-    ("move", [("box", HAND_BOX)], (5, 5)),
-    ("fleur", None, (5, 5)),             # alias of move
-    ("copy", [("add", (0.3, 0.3, 1.0, 1.0))], (5, 5)),
-    ("text", [("entry", None)], (16, 16)),
-]
-# The entry group stands alone: no pointer base under its bar.
-NO_BASE = {"text"}
+def box_frames(arrow, states):
+    for bounds, delay in sample_cycle(states):
+        x0, y0, x1, y1 = px_rect(*bounds)
+        w, h = x1 - x0, y1 - y0
+        box = (w, h, bytes(MANIPULATOR) * (w * h))
+        yield render_arrow(arrow, box, x0, y0), delay
 
 
-def write_xcursor(path, size, rgba, hot_x, hot_y, nominal=SIZE, delay=50):
-    """One-image Xcursor file, exactly what parse_xcursor reads (and libXcursor)."""
-    w = h = size
-    blob = bytearray()
-    blob += b"Xcur"  # the magic is the four bytes, not a little-endian word
-    blob += struct.pack("<III", 16, XCUR_FILE_VERSION, 1)
-    blob += struct.pack("<III", XCUR_IMAGE, nominal, 16 + 12)  # toc: type, nominal, pos
-    # Image chunk header: size, type, subtype(nominal), version, w, h, xhot, yhot, delay.
-    blob += struct.pack("<9I", 36, XCUR_IMAGE, nominal, 1, w, h, hot_x, hot_y, delay)
-    for i in range(w * h):
-        r, g, b, a = rgba[i * 4:i * 4 + 4]
-        # Xcursor pixels are premultiplied ARGB8888 (the compositor reads them
-        # as such); the PNG sources and the compositing above are straight.
-        blob += struct.pack("<BBBB", min(255, b * a // 255), min(255, g * a // 255),
-                            min(255, r * a // 255), a)
-    Path(path).write_bytes(bytes(blob))
+def plus_frames(arrow, source):
+    x0, y0, x1, y1 = px_rect(40 / 128, 40 / 128, 76 / 128, 76 / 128)
+    w, h, mask = resize_to(source, x1 - x0, y1 - y0)
+    # The source is a white glyph: use only its coverage so transparent texels
+    # do not darken the edges of the tinted sprite. Faded applies half opacity.
+    r, g, b, full_alpha = MANIPULATOR
+    for (alpha,), delay in sample_cycle(((full_alpha,), (full_alpha // 2,))):
+        pixels = b"".join(bytes((r, g, b, coverage * int(alpha) // 255))
+                          for coverage in mask[3::4])
+        yield render_arrow(arrow, (w, h, pixels), x0, y0), delay
+
+
+def render_entry(images):
+    c = canvas()
+    bar_img, dot = images["pointer_entry_bar"], images["led_dot_white"]
+    # base: the group rect offset (0, 2)..(-1, -3), min/max 15 wide, then the
+    # bar (image.border 0 0 10 10) stretched to it; centred for the group.
+    bx0, by0, bx1, by1 = 8, 2, 23, 30  # (32-15)//2, the 28 px tall area
+    bar = nine_slice(bar_img, 0, 0, 0, 10, bx0, by0, bx1 - bx0, by1 - by0)
+    blit_over(c, bar, bx0, by0)
+    # shine: led_dot_white (max 27 27, aspect 1:1, aspect_preference VERTICAL
+    # — the width follows the base's 28 px height) centred on the base part.
+    dw = dh = min(27, by1 - by0)
+    shine = resize_to(dot, dw, dh)
+    cx = bx0 + (bx1 - bx0 - dw) // 2
+    cy = by0 + (by1 - by0 - dh) // 2
+    blit_over(c, shine, cx, cy)
+    return bytes(round(v) for v in c)
+
+
+def encode_xcursor(size, frames, hot_x, hot_y, nominal=SIZE):
+    """Pack image chunks in playback order, all at the same nominal size."""
+    frames = list(frames)
+    chunk_size = 36 + size * size * 4
+    first_pos = 16 + 12 * len(frames)
+    blob = bytearray(b"Xcur")  # the magic is four bytes, not a little-endian word
+    blob += struct.pack("<III", 16, XCUR_FILE_VERSION, len(frames))
+    for i in range(len(frames)):
+        blob += struct.pack("<III", XCUR_IMAGE, nominal, first_pos + i * chunk_size)
+    for rgba, delay in frames:
+        # Image chunk header: size, type, subtype(nominal), version, w, h, xhot, yhot, delay.
+        blob += struct.pack("<9I", 36, XCUR_IMAGE, nominal, 1, size, size, hot_x, hot_y, delay)
+        for r, g, b, a in struct.iter_unpack("<BBBB", rgba):
+            # Xcursor is premultiplied ARGB8888; the rendering above is straight RGBA.
+            blob += bytes((b * a // 255, g * a // 255, r * a // 255, a))
+    return blob
 
 
 def main():
     if len(sys.argv) != 3:
         die("usage: make_theme.py <png-dir> <out-dir>")
     png_dir, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
-    names = ["pointer", "pointer_glow", "mini_box_glow", "add_glow_small",
-             "pointer_entry_bar", "led_dot_white"]
-    if len(sys.argv) == 4 and sys.argv[3] == "--inspect":
-        for n in names:
-            inspect(decode_png(png_dir / f"{n}.png"), n)
-        return
+    names = ["pointer", "pointer_glow", "pointer_plus", "pointer_entry_bar", "led_dot_white"]
     images = {n: decode_png(png_dir / f"{n}.png") for n in names}
+    cursor_dir = out_dir / "cursors"
+    cursor_dir.mkdir(parents=True, exist_ok=True)
 
-    (out_dir / "cursors").mkdir(parents=True, exist_ok=True)
-    rendered = {}
-    for name, deltas, (hx, hy) in SHAPES:
-        if deltas is None:  # alias: same rendering as the shape it follows
-            base_name = {"left_ptr": "default", "pointer": "hand2", "fleur": "move"}[name]
-            rgba = rendered[base_name]
-        else:
-            rgba = rendered[name] = render_group(images, deltas, with_base=name not in NO_BASE)
-        write_xcursor(out_dir / "cursors" / name, SIZE, rgba, hx, hy)
+    def write_shape(names, frames, hotspot=ACTION_HOTSPOT):
+        data = encode_xcursor(SIZE, frames, *hotspot)
+        for name in names:
+            (cursor_dir / name).write_bytes(data)
 
-    # The runtime idle-glow asset: pointer_glow.png as its own single-image
-    # Xcursor file (the compositor reads it with the same hardened parser it
-    # reads themes with; its hotspot is unused).
-    write_xcursor(out_dir / "pointer_glow.xcur", SIZE, images["pointer_glow"][2], 5, 5)
+    arrow = images["pointer"]
+    write_shape(("default", "left_ptr"), [(render_arrow(arrow), 50)])
+    write_shape(("text",), [(render_entry(images), 50)], (16, 16))
+    for name, resting in RESIZE_BOX.items():
+        grown = RESIZE_NE_GROWN if name == "ne-resize" else RESIZE_GROWN
+        write_shape((name,), box_frames(arrow, (resting, grown)))
+    # The desktop move group inherits hand unchanged; preserve all names.
+    write_shape(("hand2", "pointer", "move", "fleur"), box_frames(arrow, HAND_BOXES))
+    write_shape(("copy",), plus_frames(arrow, images["pointer_plus"]))
+
+    # Static idle-glow image, not a shape; its hotspot is unused.
+    (out_dir / "pointer_glow.xcur").write_bytes(
+        encode_xcursor(SIZE, [(images["pointer_glow"][2], 50)], *ACTION_HOTSPOT))
     print(f"wrote {out_dir}")
 
 

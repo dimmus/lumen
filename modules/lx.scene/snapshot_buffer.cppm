@@ -366,6 +366,9 @@ public:
     /// means nothing changed: the frame need not be composited at all.
     [[nodiscard]] const lx::gfx::damage_region& damage_rects() const { return damage_; }
     [[nodiscard]] unsigned frame_index() const { return frame_index_; }
+    /// Per-view generation of the latest ordinary damage included in this draw list.
+    /// An animation-only publish carries the same value, even if render skipped its predecessor.
+    [[nodiscard]] std::uint64_t content_generation() const { return content_generation_; }
     /// The process-wide publish this snapshot came from: every `snapshot_buffer::publish`
     /// stamps the next serial, so two snapshots are the same draw list only if both match.
     /// (A frame index is per clock and a slot object is reused — neither identifies a
@@ -383,6 +386,7 @@ private:
     unsigned frame_index_ = 0;
     unsigned slot_ = 0;
     unsigned long long publish_serial_ = 0;
+    std::uint64_t content_generation_ = 0;
     bool dropped_ = false;
 };
 
@@ -466,7 +470,8 @@ public:
     /// this one. The race with a concurrent `acquire` can only over-report damage.
     [[nodiscard]] bool publish(write_lease& lease, const lx::gfx::damage_region& damage,
                                unsigned frame_index,
-                               lx::color clear = lx::color::rgb(0.f, 0.f, 0.f));
+                               lx::color clear = lx::color::rgb(0.f, 0.f, 0.f),
+                               std::uint64_t content_generation = 0);
 
     [[nodiscard]] const immutable_frame_snapshot& acquire();
     void release(const immutable_frame_snapshot& snapshot);
@@ -1528,7 +1533,8 @@ lx::scene::write_lease lx::scene::snapshot_buffer::begin_frame() {
 }
 
 bool lx::scene::snapshot_buffer::publish(write_lease& lease, const lx::gfx::damage_region& damage,
-                                         unsigned frame_index, lx::color clear) {
+                                         unsigned frame_index, lx::color clear,
+                                         std::uint64_t content_generation) {
     if (!lease.valid() || lease.owner_ != this)
         return false;
 
@@ -1545,6 +1551,7 @@ bool lx::scene::snapshot_buffer::publish(write_lease& lease, const lx::gfx::dama
     if (prev != slot && !consumed_[prev].load(std::memory_order_acquire))
         buffers_[slot].damage_.add_region(buffers_[prev].damage_);
     buffers_[slot].frame_index_ = frame_index;
+    buffers_[slot].content_generation_ = content_generation;
     buffers_[slot].publish_serial_ =
         publish_serial_counter_.fetch_add(1, std::memory_order_relaxed) + 1;
     buffers_[slot].clear_ = clear;

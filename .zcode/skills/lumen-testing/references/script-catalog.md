@@ -1,7 +1,7 @@
 <!-- Ported 2026-11-19 from the removed DSH archive (.agents/skills/lumen-script-runner/references/) — the script catalog still applies; environment text is superseded by .zcode/skills/lumen-testing/SKILL.md and lumen-build-run. -->
 # Lumen script catalog and execution playbook
 
-Inventory: all 20 files directly under `scripts/` in this checkout. This is an execution map; inspect current source before each selected run. Paths are repository-relative. `ART` is a newly created unique absolute evidence directory. Do not invoke `--help` on a file unless its parser supports it: tty/input smoke treat their first argument as a socket/duration, not help.
+Inventory: the 34 files directly under `scripts/` in this checkout (verified 2026-12-28; this catalog predates several harness scripts it does not row — `seat-lock.sh`, `build-fresh.sh`, `diff-hygiene.sh`, `classify-change.py`, `gen-memory-index.py`, `bench-warmup.sh`, `uinput-tablet.py`, the `optin-*.sh` probes — which `.zcode/skills/lumen-testing/SKILL.md` and `lumen-build-run` document). This is an execution map; inspect current source before each selected run. Paths are repository-relative. `ART` is a newly created unique absolute evidence directory. Do not invoke `--help` on a file unless its parser supports it: tty/input smoke treat their first argument as a socket/duration, not help.
 
 ## Build, dependencies and generation
 
@@ -40,7 +40,7 @@ Current monitor order: add,pointer,place,resize,remove,return,workspaces,snap,no
 | File | Use | Evidence and limits |
 |---|---|---|
 | inject-input.py | `sudo python3 -I scripts/inject-input.py --output WxH <command>`; `--compositor-log` derives output, `--layout` uses logical layout coordinates | Writes to existing capable evdev nodes; no uinput needed. Read parser for --pointer/--keyboard/--relative and move/drag/button/key/type/rel/wheel/hover/watch flags. Positional coordinates are output pixels unless --layout. Captures CLOCK_MONOTONIC JSONL per write, watch captures all kernel frames and SYN_DROPPED. Root/python -I; no archived event-node guesses. `type` has limited US-layout character mapping, not arbitrary Unicode text. Never inject outside reserved test seat. |
-| uinput-mouse.py | `sudo python3 -I scripts/uinput-mouse.py --output WxH [--name NAME]` | Holds /dev/uinput fd, prints ready JSON node/PID and runs until SIGTERM/INT; node appears asynchronously. Wait for readiness before passing node; closing destroys it. Creates ABS_X/Y, buttons and **REL_WHEEL only**, not REL_X/Y: wheel-compatible --relative use does not imply `rel` motion support. Record actual capabilities/node; stop owned helper and verify removal. Module availability required, no automatic host modprobe under Docker. |
+| uinput-mouse.py | `sudo python3 -I scripts/uinput-mouse.py --output WxH [--name NAME]` | Holds /dev/uinput fd, prints ready JSON node/PID and runs until SIGTERM/INT; node appears asynchronously. Wait for readiness before passing node; closing destroys it. Creates ABS_X/Y, buttons and REL_X/REL_Y/REL_WHEEL on one node — the same node serves `--pointer` and `--relative` (see `lumen-build-run` §input injection). Record actual capabilities/node; stop owned helper and verify removal. Module availability required, no automatic host modprobe. |
 
 ## Performance scripts
 

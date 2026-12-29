@@ -4,6 +4,7 @@ description: "2026-12-06 notebook: the regate (task regate-optin-tray-bell-smoke
 summary: "ADR-014 regate 2026-12-06: optin re-takes PASS + M2 240/240×6 inside letter → READY at e0e94cd; pins bitten (:852/:877); freshness rule = pins before re-take; landing owed; noise 5/5/0"
 modules: lx.shell.panel, scripts, tests
 topics: adr014, tray, regate, evidence-freshness, m2, counterfactual, review-noise, provenance, landing
+supersedes: lumen-adr014-optin-tray-bell-smokes
 metadata:
   node_type: memory
   type: project

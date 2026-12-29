@@ -4,7 +4,7 @@ module;
 // maximise / fullscreen / minimise, interactive move / resize, the window menu, server-side
 // decoration preferred) and the popup (a positioner, grab, reposition). Every configure
 // sequence is latched and delivered whole at xdg_surface.configure; the owner acks the
-// serial before the commit that shows it. Bodies in xdg.cpp.
+// serial before the commit that shows it. Bodies in xdg_impl.cc.
 
 struct xdg_surface;
 struct xdg_toplevel;

@@ -29,7 +29,7 @@ flowchart TB
     LOGIND["logind: the login session<br/>(TakeControl, SetType wayland)"]
 
     subgraph FS["filesystem (install prefix)"]
-        BIN["bin/lumen-compositor, lumen-shell, lumen-panel, lumen-ctl, lumen-session"]
+        BIN["bin/lumen-compositor, lumen-shell, lumen-panel, lumen-ctl, lumen-session, lumen-video"]
         DEMO["bin/lumen-ui-demo<br/>share/applications/org.lumen.UIDemo.desktop"]
         UNITS["lib/systemd/user/*.service, lumen-shutdown.target"]
         PROT["share/lumen/protocols"]

@@ -1,0 +1,168 @@
+seat-lock: acquired class bench owner video-probe ticket ticket-20261222065955-479915-31139
+loadavg: 0.39 0.45 0.24 1/406 479976
+ok: no compositor, no smoke
+live-session-run: started: compositor pid 480039 on lumen-0 in session 7 (tty2); greeter session 11 will be restored on stop
+host drivers: i915 nouveau 
+seat ticket:  ticket-20261222065955-479915-31139 (class bench)
+wayland:      XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=lumen-0
+mpv:          mpv v0.42.0 Copyright © 2000-2026 mpv/MPlayer/mplayer2 projects
+libmpv API:   2.6.0
+vaapi:        vainfo: Driver version: Intel i965 driver for Intel(R) Broadwell - 2.4.5
+hwdec flag:   vaauto accepted — using --hwdec=vaauto
+
+== mpv h264-gpu: probe-h264-1080p60.mp4 --gpu-context=wayland --hwdec=vaauto ==
+client removed during hook handling
+● Video  --vid=1  (h264 1920x1080 60 fps 7184 kbps) [default]
+Unsupported hwdec: vaauto
+VO: [gpu-next] 1920x1080 yuv420p
+V: 00:00:00 / 00:02:00 (0%)
+V: 00:00:00 / 00:02:00 (0%) Dropped: 1
+V: 00:00:00 / 00:02:00 (0%) Dropped: 2
+V: 00:00:00 / 00:02:00 (0%) Dropped: 3
+V: 00:00:00 / 00:02:00 (0%) Dropped: 4
+V: 00:00:00 / 00:02:00 (0%) Dropped: 5
+V: 00:00:00 / 00:02:00 (1%) Dropped: 5
+V: 00:00:01 / 00:02:00 (1%) Dropped: 5
+V: 00:00:01 / 00:02:00 (2%) Dropped: 5
+V: 00:00:02 / 00:02:00 (2%) Dropped: 5
+V: 00:00:02 / 00:02:00 (2%) Dropped: 6
+V: 00:00:03 / 00:02:00 (2%) Dropped: 6
+V: 00:00:03 / 00:02:00 (3%) Dropped: 6
+V: 00:00:04 / 00:02:00 (3%) Dropped: 6
+V: 00:00:04 / 00:02:00 (4%) Dropped: 6
+V: 00:00:05 / 00:02:00 (4%) Dropped: 6
+V: 00:00:05 / 00:02:00 (5%) Dropped: 6
+V: 00:00:06 / 00:02:00 (5%) Dropped: 6
+V: 00:00:06 / 00:02:00 (5%) Dropped: 7
+V: 00:00:06 / 00:02:00 (5%) Dropped: 8
+V: 00:00:06 / 00:02:00 (6%) Dropped: 8
+V: 00:00:07 / 00:02:00 (6%) Dropped: 8
+V: 00:00:07 / 00:02:00 (7%) Dropped: 8
+V: 00:00:08 / 00:02:00 (7%) Dropped: 8
+V: 00:00:09 / 00:02:00 (8%) Dropped: 8
+V: 00:00:10 / 00:02:00 (8%) Dropped: 8
+V: 00:00:10 / 00:02:00 (9%) Dropped: 8
+V: 00:00:10 / 00:02:00 (9%) Dropped: 9
+V: 00:00:11 / 00:02:00 (9%) Dropped: 9
+V: 00:00:11 / 00:02:00 (10%) Dropped: 9
+V: 00:00:12 / 00:02:00 (10%) Dropped: 9
+V: 00:00:12 / 00:02:00 (11%) Dropped: 9
+V: 00:00:13 / 00:02:00 (11%) Dropped: 9
+V: 00:00:13 / 00:02:00 (12%) Dropped: 9
+V: 00:00:14 / 00:02:00 (12%) Dropped: 9
+V: 00:00:15 / 00:02:00 (12%) Dropped: 9
+V: 00:00:15 / 00:02:00 (13%) Dropped: 9
+V: 00:00:16 / 00:02:00 (13%) Dropped: 9
+V: 00:00:16 / 00:02:00 (14%) Dropped: 9
+V: 00:00:17 / 00:02:00 (14%) Dropped: 9
+V: 00:00:17 / 00:02:00 (15%) Dropped: 9
+V: 00:00:18 / 00:02:00 (15%) Dropped: 9
+V: 00:00:18 / 00:02:00 (16%) Dropped: 9
+V: 00:00:19 / 00:02:00 (16%) Dropped: 9
+V: 00:00:19 / 00:02:00 (17%) Dropped: 9
+V: 00:00:20 / 00:02:00 (17%) Dropped: 9
+V: 00:00:21 / 00:02:00 (18%) Dropped: 9
+V: 00:00:22 / 00:02:00 (18%) Dropped: 9
+V: 00:00:22 / 00:02:00 (19%) Dropped: 9
+V: 00:00:23 / 00:02:00 (19%) Dropped: 9
+V: 00:00:23 / 00:02:00 (20%) Dropped: 9
+V: 00:00:24 / 00:02:00 (20%) Dropped: 9
+V: 00:00:24 / 00:02:00 (21%) Dropped: 9
+V: 00:00:25 / 00:02:00 (21%) Dropped: 9
+V: 00:00:25 / 00:02:00 (22%) Dropped: 9
+V: 00:00:26 / 00:02:00 (22%) Dropped: 9
+V: 00:00:27 / 00:02:00 (22%) Dropped: 9
+V: 00:00:27 / 00:02:00 (23%) Dropped: 9
+V: 00:00:28 / 00:02:00 (23%) Dropped: 9
+V: 00:00:28 / 00:02:00 (24%) Dropped: 9
+V: 00:00:29 / 00:02:00 (24%) Dropped: 9
+V: 00:00:29 / 00:02:00 (24%) Dropped: 10
+V: 00:00:29 / 00:02:00 (24%) Dropped: 11
+V: 00:00:29 / 00:02:00 (25%) Dropped: 11
+V: 00:00:29 / 00:02:00 (25%) Dropped: 12
+V: 00:00:29 / 00:02:00 (25%) Dropped: 13
+V: 00:00:30 / 00:02:00 (25%) Dropped: 13
+V: 00:00:30 / 00:02:00 (26%) Dropped: 13
+V: 00:00:31 / 00:02:00 (26%) Dropped: 13
+V: 00:00:31 / 00:02:00 (27%) Dropped: 13
+V: 00:00:32 / 00:02:00 (27%) Dropped: 13
+V: 00:00:32 / 00:02:00 (27%) Dropped: 14
+V: 00:00:33 / 00:02:00 (28%) Dropped: 14
+V: 00:00:33 / 00:02:00 (28%) Dropped: 15
+V: 00:00:33 / 00:02:00 (28%) Dropped: 16
+V: 00:00:33 / 00:02:00 (28%) Dropped: 17
+V: 00:00:34 / 00:02:00 (28%) Dropped: 17
+V: 00:00:34 / 00:02:00 (29%) Dropped: 17
+V: 00:00:35 / 00:02:00 (29%) Dropped: 17
+V: 00:00:35 / 00:02:00 (30%) Dropped: 17
+V: 00:00:36 / 00:02:00 (30%) Dropped: 17
+V: 00:00:36 / 00:02:00 (31%) Dropped: 17
+V: 00:00:37 / 00:02:00 (31%) Dropped: 17
+V: 00:00:37 / 00:02:00 (32%) Dropped: 17
+V: 00:00:38 / 00:02:00 (32%) Dropped: 17
+V: 00:00:39 / 00:02:00 (32%) Dropped: 17
+V: 00:00:39 / 00:02:00 (33%) Dropped: 17
+V: 00:00:40 / 00:02:00 (33%) Dropped: 17
+V: 00:00:40 / 00:02:00 (34%) Dropped: 17
+V: 00:00:41 / 00:02:00 (34%) Dropped: 17
+V: 00:00:41 / 00:02:00 (35%) Dropped: 17
+[clipboard/wayland] Error occurred on the display fd
+V: 00:00:41 / 00:02:00 (35%) Dropped: 17
+[vo/gpu-next/wayland] Error occurred on the display fd
+V: 00:00:41 / 00:02:00 (35%) Dropped: 17Terminated                 "$@"
+
+Exiting... (Quit)
+   exit=0  ipc_samples=20  hwdec_seen: hwdec-current= hwdec-current={"data":"no","request_id":0,"error":"success"} 
+   verdict=PLAYED
+== mpv h264-dmabuf: probe-h264-1080p60.mp4 --vo=dmabuf-wayland --hwdec=vaauto ==
+● Video  --vid=1  (h264 1920x1080 60 fps 7184 kbps) [default]
+[vo/dmabuf-wayland/wayland] Couldn't connect to Wayland display: No such file or directory
+Error opening/initializing the selected video_out (--vo) device.
+Video: no video
+No video or audio streams selected.
+Exiting... (Errors when loading file)
+   exit=2  ipc_samples=1  hwdec_seen: hwdec-current= 
+   verdict=FAILED
+== mpv hevc-gpu: probe-hevc-1080p.mp4 --gpu-context=wayland --hwdec=vaauto ==
+● Video  --vid=1  (hevc 1920x1080 30 fps 4974 kbps) [default]
+[vo/gpu-next/wayland] Couldn't connect to Wayland display: No such file or directory
+[vo/gpu/wayland] Couldn't connect to Wayland display: No such file or directory
+ERROR: Couldn't open /dev/input/event5: Permission denied
+ERROR: Couldn't open /dev/input/event4: Permission denied
+ERROR: Couldn't open /dev/input/event2: Permission denied
+ERROR: Couldn't open /dev/input/event1: Permission denied
+ERROR: Couldn't open /dev/input/event3: Permission denied
+ERROR: Couldn't open /dev/input/event14: Permission denied
+ERROR: Couldn't open /dev/input/mouse0: Permission denied
+ERROR: Couldn't open /dev/input/event13: Permission denied
+ERROR: Couldn't open /dev/input/event16: Permission denied
+ERROR: Couldn't open /dev/input/mouse1: Permission denied
+ERROR: Couldn't open /dev/input/event6: Permission denied
+[vo/sdl] Using opengl
+[vo/sdl] Warning: this legacy VO has bad performance. Consider fixing your graphics drivers, or not forcing the sdl VO.
+Unsupported hwdec: vaauto
+VO: [sdl] 1920x1080 yuv420p
+V: 00:00:00 / 00:02:00 (0%)
+V: 00:00:00 / 00:02:00 (1%)
+V: 00:00:01 / 00:02:00 (1%)
+V: 00:00:01 / 00:02:00 (2%)
+V: 00:00:02 / 00:02:00 (2%)
+V: 00:00:03 / 00:02:00 (2%)
+V: 00:00:03 / 00:02:00 (3%)
+V: 00:00:04 / 00:02:00 (3%)
+V: 00:00:04 / 00:02:00 (4%)
+Exiting... (Quit)
+   exit=4  ipc_samples=3  hwdec_seen: hwdec-current= hwdec-current={"data":"no","request_id":0,"error":"success"} 
+   verdict=FAILED
+== mpv hevc-dmabuf: probe-hevc-1080p.mp4 --vo=dmabuf-wayland --hwdec=vaauto ==
+client removed during hook handling
+● Video  --vid=1  (hevc 1920x1080 30 fps 4974 kbps) [default]
+[vo/dmabuf-wayland/wayland] Couldn't connect to Wayland display: No such file or directory
+Error opening/initializing the selected video_out (--vo) device.
+Video: no video
+No video or audio streams selected.
+Exiting... (Errors when loading file)
+   exit=2  ipc_samples=1  hwdec_seen: hwdec-current= 
+   verdict=FAILED
+== probe.c: libmpv render API on Lumen-provided EGL surface ==
+   exit=2

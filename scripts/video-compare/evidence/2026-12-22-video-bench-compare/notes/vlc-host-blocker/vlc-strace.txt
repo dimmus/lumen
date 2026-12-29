@@ -1,0 +1,670 @@
+802382 openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+802382 openat(AT_FDCWD, "/usr/lib/libvlc.so.5", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\300y\2\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libvlccore.so.9", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libgcc_s.so.1", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libm.so.6", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libdbus-1.so.3", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libsystemd.so.0", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/locale/locale-archive", O_RDONLY|O_CLOEXEC) = 3
+802382 openat(AT_FDCWD, "/proc/self/maps", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "55a33aafc000-55a33aafd000 r--p 0"..., 1024) = 1024
+802382 read(3, "0\n7f31ae5ac000-7f31ae5ad000 rw-p"..., 1024) = 1024
+802382 lseek(3, 0, SEEK_CUR)            = 2048
+802382 lseek(3, 1842, SEEK_SET)         = 1842
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/plugins.dat", O_RDONLY|O_CLOEXEC) = 3
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 3
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/access", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/audio_output", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/codec", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/stream_extractor", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/control", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/misc", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/stream_filter", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/logger", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/mux", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/access_output", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/audio_filter", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/meta_engine", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/audio_mixer", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/keystore", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/packetizer", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/services_discovery", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/spu", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/stream_out", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/text_renderer", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/video_chroma", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/video_filter", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/video_output", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/lua", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/vaapi", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/vdpau", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/video_splitter", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/gui", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 openat(AT_FDCWD, "/tmp/vlchome/.config/vlc/vlcrc", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+802382 openat(AT_FDCWD, "/tmp/vlchome/.vlc/vlcrc", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/logger/libsd_journal_plugin.so", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/logger/libsyslog_plugin.so", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/logger/libfile_logger_plugin.so", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/logger/libconsole_logger_plugin.so", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/share/locale/locale.alias", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "# Locale name alias data base.\n#"..., 4096) = 2998
+802382 read(3, "", 4096)                = 0
+802382 openat(AT_FDCWD, "/usr/share/vlc/../locale/en_US.UTF-8/LC_MESSAGES/vlc.mo", O_RDONLY) = -1 ENOENT (No such file or directory)
+802382 openat(AT_FDCWD, "/usr/share/vlc/../locale/en_US.utf8/LC_MESSAGES/vlc.mo", O_RDONLY) = -1 ENOENT (No such file or directory)
+802382 openat(AT_FDCWD, "/usr/share/vlc/../locale/en_US/LC_MESSAGES/vlc.mo", O_RDONLY) = -1 ENOENT (No such file or directory)
+802382 openat(AT_FDCWD, "/usr/share/vlc/../locale/en.UTF-8/LC_MESSAGES/vlc.mo", O_RDONLY) = -1 ENOENT (No such file or directory)
+802382 openat(AT_FDCWD, "/usr/share/vlc/../locale/en.utf8/LC_MESSAGES/vlc.mo", O_RDONLY) = -1 ENOENT (No such file or directory)
+802382 openat(AT_FDCWD, "/usr/share/vlc/../locale/en/LC_MESSAGES/vlc.mo", O_RDONLY) = -1 ENOENT (No such file or directory)
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/keystore/libmemory_keystore_plugin.so", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/proc/cpuinfo", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "processor\t: 0\nvendor_id\t: Genuin"..., 1024) = 1024
+802382 read(3, "pid ept_x_only ept_ad ept_1gb fl"..., 1024) = 1024
+802382 read(3, "m pcid sse4_1 sse4_2 x2apic movb"..., 1024) = 1024
+802382 read(3, "_exception\t: yes\ncpuid level\t: 2"..., 1024) = 1024
+802382 read(3, ": 64\naddress sizes\t: 39 bits phy"..., 1024) = 1024
+802382 read(3, "rat pln pts vnmi md_clear flush_"..., 1024) = 440
+802382 read(3, "", 1024)                = 0
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/access/libvdr_plugin.so", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/access/libfilesystem_plugin.so", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/tmp/vlchome/.local/share/vlc/ml.xspf", O_RDONLY|O_NONBLOCK|O_CLOEXEC) = 3
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/stream_filter/libprefetch_plugin.so", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/stream_filter/libcache_read_plugin.so", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/stream_filter/libinflate_plugin.so", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libz.so.1", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/stream_filter/libadf_plugin.so", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/stream_filter/libhds_plugin.so", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/stream_filter/libskiptags_plugin.so", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/stream_filter/libdecomp_plugin.so", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libplaylist_plugin.so", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/lua/liblua_plugin.so", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/liblua5.1.so.5.1", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/stream_extractor/libarchive_plugin.so", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libarchive.so.13", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libcrypto.so.4", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libacl.so.1", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libzstd.so.1", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/liblz4.so.1", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libbz2.so.1.0", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/liblzma.so.5", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libxml2.so.16", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libbrotlienc.so.1", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libbrotlidec.so.1", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libicuuc.so.78", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libbrotlicommon.so.1", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libicudata.so.78", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libstdc++.so.6", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/stream_filter/librecord_plugin.so", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libdirectory_demux_plugin.so", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/meta_engine/libtaglib_plugin.so", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libtag.so.2", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/tmp/vlchome/.local/share/vlc/lua/meta/reader", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = -1 ENOENT (No such file or directory)
+802382 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/reader", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 4
+802382 lseek(4, 0, SEEK_SET)            = 0
+802382 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/reader/filename.luac", O_RDONLY) = 4
+802382 read(4, "\33LuaQ\0\1\4\10\4\10\0\36\0\0\0\0\0\0\0@lua/meta/re"..., 4096) = 1456
+802382 lseek(4, -1455, SEEK_CUR)        = 1
+802382 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/reader/filename.luac", O_RDONLY) = 5
+802382 read(4, "\33LuaQ\0\1\4\10\4\10\0\36\0\0\0\0\0\0\0@lua/meta/re"..., 4096) = 1456
+802382 read(4, "", 4096)                = 0
+802382 openat(AT_FDCWD, "/usr/share/vlc/lua/meta/reader", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = -1 ENOENT (No such file or directory)
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/misc/libxml_plugin.so", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/audio_output/libadummy_plugin.so", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/control/libdbus_plugin.so", O_RDONLY|O_CLOEXEC) = 3
+802382 read(3, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 read(5, "OK 316ba55e74e148f8fb8558f13dd72"..., 2048) = 37
+802382 read(5, "AGREE_UNIX_FD\r\n", 2048) = 15
+802384 read(3 <unfinished ...>
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/control/libhotkeys_plugin.so", O_RDONLY|O_CLOEXEC <unfinished ...>
+802384 <... read resumed>, "\0", 1)     = 1
+802382 <... openat resumed>)            = 6
+802382 read(6, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/control/libxcb_hotkeys_plugin.so", O_RDONLY|O_CLOEXEC) = 6
+802382 read(6, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/tmp/tiny.mp4", O_RDONLY|O_NONBLOCK|O_CLOEXEC) = 6
+802382 openat(AT_FDCWD, "/usr/lib/libxcb-keysyms.so.1", O_RDONLY|O_CLOEXEC) = 7
+802382 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libxcb.so.1", O_RDONLY|O_CLOEXEC) = 8
+802382 read(8, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802382 openat(AT_FDCWD, "/usr/lib/libXau.so.6", O_RDONLY|O_CLOEXEC <unfinished ...>
+802386 openat(AT_FDCWD, "/tmp/vlchome/.local/share/vlc/lua/playlist", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY <unfinished ...>
+802382 <... openat resumed>)            = 7
+802382 read(7 <unfinished ...>
+802386 <... openat resumed>)            = -1 ENOENT (No such file or directory)
+802382 <... read resumed>, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 8
+802386 lseek(8, 0, SEEK_SET)            = 0
+802382 openat(AT_FDCWD, "/usr/lib/libXdmcp.so.6", O_RDONLY|O_CLOEXEC) = 7
+802382 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/anevia_streams.luac", O_RDONLY) = 7
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0!\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 2672
+802386 lseek(7, -2671, SEEK_CUR)        = 1
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/anevia_streams.luac", O_RDONLY) = 8
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0!\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 2672
+802386 read(7, "", 4096)                = 0
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/anevia_xml.luac", O_RDONLY) = 7
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\35\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 2737
+802386 lseek(7, -2736, SEEK_CUR)        = 1
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/anevia_xml.luac", O_RDONLY) = 8
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\35\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 2737
+802386 read(7, "", 4096)                = 0
+802387 openat(AT_FDCWD, "/usr/lib/vlc/lua/intf/cli.luac", O_RDONLY) = 8
+802387 read(8, "\33LuaQ\0\1\4\10\4\10\0\22\0\0\0\0\0\0\0@lua/intf/cl"..., 4096) = 4096
+802387 lseek(8, -4095, SEEK_CUR)        = 1
+802387 openat(AT_FDCWD, "/usr/lib/vlc/lua/intf/cli.luac", O_RDONLY) = 7
+802387 read(8, "\33LuaQ\0\1\4\10\4\10\0\22\0\0\0\0\0\0\0@lua/intf/cl"..., 4096) = 4096
+802387 read(8, "$\200\301\2E\0K\302\2\4\301BE\0\\\202\200\1\203\2\0\5W\200\202\4\26\0\4\200\206\2"..., 4096) = 4096
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/appletrailers.luac", O_RDONLY) = 7
+802387 read(8, "previous playlist item\0\4\5\0\0\0\0\0\0\0"..., 8192) = 8192
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0 \0\0\0\0\0\0\0@lua/playlis"..., 4096) = 4096
+802386 lseek(7, -4095, SEEK_CUR)        = 1
+802387 read(8 <unfinished ...>
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/appletrailers.luac", O_RDONLY <unfinished ...>
+802387 <... read resumed>, "\\B\200\1aA\0\0\26\0\376\177E\1\1\0FA\302\2\200\1\0\1\301\201\2\0\1\302\2\0"..., 8192) = 8192
+802386 <... openat resumed>)            = 9
+802387 read(8, "\4\25\0\0\0\0\0\0\0+----[ end of help ]\0\0\0"..., 8192) = 8192
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0 \0\0\0\0\0\0\0@lua/playlis"..., 4096) = 4096
+802387 read(8 <unfinished ...>
+802386 read(7 <unfinished ...>
+802387 <... read resumed>, "\36\0\200\0\6\0\0\0\4\4\0\0\0\0\0\0\0vlc\0\4\7\0\0\0\0\0\0\0ob"..., 8192) = 8192
+802386 <... read resumed>, "\0\200\0\0\0\200\0\0\0\201\0\0\0\2\0\0\0\5\0\0\0\0\0\0\0clip\0\0\0"..., 4096) = 498
+802386 read(7, "", 4096)                = 0
+802387 read(8, "\24\0\0\0\0\0\0\0call_libvlc_command\0\4\4\0\0"..., 8192) = 8192
+802387 read(8, "\363\3\0\0\205\4\0\0\6\0\0\0\0\0\0\0input\0\367\3\0\0\205\4\0\0\r\0"..., 8192) = 85
+802387 read(8, "", 4096)                = 0
+802387 openat(AT_FDCWD, "/usr/lib/vlc/lua/modules/common.luac", O_RDONLY) = 7
+802387 openat(AT_FDCWD, "/usr/lib/vlc/lua/modules/common.luac", O_RDONLY) = 7
+802387 read(7, "\33LuaQ\0\1\4\10\4\10\0\30\0\0\0\0\0\0\0@lua/modules"..., 4096) = 4096
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/bbc_co_uk.luac", O_RDONLY <unfinished ...>
+802387 lseek(7, -4095, SEEK_CUR)        = 1
+802386 <... openat resumed>)            = 8
+802387 openat(AT_FDCWD, "/usr/lib/vlc/lua/modules/common.luac", O_RDONLY) = 9
+802386 read(8, "\33LuaQ\0\1\4\10\4\10\0\34\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 1289
+802386 lseek(8, -1288, SEEK_CUR <unfinished ...>
+802387 read(7 <unfinished ...>
+802386 <... lseek resumed>)             = 1
+802387 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0\30\0\0\0\0\0\0\0@lua/modules"..., 4096) = 4096
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/bbc_co_uk.luac", O_RDONLY <unfinished ...>
+802387 read(7 <unfinished ...>
+802386 <... openat resumed>)            = 9
+802387 <... read resumed>, "\0\0W\0\0\0W\0\0\0X\0\0\0Z\0\0\0Z\0\0\0Z\0\0\0Z\0\0\0Z\0"..., 4096) = 4096
+802387 read(7, "\0\0\v\0\0\0\0\0\0\0posPercent\0\33\0\0\0@\0\0\0\10\0\0"..., 8192) = 834
+802386 read(8 <unfinished ...>
+802387 read(7 <unfinished ...>
+802386 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0\34\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 1289
+802387 <... read resumed>, "", 4096)    = 0
+802386 read(8, "", 4096)                = 0
+802387 openat(AT_FDCWD, "/usr/lib/vlc/lua/modules/host.luac", O_RDONLY) = -1 ENOENT (No such file or directory)
+802387 openat(AT_FDCWD, "/usr/lib/vlc/lua/modules/host.lua", O_RDONLY) = -1 ENOENT (No such file or directory)
+802387 openat(AT_FDCWD, "/usr/lib/vlc/lua/modules/host.vle", O_RDONLY) = -1 ENOENT (No such file or directory)
+802387 openat(AT_FDCWD, "/usr/lib/vlc/lua/intf/modules/host.luac", O_RDONLY) = 7
+802387 openat(AT_FDCWD, "/usr/lib/vlc/lua/intf/modules/host.luac", O_RDONLY) = 7
+802387 read(7, "\33LuaQ\0\1\4\10\4\10\0\33\0\0\0\0\0\0\0@lua/intf/mo"..., 4096) = 4096
+802387 lseek(7, -4095, SEEK_CUR <unfinished ...>
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/cue.luac", O_RDONLY <unfinished ...>
+802387 <... lseek resumed>)             = 1
+802387 openat(AT_FDCWD, "/usr/lib/vlc/lua/intf/modules/host.luac", O_RDONLY <unfinished ...>
+802386 <... openat resumed>)            = 8
+802387 <... openat resumed>)            = 9
+802386 read(8, "\33LuaQ\0\1\4\10\4\10\0\26\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 4096
+802387 read(7 <unfinished ...>
+802386 lseek(8, -4095, SEEK_CUR <unfinished ...>
+802387 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0\33\0\0\0\0\0\0\0@lua/intf/mo"..., 4096) = 4096
+802386 <... lseek resumed>)             = 1
+802387 read(7 <unfinished ...>
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/cue.luac", O_RDONLY <unfinished ...>
+802387 <... read resumed>, "\0\0\0\2\0\0\0\7\0\0\0\0\0\0\0client\0\0\0\0\0\r\0\0\0\2\0"..., 4096) = 4096
+802386 <... openat resumed>)            = 9
+802387 read(7, "\0\4\t\0\0\0\0\0\0\0protocol\0\4\7\0\0\0\0\0\0\0teln"..., 8192) = 5890
+802387 read(7, "", 4096)                = 0
+802386 read(8, "\33LuaQ\0\1\4\10\4\10\0\26\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 4096
+802386 read(8, "\0F\200\302\0\205\0\2\0\301\300\7\0\\\200\200\1\t@\0\217\7\200\0\0\26\200\341\177\5\300\1"..., 4096) = 1572
+802386 read(8, "", 4096)                = 0
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/dailymotion.luac", O_RDONLY) = 7
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\36\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3570
+802386 lseek(7, -3569, SEEK_CUR)        = 1
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/dailymotion.luac", O_RDONLY) = 8
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\36\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3570
+802386 read(7, "", 4096)                = 0
+802387 read(0, "", 1000)                = 0
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/jamendo.luac", O_RDONLY) = 7
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\32\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3195
+802386 lseek(7, -3194, SEEK_CUR)        = 1
+802387 +++ exited with 0 +++
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/jamendo.luac", O_RDONLY) = 8
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\32\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3195
+802386 read(7, "", 4096)                = 0
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/modules/simplexml.luac", O_RDONLY) = 7
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/modules/simplexml.luac", O_RDONLY) = 7
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\33\0\0\0\0\0\0\0@lua/modules"..., 4096) = 3508
+802386 lseek(7, -3507, SEEK_CUR)        = 1
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/modules/simplexml.luac", O_RDONLY) = 8
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\33\0\0\0\0\0\0\0@lua/modules"..., 4096) = 3508
+802386 read(7, "", 4096)                = 0
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/koreus.luac", O_RDONLY) = 7
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\31\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3850
+802386 lseek(7, -3849, SEEK_CUR)        = 1
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/koreus.luac", O_RDONLY) = 8
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\31\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3850
+802386 read(7, "", 4096)                = 0
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/liveleak.luac", O_RDONLY) = 7
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\33\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 2469
+802386 lseek(7, -2468, SEEK_CUR)        = 1
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/liveleak.luac", O_RDONLY) = 8
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\33\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 2469
+802386 read(7, "", 4096)                = 0
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/newgrounds.luac", O_RDONLY) = 7
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\35\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 2086
+802386 lseek(7, -2085, SEEK_CUR)        = 1
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/newgrounds.luac", O_RDONLY) = 8
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\35\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 2086
+802386 read(7, "", 4096)                = 0
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/rockbox_fm_presets.luac", O_RDONLY) = 7
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0%\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 1266
+802386 lseek(7, -1265, SEEK_CUR)        = 1
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/rockbox_fm_presets.luac", O_RDONLY) = 8
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0%\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 1266
+802386 read(7, "", 4096)                = 0
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/soundcloud.luac", O_RDONLY) = 7
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\35\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3596
+802386 lseek(7, -3595, SEEK_CUR)        = 1
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/soundcloud.luac", O_RDONLY) = 8
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\35\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3596
+802386 read(7, "", 4096)                = 0
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/twitch.luac", O_RDONLY) = 7
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\31\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 4096
+802386 lseek(7, -4095, SEEK_CUR)        = 1
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/twitch.luac", O_RDONLY) = 8
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\31\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 4096
+802386 read(7, "\302\304\4\206\2\305\1\\\202\0\1\225A\202\3\300\1\0\3\1B\5\0F\202\305\1\225A\202\3\300"..., 4096) = 2103
+802386 read(7, "", 4096)                = 0
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/vimeo.luac", O_RDONLY) = 7
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\30\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3546
+802386 lseek(7, -3545, SEEK_CUR)        = 1
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/vimeo.luac", O_RDONLY) = 8
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\30\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3546
+802386 read(7, "", 4096)                = 0
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/vocaroo.luac", O_RDONLY) = 7
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\32\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 1271
+802386 lseek(7, -1270, SEEK_CUR)        = 1
+802386 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/vocaroo.luac", O_RDONLY) = 8
+802386 read(7, "\33LuaQ\0\1\4\10\4\10\0\32\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 1271
+802386 read(7, "", 4096)                = 0
+802386 openat(AT_FDCWD, "/usr/share/vlc/lua/playlist", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = -1 ENOENT (No such file or directory)
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libmp4_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libavi_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libasf_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libes_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libflacsys_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libnuv_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libtta_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libwav_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libcaf_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/services_discovery/libsap_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libmkv_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/libmatroska.so.7", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/libebml.so.5", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libogg_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/libvorbis.so.0", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/libogg.so.0", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libdiracsys_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libdmxmus_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libsmf_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libadaptive_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/codec/libttml_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/codec/libwebvtt_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libaiff_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libau_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libimage_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libnsv_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libpva_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/librawvid_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libvoc_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libxa_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libps_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libh26x_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libty_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libmjpeg_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libmpgv_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libdemux_cdg_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libnsc_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/librawdv_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libdemux_stl_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 openat(AT_FDCWD, "/usr/lib/vlc/plugins/demux/libvobsub_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802386 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802386 +++ exited with 0 +++
+802385 +++ exited with 0 +++
+802384 --- SIGRTMIN {si_signo=SIGRTMIN, si_code=SI_TKILL, si_pid=802382, si_uid=1000} ---
+802390 openat(AT_FDCWD, "/tmp/vlchome/.local/share/vlc/lua/meta/fetcher", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = -1 ENOENT (No such file or directory)
+802390 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/fetcher", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY <unfinished ...>
+802389 openat(AT_FDCWD, "/tmp/tiny.mp4", O_RDONLY|O_NONBLOCK|O_CLOEXEC <unfinished ...>
+802390 <... openat resumed>)            = -1 ENOENT (No such file or directory)
+802389 <... openat resumed>)            = 6
+802390 openat(AT_FDCWD, "/usr/share/vlc/lua/meta/fetcher", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = -1 ENOENT (No such file or directory)
+802390 openat(AT_FDCWD, "/usr/lib/vlc/plugins/meta_engine/libfolder_plugin.so", O_RDONLY|O_CLOEXEC) = 7
+802390 read(7, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802384 +++ exited with 0 +++
+802389 read(3, "\1\0\0\0\0\0\0\0", 8)   = 8
+802389 openat(AT_FDCWD, "/tmp/vlchome/.local/share/vlc/lua/playlist", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = -1 ENOENT (No such file or directory)
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 3
+802390 openat(AT_FDCWD, "/tmp/vlchome/.local/share/vlc/lua/meta/art", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = -1 ENOENT (No such file or directory)
+802389 lseek(3, 0, SEEK_SET <unfinished ...>
+802390 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY <unfinished ...>
+802389 <... lseek resumed>)             = 0
+802390 <... openat resumed>)            = 4
+802390 lseek(4, 0, SEEK_SET)            = 0
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/anevia_streams.luac", O_RDONLY <unfinished ...>
+802390 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art/00_musicbrainz.luac", O_RDONLY <unfinished ...>
+802389 <... openat resumed>)            = 3
+802390 <... openat resumed>)            = 4
+802390 read(4, "\33LuaQ\0\1\4\10\4\10\0!\0\0\0\0\0\0\0@lua/meta/ar"..., 4096) = 3192
+802389 read(3 <unfinished ...>
+802390 lseek(4, -3191, SEEK_CUR <unfinished ...>
+802389 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0!\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 2672
+802390 <... lseek resumed>)             = 1
+802389 lseek(3, -2671, SEEK_CUR <unfinished ...>
+802390 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art/00_musicbrainz.luac", O_RDONLY <unfinished ...>
+802389 <... lseek resumed>)             = 1
+802390 <... openat resumed>)            = 5
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/anevia_streams.luac", O_RDONLY) = 7
+802390 read(4, "\33LuaQ\0\1\4\10\4\10\0!\0\0\0\0\0\0\0@lua/meta/ar"..., 4096) = 3192
+802390 read(4 <unfinished ...>
+802389 read(3 <unfinished ...>
+802390 <... read resumed>, "", 4096)    = 0
+802389 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0!\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 2672
+802389 read(3, "", 4096)                = 0
+802390 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art/01_googleimage.luac", O_RDONLY <unfinished ...>
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/anevia_xml.luac", O_RDONLY <unfinished ...>
+802390 <... openat resumed>)            = 3
+802389 <... openat resumed>)            = 4
+802390 read(3 <unfinished ...>
+802389 read(4 <unfinished ...>
+802390 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0!\0\0\0\0\0\0\0@lua/meta/ar"..., 4096) = 1532
+802389 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0\35\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 2737
+802390 lseek(3, -1531, SEEK_CUR <unfinished ...>
+802389 lseek(4, -2736, SEEK_CUR <unfinished ...>
+802390 <... lseek resumed>)             = 1
+802389 <... lseek resumed>)             = 1
+802390 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art/01_googleimage.luac", O_RDONLY <unfinished ...>
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/anevia_xml.luac", O_RDONLY <unfinished ...>
+802390 <... openat resumed>)            = 5
+802389 <... openat resumed>)            = 7
+802390 read(3 <unfinished ...>
+802389 read(4 <unfinished ...>
+802390 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0!\0\0\0\0\0\0\0@lua/meta/ar"..., 4096) = 1532
+802389 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0\35\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 2737
+802390 read(3 <unfinished ...>
+802389 read(4 <unfinished ...>
+802390 <... read resumed>, "", 4096)    = 0
+802389 <... read resumed>, "", 4096)    = 0
+802390 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art/02_frenchtv.luac", O_RDONLY <unfinished ...>
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/appletrailers.luac", O_RDONLY <unfinished ...>
+802390 <... openat resumed>)            = 3
+802389 <... openat resumed>)            = 4
+802390 read(3, "\33LuaQ\0\1\4\10\4\10\0\36\0\0\0\0\0\0\0@lua/meta/ar"..., 4096) = 4096
+802389 read(4 <unfinished ...>
+802390 lseek(3, -4095, SEEK_CUR <unfinished ...>
+802389 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0 \0\0\0\0\0\0\0@lua/playlis"..., 4096) = 4096
+802390 <... lseek resumed>)             = 1
+802389 lseek(4, -4095, SEEK_CUR <unfinished ...>
+802390 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art/02_frenchtv.luac", O_RDONLY <unfinished ...>
+802389 <... lseek resumed>)             = 1
+802390 <... openat resumed>)            = 5
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/appletrailers.luac", O_RDONLY) = 7
+802390 read(3, "\33LuaQ\0\1\4\10\4\10\0\36\0\0\0\0\0\0\0@lua/meta/ar"..., 4096) = 4096
+802390 read(3, "\0\0metas\0\4\6\0\0\0\0\0\0\0title\0\4\t\0\0\0\0\0\0\0"..., 4096) = 539
+802389 read(4 <unfinished ...>
+802390 read(3 <unfinished ...>
+802389 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0 \0\0\0\0\0\0\0@lua/playlis"..., 4096) = 4096
+802390 <... read resumed>, "", 4096)    = 0
+802389 read(4, "\0\200\0\0\0\200\0\0\0\201\0\0\0\2\0\0\0\5\0\0\0\0\0\0\0clip\0\0\0"..., 4096) = 498
+802389 read(4, "", 4096)                = 0
+802390 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art/03_lastfm.luac", O_RDONLY) = 3
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/bbc_co_uk.luac", O_RDONLY <unfinished ...>
+802390 read(3 <unfinished ...>
+802389 <... openat resumed>)            = 4
+802390 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0\34\0\0\0\0\0\0\0@lua/meta/ar"..., 4096) = 1746
+802390 lseek(3, -1745, SEEK_CUR)        = 1
+802389 read(4 <unfinished ...>
+802390 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art/03_lastfm.luac", O_RDONLY <unfinished ...>
+802389 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0\34\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 1289
+802390 <... openat resumed>)            = 5
+802389 lseek(4, -1288, SEEK_CUR)        = 1
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/bbc_co_uk.luac", O_RDONLY) = 5
+802390 read(3, "\33LuaQ\0\1\4\10\4\10\0\34\0\0\0\0\0\0\0@lua/meta/ar"..., 4096) = 1746
+802390 read(3, "", 4096)                = 0
+802389 read(4, "\33LuaQ\0\1\4\10\4\10\0\34\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 1289
+802389 read(4, "", 4096)                = 0
+802390 openat(AT_FDCWD, "/usr/share/vlc/lua/meta/art", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = -1 ENOENT (No such file or directory)
+802390 +++ exited with 0 +++
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/cue.luac", O_RDONLY) = 3
+802389 read(3, "\33LuaQ\0\1\4\10\4\10\0\26\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 4096
+802389 lseek(3, -4095, SEEK_CUR)        = 1
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/cue.luac", O_RDONLY) = 4
+802392 openat(AT_FDCWD, "/tmp/vlchome/.local/share/vlc/lua/meta/fetcher", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = -1 ENOENT (No such file or directory)
+802392 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/fetcher", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = -1 ENOENT (No such file or directory)
+802389 read(3 <unfinished ...>
+802392 openat(AT_FDCWD, "/usr/share/vlc/lua/meta/fetcher", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY <unfinished ...>
+802389 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0\26\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 4096
+802392 <... openat resumed>)            = -1 ENOENT (No such file or directory)
+802389 read(3, "\0F\200\302\0\205\0\2\0\301\300\7\0\\\200\200\1\t@\0\217\7\200\0\0\26\200\341\177\5\300\1"..., 4096) = 1572
+802389 read(3, "", 4096)                = 0
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/dailymotion.luac", O_RDONLY) = 3
+802392 openat(AT_FDCWD, "/tmp/vlchome/.local/share/vlc/lua/meta/art", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = -1 ENOENT (No such file or directory)
+802392 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY <unfinished ...>
+802389 read(3 <unfinished ...>
+802392 <... openat resumed>)            = 4
+802389 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0\36\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3570
+802389 lseek(3, -3569, SEEK_CUR <unfinished ...>
+802392 lseek(4, 0, SEEK_SET <unfinished ...>
+802389 <... lseek resumed>)             = 1
+802392 <... lseek resumed>)             = 0
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/dailymotion.luac", O_RDONLY) = 5
+802389 read(3, "\33LuaQ\0\1\4\10\4\10\0\36\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3570
+802389 read(3, "", 4096)                = 0
+802392 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art/00_musicbrainz.luac", O_RDONLY) = 3
+802392 read(3, "\33LuaQ\0\1\4\10\4\10\0!\0\0\0\0\0\0\0@lua/meta/ar"..., 4096) = 3192
+802392 lseek(3, -3191, SEEK_CUR)        = 1
+802392 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art/00_musicbrainz.luac", O_RDONLY) = 4
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/jamendo.luac", O_RDONLY) = 5
+802392 read(3 <unfinished ...>
+802389 read(5 <unfinished ...>
+802392 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0!\0\0\0\0\0\0\0@lua/meta/ar"..., 4096) = 3192
+802389 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0\32\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3195
+802392 read(3 <unfinished ...>
+802389 lseek(5, -3194, SEEK_CUR <unfinished ...>
+802392 <... read resumed>, "", 4096)    = 0
+802389 <... lseek resumed>)             = 1
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/jamendo.luac", O_RDONLY) = 4
+802389 read(5, "\33LuaQ\0\1\4\10\4\10\0\32\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3195
+802389 read(5, "", 4096)                = 0
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/modules/simplexml.luac", O_RDONLY) = 3
+802392 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art/01_googleimage.luac", O_RDONLY) = 3
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/modules/simplexml.luac", O_RDONLY) = 4
+802392 read(3, "\33LuaQ\0\1\4\10\4\10\0!\0\0\0\0\0\0\0@lua/meta/ar"..., 4096) = 1532
+802392 lseek(3, -1531, SEEK_CUR <unfinished ...>
+802389 read(4 <unfinished ...>
+802392 <... lseek resumed>)             = 1
+802389 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0\33\0\0\0\0\0\0\0@lua/modules"..., 4096) = 3508
+802392 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art/01_googleimage.luac", O_RDONLY <unfinished ...>
+802389 lseek(4, -3507, SEEK_CUR <unfinished ...>
+802392 <... openat resumed>)            = 5
+802389 <... lseek resumed>)             = 1
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/modules/simplexml.luac", O_RDONLY) = 7
+802392 read(3, "\33LuaQ\0\1\4\10\4\10\0!\0\0\0\0\0\0\0@lua/meta/ar"..., 4096) = 1532
+802392 read(3, "", 4096)                = 0
+802389 read(4, "\33LuaQ\0\1\4\10\4\10\0\33\0\0\0\0\0\0\0@lua/modules"..., 4096) = 3508
+802389 read(4, "", 4096)                = 0
+802392 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art/02_frenchtv.luac", O_RDONLY) = 3
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/koreus.luac", O_RDONLY) = 4
+802392 read(3, "\33LuaQ\0\1\4\10\4\10\0\36\0\0\0\0\0\0\0@lua/meta/ar"..., 4096) = 4096
+802392 lseek(3, -4095, SEEK_CUR <unfinished ...>
+802389 read(4 <unfinished ...>
+802392 <... lseek resumed>)             = 1
+802389 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0\31\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3850
+802392 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art/02_frenchtv.luac", O_RDONLY <unfinished ...>
+802389 lseek(4, -3849, SEEK_CUR <unfinished ...>
+802392 <... openat resumed>)            = 5
+802389 <... lseek resumed>)             = 1
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/koreus.luac", O_RDONLY) = 7
+802392 read(3, "\33LuaQ\0\1\4\10\4\10\0\36\0\0\0\0\0\0\0@lua/meta/ar"..., 4096) = 4096
+802392 read(3, "\0\0metas\0\4\6\0\0\0\0\0\0\0title\0\4\t\0\0\0\0\0\0\0"..., 4096) = 539
+802392 read(3 <unfinished ...>
+802389 read(4 <unfinished ...>
+802392 <... read resumed>, "", 4096)    = 0
+802389 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0\31\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3850
+802389 read(4, "", 4096)                = 0
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/liveleak.luac", O_RDONLY) = 3
+802392 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art/03_lastfm.luac", O_RDONLY <unfinished ...>
+802389 read(3 <unfinished ...>
+802392 <... openat resumed>)            = 4
+802389 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0\33\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 2469
+802389 lseek(3, -2468, SEEK_CUR <unfinished ...>
+802392 read(4 <unfinished ...>
+802389 <... lseek resumed>)             = 1
+802392 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0\34\0\0\0\0\0\0\0@lua/meta/ar"..., 4096) = 1746
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/liveleak.luac", O_RDONLY <unfinished ...>
+802392 lseek(4, -1745, SEEK_CUR <unfinished ...>
+802389 <... openat resumed>)            = 5
+802392 <... lseek resumed>)             = 1
+802392 openat(AT_FDCWD, "/usr/lib/vlc/lua/meta/art/03_lastfm.luac", O_RDONLY) = 7
+802389 read(3, "\33LuaQ\0\1\4\10\4\10\0\33\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 2469
+802392 read(4 <unfinished ...>
+802389 read(3 <unfinished ...>
+802392 <... read resumed>, "\33LuaQ\0\1\4\10\4\10\0\34\0\0\0\0\0\0\0@lua/meta/ar"..., 4096) = 1746
+802389 <... read resumed>, "", 4096)    = 0
+802392 read(4, "", 4096)                = 0
+802392 openat(AT_FDCWD, "/usr/share/vlc/lua/meta/art", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = -1 ENOENT (No such file or directory)
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/newgrounds.luac", O_RDONLY) = 3
+802389 read(3, "\33LuaQ\0\1\4\10\4\10\0\35\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 2086
+802389 lseek(3, -2085, SEEK_CUR <unfinished ...>
+802392 +++ exited with 0 +++
+802389 <... lseek resumed>)             = 1
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/newgrounds.luac", O_RDONLY) = 4
+802389 read(3, "\33LuaQ\0\1\4\10\4\10\0\35\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 2086
+802389 read(3, "", 4096)                = 0
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/rockbox_fm_presets.luac", O_RDONLY) = 3
+802389 read(3, "\33LuaQ\0\1\4\10\4\10\0%\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 1266
+802389 lseek(3, -1265, SEEK_CUR)        = 1
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/rockbox_fm_presets.luac", O_RDONLY) = 4
+802389 read(3, "\33LuaQ\0\1\4\10\4\10\0%\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 1266
+802389 read(3, "", 4096)                = 0
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/soundcloud.luac", O_RDONLY) = 3
+802389 read(3, "\33LuaQ\0\1\4\10\4\10\0\35\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3596
+802389 lseek(3, -3595, SEEK_CUR)        = 1
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/soundcloud.luac", O_RDONLY) = 4
+802389 read(3, "\33LuaQ\0\1\4\10\4\10\0\35\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3596
+802389 read(3, "", 4096)                = 0
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/twitch.luac", O_RDONLY) = 3
+802389 read(3, "\33LuaQ\0\1\4\10\4\10\0\31\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 4096
+802389 lseek(3, -4095, SEEK_CUR)        = 1
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/twitch.luac", O_RDONLY) = 4
+802389 read(3, "\33LuaQ\0\1\4\10\4\10\0\31\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 4096
+802389 read(3, "\302\304\4\206\2\305\1\\\202\0\1\225A\202\3\300\1\0\3\1B\5\0F\202\305\1\225A\202\3\300"..., 4096) = 2103
+802389 read(3, "", 4096)                = 0
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/vimeo.luac", O_RDONLY) = 3
+802389 read(3, "\33LuaQ\0\1\4\10\4\10\0\30\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3546
+802389 lseek(3, -3545, SEEK_CUR)        = 1
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/vimeo.luac", O_RDONLY) = 4
+802389 read(3, "\33LuaQ\0\1\4\10\4\10\0\30\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 3546
+802389 read(3, "", 4096)                = 0
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/vocaroo.luac", O_RDONLY) = 3
+802389 read(3, "\33LuaQ\0\1\4\10\4\10\0\32\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 1271
+802389 lseek(3, -1270, SEEK_CUR)        = 1
+802389 openat(AT_FDCWD, "/usr/lib/vlc/lua/playlist/vocaroo.luac", O_RDONLY) = 4
+802389 read(3, "\33LuaQ\0\1\4\10\4\10\0\32\0\0\0\0\0\0\0@lua/playlis"..., 4096) = 1271
+802389 read(3, "", 4096)                = 0
+802389 openat(AT_FDCWD, "/usr/share/vlc/lua/playlist", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = -1 ENOENT (No such file or directory)
+802389 +++ exited with 0 +++
+802383 +++ exited with 0 +++
+802382 openat(AT_FDCWD, "/tmp/vlchome/.local/share/vlc/ml.xspf.tmp802382", O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 3
+802382 openat(AT_FDCWD, "/usr/lib/vlc/plugins/misc/libexport_plugin.so", O_RDONLY|O_CLOEXEC) = 4
+802382 read(4, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1024) = 1024
+802388 +++ exited with 0 +++
+802382 +++ exited with 0 +++

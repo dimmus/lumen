@@ -107,6 +107,10 @@ enum class icon : std::uint8_t {
     house,
     user,
     keyboard,
+    play,
+    pause,
+    maximize,
+    minimize,
     count,
 };
 
@@ -252,6 +256,7 @@ private:
 
 namespace {
 
+// clang-format off
 constexpr std::string_view k_icon_names[] = {
     "chevron-down", "chevron-up", "chevron-left", "chevron-right", "x", "check", "minus",
     "plus", "search", "menu", "ellipsis", "ellipsis-vertical", "circle", "circle-dot", "info",
@@ -260,8 +265,9 @@ constexpr std::string_view k_icon_names[] = {
     "battery", "battery-low", "battery-charging", "bluetooth", "calendar", "clock", "folder",
     "file", "terminal", "copy", "trash", "pencil", "external-link", "lock", "log-out",
     "refresh-cw", "sun", "moon", "monitor", "arrow-left", "arrow-right", "house", "user",
-    "keyboard",
+    "keyboard", "play", "pause", "maximize", "minimize",
 };
+// clang-format on
 static_assert(std::size(k_icon_names) == lx::ui::k_icon_count);
 
 [[nodiscard]] bool lx_ui_icon_is_dir(const char* path) {

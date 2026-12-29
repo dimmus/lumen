@@ -333,6 +333,10 @@ enum class pixel_format : fourcc {
     argb2101010 = 0x30335241,
     xrgb2101010 = 0x30335258,
     abgr16f = 0x48324741,
+    /// DRM_FORMAT_NV12: two-plane 4:2:0 YCbCr — what hardware video decoders
+    /// export as dma-bufs (VAAPI surfaces). Imported as
+    /// VK_FORMAT_G8_B8R8_2PLANE_420_UNORM and sampled dual-plane (see lx.gfx).
+    nv12 = 0x3231564E,
 };
 
 } // namespace lx

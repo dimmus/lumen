@@ -1,0 +1,278 @@
+[00005649e119b5d0] main libvlc debug: VLC media player - 3.0.24 Vetinari
+[00005649e119b5d0] main libvlc debug: Copyright © 1996-2026 the VideoLAN team
+[00005649e119b5d0] main libvlc debug: revision 3.0.24-0-g6de05adcba
+[00005649e119b5d0] main libvlc debug: configured with ./configure  '--disable-chromaprint' '--disable-fdkaac' '--disable-kwallet' '--disable-libgcrypt' '--disable-libplacebo' '--disable-opencv' '--disable-rpath' '--disable-schroedinger' '--disable-sndio' '--disable-update-check' '--enable-a52' '--enable-aa' '--enable-alsa' '--enable-aom' '--enable-archive' '--enable-aribsub' '--enable-aribcam' '--enable-avahi' '--enable-avcodec' '--enable-avformat' '--enable-bluray' '--enable-caca' '--enable-chromecast' '--enable-dav1d' '--enable-dc1394' '--enable-dca' '--enable-dv1394' '--enable-dvbpsi' '--enable-dvdnav' '--enable-dvdread' '--enable-faad' '--enable-flac' '--enable-fluidsynth' '--enable-fontconfig' '--enable-freetype' '--enable-fribidi' '--enable-gnutls' '--enable-gme' '--enable-goom' '--enable-gst-decode' '--enable-harfbuzz' '--enable-jack' '--enable-jpeg' '--enable-kate' '--enable-libass' '--enable-libcddb' '--enable-libmpeg2' '--enable-librist' '--enable-libva' '--enable-libvpl' '--enable-libxml2' '--enable-lirc' '--enable-live555' '--enable-mad' '--enable-matroska' '--enable-mod' '--enable-mpc' '--enable-mpg123' '--enable-microdns' '--enable-mtp' '--enable-ncurses' '--enable-nfs' '--enable-nls' '--enable-notify' '--enable-ogg' '--enable-oggspots' '--enable-opus' '--enable-png' '--enable-postproc' '--enable-projectm' '--enable-pulse' '--enable-qt' '--enable-realrtsp' '--enable-samplerate' '--enable-sdl-image' '--enable-secret' '--enable-sftp' '--enable-shout' '--enable-skins2' '--enable-smbclient' '--enable-soxr' '--enable-speex' '--enable-srt' '--enable-svg' '--enable-svgdec' '--enable-taglib' '--enable-tiger' '--enable-twolame' '--enable-upnp' '--enable-vcd' '--enable-vdpau' '--enable-vlc' '--enable-vorbis' '--enable-vpx' '--enable-wayland' '--enable-x264' '--enable-x265' '--enable-zvbi' '--prefix=/usr' '--sysconfdir=/etc' '--with-kde-solid=/usr/share/solid/actions/' 'CFLAGS=-march=x86-64 -mtune=generic -O2 -pipe -fno-plt -fexceptions         -Wp,-D_FORTIFY_SOURCE=3 -Wformat -Werror=format-security         -fstack-clash-protection -fcf-protection         -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -g -ffile-prefix-map=/build/vlc/src=/usr/src/debug/vlc -flto=auto' 'LDFLAGS=-Wl,-O1 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now          -Wl,-z,pack-relative-relocs -flto=auto' 'CXXFLAGS=-march=x86-64 -mtune=generic -O2 -pipe -fno-plt -fexceptions         -Wp,-D_FORTIFY_SOURCE=3 -Wformat -Werror=format-security         -fstack-clash-protection -fcf-protection         -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -Wp,-D_GLIBCXX_ASSERTIONS -g -ffile-prefix-map=/build/vlc/src=/usr/src/debug/vlc -flto=auto' 'LUAC=/usr/bin/luac5.1'
+[00005649e119b5d0] main libvlc debug: searching plug-in modules
+[00005649e119b5d0] main libvlc debug: loading plugins cache file /usr/lib/vlc/plugins/plugins.dat
+[00005649e119b5d0] main libvlc debug: recursively browsing `/usr/lib/vlc/plugins'
+[00005649e119b5d0] main libvlc debug: plug-ins loaded: 430 modules
+[00005649e119b5d0] main libvlc debug: opening config file (/home/dimmus/.config/vlc/vlcrc)
+[00005649e119b920] main logger debug: looking for logger module matching "any": 4 candidates
+[00005649e119b920] main logger debug: using logger module "console"
+[00005649e119b5d0] main libvlc debug: translation test: code is "C"
+[00005649e120e200] main keystore debug: looking for keystore module matching "memory": 2 candidates
+[00005649e120e200] main keystore debug: using keystore module "memory"
+[00005649e119b5d0] main libvlc debug: CPU has capabilities MMX MMXEXT SSE SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 FPU 
+[00005649e1214640] main input debug: Creating an input for 'Media Library'
+[00005649e1214640] main input debug: Input is a meta file: disabling unneeded options
+[00005649e1214640] main input debug: using timeshift granularity of 50 MiB
+[00005649e1214640] main input debug: using default timeshift path
+[00005649e1214640] main input debug: `file/directory:///home/dimmus/.local/share/vlc/ml.xspf' gives access `file' demux `directory' path `/home/dimmus/.local/share/vlc/ml.xspf'
+[00005649e121c0c0] main input source debug: creating demux: access='file' demux='directory' location='/home/dimmus/.local/share/vlc/ml.xspf' file='/home/dimmus/.local/share/vlc/ml.xspf'
+[00005649e121c240] main demux debug: looking for access_demux module matching "file": 7 candidates
+[00005649e121c240] main demux debug: no access_demux modules matched
+[00005649e121c5b0] main stream debug: creating access: file:///home/dimmus/.local/share/vlc/ml.xspf
+[00005649e121c5b0] main stream debug:  (path: /home/dimmus/.local/share/vlc/ml.xspf)
+[00005649e121c5b0] main stream debug: looking for access module matching "file": 19 candidates
+[00005649e121c5b0] main stream debug: using access module "filesystem"
+[00005649e121d780] main stream debug: looking for stream_filter module matching "prefetch,cache_read": 26 candidates
+[00005649e121d780] cache_read stream debug: Using stream method for AStream*
+[00005649e121d780] cache_read stream debug: starting pre-buffering
+[00005649e121d780] cache_read stream debug: received first data after 0 ms
+[00005649e121d780] cache_read stream debug: pre-buffering done 296 bytes in 0s - 7050 KiB/s
+[00005649e121d780] main stream debug: using stream_filter module "cache_read"
+[00005649e121e810] main stream debug: looking for stream_filter module matching "any": 26 candidates
+[00005649e121e810] playlist stream debug: using XSPF playlist reader
+[00005649e121e810] main stream debug: using stream_filter module "playlist"
+[00005649e121e810] main stream debug: stream filter added to 0x5649e121d780
+[00005649e1222730] main stream debug: looking for stream_filter module matching "any": 26 candidates
+[00005649e1222730] main stream debug: no stream_filter modules matched
+[00005649e1223790] main stream_directory debug: looking for stream_directory module matching "any": 1 candidates
+[00005649e1223790] main stream_directory debug: no stream_directory modules matched
+[00005649e121c0c0] main input source debug: attachment of directory-extractor failed for file:///home/dimmus/.local/share/vlc/ml.xspf
+[00005649e122a140] main stream debug: looking for stream_filter module matching "record": 26 candidates
+[00005649e122a140] main stream debug: using stream_filter module "record"
+[00005649e121c0c0] main input source debug: creating demux: access='file' demux='directory' location='/home/dimmus/.local/share/vlc/ml.xspf' file='/home/dimmus/.local/share/vlc/ml.xspf'
+[00005649e122a3f0] main demux debug: looking for demux module matching "directory": 47 candidates
+[00005649e122a3f0] main demux debug: using demux module "directory"
+[00005649e123e470] main demux meta debug: looking for meta reader module matching "any": 2 candidates
+[00005649e123e470] lua demux meta debug: Trying Lua scripts in /home/dimmus/.local/share/vlc/lua/meta/reader
+[00005649e123e470] lua demux meta debug: Trying Lua scripts in /usr/lib/vlc/lua/meta/reader
+[00005649e123e470] lua demux meta debug: Trying Lua playlist script /usr/lib/vlc/lua/meta/reader/filename.luac
+[00005649e123e470] lua demux meta debug: Trying Lua scripts in /usr/share/vlc/lua/meta/reader
+[00005649e123e470] main demux meta debug: no meta reader modules matched
+[00005649e1214640] main input debug: `file/directory:///home/dimmus/.local/share/vlc/ml.xspf' successfully opened
+[00005649e124a960] main xml reader debug: looking for xml reader module matching "any": 1 candidates
+[00005649e124a960] main xml reader debug: using xml reader module "xml"
+[00005649e1214640] main input debug: EOF reached
+[00005649e122a3f0] main demux debug: removing module "directory"
+[00005649e122a140] main stream debug: removing module "record"
+[00005649e121e810] main stream debug: removing module "playlist"
+[00005649e121d780] main stream debug: removing module "cache_read"
+[00005649e121c5b0] main stream debug: removing module "filesystem"
+[00005649e1212090] main playlist debug: creating audio output
+[00005649e1216d30] main audio output debug: looking for audio output module matching "any": 5 candidates
+[00005649e1216d30] vlcpulse audio output debug: using library version 17.0.0
+[00005649e1216d30] vlcpulse audio output debug:  (compiled with version 17.0.0, protocol 35)
+[00005649e1216d30] vlcpulse audio output error: PulseAudio server connection failure: Connection refused
+[00005649e1216d30] alsa audio output debug: Available ALSA PCM devices:
+[00005649e1216d30] alsa audio output debug: Discard all samples (playback) or generate zero samples (capture) (null)
+[00005649e1216d30] alsa audio output debug: HDA Intel HDMI, HDMI 0 HDMI Audio Output (hdmi:CARD=HDMI,DEV=0)
+[00005649e1216d30] alsa audio output debug: HDA Intel HDMI, HDMI 1 HDMI Audio Output (hdmi:CARD=HDMI,DEV=1)
+[00005649e1216d30] alsa audio output debug: HDA Intel HDMI, HDMI 2 HDMI Audio Output (hdmi:CARD=HDMI,DEV=2)
+[00005649e1216d30] alsa audio output debug: HDA Intel PCH, ALC3241 Analog Default Audio Device (default:CARD=PCH)
+[00005649e1216d30] alsa audio output debug: HDA Intel PCH, ALC3241 Analog Default Audio Device (sysdefault:CARD=PCH)
+[00005649e1216d30] alsa audio output debug: HDA Intel PCH, ALC3241 Analog Front output / input (front:CARD=PCH,DEV=0)
+[00005649e1216d30] alsa audio output debug: HDA Intel PCH, ALC3241 Analog 2.1 Surround output to Front and Subwoofer speakers (surround21:CARD=PCH,DEV=0)
+[00005649e1216d30] alsa audio output debug: HDA Intel PCH, ALC3241 Analog 4.0 Surround output to Front and Rear speakers (surround40:CARD=PCH,DEV=0)
+[00005649e1216d30] alsa audio output debug: HDA Intel PCH, ALC3241 Analog 4.1 Surround output to Front, Rear and Subwoofer speakers (surround41:CARD=PCH,DEV=0)
+[00005649e1216d30] alsa audio output debug: HDA Intel PCH, ALC3241 Analog 5.0 Surround output to Front, Center and Rear speakers (surround50:CARD=PCH,DEV=0)
+[00005649e1216d30] alsa audio output debug: HDA Intel PCH, ALC3241 Analog 5.1 Surround output to Front, Center, Rear and Subwoofer speakers (surround51:CARD=PCH,DEV=0)
+[00005649e1216d30] alsa audio output debug: HDA Intel PCH, ALC3241 Analog 7.1 Surround output to Front, Center, Side, Rear and Woofer speakers (surround71:CARD=PCH,DEV=0)
+[00005649e1216d30] main audio output debug: using audio output module "alsa"
+[00005649e1212090] main playlist debug: keeping audio output
+[00005649e1249990] main interface debug: looking for interface module matching "dbus,none": 15 candidates
+[00005649e1249990] dbus interface debug: listening on dbus as: org.mpris.MediaPlayer2.vlc
+[00005649e1249990] main interface debug: using interface module "dbus"
+[00005649e124a080] main interface debug: looking for interface module matching "hotkeys,none": 15 candidates
+[00005649e124a080] main interface debug: using interface module "hotkeys"
+[00005649e121b760] main interface debug: looking for interface module matching "globalhotkeys,none": 15 candidates
+[00005649e1249990] dbus interface debug: Getting property DesktopEntry
+[00007fb524000c40] main input debug: Creating an input for preparsing 'probe-h264-1080p60.mp4'
+[00005649e121b760] main interface debug: no interface modules matched
+[00005649e121b760] main interface error: no suitable interface module
+[00005649e119b5d0] main libvlc error: interface "globalhotkeys,none" initialization failed
+[00005649e121b760] main interface debug: looking for interface module matching "dummy": 15 candidates
+[00005649e121b760] dummy interface: using the dummy interface module...
+[00005649e121b760] main interface debug: using interface module "dummy"
+[00005649e1212090] main playlist debug: processing request item: null, node: Playlist, skip: 0
+[00005649e1212090] main playlist debug: rebuilding array of current - root Playlist
+[00005649e1212090] main playlist debug: rebuild done - 1 items, index -1
+[00005649e1212090] main playlist debug: starting playback of new item
+[00005649e1212090] main playlist debug: resyncing on probe-h264-1080p60.mp4
+[00005649e1212090] main playlist debug: probe-h264-1080p60.mp4 is at 0
+[00005649e1212090] main playlist debug: creating new input thread
+[00007fb51c0009a0] main input debug: Creating an input for 'probe-h264-1080p60.mp4'
+[00007fb528c118b0] main meta fetcher debug: looking for meta fetcher module matching "any": 1 candidates
+[00007fb528c118b0] lua meta fetcher debug: Trying Lua scripts in /home/dimmus/.local/share/vlc/lua/meta/fetcher
+[00007fb528c118b0] lua meta fetcher debug: Trying Lua scripts in /usr/lib/vlc/lua/meta/fetcher
+[00007fb528c118b0] lua meta fetcher debug: Trying Lua scripts in /usr/share/vlc/lua/meta/fetcher
+[00007fb528c118b0] main meta fetcher debug: no meta fetcher modules matched
+[00007fb528c05570] main art finder debug: looking for art finder module matching "any": 2 candidates
+[00005649e1212090] main playlist debug: requesting art for new input thread
+[00007fb51c0009a0] main input debug: using timeshift granularity of 50 MiB
+[00007fb51c0009a0] main input debug: using default timeshift path
+[00007fb51c0009a0] main input debug: `file:///var/tmp/lumen-video-probe/probe-h264-1080p60.mp4' gives access `file' demux `any' path `/var/tmp/lumen-video-probe/probe-h264-1080p60.mp4'
+[00007fb520000fc0] main input source debug: creating demux: access='file' demux='any' location='/var/tmp/lumen-video-probe/probe-h264-1080p60.mp4' file='/var/tmp/lumen-video-probe/probe-h264-1080p60.mp4'
+[00007fb520001170] main demux debug: looking for access_demux module matching "file": 7 candidates
+[00007fb520001170] main demux debug: no access_demux modules matched
+[00007fb528c05570] lua art finder debug: Trying Lua scripts in /home/dimmus/.local/share/vlc/lua/meta/art
+[00007fb528c05570] lua art finder debug: Trying Lua scripts in /usr/lib/vlc/lua/meta/art
+[00007fb5200015b0] main stream debug: creating access: file:///var/tmp/lumen-video-probe/probe-h264-1080p60.mp4
+[00007fb5200015b0] main stream debug:  (path: /var/tmp/lumen-video-probe/probe-h264-1080p60.mp4)
+[00007fb5200015b0] main stream debug: looking for access module matching "file": 19 candidates
+[00007fb528c05570] lua art finder debug: Trying Lua playlist script /usr/lib/vlc/lua/meta/art/00_musicbrainz.luac
+[00007fb5200015b0] main stream debug: using access module "filesystem"
+[00007fb5200018d0] main stream debug: looking for stream_filter module matching "prefetch,cache_read": 26 candidates
+[00007fb5200018d0] cache_read stream debug: Using stream method for AStream*
+[00007fb5200018d0] cache_read stream debug: starting pre-buffering
+[00007fb5200018d0] cache_read stream debug: received first data after 0 ms
+[00007fb5200018d0] cache_read stream debug: pre-buffering done 1024 bytes in 0s - 18518 KiB/s
+[00007fb5200018d0] main stream debug: using stream_filter module "cache_read"
+[00007fb520c01c90] main stream debug: looking for stream_filter module matching "any": 26 candidates
+[00007fb520c01c90] lua stream debug: Trying Lua scripts in /home/dimmus/.local/share/vlc/lua/playlist
+[00007fb520c01c90] lua stream debug: Trying Lua scripts in /usr/lib/vlc/lua/playlist
+[00007fb528c05570] lua art finder debug: skipping script (unmatched scope) /usr/lib/vlc/lua/meta/art/00_musicbrainz.luac
+[00007fb520c01c90] lua stream debug: Trying Lua playlist script /usr/lib/vlc/lua/playlist/anevia_streams.luac
+[00007fb528c05570] lua art finder debug: Trying Lua playlist script /usr/lib/vlc/lua/meta/art/01_googleimage.luac
+[00007fb528c05570] lua art finder debug: skipping script (unmatched scope) /usr/lib/vlc/lua/meta/art/01_googleimage.luac
+[00007fb528c05570] lua art finder debug: Trying Lua playlist script /usr/lib/vlc/lua/meta/art/02_frenchtv.luac
+[00007fb520c01c90] lua stream debug: Trying Lua playlist script /usr/lib/vlc/lua/playlist/anevia_xml.luac
+[00007fb528c05570] lua art finder debug: skipping script (unmatched scope) /usr/lib/vlc/lua/meta/art/02_frenchtv.luac
+[00007fb528c05570] lua art finder debug: Trying Lua playlist script /usr/lib/vlc/lua/meta/art/03_lastfm.luac
+[00007fb520c01c90] lua stream debug: Trying Lua playlist script /usr/lib/vlc/lua/playlist/appletrailers.luac
+[00007fb528c05570] lua art finder debug: skipping script (unmatched scope) /usr/lib/vlc/lua/meta/art/03_lastfm.luac
+[00007fb528c05570] lua art finder debug: Trying Lua scripts in /usr/share/vlc/lua/meta/art
+[00007fb528c05570] main art finder debug: no art finder modules matched
+[00007fb520c01c90] lua stream debug: Trying Lua playlist script /usr/lib/vlc/lua/playlist/bbc_co_uk.luac
+[00007fb528c05570] main meta fetcher debug: looking for meta fetcher module matching "any": 1 candidates
+[00007fb528c05570] lua meta fetcher debug: Trying Lua scripts in /home/dimmus/.local/share/vlc/lua/meta/fetcher
+[00007fb528c05570] lua meta fetcher debug: Trying Lua scripts in /usr/lib/vlc/lua/meta/fetcher
+[00007fb528c05570] lua meta fetcher debug: Trying Lua scripts in /usr/share/vlc/lua/meta/fetcher
+[00007fb528c05570] main meta fetcher debug: no meta fetcher modules matched
+[00007fb528c05570] main art finder debug: looking for art finder module matching "any": 2 candidates
+[00007fb528c05570] lua art finder debug: Trying Lua scripts in /home/dimmus/.local/share/vlc/lua/meta/art
+[00007fb528c05570] lua art finder debug: Trying Lua scripts in /usr/lib/vlc/lua/meta/art
+[00007fb528c05570] lua art finder debug: Trying Lua playlist script /usr/lib/vlc/lua/meta/art/00_musicbrainz.luac
+[00007fb520c01c90] lua stream debug: Trying Lua playlist script /usr/lib/vlc/lua/playlist/cue.luac
+[00007fb528c05570] lua art finder debug: skipping script (unmatched scope) /usr/lib/vlc/lua/meta/art/00_musicbrainz.luac
+[00007fb520c01c90] lua stream debug: Trying Lua playlist script /usr/lib/vlc/lua/playlist/dailymotion.luac
+[00007fb528c05570] lua art finder debug: Trying Lua playlist script /usr/lib/vlc/lua/meta/art/01_googleimage.luac
+[00007fb520c01c90] lua stream debug: Trying Lua playlist script /usr/lib/vlc/lua/playlist/jamendo.luac
+[00007fb528c05570] lua art finder debug: skipping script (unmatched scope) /usr/lib/vlc/lua/meta/art/01_googleimage.luac
+[00007fb520c01c90] lua stream debug: Trying Lua playlist script /usr/lib/vlc/lua/playlist/koreus.luac
+[00007fb528c05570] lua art finder debug: Trying Lua playlist script /usr/lib/vlc/lua/meta/art/02_frenchtv.luac
+[00007fb520c01c90] lua stream debug: Trying Lua playlist script /usr/lib/vlc/lua/playlist/liveleak.luac
+[00007fb528c05570] lua art finder debug: skipping script (unmatched scope) /usr/lib/vlc/lua/meta/art/02_frenchtv.luac
+[00007fb528c05570] lua art finder debug: Trying Lua playlist script /usr/lib/vlc/lua/meta/art/03_lastfm.luac
+[00007fb520c01c90] lua stream debug: Trying Lua playlist script /usr/lib/vlc/lua/playlist/newgrounds.luac
+[00007fb528c05570] lua art finder debug: skipping script (unmatched scope) /usr/lib/vlc/lua/meta/art/03_lastfm.luac
+[00007fb520c01c90] lua stream debug: Trying Lua playlist script /usr/lib/vlc/lua/playlist/rockbox_fm_presets.luac
+[00007fb528c05570] lua art finder debug: Trying Lua scripts in /usr/share/vlc/lua/meta/art
+[00007fb528c05570] main art finder debug: no art finder modules matched
+[00007fb520c01c90] lua stream debug: Trying Lua playlist script /usr/lib/vlc/lua/playlist/soundcloud.luac
+[00007fb520c01c90] lua stream debug: Trying Lua playlist script /usr/lib/vlc/lua/playlist/twitch.luac
+[00007fb520c01c90] lua stream debug: Trying Lua playlist script /usr/lib/vlc/lua/playlist/vimeo.luac
+[00007fb520c01c90] lua stream debug: Trying Lua playlist script /usr/lib/vlc/lua/playlist/vocaroo.luac
+[00007fb520c01c90] lua stream debug: Trying Lua scripts in /usr/share/vlc/lua/playlist
+[00007fb520c01c90] main stream debug: no stream_filter modules matched
+[00007fb520c03de0] main stream_directory debug: looking for stream_directory module matching "any": 1 candidates
+[00007fb520c03de0] main stream_directory debug: no stream_directory modules matched
+[00007fb520000fc0] main input source debug: attachment of directory-extractor failed for file:///var/tmp/lumen-video-probe/probe-h264-1080p60.mp4
+[00007fb520c01c90] main stream debug: looking for stream_filter module matching "record": 26 candidates
+[00007fb520c01c90] main stream debug: using stream_filter module "record"
+[00007fb520000fc0] main input source debug: creating demux: access='file' demux='any' location='/var/tmp/lumen-video-probe/probe-h264-1080p60.mp4' file='/var/tmp/lumen-video-probe/probe-h264-1080p60.mp4'
+[00007fb520001170] main demux debug: looking for demux module matching "mp4": 47 candidates
+[00007fb520001170] mp4 demux debug: dumping root Box "root"
+[00007fb520001170] mp4 demux debug: |   + ftyp size 32 offset 0
+[00007fb520001170] mp4 demux debug: |   + free size 8 offset 32
+[00007fb520001170] mp4 demux debug: |   + mdat size 107762482 offset 40
+[00007fb520001170] mp4 demux debug: |   + moov size 87063 offset 107762522
+[00007fb520001170] mp4 demux debug: |   |   + mvhd size 108 offset 107762530
+[00007fb520001170] mp4 demux debug: |   |   + trak size 86849 offset 107762638
+[00007fb520001170] mp4 demux debug: |   |   |   + tkhd size 92 offset 107762646
+[00007fb520001170] mp4 demux debug: |   |   |   + edts size 36 offset 107762738
+[00007fb520001170] mp4 demux debug: |   |   |   |   + elst size 28 offset 107762746
+[00007fb520001170] mp4 demux debug: |   |   |   + mdia size 86713 offset 107762774
+[00007fb520001170] mp4 demux debug: |   |   |   |   + mdhd size 32 offset 107762782
+[00007fb520001170] mp4 demux debug: |   |   |   |   + hdlr size 45 offset 107762814
+[00007fb520001170] mp4 demux debug: |   |   |   |   + minf size 86628 offset 107762859
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   + vmhd size 20 offset 107762867
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   + dinf size 36 offset 107762887
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   |   + dref size 28 offset 107762895
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   |   |   + url  size 12 offset 107762911
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   + stbl size 86564 offset 107762923
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   |   + stsd size 192 offset 107762931
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   |   |   + avc1 size 176 offset 107762947
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   |   |   |   + avcC size 54 offset 107763033
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   |   |   |   + pasp size 16 offset 107763087
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   |   |   |   + btrt size 20 offset 107763103
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   |   + stts size 24 offset 107763123
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   |   + stss size 132 offset 107763147
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   |   + ctts size 55968 offset 107763279
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   |   + stsc size 988 offset 107819247
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   |   + stsz size 28820 offset 107820235
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   |   + stco size 432 offset 107849055
+[00007fb520001170] mp4 demux debug: |   |   + udta size 98 offset 107849487
+[00007fb520001170] mp4 demux debug: |   |   |   + meta size 90 offset 107849495
+[00007fb520001170] mp4 demux debug: |   |   |   |   + hdlr size 33 offset 107849507
+[00007fb520001170] mp4 demux debug: |   |   |   |   + ilst size 45 offset 107849540
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   + ctoo size 37 offset 107849548
+[00007fb520001170] mp4 demux debug: |   |   |   |   |   |   + data size 29 offset 107849556
+[00007fb520001170] mp4 demux debug: ISO Media (isom) version 512.
+[00007fb520001170] mp4 demux debug: found 1 tracks
+[00007fb520001170] mp4 demux warning: elst box found
+[00007fb520001170] mp4 demux debug:    - [0] duration=120000ms media time=33ms) rate=1.0
+[00007fb520001170] mp4 demux debug: track[Id 0x1] read 104 chunk
+[00007fb520001170] mp4 demux warning: STTS table of 1 entries
+[00007fb520001170] mp4 demux warning: CTTS table of 6994 entries
+[00007fb520001170] mp4 demux debug: track[Id 0x1] read 7200 samples length:120s
+[00007fb51c0009a0] main input debug: selecting program id=0
+[00007fb520001170] mp4 demux debug: adding track[Id 0x1] video (enable) language undef
+[00007fb520001170] main demux debug: using demux module "mp4"
+[00007fb51c0009a0] main input debug: looking for a subtitle file in /var/tmp/lumen-video-probe/
+[00007fb520c406c0] main decoder debug: looking for video decoder module matching "any": 12 candidates
+[00007fb520c406c0] main decoder debug: no video decoder modules matched
+[00007fb520c406c0] main decoder error: Codec `h264' (H264 - MPEG-4 AVC (part 10)) is not supported.
+[00007fb520c406c0] main decoder error: Codec not supported
+[00007fb520c406c0] main decoder error: VLC could not decode the format "h264" (H264 - MPEG-4 AVC (part 10))
+[00007fb520c406c0] main decoder debug: killing decoder fourcc `    '
+[00007fb520c0fd50] main demux meta debug: looking for meta reader module matching "any": 2 candidates
+[00007fb520c176f0] main stream debug: creating access: file:///var/tmp/lumen-video-probe/probe-h264-1080p60.mp4
+[00007fb520c176f0] main stream debug:  (path: /var/tmp/lumen-video-probe/probe-h264-1080p60.mp4)
+[00007fb520c176f0] main stream debug: looking for access module matching "file": 19 candidates
+[00007fb520c176f0] main stream debug: using access module "filesystem"
+[00007fb520c09c60] main stream debug: looking for stream_filter module matching "prefetch,cache": 26 candidates
+[00007fb520c09c60] main stream debug: no stream_filter modules matched
+[00007fb520c176f0] main stream debug: removing module "filesystem"
+[00007fb520c0fd50] main demux meta debug: using meta reader module "taglib"
+[00007fb520001170] main demux debug: removing module "taglib"
+[00007fb51c0009a0] main input debug: `file:///var/tmp/lumen-video-probe/probe-h264-1080p60.mp4' successfully opened
+[00007fb51c0009a0] main input debug: EOF reached
+[00007fb520001170] main demux debug: removing module "mp4"
+[00007fb520001170] mp4 demux debug: freeing all memory
+[00007fb51c0009a0] main input debug: Program doesn't contain anymore ES
+[00007fb520c01c90] main stream debug: removing module "record"
+[00007fb5200018d0] main stream debug: removing module "cache_read"
+[00007fb5200015b0] main stream debug: removing module "filesystem"
+[00005649e1212090] main playlist debug: dead input
+[00005649e1212090] main playlist debug: changing item without a request (current 0/1)
+[00005649e1212090] main playlist debug: nothing to play
+[00005649e1212090] main playlist: end of playlist, exiting
+[00005649e119b5d0] main libvlc debug: exiting
+[00005649e119b5d0] main libvlc debug: exiting
+[00005649e119b5d0] main libvlc debug: removing all interfaces
+[00005649e121b760] main interface debug: removing module "dummy"
+[00005649e124a080] main interface debug: removing module "hotkeys"
+[00005649e1249990] main interface debug: removing module "dbus"
+[00005649e1212090] main playlist debug: destroying
+[00005649e1212090] main playlist debug: deactivating the playlist
+[00005649e1216d30] main audio output debug: removing module "alsa"
+[00005649e1242a30] main playlist export debug: saving media library to file /home/dimmus/.local/share/vlc/ml.xspf.tmp869492
+[00005649e1242a30] main playlist export debug: looking for playlist export module matching "export-xspf": 4 candidates
+[00005649e1242a30] main playlist export debug: using playlist export module "export"
+[00005649e1242a30] main playlist export debug: removing module "export"
+[00005649e1212090] main playlist debug: deleting item `Media Library'
+[00005649e1212090] main playlist debug: deleting item `probe-h264-1080p60.mp4'
+[00005649e1212090] main playlist debug: deleting item `Playlist'
+[00005649e120e200] main keystore debug: removing module "memory"

@@ -1,0 +1,19 @@
+seat-lock: acquired class bench owner video-compare ticket ticket-20261222131441-949280-26302
+cell: compositor pid=509228 ticket=ticket-20261222131441-949280-26302
+cell: scale=2 output=1600x900
+cell: player=mpv-gpunext pid=949441 clip=h264 rep=2 (phase 1: windowed)
+cell: window id=51 at 400,259 800x450 focused=1
+cell: sampling window done (65 s)
+     injection: pointer /dev/input/event2 (default: no 'Lumen Inject Mouse'), relative /dev/input/event3 (default), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
+     injection: pointer /dev/input/event16 ('Lumen Inject Mouse'), relative /dev/input/event16 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
+cell: grab-full ok (13:15:58.697)
+/home/dimmus/lumen-wt/video-bench-compare/scripts/video-compare/run-cell.sh: line 188: stop_wiggle: command not found
+cell: fullscreen grab position estimate=75.827 (playing, ±1 s)
+cell: restored windowed: 400,259 800x450
+cell: paused via IPC (+1 frame-step) pos=77.883333
+cell: frozen position=77.883333
+     injection: pointer /dev/input/event16 ('Lumen Inject Mouse'), relative /dev/input/event16 (the same device), keyboard /dev/input/event3 ('AT Translated Set 2 keyboard')
+cell: grab-window ok (13:16:04.350)
+/home/dimmus/lumen-wt/video-bench-compare/scripts/video-compare/run-cell.sh: line 188: stop_wiggle: command not found
+cell: phase 1 exit=0
+cell: cell done

@@ -54,6 +54,11 @@ enum class cursor_shape : unsigned {
 };
 
 inline constexpr unsigned k_cursor_shape_count = 37;
+inline constexpr unsigned k_cursor_max_px = 256;
+
+/// The configured size is logical. A zero size consults XCURSOR_SIZE and the theme default.
+[[nodiscard]] unsigned cursor_logical_size(const char* theme, unsigned size);
+[[nodiscard]] unsigned cursor_device_size(unsigned logical_size, unsigned scale120);
 
 /// Resize cursor for an edge mask (top=1, bottom=2, left=4, right=8 — the xdg_toplevel
 /// resize_edge bits). No edges is a move.
@@ -74,21 +79,45 @@ struct cursor_image_view {
     [[nodiscard]] bool empty() const { return !pixels || width == 0 || height == 0; }
 };
 
+/// Native animation pixels in TOC order; cumulative frame ends in milliseconds.
+struct xcursor_action {
+    std::vector<std::uint32_t> pixels;
+    std::vector<unsigned> ends_ms;
+    unsigned width = 0;
+    unsigned height = 0;
+    int hot_x = 0;
+    int hot_y = 0;
+
+    [[nodiscard]] cursor_image_view frame(unsigned index) const;
+};
+
+/// Decode the chosen nominal size only; malformed, static or oversized sequences return
+/// empty. The caller can still use the ordinary first-image parser for a static fallback.
+[[nodiscard]] std::shared_ptr<const xcursor_action>
+parse_xcursor_action(const unsigned char* data, std::size_t len, unsigned want_size,
+                     std::shared_ptr<const xcursor_action> previous = {});
+
+/// Bilinear resample of premultiplied ARGB; pixel centres map onto each other, with
+/// clamped edge taps. The caller owns the tightly packed destination pixels.
+void resample_cursor(const cursor_image_view& src, std::uint32_t* out, unsigned width,
+                     unsigned height);
+
 /// Cursor images for every shape: the user's Xcursor theme where it has them, and a
 /// compiled-in vector set everywhere else, so there is always something to show.
 ///
-/// Loaded once at startup (file I/O, UI thread, before the first frame); lookups after
-/// that are a table index and allocate nothing.
+/// File I/O happens on load; lookups after that are a table index and allocate nothing.
 class xcursor_theme {
 public:
-    /// `theme` null → $XCURSOR_THEME, else "default". `size` 0 → $XCURSOR_SIZE, else 24.
-    /// Searches $XCURSOR_PATH, or the libXcursor default path, following `Inherits=`.
-    void load(const char* theme, unsigned size);
+    /// `theme` null → $XCURSOR_THEME, else "default". `size` is the requested device
+    /// nominal (0 uses the logical default at 1×). Searches $XCURSOR_PATH, or the libXcursor
+    /// default path, following `Inherits=`. Other scales may share the same native actions.
+    void load(const char* theme, unsigned size, const xcursor_theme* action_source = nullptr);
     /// Overrides the search path (a colon list) for the next `load`; tests use it.
     void set_search_path(const char* colon_list);
 
     /// Never empty after `load`.
     [[nodiscard]] cursor_image_view image(cursor_shape shape) const;
+    [[nodiscard]] const xcursor_action* action(cursor_shape shape) const;
     [[nodiscard]] unsigned from_theme() const { return from_theme_; }
     [[nodiscard]] unsigned builtin() const { return builtin_; }
     [[nodiscard]] unsigned size() const { return size_; }
@@ -103,6 +132,7 @@ private:
         unsigned height = 0;
         int hot_x = 0;
         int hot_y = 0;
+        std::shared_ptr<const xcursor_action> action{};
     };
 
     entry entries_[k_cursor_shape_count]{};
@@ -144,7 +174,11 @@ namespace {
 
 using lx::compositor::cursor_shape;
 
-constexpr unsigned k_max_image_px = 256;
+using lx::compositor::k_cursor_max_px;
+constexpr std::string_view k_enlightenment = "Enlightenment";
+constexpr unsigned k_action_nominal = 32;
+constexpr unsigned k_max_action_frames = 128;
+constexpr unsigned k_max_action_pixels = k_action_nominal * k_action_nominal * k_max_action_frames;
 constexpr unsigned k_image_chunk = 0xfffd0002u;
 
 // ── shape names ────────────────────────────────────────────────────────────
@@ -251,6 +285,51 @@ void default_search_path(std::vector<std::string>& out) {
     for (auto& d : dirs)
         out.emplace_back(d + "/icons");
     out.emplace_back("/usr/share/pixmaps");
+}
+
+void bundled_search_path(std::vector<std::string>& dirs) {
+#ifdef LUMEN_CURSOR_ICONS_BUILD
+    dirs.emplace_back(LUMEN_CURSOR_ICONS_BUILD);
+#endif
+#ifdef LUMEN_CURSOR_ICONS_INSTALL_RELATIVE
+    {
+        char exe[512]{};
+        const ssize_t n = ::readlink("/proc/self/exe", exe, sizeof(exe) - 1);
+        if (n > 0) {
+            exe[n] = '\0';
+            for (int cut = 0; cut < 2; ++cut)
+                if (char* slash = std::strrchr(exe, '/'))
+                    *slash = '\0';
+            char rel[512]{};
+            const auto seg = std::format_to_n(rel, sizeof(rel) - 1, "{}/{}", exe,
+                                              LUMEN_CURSOR_ICONS_INSTALL_RELATIVE);
+            if (seg.size > 0 && static_cast<std::size_t>(seg.size) < sizeof(rel))
+                dirs.emplace_back(rel);
+        }
+    }
+#endif
+}
+
+[[nodiscard]] bool is_action_role(cursor_shape shape, std::string_view name) {
+    switch (shape) {
+    case cursor_shape::pointer:
+        return name == "pointer" || name == "hand2";
+    case cursor_shape::move:
+        return name == "move" || name == "fleur";
+    case cursor_shape::copy:
+        return name == "copy";
+    case cursor_shape::e_resize:
+    case cursor_shape::n_resize:
+    case cursor_shape::ne_resize:
+    case cursor_shape::nw_resize:
+    case cursor_shape::s_resize:
+    case cursor_shape::se_resize:
+    case cursor_shape::sw_resize:
+    case cursor_shape::w_resize:
+        return name == k_names[std::to_underlying(shape)].names[0];
+    default:
+        return false;
+    }
 }
 
 /// `Inherits=` of `theme`, from the first index.theme found along the search path.
@@ -524,71 +603,273 @@ const char* lx::compositor::cursor_shape_name(cursor_shape shape) {
     return k_names[i].names[0];
 }
 
-bool lx::compositor::parse_xcursor(const unsigned char* data, std::size_t len,
-                                   unsigned want_size, std::vector<std::uint32_t>& out,
-                                   unsigned& width, unsigned& height, int& hot_x, int& hot_y) {
-    constexpr std::size_t k_file_header = 16;
-    constexpr std::size_t k_toc_entry = 12;
-    constexpr std::size_t k_chunk_header = 36;
-    constexpr std::uint32_t k_max_toc = 1024;
-    if (!data || len < k_file_header || std::memcmp(data, "Xcur", 4) != 0)
-        return false;
-    const std::uint32_t header = le32(data + 4);
-    const std::uint32_t ntoc = le32(data + 12);
-    if (header < k_file_header || ntoc == 0 || ntoc > k_max_toc ||
-        header + static_cast<std::size_t>(ntoc) * k_toc_entry > len)
-        return false;
+namespace {
 
-    std::uint32_t best = 0;
-    std::uint32_t best_dist = ~0u;
-    bool any = false;
-    for (std::uint32_t i = 0; i < ntoc; ++i) {
-        const unsigned char* e = data + header + static_cast<std::size_t>(i) * k_toc_entry;
-        if (le32(e) != k_image_chunk)
-            continue;
-        const std::uint32_t nominal = le32(e + 4);
-        const std::uint32_t dist = nominal > want_size ? nominal - want_size : want_size - nominal;
-        if (!any || dist < best_dist || (dist == best_dist && nominal > best)) {
-            best = nominal;
-            best_dist = dist;
-            any = true;
-        }
+constexpr std::size_t k_file_header = 16;
+constexpr std::size_t k_toc_entry = 12;
+constexpr std::size_t k_chunk_header = 36;
+
+struct xcursor_file {
+    const unsigned char* data;
+    std::size_t len;
+    unsigned header = 0;
+    unsigned ntoc = 0;
+    unsigned nominal = 0;
+
+    [[nodiscard]] const unsigned char* toc(unsigned i) const {
+        return data + header + static_cast<std::size_t>(i) * k_toc_entry;
     }
-    if (!any)
-        return false;
 
-    // First image of that size: animated cursors carry several frames per size.
-    for (std::uint32_t i = 0; i < ntoc; ++i) {
-        const unsigned char* e = data + header + static_cast<std::size_t>(i) * k_toc_entry;
-        if (le32(e) != k_image_chunk || le32(e + 4) != best)
+    [[nodiscard]] bool select(unsigned want_size) {
+        constexpr unsigned k_max_toc = 1024;
+        if (!data || len < k_file_header || std::memcmp(data, "Xcur", 4) != 0)
+            return false;
+        header = le32(data + 4);
+        ntoc = le32(data + 12);
+        if (header < k_file_header || ntoc == 0 || ntoc > k_max_toc ||
+            header + static_cast<std::size_t>(ntoc) * k_toc_entry > len)
+            return false;
+        unsigned best_dist = ~0u;
+        bool any = false;
+        for (unsigned i = 0; i < ntoc; ++i) {
+            const unsigned char* e = toc(i);
+            if (le32(e) != k_image_chunk)
+                continue;
+            const unsigned n = le32(e + 4);
+            const unsigned dist = n > want_size ? n - want_size : want_size - n;
+            if (!any || dist < best_dist || (dist == best_dist && n > nominal)) {
+                nominal = n;
+                best_dist = dist;
+                any = true;
+            }
+        }
+        return any;
+    }
+
+    [[nodiscard]] bool matches(const unsigned char* e) const {
+        return le32(e) == k_image_chunk && le32(e + 4) == nominal;
+    }
+};
+
+struct xcursor_chunk {
+    const unsigned char* pixels = nullptr;
+    unsigned width = 0;
+    unsigned height = 0;
+    unsigned hot_x = 0;
+    unsigned hot_y = 0;
+    unsigned delay_ms = 0;
+};
+
+[[nodiscard]] xcursor_chunk read_chunk(const xcursor_file& file, const unsigned char* toc,
+                                       bool sequence = false) {
+    const std::size_t pos = le32(toc + 8);
+    if (pos > file.len || file.len - pos < k_chunk_header)
+        return {};
+    const unsigned char* c = file.data + pos;
+    const unsigned header = le32(c);
+    if (le32(c + 4) != k_image_chunk || header < k_chunk_header)
+        return {};
+    const unsigned w = le32(c + 16);
+    const unsigned h = le32(c + 20);
+    const unsigned xhot = le32(c + 24);
+    const unsigned yhot = le32(c + 28);
+    const unsigned delay = le32(c + 32);
+    if (w == 0 || h == 0 || w > k_cursor_max_px || h > k_cursor_max_px || xhot > w || yhot > h)
+        return {};
+    const std::size_t bytes = static_cast<std::size_t>(w) * h * 4u;
+    if (file.len - pos < header || file.len - pos - header < bytes)
+        return {};
+    if (sequence && (le32(c + 8) != file.nominal || le32(c + 12) != 1 || xhot == w || yhot == h ||
+                     delay == 0 || delay > 1000 || pos < file.header + file.ntoc * k_toc_entry))
+        return {};
+    return {c + header, w, h, std::min(xhot, w - 1), std::min(yhot, h - 1), delay};
+}
+
+void decode_pixels(const unsigned char* src, std::span<std::uint32_t> out) {
+    for (std::uint32_t& px : out) {
+        px = le32(src);
+        src += 4;
+    }
+}
+
+[[nodiscard]] bool read_first(const xcursor_file& file, std::vector<std::uint32_t>& out,
+                              unsigned& width, unsigned& height, int& hot_x, int& hot_y) {
+    for (unsigned i = 0; i < file.ntoc; ++i) {
+        const unsigned char* e = file.toc(i);
+        if (!file.matches(e))
             continue;
-        const std::size_t pos = le32(e + 8);
-        if (pos > len || len - pos < k_chunk_header)
+        const xcursor_chunk c = read_chunk(file, e);
+        if (!c.pixels)
             return false;
-        const unsigned char* c = data + pos;
-        const std::uint32_t chunk_header = le32(c);
-        if (le32(c + 4) != k_image_chunk || chunk_header < k_chunk_header)
-            return false;
-        const std::uint32_t w = le32(c + 16);
-        const std::uint32_t h = le32(c + 20);
-        const std::uint32_t xhot = le32(c + 24);
-        const std::uint32_t yhot = le32(c + 28);
-        if (w == 0 || h == 0 || w > k_max_image_px || h > k_max_image_px || xhot > w || yhot > h)
-            return false;
-        const std::size_t bytes = static_cast<std::size_t>(w) * h * 4u;
-        if (len - pos < chunk_header || len - pos - chunk_header < bytes)
-            return false;
-        const unsigned char* px = c + chunk_header;
-        out.resize(static_cast<std::size_t>(w) * h);
-        for (std::size_t k = 0; k < out.size(); ++k)
-            out[k] = le32(px + k * 4u);
-        width = w;
-        height = h;
-        hot_x = static_cast<int>(xhot < w ? xhot : w - 1);
-        hot_y = static_cast<int>(yhot < h ? yhot : h - 1);
+        out.resize(static_cast<std::size_t>(c.width) * c.height);
+        decode_pixels(c.pixels, out);
+        width = c.width;
+        height = c.height;
+        hot_x = static_cast<int>(c.hot_x);
+        hot_y = static_cast<int>(c.hot_y);
         return true;
     }
     return false;
+}
+
+[[nodiscard]] std::shared_ptr<const lx::compositor::xcursor_action>
+read_action(const xcursor_file& file,
+            std::shared_ptr<const lx::compositor::xcursor_action> previous) {
+    std::inplace_vector<xcursor_chunk, k_max_action_frames> frames;
+    unsigned duration = 0;
+    for (unsigned i = 0; i < file.ntoc; ++i) {
+        const unsigned char* e = file.toc(i);
+        if (!file.matches(e))
+            continue;
+        const xcursor_chunk c = read_chunk(file, e, true);
+        if (!c.pixels || frames.size() == frames.capacity())
+            return {};
+        if (!frames.empty()) {
+            const auto& first = frames.front();
+            if (c.width != first.width || c.height != first.height || c.hot_x != first.hot_x ||
+                c.hot_y != first.hot_y)
+                return {};
+        }
+        duration += c.delay_ms;
+        if (duration > 10'000)
+            return {};
+        frames.push_back(c);
+    }
+    if (frames.size() < 2)
+        return {};
+    const auto& first = frames.front();
+    const auto count = static_cast<std::size_t>(first.width) * first.height;
+    if (frames.size() * count > k_max_action_pixels)
+        return {};
+    // A variant may be loaded after a package replacement. Share only if the freshly
+    // read sequence has identical delays, geometry and pixel bytes for every frame.
+    // This compares just the consumed sequence; unrelated TOCs/padding are immaterial.
+    if (previous && previous->width == first.width && previous->height == first.height &&
+        previous->hot_x == static_cast<int>(first.hot_x) &&
+        previous->hot_y == static_cast<int>(first.hot_y) &&
+        previous->ends_ms.size() == frames.size() &&
+        previous->pixels.size() == frames.size() * count) {
+        unsigned end = 0;
+        bool identical = true;
+        for (std::size_t i = 0; i < frames.size() && identical; ++i) {
+            end += frames[i].delay_ms;
+            identical = end == previous->ends_ms[i];
+            const auto* words = previous->pixels.data() + i * count;
+            if constexpr (std::endian::native == std::endian::little) {
+                identical = identical && std::memcmp(frames[i].pixels, words, count * 4) == 0;
+            } else {
+                for (std::size_t j = 0; j < count && identical; ++j)
+                    identical = le32(frames[i].pixels + j * 4) == words[j];
+            }
+        }
+        if (identical)
+            return previous;
+    }
+    auto out = std::make_shared<lx::compositor::xcursor_action>();
+    out->width = first.width;
+    out->height = first.height;
+    out->hot_x = static_cast<int>(first.hot_x);
+    out->hot_y = static_cast<int>(first.hot_y);
+    out->pixels.resize(frames.size() * count);
+    out->ends_ms.reserve(frames.size());
+    unsigned end = 0;
+    for (std::size_t i = 0; i < frames.size(); ++i) {
+        end += frames[i].delay_ms;
+        out->ends_ms.push_back(end);
+        decode_pixels(frames[i].pixels, std::span{out->pixels}.subspan(i * count, count));
+    }
+    return out;
+}
+
+[[nodiscard]] const char* cursor_theme_name(const char* theme) {
+    if (theme && *theme)
+        return theme;
+    const char* env = std::getenv("XCURSOR_THEME");
+    return env && *env ? env : "default";
+}
+
+} // namespace
+
+unsigned lx::compositor::cursor_logical_size(const char* theme, unsigned size) {
+    if (size != 0)
+        return std::min(size, k_cursor_max_px);
+    if (const char* env = std::getenv("XCURSOR_SIZE")) {
+        char* end = nullptr;
+        const long parsed = std::strtol(env, &end, 10);
+        if (end != env && *end == '\0' && parsed > 0 && parsed <= k_cursor_max_px)
+            return static_cast<unsigned>(parsed);
+    }
+    return cursor_theme_name(theme) == k_enlightenment ? k_action_nominal : 24u;
+}
+
+unsigned lx::compositor::cursor_device_size(unsigned logical_size, unsigned scale120) {
+    const auto px = (static_cast<std::uint64_t>(logical_size) * scale120 + 60) / 120;
+    return static_cast<unsigned>(std::clamp<std::uint64_t>(px, 1, k_cursor_max_px));
+}
+
+bool lx::compositor::parse_xcursor(const unsigned char* data, std::size_t len, unsigned want_size,
+                                   std::vector<std::uint32_t>& out, unsigned& width,
+                                   unsigned& height, int& hot_x, int& hot_y) {
+    xcursor_file file{data, len};
+    return file.select(want_size) && read_first(file, out, width, height, hot_x, hot_y);
+}
+
+std::shared_ptr<const lx::compositor::xcursor_action>
+lx::compositor::parse_xcursor_action(const unsigned char* data, std::size_t len, unsigned want_size,
+                                     std::shared_ptr<const xcursor_action> previous) {
+    xcursor_file file{data, len};
+    return file.select(want_size) ? read_action(file, std::move(previous)) : nullptr;
+}
+
+lx::compositor::cursor_image_view lx::compositor::xcursor_action::frame(unsigned index) const {
+    if (index >= ends_ms.size())
+        return {};
+    return {pixels.data() + static_cast<std::size_t>(index) * width * height,
+            width,
+            height,
+            width,
+            hot_x,
+            hot_y};
+}
+
+void lx::compositor::resample_cursor(const cursor_image_view& view, std::uint32_t* out, unsigned dw,
+                                     unsigned dh) {
+    const auto* src = view.pixels;
+    const unsigned sw = view.width;
+    const unsigned sh = view.height;
+    const unsigned stride = view.stride_px;
+    const double kx = static_cast<double>(sw) / dw;
+    const double ky = static_cast<double>(sh) / dh;
+    for (unsigned y = 0; y < dh; ++y) {
+        double fy = (y + 0.5) * ky - 0.5;
+        if (fy < 0.0)
+            fy = 0.0;
+        const unsigned y0 = static_cast<unsigned>(fy);
+        const unsigned y1 = y0 + 1 < sh ? y0 + 1 : y0;
+        const unsigned wy = static_cast<unsigned>((fy - y0) * 256.0);
+        for (unsigned x = 0; x < dw; ++x) {
+            double fx = (x + 0.5) * kx - 0.5;
+            if (fx < 0.0)
+                fx = 0.0;
+            const unsigned x0 = static_cast<unsigned>(fx);
+            const unsigned x1 = x0 + 1 < sw ? x0 + 1 : x0;
+            const unsigned wx = static_cast<unsigned>((fx - x0) * 256.0);
+            const std::uint32_t p00 = src[static_cast<std::size_t>(y0) * stride + x0];
+            const std::uint32_t p10 = src[static_cast<std::size_t>(y0) * stride + x1];
+            const std::uint32_t p01 = src[static_cast<std::size_t>(y1) * stride + x0];
+            const std::uint32_t p11 = src[static_cast<std::size_t>(y1) * stride + x1];
+            std::uint32_t pixel = 0;
+            for (unsigned shift = 0; shift < 32; shift += 8) {
+                const unsigned c = (((p00 >> shift) & 0xFFu) * (256u - wx) * (256u - wy) +
+                                    ((p10 >> shift) & 0xFFu) * wx * (256u - wy) +
+                                    ((p01 >> shift) & 0xFFu) * (256u - wx) * wy +
+                                    ((p11 >> shift) & 0xFFu) * wx * wy + 32768u) >>
+                                   16;
+                pixel |= (c > 255u ? 255u : c) << shift;
+            }
+            out[static_cast<std::size_t>(y) * dw + x] = pixel;
+        }
+    }
 }
 
 void lx::compositor::rasterize_builtin(cursor_shape shape, unsigned size,
@@ -596,8 +877,8 @@ void lx::compositor::rasterize_builtin(cursor_shape shape, unsigned size,
                                        unsigned& height, int& hot_x, int& hot_y) {
     if (size < 8)
         size = 8;
-    if (size > k_max_image_px)
-        size = k_max_image_px;
+    if (size > k_cursor_max_px)
+        size = k_cursor_max_px;
     const vector_shape s = make_shape(builtin_for(shape));
     rasterize(s, size, out);
     width = size;
@@ -615,26 +896,7 @@ bool lx::compositor::load_cursor_asset(const char* theme_name, const char* file_
                                        unsigned want_size, std::vector<std::uint32_t>& out,
                                        unsigned& width, unsigned& height, int& hot_x, int& hot_y) {
     std::vector<std::string> dirs;
-#ifdef LUMEN_CURSOR_ICONS_BUILD
-    dirs.emplace_back(LUMEN_CURSOR_ICONS_BUILD);
-#endif
-#ifdef LUMEN_CURSOR_ICONS_INSTALL_RELATIVE
-    {
-        char exe[512]{};
-        const ssize_t n = ::readlink("/proc/self/exe", exe, sizeof(exe) - 1);
-        if (n > 0) {
-            exe[n] = '\0';
-            for (int cut = 0; cut < 2; ++cut)
-                if (char* slash = std::strrchr(exe, '/'))
-                    *slash = '\0';
-            char rel[512]{};
-            const auto seg = std::format_to_n(rel, sizeof(rel) - 1, "{}/{}", exe,
-                                              LUMEN_CURSOR_ICONS_INSTALL_RELATIVE);
-            if (seg.size > 0 && seg.size < sizeof(rel))
-                dirs.emplace_back(rel);
-        }
-    }
-#endif
+    bundled_search_path(dirs);
     if (const char* env = std::getenv("XCURSOR_PATH"); env && *env)
         split_colon_list(env, dirs);
     else
@@ -656,55 +918,88 @@ void lx::compositor::xcursor_theme::set_search_path(const char* colon_list) {
     search_path_override_ = colon_list ? colon_list : "";
 }
 
-void lx::compositor::xcursor_theme::load(const char* theme, unsigned size) {
-    if (!theme || !*theme) {
-        const char* env = std::getenv("XCURSOR_THEME");
-        theme = env && *env ? env : "default";
-    }
-    if (size == 0) {
-        const char* env = std::getenv("XCURSOR_SIZE");
-        const long parsed = env ? std::strtol(env, nullptr, 10) : 0;
-        size = parsed > 0 && parsed <= static_cast<long>(k_max_image_px)
-                   ? static_cast<unsigned>(parsed)
-                   : 24u;
-    }
-    name_ = theme;
-    size_ = size;
+void lx::compositor::xcursor_theme::load(const char* theme, unsigned size,
+                                         const xcursor_theme* action_source) {
+    name_ = cursor_theme_name(theme);
+    size_ = cursor_logical_size(name_.c_str(), size);
     from_theme_ = 0;
     builtin_ = 0;
     max_dimension_ = 0;
 
+    std::vector<std::string> bundled_dirs;
+    bundled_search_path(bundled_dirs);
     std::vector<std::string> dirs;
     if (!search_path_override_.empty()) {
         split_colon_list(search_path_override_.c_str(), dirs);
     } else if (const char* env = std::getenv("XCURSOR_PATH"); env && *env) {
         split_colon_list(env, dirs);
     } else {
-#ifdef LUMEN_CURSOR_ICONS_BUILD
-        // The build tree's staged themes serve a non-installed build (the theme default
-        // names a packaged theme): ahead of the system dirs so the staged package wins
-        // there, while an installed machine's build path simply does not exist and the
-        // install dirs serve.
-        dirs.emplace_back(LUMEN_CURSOR_ICONS_BUILD);
-#endif
+        dirs = bundled_dirs;
         default_search_path(dirs);
     }
     std::vector<std::string> chain;
     build_theme_chain(dirs, name_, 0, chain);
 
     std::vector<unsigned char> file;
+    std::vector<std::uint32_t> native;
     for (unsigned i = 1; i < k_cursor_shape_count; ++i) {
         entry& e = entries_[i];
+        e.action.reset();
+        const auto shape = static_cast<cursor_shape>(i);
         bool found = false;
         for (unsigned n = 0; !found && n < 5 && k_names[i].names[n]; ++n) {
+            const char* role = k_names[i].names[n];
             for (const auto& t : chain) {
                 for (const auto& dir : dirs) {
-                    if (!read_file(dir + "/" + t + "/cursors/" + k_names[i].names[n], file))
+                    const std::string path = dir + "/" + t + "/cursors/" + role;
+                    if (!read_file(path, file))
                         continue;
-                    found = parse_xcursor(file.data(), file.size(), size, e.pixels, e.width,
-                                          e.height, e.hot_x, e.hot_y);
-                    if (found)
-                        break;
+                    xcursor_file xc{file.data(), file.size()};
+                    if (!xc.select(size_) ||
+                        !read_first(xc, e.pixels, e.width, e.height, e.hot_x, e.hot_y))
+                        continue;
+                    found = true;
+                    // Only the named package and its intended files opt into playback.
+                    // Inherited files, personal themes, and unrelated aliases stay static.
+                    if (name_ == k_enlightenment && t == name_ && xc.nominal == k_action_nominal &&
+                        is_action_role(shape, role) && std::ranges::contains(bundled_dirs, dir)) {
+                        e.action = read_action(xc, action_source && action_source != this
+                                                       ? action_source->entries_[i].action
+                                                       : nullptr);
+                    }
+                    // Xcursor nominal size is a design scale, not necessarily the image
+                    // dimensions. Keep every exact hit bit-exact; don't fit to a plane.
+                    if (xc.nominal != 0 && xc.nominal != size_) {
+                        unsigned numerator = size_;
+                        unsigned denominator = xc.nominal;
+                        const unsigned largest = std::max(e.width, e.height);
+                        // Cap the ratio, not each dimension: even a non-square asset
+                        // and its hotspot stay in proportion when the pixel limit binds.
+                        if (largest * numerator >
+                            static_cast<std::uint64_t>(k_cursor_max_px) * denominator) {
+                            numerator = k_cursor_max_px;
+                            denominator = largest;
+                        }
+                        const auto project = [&](unsigned v) {
+                            const auto product = static_cast<std::uint64_t>(v) * numerator;
+                            return static_cast<unsigned>((product + denominator / 2) / denominator);
+                        };
+                        const unsigned w = std::max(1u, project(e.width));
+                        const unsigned h = std::max(1u, project(e.height));
+                        e.hot_x = static_cast<int>(
+                            std::min(project(static_cast<unsigned>(e.hot_x)), w - 1));
+                        e.hot_y = static_cast<int>(
+                            std::min(project(static_cast<unsigned>(e.hot_y)), h - 1));
+                        if (w != e.width || h != e.height) {
+                            e.pixels.swap(native);
+                            e.pixels.resize(static_cast<std::size_t>(w) * h);
+                            resample_cursor({native.data(), e.width, e.height, e.width},
+                                            e.pixels.data(), w, h);
+                            e.width = w;
+                            e.height = h;
+                        }
+                    }
+                    break;
                 }
                 if (found)
                     break;
@@ -713,15 +1008,17 @@ void lx::compositor::xcursor_theme::load(const char* theme, unsigned size) {
         if (found) {
             ++from_theme_;
         } else {
-            rasterize_builtin(static_cast<cursor_shape>(i), size, e.pixels, e.width, e.height,
-                              e.hot_x, e.hot_y);
+            rasterize_builtin(shape, size_, e.pixels, e.width, e.height, e.hot_x, e.hot_y);
             ++builtin_;
         }
-        if (e.width > max_dimension_)
-            max_dimension_ = e.width;
-        if (e.height > max_dimension_)
-            max_dimension_ = e.height;
+        max_dimension_ = std::max({max_dimension_, e.width, e.height});
     }
+}
+
+const lx::compositor::xcursor_action*
+lx::compositor::xcursor_theme::action(cursor_shape shape) const {
+    const unsigned i = std::to_underlying(shape);
+    return i < k_cursor_shape_count ? entries_[i].action.get() : nullptr;
 }
 
 lx::compositor::cursor_image_view lx::compositor::xcursor_theme::image(cursor_shape shape) const {

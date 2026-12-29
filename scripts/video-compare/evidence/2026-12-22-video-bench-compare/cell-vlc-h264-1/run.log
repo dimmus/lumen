@@ -1,0 +1,5 @@
+seat-lock: acquired class bench owner video-compare ticket ticket-20261222120046-841736-29524
+cell: compositor pid=509228 ticket=ticket-20261222120046-841736-29524
+cell: scale=2 output=1600x900
+cell: player=vlc pid=842692 clip=h264 rep=1
+cell: FAIL player exited during startup rc=1

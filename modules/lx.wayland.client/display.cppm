@@ -4,7 +4,7 @@ module;
 // WAYLAND_DISPLAY — libwayland's order), the registry with every global the client runtime
 // binds at a capped version, outputs and seats as fixed tables, xdg_wm_base ping/pong, the
 // libwayland read protocol for a caller's poll loop and `display_source` for lx.runtime's,
-// and protocol errors reported once as wayland_err. Bodies in display.cpp.
+// and protocol errors reported once as wayland_err. Bodies in display_impl.cc.
 
 struct wl_display;
 struct wl_registry;
@@ -19,7 +19,6 @@ import lx.foundation;
 import lx.runtime;
 import :types;
 import :seat;
-import :dmabuf;
 
 export namespace lx::wayland {
 

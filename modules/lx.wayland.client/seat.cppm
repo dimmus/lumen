@@ -4,7 +4,7 @@ module;
 // pointer events folded per wl_pointer.frame, the keymap fd compiled into an xkbcommon
 // keymap and state (keysyms, text, modifiers), repeat info passed on (the repeat timer is the
 // app's), touch points as they come. Cursor shapes through wp_cursor_shape_v1, text input
-// through zwp_text_input_v3. Bodies in seat.cpp.
+// through zwp_text_input_v3. Bodies in seat_impl.cc.
 
 struct wl_seat;
 struct wl_pointer;

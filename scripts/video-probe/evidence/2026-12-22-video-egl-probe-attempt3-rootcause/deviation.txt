@@ -1,0 +1,8 @@
+DEVIATION from the phase-0 card (owner-authorized via escalation, 2026-12-21):
+the card's 'join the owner's LIVE session' line predates the owner freeing the
+seat for this run — no live session exists by design. This evidence comes from
+the owner's INSTALLED /usr stack (lumen-compositor/lumen-shell from /usr/bin,
+their login's own binaries, rebuilt+installed 2026-12-21) on the real seat
+(session 7, tty2), exec'd into the session cgroup; the probe CLIENT is the
+worktree build. Constraints honored: brokered bench ticket, real seat0 DRM
+master, greeter restored on stop.

@@ -1,0 +1,16 @@
+t=06:57:46 hwdec-current= time-pos=
+t=06:57:48 hwdec-current= time-pos=
+t=06:57:50 hwdec-current= time-pos=
+t=06:57:53 hwdec-current= time-pos=
+t=06:57:55 hwdec-current= time-pos=
+t=06:57:57 hwdec-current= time-pos=
+t=06:57:59 hwdec-current= time-pos=
+t=06:58:01 hwdec-current= time-pos=
+t=06:58:03 hwdec-current= time-pos=
+t=06:58:05 hwdec-current= time-pos=
+t=06:58:07 hwdec-current= time-pos=
+t=06:58:09 hwdec-current= time-pos=
+t=06:58:11 hwdec-current= time-pos=
+t=06:58:13 hwdec-current= time-pos=
+t=06:58:15 hwdec-current= time-pos=
+t=06:58:18 hwdec-current= time-pos=

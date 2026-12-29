@@ -1,0 +1,1 @@
+seat_session=7 tty=tty2 scope=/sys/fs/cgroup/user.slice/user-1000.slice/session-7.scope greeter_session=11
