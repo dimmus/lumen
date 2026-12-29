@@ -777,6 +777,10 @@ install(FILES ${LUMEN_THEME_OUTPUTS} DESTINATION ${CMAKE_INSTALL_DATADIR}/lumen/
 install(FILES assets/themes/one/LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/lumen/themes
     RENAME LICENSE-one)
 install(DIRECTORY assets/icons/ DESTINATION ${CMAKE_INSTALL_DATADIR}/lumen/icons)
+# The lumen-perf app icon: hicolor scalable, so the desktop entry's Icon=
+# resolves through the standard icon-theme search path.
+install(FILES deploy/icons/org.lumen.Performance.svg
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 # The Enlightenment cursor theme, on the standard Xcursor search path (the
 # loader's default_search_path: XDG data home, then the data dirs' icons).
 # Install the source art and generator alongside the derived files and notices.
