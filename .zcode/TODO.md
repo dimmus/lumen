@@ -268,6 +268,51 @@ current when an item closes.
   grab with grim; verify against `lumen-ctl health` presentation counters. Display-path class
   ⇒ fix in the compositor's present/presentation path; re-gate with the video-compare harness
   grabs + health counters on a recovered seat.
+  **2026-12-30 update:** T1 (`zcode/task/flip-wedge-reproduce-bisect`) did NOT reproduce
+  it — 0 stalls in 48 brokered staged sessions (6 video + 6 novideo at each of fb3f668,
+  b324b60, 2e2bf81) plus 12 owner-approved exploratory sessions at fb3f668, so no bisect
+  ran (the card's acceptance-4 stop branch; upper bound 22 %/leg). The oracle's staging
+  lacks this row's recorded conditions (dm session, hours of uptime, 1080p60 hardware
+  decode, `lumen-ctl action window.fullscreen-toggle` churn, human at the keyboard) — a
+  rerun must name a new condition first. The evidence set's one unexplained present
+  stall: `no present in 250ms` ×2 in an invalidated pointer run (BISECT-REPORT §4). A
+  `critical` health report alone is steady-state pacing, not wedge evidence (row below).
+  Next: T2 static analysis of the deferred/flip state machine; a live freeze is captured
+  by one command (`freeze-capture.sh`, validated). Sources:
+  `scripts/video-compare/evidence/2026-12-29-flip-wedge-bisect/BISECT-REPORT.md`,
+  `.zcode/memories/lumen-flip-wedge-bisect.md`.
+- [ ] **The health report is `critical` on every healthy session — 83.6 % of presents
+  land ≥ half a period past their aim** (found 2026-12-29 in
+  `zcode/task/flip-wedge-reproduce-bisect`; medium — a measured performance question, not
+  a stall; source: `scripts/video-compare/evidence/2026-12-29-flip-wedge-bisect/BISECT-REPORT.md`
+  §5): all 36 endpoint sessions end `eDP-1 critical … N presented, M missed (K of the
+  last 128)` with K = 109–128 — pooled 8175/9779 presents missed; "missed" = landed ≥½
+  period past its aim (`compositor_impl.cppm:6718-6735`); the deferred/content profile is
+  identical at the pre-upgrade control b324b60, so this is steady-state pacing under a
+  5 Hz client on i915/BDW, not a change-induced regression. Consequence: a `critical`
+  health pull is NOT stall evidence by itself — the 2026-12-22 wedge row's "41103 missed
+  presents" reading carries this caveat (that report's screencopy ghosting stays a
+  separate, unexplained observation). Fix shape: measure first why five of six presents
+  miss their aim (aim computation vs completion timestamping at
+  `compositor_impl.cppm:6718-6735`) before touching pacing; §1.2 bars regressions — A/B
+  evidence required.
+- [ ] **`scripts/inject-devices.sh` degrades to a FAIL-verdict smoke instead of refusing
+  when the uinput holder is missing — the fail-closed preflight proposed 2026-12-05 is
+  still unlanded (strike 6)** (found again 2026-12-29/30 in
+  `zcode/task/flip-wedge-reproduce-bisect`'s own seat round; medium — invalid evidence
+  masquerading as red; source: `.zcode/memories/lumen-flip-wedge-bisect-closeout.md`):
+  drag-smoke (10 FAIL / 1 PASS) and app-smoke (92 PASS / 8 WARN / 81 FAIL vs the
+  documented 177/0/0) ran on the notebook with no holder running —
+  `inject-devices.sh:86/:96` fell back to the dev-VM node numbers (event2 = the Power
+  Button, event3 = the AT keyboard) and every absolute pointer write failed EINVAL
+  (13 + 283 lines `has no absolute axis 0`); the app-smoke NOTE even blamed "an older
+  uinput-mouse.py" for event3's missing REL axes while event3 is the real keyboard.
+  Prior strikes of the class: 2026-11-16, 2026-11-18 ×2, 2026-12-05 (the NOTE-detected
+  twist), strike 5 2026-12-09, 2026-12-22. Fix shape: the standing proposal — preflight
+  fails closed (non-zero exit, no seat work, no ticket burned) when a bound node lacks
+  the axes/bits its role needs (REL_X/REL_Y on the relative node, KEY bits on the
+  keyboard) or an explicit LUMEN_INJECT_* override names a node that no longer matches
+  its class; a printed NOTE has cost at least one brokered round per occurrence.
 - [x] **NV12/YCbCr dmabuf import for zero-copy video — the phase-0 video probe's NO-GO
   root cause** — **Landed 2026-12-22** in `zcode/task/t2-nv12-dmabuf-import` (base
   cc67084, commits 87c2cdb/3cdf088/a7892d5/675e8af, evidence
