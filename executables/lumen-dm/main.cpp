@@ -11,6 +11,12 @@
 #include <xkbcommon/xkbcommon-compose.h>
 #include <xkbcommon/xkbcommon-keysyms.h>
 
+// The form tests measure loop activity (CPU time, fd readiness).
+#ifdef LUMEN_DM_TEST_FORM
+#include <poll.h>
+#include <time.h>
+#endif
+
 import std;
 import lx.foundation;
 import lx.gfx;
@@ -245,6 +251,8 @@ public:
 private:
 #ifdef LUMEN_DM_TEST_FORM
     friend bool test_form_pixels();
+    friend bool test_pause_idles();
+    friend bool test_pause_idles_libinput();
 #endif
 
     [[nodiscard]] lx::result<void> configure(lx::rect2i rect) {
@@ -410,19 +418,32 @@ private:
                     },
                 .user = this,
             });
-            input_source_.emplace(input_.fd(), [this] {
-                if (engaged_ && !stopping_)
-                    (void)input_.dispatch();
-            });
-            loop_.add_source(&*input_source_);
+            input_source_.emplace(input_.fd(), [this] { input_ready(); });
         } else if (auto result = input_.resume(); !result) {
             return result;
         }
+        // Paused input is out of the loop (pause_session); it is back before anything is read.
+        watch_input();
         // Initial hotplug events and LED initialization need not wait for another wake.
         (void)input_.dispatch();
         input_.update_leds();
         return {};
     }
+
+    // A paused or stopping greeter must not read libinput's queue: while it is paused the
+    // source is not in the loop at all (see watch_input).
+    void input_ready() {
+        if (engaged_ && !stopping_)
+            (void)input_.dispatch();
+    }
+
+    // The input fd is in the loop only while the greeter is engaged. Suspending libinput
+    // queues its neutral-state events outside dispatch() and latches a wake byte on its own
+    // tickle pipe to announce them; only dispatch() drains that byte. Left registered, a
+    // paused greeter woke on it forever without ever reading it: the split-VT replacement
+    // greeter spun at ~96 % CPU for hours once the session's compositor exited (2026-12-28).
+    void watch_input() { loop_.add_source(&*input_source_); }
+    void unwatch_input() { loop_.remove_source(&*input_source_); }
 
     bool prepare(lx::runtime::clock_time& timeout) override {
         timeout = session_.dispatch_timeout_ns();
@@ -519,6 +540,7 @@ private:
         presented_revision_ = 0;
         kms_.suspend();
         input_.suspend();
+        unwatch_input();
         auto& seat = input_.default_seat();
         seat.clear_pressed();
         (void)seat.keymap().reset_depressed();
@@ -1315,15 +1337,155 @@ bool test_form_pixels() {
     loop.remove_source(&guard);
     return status == 0 && view.stopping_ && view.retain_revision_ == 0;
 }
+
+// A loop with nothing to do wakes once inside a window: for the guard that ends it. A
+// source left ready wakes it on every iteration, as fast as it can turn them over.
+constexpr lx::runtime::clock_time k_idle_wakeups = 16;
+constexpr lx::runtime::clock_time k_window_ns = 2'000'000'000;
+
+struct loop_activity {
+    lx::runtime::clock_time wakeups = 0;
+    lx::runtime::clock_time cpu_ns = 0;
+};
+
+// Runs the loop for `window_ns` under a guard that ends the run, and reports how often it
+// woke and what CPU that cost.
+[[nodiscard]] loop_activity run_window(lx::runtime::event_loop& loop,
+                                       lx::runtime::clock_time window_ns) {
+    lx::runtime::timer_source guard{0, [&] { loop.quit(0); }, false};
+    guard.schedule_at(loop.now() + window_ns);
+    loop.add_source(&guard);
+    const auto before = loop.wakeups();
+    timespec started{};
+    timespec ended{};
+    (void)!::clock_gettime(CLOCK_THREAD_CPUTIME_ID, &started);
+    (void)loop.run();
+    (void)!::clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ended);
+    loop.remove_source(&guard);
+    const auto ns = [](const timespec& t) {
+        return static_cast<lx::runtime::clock_time>(t.tv_sec) * 1'000'000'000 + t.tv_nsec;
+    };
+    return {static_cast<lx::runtime::clock_time>(loop.wakeups() - before), ns(ended) - ns(started)};
+}
+
+// The pause must leave the loop idle: no wakeups beyond the guard, next to no CPU.
+[[nodiscard]] bool idles(const loop_activity& activity, lx::runtime::clock_time window_ns) {
+    return activity.wakeups < k_idle_wakeups && activity.cpu_ns < window_ns / 10;
+}
+
+// A paused greeter must idle — the split-VT session-worker spin (2026-12-28).
+//
+// When libinput suspends it queues its neutral-state events outside dispatch() and latches
+// a wake byte on its own tickle pipe to announce them; only dispatch() drains that byte,
+// and a paused greeter does not dispatch. With its input fd left in the loop, the byte kept
+// the loop ready forever: the replacement greeter, started as the session's compositor
+// exited, spun at ~96 % CPU for hours (353,812 epoll returns in 8 s, every one for that
+// fd, one byte latched in the pipe). A stand-in pipe plays the tickle pipe, and the byte is
+// latched AFTER the pause, as libinput does it: a fix that only drained before suspending
+// does not pass.
+bool test_pause_idles() {
+    lx::runtime::set_current_affinity(lx::runtime::affinity::ui);
+    lx::ui::set_active_builtin_theme(lx::ui::appearance::dark);
+    lx::runtime::event_loop loop{};
+    lx::session::logind_session session{};
+    greeter view{loop, session, {}, {}};
+    int fds[2];
+    if (::pipe2(fds, O_NONBLOCK | O_CLOEXEC) < 0)
+        return false;
+    const lx::unique_fd tickle_read{fds[0]};
+    const lx::unique_fd tickle_write{fds[1]};
+    const auto latch = [&] { return ::write(tickle_write.get(), "", 1) == 1; };
+
+    // Engaged input, registered the way resume_input() registers it.
+    view.input_source_.emplace(tickle_read.get(), [&view] { view.input_ready(); });
+    view.watch_input();
+    view.engaged_ = true;
+    const auto engaged = loop.source_count();
+
+    // The VT goes to the desktop: the real pause path, then libinput's latch.
+    view.pause_session();
+    if (!latch())
+        return false;
+    const auto paused = run_window(loop, k_window_ns);
+    std::println("paused greeter, {} ms window: {} loop wakeups, {:.1f} ms CPU",
+                 k_window_ns / 1'000'000, paused.wakeups,
+                 static_cast<double>(paused.cpu_ns) / 1.0e6);
+    if (!idles(paused, k_window_ns) || view.engaged_ || loop.source_count() != engaged - 1)
+        return false;
+
+    // Back on the foreground VT: resume_input() returns the fd to the loop exactly once,
+    // and the next pause takes it out again.
+    if (!view.resume_input() || loop.source_count() != engaged)
+        return false;
+    view.engaged_ = true;
+    view.pause_session();
+    if (!latch())
+        return false;
+    constexpr lx::runtime::clock_time k_again_ns = 300'000'000;
+    const auto again = run_window(loop, k_again_ns);
+    return idles(again, k_again_ns) && !view.engaged_ && loop.source_count() == engaged - 1;
+}
+
+// The same pause on the real libinput: 1.33 latches the tickle byte in suspend() itself.
+// Nothing is grabbed, written or lit, and no event reaches a sink. Skipped, never failed,
+// where no seat input device can be opened (no active seat session, no device grant) or
+// where this libinput latches nothing — as bench_ui_composite skips without a render node.
+bool test_pause_idles_libinput() {
+    lx::runtime::set_current_affinity(lx::runtime::affinity::ui);
+    lx::ui::set_active_builtin_theme(lx::ui::appearance::dark);
+    const lx::input::device_provider provider{
+        .open_device =
+            [](const char* path, int, void*) {
+                const int fd = ::open(path, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+                return fd >= 0 ? fd : -errno;
+            },
+        .close_device = [](int fd, void*) { ::close(fd); },
+    };
+    auto opened = lx::input::input_manager::open(provider, "seat0");
+    if (!opened) {
+        std::println("libinput pause: skipped ({})", opened.get_error().message);
+        return true;
+    }
+    auto input = std::move(*opened);
+    (void)input.dispatch(); // the initial device-added batch
+    if (input.device_count() == 0) {
+        std::println("libinput pause: skipped (no seat input device can be opened)");
+        return true;
+    }
+    lx::runtime::event_loop loop{};
+    lx::session::logind_session session{};
+    greeter view{loop, session, {}, {}};
+    const unsigned devices = input.device_count();
+    view.input_ = std::move(input);
+    view.input_source_.emplace(view.input_.fd(), [&view] { view.input_ready(); });
+    view.watch_input();
+    view.engaged_ = true;
+    view.pause_session();
+    pollfd readable{.fd = view.input_.fd(), .events = POLLIN, .revents = 0};
+    if (::poll(&readable, 1, 0) <= 0) {
+        std::println("libinput pause: skipped (this libinput latches no wake byte on suspend)");
+        return true;
+    }
+    const auto paused = run_window(loop, k_window_ns);
+    std::println("paused greeter on libinput ({} devices closed), {} ms window: {} loop wakeups, "
+                 "{:.1f} ms CPU",
+                 devices, k_window_ns / 1'000'000, paused.wakeups,
+                 static_cast<double>(paused.cpu_ns) / 1.0e6);
+    return idles(paused, k_window_ns);
+}
 #endif
 
 } // namespace
 
 #ifdef LUMEN_DM_TEST_FORM
 int main() {
-    if (test_form_pixels())
-        return 0;
-    return fail(lx::invalid_argument("greeter form pixels are missing"));
+    if (!test_form_pixels())
+        return fail(lx::invalid_argument("greeter form pixels are missing"));
+    if (!test_pause_idles())
+        return fail(lx::invalid_argument("a paused greeter does not idle"));
+    if (!test_pause_idles_libinput())
+        return fail(lx::invalid_argument("a paused greeter does not idle on libinput"));
+    return 0;
 }
 #else
 int main(int argc, char** argv) {
