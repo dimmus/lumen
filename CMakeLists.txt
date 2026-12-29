@@ -377,6 +377,8 @@ configure_file("${CMAKE_SOURCE_DIR}/deploy/applications/org.lumen.Settings.deskt
     "${CMAKE_BINARY_DIR}/share/applications/org.lumen.Settings.desktop" @ONLY)
 configure_file("${CMAKE_SOURCE_DIR}/deploy/applications/org.lumen.UIDemo.desktop"
     "${CMAKE_BINARY_DIR}/share/applications/org.lumen.UIDemo.desktop" COPYONLY)
+configure_file("${CMAKE_SOURCE_DIR}/deploy/applications/org.lumen.Performance.desktop"
+    "${CMAKE_BINARY_DIR}/share/applications/org.lumen.Performance.desktop" COPYONLY)
 
 # Diagnostic: exercises lx.input alone, so "typing does nothing" can be narrowed to
 # permissions, devices, translation or routing instead of testing all four at once.

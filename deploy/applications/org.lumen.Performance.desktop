@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Lumen Performance Test
+GenericName=Rendering Benchmark
+Comment=Elementary_perf-equivalent benchmark: six animated-rectangle tests report load-normalized FPS
+Keywords=lumen;benchmark;performance;fps;rendering;
+Exec=lumen-perf
+TryExec=lumen-perf
+Icon=applications-development
+Terminal=true
+Type=Application
+Categories=Development;
