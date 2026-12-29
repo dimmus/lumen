@@ -2049,7 +2049,7 @@ current when an item closes.
   commits are t1's own, 2026-12-21). Fix shape: every gate states its own fresh base A/B
   numbers; a validator greps each cited capture for its ctest summary line and refuses
   contradictions. Source: `.zcode/memories/lumen-gamma-integrate.md`.
-- [ ] **Ticketed seat smokes still owed on the gamma delivery trunk
+- [x] **Ticketed seat smokes still owed on the gamma delivery trunk
   `zcode/task/gamma-integrate` (`086fb85`)** (found 2026-12-22 with gamma-integrate;
   pre-existing; low): the classifier derives required smokes (modules/lx.drm is in
   SEAT_SURFACE), but the branch holds none — t1's attempts were exit-2 COULD-NOT-RUN
@@ -2062,6 +2062,11 @@ current when an item closes.
   /home/dimmus/lumen-wt/gamma-integrate, capturing logs and ticket lines, then re-gate.
   Source: `.zcode/memories/lumen-gamma-integrate.md`,
   `.zcode/memories/lumen-drm-gamma-commit-path.md`.
+  **Closed 2026-12-29** — the delivery trunk landed with the evidence taken at its
+  integrated tip `119d758` (gamma chain + main): suite 173/173, drag-smoke PASS,
+  app-smoke PASS (tickets in the verdicts; warnings = the documented environmental set;
+  rig from the current script at event16, LUMEN_SMOKE_SCALE=1). Evidence:
+  `../lumen-wt/gamma-delivery-trunk/evidence/2026-12-29-gamma-delivery-trunk-seat-evidence/`.
 - [ ] **The session-unsafe protocol family's red set is logind-session-state dependent — gate
   acceptances must cite fresh same-day A/B numbers, never a fixed red parenthetical** (found
   2026-12-22 with gamma-delivery-trunk; pre-existing; low): the card's acceptance said "the
