@@ -2,7 +2,7 @@
      archive (and for lumen-decisions/lumen-build-run lookups): grep the
      module slice instead of the whole archive. Do not hand-edit. -->
 
-# Memory index by module (141 records, generated 2026-12-30)
+# Memory index by module (142 records, generated 2026-12-30)
 
 ## (general)
 
@@ -23,6 +23,7 @@
 
 ## .zcode
 
+- **flip wedge root cause fix** (2026-12-30) — flip-wedge-root-cause-fix 2026-12-30: HARDENING — commit() while flip pending refused pre-cookie (58c4ef3); seam test exit1 parent/0 fixed; ctest 174/174; bench NOT MEASURED; BLOCKED; noise 12/12/0+1  [topics: flip-wedge, hardening, drm-atomic, seam-test, negative-result, review-noise, evidence-provenance, injection, bench-settle, gate-packet]
 - **flip wedge bisect closeout** (2026-12-29) — flip-wedge-bisect closeout 2026-12-29: review 10/10/0+0 all fixed (956e67a..cbebc75); own smokes INVALID (no uinput holder, strike 6), ui-bench not measured; gate-packet transcription strike 5+  [topics: flip-wedge, review-noise, injection, evidence-provenance, gate-packet]
 - **flip wedge bisect** (2026-12-29) — flip-wedge-bisect 2026-12-29: 48 staged sessions at fb3f668/b324b60/2e2bf81 + 12 exploratory — 0 stalls, oracle does not reproduce the wedge, no bisect; deferred = normal pacing; noise 10/10/0+0  [topics: flip-wedge, bisect, seat, video, negative-result, deferred-pacing, health-latency, review-noise, injection, evidence-provenance]
 - **gamma delivery trunk land** (2026-12-29) — gamma trunk land 2026-12-29: main integrated 119d758, suite 173/173, ticketed smokes PASS, merged; landed = gamma-LUT commit path, NOT the gamma-control wire (deferred, TODO row 9)  [topics: gamma, wlr-gamma-control, commit-timing, landing, seat-evidence, integration, broker; supersedes lumen-gamma-delivery-trunk]
@@ -192,6 +193,7 @@
 
 ## lx.drm
 
+- **flip wedge root cause fix** (2026-12-30) — flip-wedge-root-cause-fix 2026-12-30: HARDENING — commit() while flip pending refused pre-cookie (58c4ef3); seam test exit1 parent/0 fixed; ctest 174/174; bench NOT MEASURED; BLOCKED; noise 12/12/0+1  [topics: flip-wedge, hardening, drm-atomic, seam-test, negative-result, review-noise, evidence-provenance, injection, bench-settle, gate-packet]
 - **gamma delivery trunk land** (2026-12-29) — gamma trunk land 2026-12-29: main integrated 119d758, suite 173/173, ticketed smokes PASS, merged; landed = gamma-LUT commit path, NOT the gamma-control wire (deferred, TODO row 9)  [topics: gamma, wlr-gamma-control, commit-timing, landing, seat-evidence, integration, broker; supersedes lumen-gamma-delivery-trunk]
 - **gamma delivery trunk** (2026-12-22) — gamma-delivery-trunk 2026-12-22: e10833b=092c2ff×086fb85 byte-identical carry; A/B 1/167≡1/166 no new failure; BLOCKED, no ticketed smokes; packet phantom-capture 3rd strike; noise 4/4/0+2  [topics: gamma, delivery-trunk, gate, review-noise, evidence-provenance, suite-known-red, build-tree]
 - **gamma integrate** (2026-12-22) — gamma-integrate 2026-12-22: t1 merged onto main 26c14df as 086fb85, byte-identical (0-line diff); A/B 4/167≡4/166 no new failure; gate BLOCKED on ticketed smokes; noise 3/3/0+3  [topics: gamma, integration, gate, review-noise, suite-known-red, evidence-provenance]
@@ -399,6 +401,7 @@
 
 ## scripts
 
+- **flip wedge root cause fix** (2026-12-30) — flip-wedge-root-cause-fix 2026-12-30: HARDENING — commit() while flip pending refused pre-cookie (58c4ef3); seam test exit1 parent/0 fixed; ctest 174/174; bench NOT MEASURED; BLOCKED; noise 12/12/0+1  [topics: flip-wedge, hardening, drm-atomic, seam-test, negative-result, review-noise, evidence-provenance, injection, bench-settle, gate-packet]
 - **flip wedge bisect closeout** (2026-12-29) — flip-wedge-bisect closeout 2026-12-29: review 10/10/0+0 all fixed (956e67a..cbebc75); own smokes INVALID (no uinput holder, strike 6), ui-bench not measured; gate-packet transcription strike 5+  [topics: flip-wedge, review-noise, injection, evidence-provenance, gate-packet]
 - **flip wedge bisect** (2026-12-29) — flip-wedge-bisect 2026-12-29: 48 staged sessions at fb3f668/b324b60/2e2bf81 + 12 exploratory — 0 stalls, oracle does not reproduce the wedge, no bisect; deferred = normal pacing; noise 10/10/0+0  [topics: flip-wedge, bisect, seat, video, negative-result, deferred-pacing, health-latency, review-noise, injection, evidence-provenance]
 - **cppm compositor consolidation** (2026-12-28) — 2026-12-28: lx.compositor's 69 .cpp → .cppm (15 merges, 53 orphans, control→.cc fallback), c3e0b88..d84eb95; ctest/smokes ok; bench refused ×5 + FAIL vs stale baseline → BLOCKED; noise 7/7/0+3  [topics: cppm, cxx-modules, consolidation, refactor, review-noise, gate-blocked, bench-stale-baseline, host-load, tu-local]

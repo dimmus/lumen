@@ -313,6 +313,23 @@ current when an item closes.
   the axes/bits its role needs (REL_X/REL_Y on the relative node, KEY bits on the
   keyboard) or an explicit LUMEN_INJECT_* override names a node that no longer matches
   its class; a printed NOTE has cost at least one brokered round per occurrence.
+- [ ] **`tests/test_kms_vkms.cpp` exits 0 with `flipped=0` whenever the first commit
+  succeeds — it could never catch a dropped flip completion, and on this host it and
+  `test_kms_device` exercise nothing at all** (found 2026-12-30 in
+  `zcode/task/flip-wedge-root-cause-fix`'s review as a preexisting gap; low — a seam-test
+  blind spot, not a product bug; source: the review of
+  `scripts/video-compare/evidence/2026-12-29-flip-wedge-fix/REPORT.md`): the EBUSY round at
+  `test_kms_vkms.cpp:185` expects no flip and the ok-path at :196/:206 prints
+  `vkms atomic path ok (flipped=0)` — a dropped completion would look green. VKMS is not
+  loadable here (`modinfo vkms` → no such module; card0 nouveau without atomic, card2
+  i915), so both tests soft-skip (`kms_device::open unavailable: domain=5`) — which is why
+  no existing ctest saw the flip-pending hole `test_flip_completion` (on the unmerged
+  `zcode/task/flip-wedge-root-cause-fix` branch) now covers hermetically.
+  `docs/invariants.md:42` still names `test_kms_device`/`test_crtc_alloc` as the
+  atomic-commit coverage. Fix shape: assert the in-flight flip's completion in
+  `test_kms_vkms.cpp` (flipped must land after the EBUSY round), keep
+  `test_flip_completion` as the committed coverage once its branch lands, and update the
+  invariants row.
 - [x] **NV12/YCbCr dmabuf import for zero-copy video — the phase-0 video probe's NO-GO
   root cause** — **Landed 2026-12-22** in `zcode/task/t2-nv12-dmabuf-import` (base
   cc67084, commits 87c2cdb/3cdf088/a7892d5/675e8af, evidence
