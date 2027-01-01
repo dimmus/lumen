@@ -30,6 +30,27 @@ struct control_version {
     const char* backend = "";
 };
 
+/// GetRenderInfo: null strings and disengaged optionals are omitted from the reply.
+/// Strings are borrowed from the host through serialization on the UI thread.
+struct control_render_info {
+    const char* backend = "unknown";
+    const char* acceleration = "unknown";
+    const char* renderer = nullptr;
+    const char* graphics_api = nullptr;
+    const char* api_version = nullptr;
+    const char* userspace_driver = nullptr;
+    const char* driver_version = nullptr;
+    const char* kernel_driver = nullptr;
+    std::optional<unsigned> config_generation;
+    std::optional<bool> animations_enabled;
+    std::optional<bool> panel_enabled;
+    std::optional<bool> panel_blur_enabled;
+    std::optional<bool> dmabuf_available;
+    std::optional<bool> explicit_sync_available;
+    std::optional<bool> capture_available;
+    std::optional<bool> blur_available;
+};
+
 /// One input device (ListInputDevices): libinput's name and the config class it lands in.
 struct control_input_device {
     char name[128]{};
@@ -52,6 +73,8 @@ struct control_output {
     const char* transform = "normal";
     /// The name of its active workspace ("" none).
     char active_workspace[32]{};
+    /// The physical connector's capability, absent for virtual outputs.
+    std::optional<bool> vrr_capable;
 };
 
 /// One workspace (io.lumen.Compositor `Workspace`).
@@ -108,6 +131,7 @@ struct control_host {
     /// Shared UI-affinity store; null means the rule methods are unavailable.
     window_rule_store* window_rules = nullptr;
     void (*version)(void* user, control_version& out) = nullptr;
+    void (*render_info)(void* user, control_render_info& out) = nullptr;
     /// A GetHealth arrived. The host answers with `control_server::finish_health(token, …)`
     /// — at once or later (the compositor asks the render thread first). If it has not
     /// within `health_timeout_ms`, `health_timeout(token)` is called and must answer then.

@@ -220,6 +220,9 @@ private:
     syncobj_bridge syncobj_{nullptr, -1};
 };
 
+/// Query the already selected Vulkan physical device on the setup thread.
+[[nodiscard]] render_device_metadata query_render_device_metadata(const device& selected);
+
 class device_selector {
 public:
     /// A Vulkan device on the physical device behind `card` (`choose_physical_device`),
@@ -706,6 +709,47 @@ lx::result<lx::gfx::device> lx::gfx::device::create(device_info info) {
 }
 
 lx::gfx::device_info lx::gfx::device::info() const { return info_; }
+
+lx::gfx::render_device_metadata lx::gfx::query_render_device_metadata(const device& selected) {
+    render_device_metadata out{};
+#ifdef LUMEN_HAS_VULKAN
+    const auto physical = static_cast<VkPhysicalDevice>(selected.vk_physical_device());
+    if (!physical)
+        return out;
+    VkPhysicalDeviceDriverProperties driver{};
+    driver.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES;
+    VkPhysicalDeviceProperties2 props{};
+    props.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
+    props.pNext = &driver;
+    vkGetPhysicalDeviceProperties2(physical, &props);
+    const auto& p = props.properties;
+    out.renderer = p.deviceName;
+    if (p.apiVersion)
+        out.api_version =
+            std::format("{}.{}.{}", VK_API_VERSION_MAJOR(p.apiVersion),
+                        VK_API_VERSION_MINOR(p.apiVersion), VK_API_VERSION_PATCH(p.apiVersion));
+    out.userspace_driver = driver.driverName;
+    // Vulkan's packed driverVersion is vendor-defined. Only report a known format,
+    // rather than decoding an opaque value as though it were a Vulkan API version.
+    if (const std::string_view info{driver.driverInfo}; info.starts_with("Mesa "))
+        out.driver_version = info.substr(sizeof("Mesa ") - 1);
+    switch (p.deviceType) {
+    case VK_PHYSICAL_DEVICE_TYPE_CPU:
+        out.acceleration = "software";
+        break;
+    case VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU:
+    case VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU:
+    case VK_PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU:
+        out.acceleration = "hardware";
+        break;
+    default:
+        break;
+    }
+#else
+    (void)selected;
+#endif
+    return out;
+}
 lx::gfx::dmabuf_importer& lx::gfx::device::dmabuf() { return dmabuf_; }
 lx::gfx::dmabuf_exporter& lx::gfx::device::exporter() { return exporter_; }
 lx::gfx::syncobj_bridge& lx::gfx::device::syncobj() { return syncobj_; }

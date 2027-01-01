@@ -140,22 +140,25 @@ bool connect(connection& c, const std::string& path, bool quiet = false) {
 }
 
 /// Calls `method`: true on success, with the reply's parameters (borrowed from the link;
-/// null for a reply without any) in `reply`; false with the error printed.
+/// null for a reply without any) in `reply`; false with the error printed unless quiet.
 bool call(connection& c, const char* method, sd_json_variant* params,
-          sd_json_variant** reply_out = nullptr) {
+          sd_json_variant** reply_out = nullptr, bool quiet = false) {
     sd_json_variant* reply = nullptr;
     const char* error_id = nullptr;
     char full[128];
     std::snprintf(full, sizeof(full), "io.lumen.Compositor.%s", method);
     const int r = sd_varlink_call(c.link, full, params, &reply, &error_id);
     if (r < 0) {
-        std::fprintf(stderr, "lumen-ctl: %s failed: %s\n", method, std::strerror(-r));
+        if (!quiet)
+            std::fprintf(stderr, "lumen-ctl: %s failed: %s\n", method, std::strerror(-r));
         return false;
     }
     if (error_id) {
-        const char* msg = str(reply, "message", nullptr);
-        std::fprintf(stderr, "lumen-ctl: %s: %s%s%s\n", method, error_id, msg ? ": " : "",
-                     msg ? msg : "");
+        if (!quiet) {
+            const char* msg = str(reply, "message", nullptr);
+            std::fprintf(stderr, "lumen-ctl: %s: %s%s%s\n", method, error_id, msg ? ": " : "",
+                         msg ? msg : "");
+        }
         return false;
     }
     if (reply_out)
@@ -403,6 +406,12 @@ int cmd_status(connection& c, bool full) {
         (void)sd_json_variant_set_field_string(&out, "version", version.c_str());
         (void)sd_json_variant_set_field_integer(&out, "zlm_version", zlm);
         (void)sd_json_variant_set_field(&out, "health", h);
+        const int status = level_exit(level);
+        // This call replaces the borrowed GetHealth reply. `out` retains its own
+        // reference to health, and its level has already been read.
+        sd_json_variant* render_info = nullptr;
+        if (!full && call(c, "GetRenderInfo", nullptr, &render_info, true) && render_info)
+            (void)sd_json_variant_set_field(&out, "render_info", render_info);
         sd_json_variant* u = nullptr;
         if (!full)
             units(&u);
@@ -411,7 +420,7 @@ int cmd_status(connection& c, bool full) {
         dump(out);
         sd_json_variant_unref(u);
         sd_json_variant_unref(out);
-        return level_exit(level);
+        return status;
     }
     std::printf("Lumen %s (zlm v%lld, %s composite), up %s: %s\n", version.c_str(), zlm,
                 backend.c_str(), duration(num(h, "uptime_ms")).c_str(), level);

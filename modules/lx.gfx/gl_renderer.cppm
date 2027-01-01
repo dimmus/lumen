@@ -116,6 +116,19 @@ private:
     bool owns_gbm_ = false;
 };
 
+/// Owned, API-type-free diagnostics from an already selected graphics device.
+/// Empty fields were not reported; no device or context is created to fill them.
+struct render_device_metadata {
+    std::string renderer;
+    std::string api_version;
+    std::string userspace_driver;
+    std::string driver_version;
+    const char* acceleration = "unknown";
+};
+
+/// Read diagnostics while this GLES context is already current on the setup thread.
+[[nodiscard]] render_device_metadata query_render_device_metadata(const egl_device& device);
+
 /// A GBM buffer object bound as a GL framebuffer and exportable for scanout.
 ///
 /// This is the "render into something KMS can flip" primitive: `gbm_bo` with
@@ -1058,6 +1071,39 @@ void lx::gfx::egl_device::release_current() {
         eglMakeCurrent(static_cast<EGLDisplay>(display_), EGL_NO_SURFACE, EGL_NO_SURFACE,
                        EGL_NO_CONTEXT);
 #endif
+}
+
+lx::gfx::render_device_metadata lx::gfx::query_render_device_metadata(const egl_device& device) {
+    render_device_metadata out{};
+#ifdef LUMEN_HAS_EGL
+    if (const auto* name = reinterpret_cast<const char*>(glGetString(GL_RENDERER)); name && *name) {
+        out.renderer = name;
+        out.acceleration = device.is_software_renderer() ? "software" : "hardware";
+    }
+    if (device.gles_major() > 0)
+        out.api_version = std::format("{}.{}", device.gles_major(), device.gles_minor());
+
+#ifdef EGL_MESA_query_driver
+    const auto display = static_cast<EGLDisplay>(device.egl_display());
+    if (detail::egl_has_extension(eglQueryString(display, EGL_EXTENSIONS),
+                                  "EGL_MESA_query_driver")) {
+        const auto driver_name = reinterpret_cast<PFNEGLGETDISPLAYDRIVERNAMEPROC>(
+            eglGetProcAddress("eglGetDisplayDriverName"));
+        if (const char* name = driver_name ? driver_name(display) : nullptr)
+            out.userspace_driver = name;
+    }
+#endif
+    // GLES standardizes the API version, but leaves the driver version as vendor text.
+    // Mesa supplies its version as "OpenGL ES <api> Mesa <driver version>".
+    if (const auto* version = reinterpret_cast<const char*>(glGetString(GL_VERSION))) {
+        const std::string_view text{version};
+        if (const auto pos = text.find(" Mesa "); pos != std::string_view::npos)
+            out.driver_version = text.substr(pos + sizeof(" Mesa ") - 1);
+    }
+#else
+    (void)device;
+#endif
+    return out;
 }
 
 // ── gl_scanout_target ────────────────────────────────────────────────────────

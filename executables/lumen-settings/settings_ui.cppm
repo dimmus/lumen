@@ -14,7 +14,7 @@
 //
 // Values edit the session's snapshot and the user's config.toml: every edit splices the
 // user layer (lx.config:edit), re-parses to verify and renames atomically (ADR-013
-// Phase C); the Varlink reads (version, health, devices) feed the Session pane.
+// Phase C); Varlink reads feed the Session and read-only About panes.
 module;
 
 #include <errno.h>
@@ -42,27 +42,28 @@ export namespace settings {
 // ── Panes (the rail; ADR-013 §5.5's order) ────────────────────────────────────────────
 
 enum class pane_id : unsigned char {
-    appearance,   ///< cursor, background, panel
-    displays,     ///< per-output render scale (the wlr manager arrives in Phase F)
-    input,        ///< keyboard, touchpad, mouse, trackpoint
-    shortcuts,    ///< the bindings editor (Phase E)
-    windows,      ///< focus, snapping, tiling, workspaces, switcher, animations
+    appearance, ///< cursor, background, panel
+    displays,   ///< per-output render scale (the wlr manager arrives in Phase F)
+    input,      ///< keyboard, touchpad, mouse, trackpoint
+    shortcuts,  ///< the bindings editor (Phase E)
+    windows,    ///< focus, snapping, tiling, workspaces, switcher, animations
     notifications,
-    idle,         ///< idle & lock
-    session,      ///< general (version and health arrive with the Varlink reads)
+    idle,    ///< idle & lock
+    session, ///< general (version and health arrive with the Varlink reads)
+    about,   ///< read-only system and compositor information
 };
 
-inline constexpr unsigned k_pane_count = 8;
+inline constexpr unsigned k_pane_count = 9;
 
 inline constexpr std::string_view k_pane_names[k_pane_count] = {
-    "Appearance", "Displays", "Input", "Shortcuts",
-    "Windows & Workspaces", "Notifications", "Idle & Lock", "Session",
+    "Appearance",    "Displays",    "Input",   "Shortcuts", "Windows & Workspaces",
+    "Notifications", "Idle & Lock", "Session", "About",
 };
 
 inline constexpr lx::ui::icon k_pane_icons[k_pane_count] = {
     lx::ui::icon::sun,      lx::ui::icon::monitor, lx::ui::icon::keyboard,
     lx::ui::icon::settings, lx::ui::icon::folder,  lx::ui::icon::bell,
-    lx::ui::icon::clock,    lx::ui::icon::power,
+    lx::ui::icon::clock,    lx::ui::icon::power,   lx::ui::icon::info,
 };
 
 // ── The key catalog ───────────────────────────────────────────────────────────────────
@@ -189,6 +190,15 @@ public:
     }
 
     [[nodiscard]] lx::ui::text_buffer& query_buffer() { return query_.buffer; }
+    [[nodiscard]] std::string_view query() const { return {query_.storage, query_.buffer.size}; }
+    [[nodiscard]] bool about_visible() const {
+        return current_ == pane_id::about && query().empty();
+    }
+    void open_about() {
+        if (!query().empty())
+            (void)query_.buffer.assign("");
+        set_current(pane_id::about);
+    }
 
     /// The slot's buffer (a string key's field edits through it).
     [[nodiscard]] lx::ui::text_buffer& string_buffer(unsigned slot) {
@@ -245,6 +255,16 @@ public:
             invalidate_layout(*root->tree());
     }
     [[nodiscard]] const health_snapshot& health() const { return health_; }
+
+    /// IPC delivers on the UI strand. Keep the data even while another pane is open.
+    void set_about(const about_snapshot& snapshot) {
+        if (about_ == snapshot)
+            return;
+        about_ = snapshot;
+        if (about_visible())
+            refresh();
+    }
+    [[nodiscard]] const about_snapshot& about() const { return about_; }
 
     // ── the bindings editor (ADR-013 Phase E) ──
     /// The action being edited (an index into `actions()`), `k_no_row` when none.
@@ -331,8 +351,16 @@ public:
         save_ = save_state::written;
         refresh();
     }
-    /// A re-describe without touching the save state (the search field's typing).
+    /// A re-describe without touching the save state (including when search covers About).
     void refresh() {
+        const bool visible = about_visible();
+        if (about_open_ != visible) {
+            about_open_ = visible;
+            if (visible &&
+                (about_.state == about_state::live || about_.state == about_state::partial))
+                about_.state = about_state::stale;
+            settings::set_about_open(visible);
+        }
         if (root && root->tree())
             invalidate_layout(*root->tree());
     }
@@ -395,6 +423,8 @@ private:
     std::string import_status_{"Paste the path to a Zed theme-family JSON, then Import."};
     /// The last Varlink poll (the Session pane; ipc.cppm delivers on the UI strand).
     health_snapshot health_{};
+    about_snapshot about_{};
+    bool about_open_ = false;
     /// The bindings editor's state.
     unsigned editing_action_ = k_no_row;
     bool capturing_binding_ = false;
@@ -2486,15 +2516,305 @@ namespace {
                   control_paint{}, {&text, 1u});
 }
 
+// ── the About page ──────────────────────────────────────────────────────────────────
+
+struct about_row_props {
+    lx::ui::control_props control;
+    const char* value;
+};
+
+/// The visual cells are text, but the accessibility row presents their name and
+/// value together. Copy the value before the next snapshot or frame can replace it.
+class about_row_node final : public lx::ui::control_node {
+public:
+    [[nodiscard]] static lx::ui::element_type_id static_type() {
+        static const lx::ui::element_type_id id = lx::ui::next_element_type_id();
+        return id;
+    }
+    [[nodiscard]] lx::ui::element_type_id type() const override { return static_type(); }
+    [[nodiscard]] const char* type_name() const override { return "settings_about_row"; }
+
+    bool apply(const about_row_props& p) {
+        value_.assign(p.value);
+        return control_node::apply(p.control);
+    }
+
+    [[nodiscard]] lx::a11y::node accessibility_node() const override {
+        lx::a11y::node a = control_node::accessibility_node();
+        a.value = value_.c_str();
+        return a;
+    }
+
+private:
+    std::string value_;
+};
+
+struct about_item {
+    const char* label;
+    const char* value;
+};
+
+[[nodiscard]] lx::ui::child about_row(const about_item& entry, bool header = false) {
+    const float font_size = st_text_px(header ? k_text_small : k_text_default);
+    const char* value = entry.value[0] ? entry.value : "Unknown";
+    lx::ui::child label_text = st_text(entry.label, font_size, tok::text_muted, header, true, true);
+    lx::ui::child value_text =
+        st_text(value, font_size, header ? tok::text_muted : tok::text, header, true, true);
+    // Every table uses the same label width and gap. The value consumes the rest;
+    // a zero min width lets it wrap rather than forcing the row wider than the page.
+    lx::ui::child cells[] = {
+        st_box(st_v_flex().flex_none().w(st_px16(144.f)), {}, {&label_text, 1u}),
+        st_box(st_v_flex().flex_grow(1.f).flex_shrink(1.f).min_w(lx::layout::px(0.f)), {},
+               {&value_text, 1u}),
+    };
+    lx::ui::control_props p{};
+    p.layout = st_h_flex()
+                   .flex_none()
+                   .w_full()
+                   .items_start()
+                   .gap(st_px16(16.f))
+                   .px(st_px16(8.f))
+                   .py(st_px16(6.f));
+    if (header) {
+        p.paint = control_paint::fixed({paint(tok::surface_background), k_transparent});
+        return control(p, cells);
+    }
+    p.paint = control_paint::fixed({k_transparent, paint(tok::border_variant)});
+    p.paint.border_widths[2] = 1;
+    p.role = lx::a11y::role::list_item;
+    p.name = entry.label;
+    return lx::ui::with_children(lx::ui::describe<about_row_node, about_row_props>({p, value}),
+                                 cells);
+}
+
+[[nodiscard]] lx::ui::child about_heading(const char* title, float size, tok color) {
+    lx::ui::child text = st_text(title, st_text_px(size), color, true, false, true);
+    lx::ui::control_props p{};
+    p.layout = st_v_flex().flex_none().w_full().pb(st_px16(4.f));
+    p.role = lx::a11y::role::heading;
+    p.name = title;
+    return control(p, {&text, 1u});
+}
+
+[[nodiscard]] lx::ui::child about_table(const char* title, std::span<const about_item> entries) {
+    lx::ui::build_context* ctx = lx::ui::build_context::current();
+    const auto** rows =
+        ctx ? ctx->alloc_children(static_cast<unsigned>(entries.size()) + 2) : nullptr;
+    if (!rows)
+        return nullptr;
+    unsigned n = 0;
+    rows[n++] = about_heading(title, k_text_default, tok::text);
+    rows[n++] = about_row({"Item", "Value"}, true);
+    for (const about_item& e : entries)
+        rows[n++] = about_row(e);
+    lx::ui::control_props p{};
+    p.layout = st_v_flex().flex_none().w_full();
+    p.role = lx::a11y::role::list;
+    p.name = title;
+    return control(p, {rows, n});
+}
+
+[[nodiscard]] lx::ui::child about_note(const char* name, const char* value) {
+    lx::ui::child text =
+        st_text(value, st_text_px(k_text_small), tok::text_muted, false, false, true);
+    lx::ui::control_props p{};
+    p.layout = st_v_flex().flex_none().w_full();
+    p.role = lx::a11y::role::status_bar;
+    p.name = name;
+    return lx::ui::with_children(lx::ui::describe<about_row_node, about_row_props>({p, value}),
+                                 {&text, 1u});
+}
+
+[[nodiscard]] const char* about_status(about_state state) {
+    switch (state) {
+    case about_state::loading:
+        return "Loading compositor information…";
+    case about_state::live:
+        return "Compositor information is live.";
+    case about_state::partial:
+        return "Some compositor information is unavailable.";
+    case about_state::unavailable:
+        return "Compositor information is unavailable.";
+    case about_state::stale:
+        return "Showing last known compositor information.";
+    }
+    return "Compositor information is unavailable.";
+}
+
+[[nodiscard]] const char* about_yes_no(std::optional<bool> value) {
+    return value ? (*value ? "Yes" : "No") : "Unknown";
+}
+
+[[nodiscard]] const char* about_enabled(std::optional<bool> value) {
+    return value ? (*value ? "Enabled" : "Disabled") : "Unknown";
+}
+
+[[nodiscard]] lx::ui::child about_outputs(const std::optional<std::vector<about_output>>& outputs) {
+    lx::ui::child title = about_heading("Outputs", k_text_default, tok::text);
+    if (!outputs || outputs->empty()) {
+        lx::ui::child kids[] = {
+            title,
+            about_note("Outputs",
+                       outputs ? "No active outputs." : "Output information is unavailable."),
+        };
+        return st_box(st_v_flex().flex_none().w_full(), {}, kids);
+    }
+    lx::ui::build_context* ctx = lx::ui::build_context::current();
+    const auto** tables =
+        ctx ? ctx->alloc_children(static_cast<unsigned>(outputs->size())) : nullptr;
+    if (!tables)
+        return nullptr;
+    unsigned n = 0;
+    for (const about_output& o : *outputs) {
+        const about_item entries[] = {
+            {"Mode", o.mode.c_str()},
+            {"Refresh rate", o.refresh.c_str()},
+            {"Scale", o.scale.c_str()},
+            {"Render scale", o.render_scale.c_str()},
+            {"Transform", o.transform.c_str()},
+            {"VRR capable", about_yes_no(o.vrr_capable)},
+            {"Adaptive sync", about_enabled(o.adaptive_sync)},
+        };
+        tables[n++] = about_table(o.name.empty() ? "Unnamed output" : o.name.c_str(), entries);
+    }
+    lx::ui::child kids[] = {title, st_column(tables, n)};
+    return st_box(st_v_flex().flex_none().w_full(), {}, kids);
+}
+
+[[nodiscard]] lx::ui::child about_content(const about_snapshot& a) {
+    const about_item system[] = {
+        {"Operating system", a.system.os.c_str()},
+        {"Kernel", a.system.kernel.c_str()},
+        {"Architecture", a.system.architecture.c_str()},
+        {"Processor", a.system.cpu.c_str()},
+        {"Memory", a.system.memory.c_str()},
+    };
+    const about_item compositor[] = {
+        {"Lumen version", a.version.c_str()},
+        {"Backend", a.backend.c_str()},
+        {"Acceleration", a.acceleration.c_str()},
+        {"Config generation", a.config_generation ? frame_format("{}", *a.config_generation) : ""},
+        {"Animations", about_enabled(a.animations_enabled)},
+        {"Panel", about_enabled(a.panel_enabled)},
+        {"Panel blur", about_enabled(a.panel_blur_enabled)},
+    };
+    const about_item graphics[] = {
+        {"Renderer", a.renderer.c_str()},
+        {"Graphics API", a.graphics_api.c_str()},
+        {"API version", a.api_version.c_str()},
+        {"Userspace driver", a.userspace_driver.c_str()},
+        {"Driver version", a.driver_version.c_str()},
+        {"Kernel driver", a.kernel_driver.c_str()},
+    };
+    const about_item capabilities[] = {
+        {"DMA-BUF", about_yes_no(a.dmabuf_available)},
+        {"Explicit sync", about_yes_no(a.explicit_sync_available)},
+        {"Capture", about_yes_no(a.capture_available)},
+        {"Blur", about_yes_no(a.blur_available)},
+    };
+    lx::ui::child title_kids[] = {
+        about_heading("About", k_text_title, tok::text),
+        about_note("Compositor status", about_status(a.state)),
+    };
+    lx::ui::child kids[] = {
+        st_box(st_v_flex().flex_none().w_full(), {}, title_kids),
+        about_table("System", system),
+        about_table("Compositor", compositor),
+        about_table("Graphics", graphics),
+        about_table("Capabilities", capabilities),
+        about_outputs(a.outputs),
+    };
+    return st_box(st_v_flex().flex_none().w_full().gap(st_px16(16.f)), {}, kids);
+}
+
+/// A single tab stop for the read-only page. Focus stays visible when the content
+/// scrolls; reading rows does not require tabbing through non-interactive values.
+class about_viewport_node final : public lx::ui::control_node {
+public:
+    [[nodiscard]] static lx::ui::element_type_id static_type() {
+        static const lx::ui::element_type_id id = lx::ui::next_element_type_id();
+        return id;
+    }
+    [[nodiscard]] lx::ui::element_type_id type() const override { return static_type(); }
+    [[nodiscard]] const char* type_name() const override { return "settings_about_viewport"; }
+
+    bool on_focus_key(lx::ui::key_event event, lx::ui::focus_manager& focus) override {
+        lx::ui::ui_node* inner = child_at(0);
+        lx::ui::scroll_target* scroll = inner ? inner->as_scroll_target() : nullptr;
+        if (!event.pressed || !scroll ||
+            (event.modifiers & (lx::ui::k_mod_ctrl | lx::ui::k_mod_alt | lx::ui::k_mod_super)))
+            return control_node::on_focus_key(event, focus);
+        const lx::ui::scroll_metrics m = scroll->scroll_metrics_along(1);
+        const float step = 32.f * st_rem() / 16.f;
+        const float page = std::max(m.viewport - step, step);
+        float offset = m.offset;
+        switch (event.key) {
+        case lx::ui::key::up:
+            offset -= step;
+            break;
+        case lx::ui::key::down:
+            offset += step;
+            break;
+        case lx::ui::key::page_up:
+            offset -= page;
+            break;
+        case lx::ui::key::page_down:
+            offset += page;
+            break;
+        case lx::ui::key::home:
+            offset = 0.f;
+            break;
+        case lx::ui::key::end:
+            offset = m.content;
+            break;
+        default:
+            return control_node::on_focus_key(event, focus);
+        }
+        scroll->scroll_to(1, offset);
+        return true;
+    }
+};
+
+[[nodiscard]] lx::ui::child about_viewport(const about_snapshot& a) {
+    lx::ui::child content = about_content(a);
+    lx::ui::child scroll =
+        scroll_area(st_v_flex().flex_grow(1.f).flex_shrink(1.f).min_h(lx::layout::px(0.f)).w_full(),
+                    {&content, 1u}, lx::ui::scroll_axes::vertical,
+                    st_v_flex().w_full().px(st_px16(k_content_px)).pb(st_px16(k_content_px)));
+    lx::ui::control_props p{};
+    p.layout = st_v_flex().flex_grow(1.f).flex_shrink(1.f).min_h(lx::layout::px(0.f)).w_full();
+    p.role = lx::a11y::role::group;
+    p.name = "About information";
+    p.focusable = true;
+    p.focus_ring = true;
+    return lx::ui::with_children(lx::ui::describe<about_viewport_node, lx::ui::control_props>(p),
+                                 {&scroll, 1u});
+}
+
+[[nodiscard]] bool about_matches(std::string_view query) {
+    const auto match = [&](std::string_view text) {
+        for (char c : query) {
+            if (c == ' ')
+                continue;
+            if (c >= 'A' && c <= 'Z')
+                c = static_cast<char>(c + ('a' - 'A'));
+            const auto i = text.find(c);
+            if (i == std::string_view::npos)
+                return false;
+            text.remove_prefix(i + 1);
+        }
+        return true;
+    };
+    return !query.empty() && (match("about") || match("system information"));
+}
+
 /// The content column: the pane's rows grouped by their group header, or the search
 /// results across all panes.
 [[nodiscard]] lx::ui::child pane_content(session* s) {
     const std::vector<row_ref>& rows = catalog();
-    const std::string_view query = [&] {
-        const char* q = s->query_buffer().storage.data();
-        return std::string_view(q ? q : "", s->query_buffer().size);
-    }();
+    const std::string_view query = s->query();
     const bool searching = !query.empty();
+    const bool find_about = about_matches(query);
     // The tree's leaf click narrows the pane to one of its groups.
     const std::string_view focus = s->focus_group();
     const auto shown = [&](unsigned i) {
@@ -2542,6 +2862,16 @@ namespace {
         return nullptr;
     unsigned n = 0;
     kids[n++] = page_title(s, searching);
+    if (find_about) {
+        lx::ui::child result =
+            button("About").style(lx::ui::button_style::outlined_ghost).on_press([s](int) {
+                s->open_about();
+            });
+        lx::ui::child description =
+            st_text("System and compositor information", st_text_px(k_text_small), tok::text_muted);
+        lx::ui::child match[] = {result, description};
+        kids[n++] = st_box(st_h_flex().flex_none().gap(st_px16(8.f)).pb(st_px16(12.f)), {}, match);
+    }
 
     // The section a shown row belongs to: its pane while searching, else its group.
     const auto section_of = [&](unsigned i) -> const void* {
@@ -2697,11 +3027,16 @@ namespace {
 /// (a 22 px square, its chevron `IconSize::Small`, muted); a child the indentation line
 /// (22 px wide, a 1 px rule of `border` at 50 % down its middle). The label is
 /// `TextSize::Default`, muted unless selected.
-[[nodiscard]] lx::ui::child nav_item(const char* label, bool root, bool expanded,
-                                     bool selected, lx::ui::handler on_activate,
-                                     const char* a11y_name, lx::ui::element_key key) {
+[[nodiscard]] lx::ui::child nav_item(const char* label, bool root, bool expanded, bool selected,
+                                     lx::ui::handler on_activate, const char* a11y_name,
+                                     lx::ui::element_key key,
+                                     std::optional<lx::ui::icon> standalone = {}) {
     lx::ui::child lead{};
-    if (root) {
+    if (standalone) {
+        lx::ui::child icon = icon_view(*standalone, st_text_px(14.f), tok::icon_muted);
+        lead = st_box(st_h_flex().flex_none().w(st_px16(22.f)).h(st_px16(22.f)).justify_center(),
+                      control_paint{}, {&icon, 1u});
+    } else if (root) {
         lx::ui::child chev = icon_view(
             expanded ? lx::ui::icon::chevron_down : lx::ui::icon::chevron_right,
             st_text_px(12.f), tok::icon_muted);
@@ -2733,8 +3068,9 @@ namespace {
     item.on_activate = on_activate;
     item.role = lx::a11y::role::button;
     item.name = a11y_name;
-    item.a11y_state = root ? (expanded ? st_a11y(lx::a11y::state_flag::expanded) : 0u)
-                           : (selected ? st_a11y(lx::a11y::state_flag::selected) : 0u);
+    item.a11y_state = root && !standalone
+                          ? (expanded ? st_a11y(lx::a11y::state_flag::expanded) : 0u)
+                          : (selected ? st_a11y(lx::a11y::state_flag::selected) : 0u);
     item.interactive = true;
     item.focusable = true;
     item.selected = selected;
@@ -2767,6 +3103,13 @@ namespace {
     for (unsigned i = 0; i < k_pane_count; ++i) {
         const pane_id p = static_cast<pane_id>(i);
         const bool active = s->current() == p;
+        if (p == pane_id::about) {
+            rows[n++] = nav_item(
+                k_pane_names[i].data(), true, false, s->about_visible(),
+                [s](int) { s->open_about(); }, k_pane_names[i].data(), k_nav_key_base + i,
+                k_pane_icons[i]);
+            continue;
+        }
         const bool open = s->expanded(p);
         // The open page's root is the selected entry until one of its sections is.
         rows[n++] = nav_item(
@@ -2954,23 +3297,27 @@ lx::ui::child describe(lx::ui::build_context&) {
     lx::ui::child sidebar_child = sidebar(s);
     // Zed's page: the editor background, `pt_6 gap_4`; the files header fixed at the top
     // (`px_8`), the page's items scrolling under it, each `px_8` in from both edges.
-    lx::ui::child header = files_header(s);
-    lx::ui::child header_box =
-        st_box(st_v_flex().flex_none().w_full().px(st_px16(k_content_px)), control_paint{},
-               {&header, 1u});
-    lx::ui::child content = pane_content(s);
-    lx::ui::child list = scroll_area(
-        st_v_flex().flex_grow(1.f).flex_shrink(1.f).min_h(lx::layout::px(0.f)).w_full(),
-        {&content, 1u}, lx::ui::scroll_axes::vertical,
-        st_v_flex().w_full().px(st_px16(k_content_px)).pb(st_px16(k_content_px)));
-    lx::ui::child page_kids[2] = {header_box, list};
+    lx::ui::child page_kids[2];
+    unsigned n = 0;
+    if (s->about_visible()) {
+        page_kids[n++] = about_viewport(s->about());
+    } else {
+        lx::ui::child header = files_header(s);
+        page_kids[n++] = st_box(st_v_flex().flex_none().w_full().px(st_px16(k_content_px)),
+                                control_paint{}, {&header, 1u});
+        lx::ui::child content = pane_content(s);
+        page_kids[n++] = scroll_area(
+            st_v_flex().flex_grow(1.f).flex_shrink(1.f).min_h(lx::layout::px(0.f)).w_full(),
+            {&content, 1u}, lx::ui::scroll_axes::vertical,
+            st_v_flex().w_full().px(st_px16(k_content_px)).pb(st_px16(k_content_px)));
+    }
     lx::ui::control_props page{};
     page.layout = st_v_flex().flex_grow(1.f).flex_shrink(1.f).min_w(lx::layout::px(0.f))
                       .h_full().pt(st_px16(24.f)).gap(st_px16(16.f));
     page.paint = control_paint::fixed({paint(tok::editor_background), k_transparent});
     page.role = lx::a11y::role::group;
     page.name = "Settings page";
-    lx::ui::child page_child = control(page, {page_kids, 2u}, k_page_key);
+    lx::ui::child page_child = control(page, {page_kids, n}, k_page_key);
 
     lx::ui::child body_kids[2] = {sidebar_child, page_child};
     settings_window_props root{};

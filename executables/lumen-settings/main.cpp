@@ -198,23 +198,33 @@ int main(int argc, char* argv[]) {
             socket_path = s;
         } else {
             const char* dir = std::getenv("XDG_RUNTIME_DIR");
-            const char* display = std::getenv("WAYLAND_DISPLAY");
+            const char* display =
+                a.socket && a.socket[0] ? a.socket : std::getenv("WAYLAND_DISPLAY");
             const std::string name = display && display[0] ? std::string(display) : "lumen-0";
-            if (dir && dir[0])
+            if (name.starts_with('/'))
+                socket_path = name + ".varlink";
+            else if (dir && dir[0])
                 socket_path = std::string(dir) + "/" + name + ".varlink";
         }
         settings::session* ui = &the_session;
         settings::start_ipc(
-            socket_path.c_str(), [ui](const settings::health_snapshot& h) {
-                // The snapshot is not trivially copyable (strings): the caller-owned
-                // pointer pattern, allocated here and freed on the UI strand.
+            socket_path.c_str(),
+            [ui](const settings::health_snapshot& h) {
                 const auto* copy = new settings::health_snapshot(h);
-                (void)lx::runtime::executor::global().post(
-                    lx::runtime::affinity::ui,
-                    [ui, copy] {
+                if (!lx::runtime::executor::global().post(lx::runtime::affinity::ui, [ui, copy] {
                         ui->set_health(*copy);
                         delete copy;
-                    });
+                    }))
+                    delete copy;
+            },
+            [ui](const settings::about_snapshot& about) {
+                const auto* copy = new settings::about_snapshot(about);
+                if (!lx::runtime::executor::global().post(lx::runtime::affinity::ui, [ui, copy] {
+                        if (settings::is_about_visit_current(copy->visit))
+                            ui->set_about(*copy);
+                        delete copy;
+                    }))
+                    delete copy;
             });
     }
 

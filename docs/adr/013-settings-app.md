@@ -288,6 +288,15 @@ is documented in the pane, not hidden.
 | `ListInputDevices() → []InputDevice` (name, class, active settings source) | Input pane's `[[input.device]]` picker — names must match libinput's exactly, so the compositor is the only one who knows them (G4) |
 | `GetWindowRules() / SetWindowRule(…) / ClearWindowRule(…)` | Window-rules UI; the compositor applies and persists `window-rules.toml` (G5). The inert `zlm_window_rules_v1` handlers stay a shell-side concern; the store and rule application get implemented once, behind both |
 | `IdentifyOutputs()` | Compositor draws its own brief overlay per output (the app cannot: layer-shell for overlays is not granted to plain clients) |
+| `GetRenderInfo()` | About pane: actual compositor backend, acceleration, driver/API identity, accepted configuration, and runtime capabilities. Missing optional fields are unknown. `lumen-ctl status --json` includes the reply when available. |
+
+**About:** A read-only sidebar pane groups System, Compositor, Graphics, Capabilities,
+and Outputs as label/value tables. The Settings IPC worker collects local OS and hardware
+facts on first entry and fetches `GetVersion`, `GetRenderInfo`, and `ListOutputs` only
+while the pane is open. The compositor reports its actual render backend and KMS driver
+separately; an offered capability is not evidence of use, and panel configuration is not
+panel visibility. Partial replies and offline or stale data are labeled. No raw config,
+private identifiers, or window data are included.
 
 Schema additions only; `varlinkctl introspect` reflects them, `lumen-ctl` grows matching
 commands in the same change. No method can do more than the user's own hands could
