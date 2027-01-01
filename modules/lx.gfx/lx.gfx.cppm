@@ -170,6 +170,8 @@ struct device_memory_budget {
     std::uint64_t budget_bytes = 0;
 };
 
+class device_selector;
+
 class device {
 public:
     device() = default;
@@ -202,6 +204,9 @@ public:
     [[nodiscard]] device_memory_budget memory_budget() const;
 
 private:
+    friend class device_selector;
+    [[nodiscard]] static lx::result<device> create_impl(device_info info,
+                                                        lx::result<void>* restoration);
 #ifdef LUMEN_HAS_VULKAN
     void destroy_vulkan();
     VkInstance instance_ = VK_NULL_HANDLE;
@@ -225,6 +230,11 @@ public:
     /// A Vulkan device on the physical device behind `card` (`choose_physical_device`),
     /// else the headless bookkeeping device.
     [[nodiscard]] static lx::result<device> select_best(drm_node card = {});
+    /// Automatic KMS startup only, before compositor helpers are launched. Try to omit
+    /// software ICDs if the probe found hardware on `card`; otherwise use `select_best`.
+    /// A loader-policy restoration error is fatal to startup, not a reason to retry.
+    [[nodiscard]] static lx::result<device> select_for_startup(drm_node card,
+                                                               const physical_device_list& probed);
     /// The tier of the device `choose_physical_device` picks from `devices` for `card`;
     /// integrated when there is none. From the device's type, not from which /dev/dri
     /// nodes exist: card1 is commonly the only GPU (simpledrm took card0).
@@ -256,6 +266,26 @@ private:
     bool set_ = false;
 };
 
+/// Compositor startup only. Apply beside no other threads, then restore after joining the
+/// probe or immediately after vkCreateInstance, before logical-device creation or helpers.
+/// Unlike the library probe scope, this extends an existing DISABLE list.
+class startup_driver_filter {
+public:
+    startup_driver_filter();
+    ~startup_driver_filter();
+    startup_driver_filter(const startup_driver_filter&) = delete;
+    startup_driver_filter& operator=(const startup_driver_filter&) = delete;
+
+    [[nodiscard]] lx::result<void> restore();
+    /// Restore after the async probe; true if `probed` was replaced by an ordinary probe.
+    [[nodiscard]] lx::result<bool> complete_probe(physical_device_list& probed, drm_node card);
+
+private:
+    friend class device;
+    std::optional<std::string> previous_disable_;
+    bool active_ = false;
+};
+
 class device_recovery {
 public:
     explicit device_recovery(device& dev);
@@ -271,6 +301,8 @@ private:
 } // namespace lx::gfx
 
 module :private;
+
+#include "vulkan_startup.hpp"
 
 #ifdef LUMEN_HAS_VULKAN
 void lx::gfx::device::destroy_vulkan() {
@@ -477,6 +509,11 @@ lx::gfx::device_choice lx::gfx::choose_physical_device(const physical_device_lis
 }
 
 lx::result<lx::gfx::device> lx::gfx::device::create(device_info info) {
+    return create_impl(info, nullptr);
+}
+
+lx::result<lx::gfx::device>
+lx::gfx::device::create_impl(device_info info, [[maybe_unused]] lx::result<void>* restoration) {
     device d;
     d.info_ = info;
 
@@ -495,10 +532,24 @@ lx::result<lx::gfx::device> lx::gfx::device::create(device_info info) {
         ici.pApplicationInfo = &app;
 
         VkInstance instance = VK_NULL_HANDLE;
-        if (vkCreateInstance(&ici, nullptr, &instance) != VK_SUCCESS) {
-            return lx::make_error(lx::vulkan_err::device_lost, "vkCreateInstance failed");
+        VkResult created;
+        if (restoration) {
+            startup_driver_filter filter;
+            if (!filter.active_)
+                return lx::make_error(lx::vulkan_err::unsupported,
+                                      "hardware ICD filter not applied");
+            created = vkCreateInstance(&ici, nullptr, &instance);
+            // The loader owns the discovered ICDs per instance. Restore before vkCreateDevice.
+            *restoration = filter.restore();
+        } else {
+            created = vkCreateInstance(&ici, nullptr, &instance);
         }
-        d.instance_ = instance;
+        if (created == VK_SUCCESS)
+            d.instance_ = instance; // Also own it on the restoration-error path.
+        if (restoration && !*restoration)
+            return restoration->get_error();
+        if (created != VK_SUCCESS)
+            return lx::make_error(lx::vulkan_err::device_lost, "vkCreateInstance failed");
 
         // The physical device behind the scanout card: composite where the frame is
         // shown, and import client dma-bufs on the device that will scan them out.
@@ -512,6 +563,10 @@ lx::result<lx::gfx::device> lx::gfx::device::create(device_info info) {
         }
         const device_choice choice = choose_physical_device(described, info.card);
         const physical_device_desc& chosen = described.devices[choice.index];
+        if (restoration && (!startup_detail::matches_drm_node(choice.match) ||
+                            chosen.kind == physical_device_kind::cpu))
+            return lx::make_error(lx::vulkan_err::unsupported,
+                                  "filtered instance has no hardware Vulkan device for the card");
         VkPhysicalDevice phys = devices[choice.index];
         d.physical_ = phys;
         d.info_.match = choice.match;
@@ -775,6 +830,25 @@ lx::result<lx::gfx::device> lx::gfx::device_selector::select_best(drm_node card)
     return device::create(info);
 }
 
+lx::result<lx::gfx::device>
+lx::gfx::device_selector::select_for_startup(drm_node card, const physical_device_list& probed) {
+#ifdef LUMEN_HAS_VULKAN
+    return startup_detail::select_device(
+        card, probed,
+        [card](lx::result<void>& restoration) {
+            device_info info{};
+            info.card = card;
+            info.device_name = "vulkan";
+            info.supports_dmabuf_import = true;
+            return device::create_impl(info, &restoration);
+        },
+        [card] { return select_best(card); });
+#else
+    (void)probed;
+    return select_best(card);
+#endif
+}
+
 lx::gfx::hardware_probe_scope::hardware_probe_scope() {
     if (std::getenv("VK_LOADER_DRIVERS_DISABLE") || std::getenv("VK_LOADER_DRIVERS_SELECT") ||
         std::getenv("VK_DRIVER_FILES") || std::getenv("VK_ICD_FILENAMES") ||
@@ -787,6 +861,53 @@ lx::gfx::hardware_probe_scope::hardware_probe_scope() {
 lx::gfx::hardware_probe_scope::~hardware_probe_scope() {
     if (set_)
         ::unsetenv("VK_LOADER_DRIVERS_DISABLE");
+}
+
+lx::gfx::startup_driver_filter::startup_driver_filter() {
+#ifdef LUMEN_HAS_VULKAN
+    if (std::getenv("VK_LOADER_DRIVERS_SELECT") || std::getenv("VK_DRIVER_FILES") ||
+        std::getenv("VK_ICD_FILENAMES") || std::getenv("VK_ADD_DRIVER_FILES"))
+        return;
+    constexpr const char* disable = "VK_LOADER_DRIVERS_DISABLE";
+    constexpr const char* software = "*lvp_icd*,*swiftshader*";
+    if (const char* previous = std::getenv(disable)) {
+        previous_disable_.emplace(previous);
+        std::string combined = *previous_disable_;
+        if (!combined.empty())
+            combined += ',';
+        combined += software;
+        active_ = ::setenv(disable, combined.c_str(), 1) == 0;
+    } else {
+        active_ = ::setenv(disable, software, 1) == 0;
+    }
+#endif
+}
+
+lx::gfx::startup_driver_filter::~startup_driver_filter() {
+    // If the checked restore failed, try once more before releasing the guard. Never
+    // let the process continue with a temporary loader policy if the retry also fails.
+    if (active_ && !restore())
+        std::terminate();
+}
+
+lx::result<void> lx::gfx::startup_driver_filter::restore() {
+    if (!active_)
+        return {};
+    constexpr const char* disable = "VK_LOADER_DRIVERS_DISABLE";
+    const int rc =
+        previous_disable_ ? ::setenv(disable, previous_disable_->c_str(), 1) : ::unsetenv(disable);
+    if (rc != 0)
+        return lx::make_error(lx::vulkan_err::out_of_memory,
+                              "could not restore VK_LOADER_DRIVERS_DISABLE");
+    active_ = false;
+    return {};
+}
+
+lx::result<bool> lx::gfx::startup_driver_filter::complete_probe(physical_device_list& probed,
+                                                                drm_node card) {
+    return startup_detail::complete_probe(
+        probed, card, active_ && previous_disable_.has_value(), [this] { return restore(); },
+        [] { return device_selector::probe_devices(); });
 }
 
 lx::gfx::physical_device_list lx::gfx::device_selector::probe_devices() {

@@ -1544,7 +1544,10 @@ struct compositor_impl {
     [[nodiscard]] lx::result<void> setup_vulkan_present();
     /// Creates the Vulkan device if it does not exist yet (start-up defers it when Vulkan
     /// will not composite). Idempotent; failure leaves the soft-import default in place.
-    void ensure_graphics_device();
+    /// A startup probe is supplied only for automatic KMS, before the helpers start.
+    [[nodiscard]] lx::result<void>
+    ensure_graphics_device(const gfx::physical_device_list* startup_probe);
+    void ensure_graphics_device() { (void)ensure_graphics_device(nullptr); }
     bool graphics_created_ = false;
 
     // ── logout (UI affinity) ──
@@ -5766,11 +5769,15 @@ void compositor_impl::end_placement_hold(const char* why) {
     rearm_session_timer();
 }
 
-void compositor_impl::ensure_graphics_device() {
+lx::result<void>
+compositor_impl::ensure_graphics_device(const gfx::physical_device_list* startup_probe) {
     if (graphics_created_)
-        return;
+        return {};
     graphics_created_ = true;
-    if (auto dev = gfx::device_selector::select_best(drm_node_); dev) {
+    if (auto dev = startup_probe
+                       ? gfx::device_selector::select_for_startup(drm_node_, *startup_probe)
+                       : gfx::device_selector::select_best(drm_node_);
+        dev) {
         graphics = std::move(dev).value();
         const gfx::device_info info = graphics.info();
         headless_present_ = !info.supports_dmabuf_import;
@@ -5804,7 +5811,10 @@ void compositor_impl::ensure_graphics_device() {
     } else {
         log_gfx.error(dev.get_error());
         headless_present_ = true;
+        if (startup_probe)
+            return dev.get_error(); // Restoration failed; the ordinary cascade is unsafe.
     }
+    return {};
 }
 
 void compositor_impl::apply_forget(unsigned texture_id) {
@@ -10336,10 +10346,10 @@ lx::result<void> compositor::start() {
 
     // The hardware-Vulkan probe runs beside the logind and KMS opening below: they mostly
     // wait on D-Bus and the kernel, the probe is CPU work in the Vulkan loader. Only the UI
-    // thread exists yet, so the scope's environment edit has no concurrent writer. It lists
-    // the devices; which one counts is known only once the card is open (below).
+    // thread exists when the temporary loader policy is applied; restore it after joining
+    // the probe. Which device counts is known only once the card is open (below).
     gfx::physical_device_list probed{};
-    std::optional<gfx::hardware_probe_scope> probe_scope;
+    std::optional<gfx::startup_driver_filter> probe_scope;
     std::thread probe;
     if (impl_->cfg.present == present_backend::automatic) {
         probe_scope.emplace();
@@ -10470,7 +10480,16 @@ lx::result<void> compositor::start() {
     lx::trace::timeline_instant("startup", "kms opened");
     if (probe.joinable())
         probe.join();
-    probe_scope.reset();
+    bool retried_original_probe = false;
+    if (probe_scope) {
+        auto completed = probe_scope->complete_probe(probed, impl_->drm_node_);
+        if (!completed) {
+            log_gfx.error(completed.get_error());
+            return completed.get_error();
+        }
+        retried_original_probe = completed.value();
+        probe_scope.reset();
+    }
     lx::trace::timeline_instant("startup", "graphics probed");
     if (impl_->dm_session_ &&
         (!impl_->drm_present_ || !impl_->drm_via_logind_ || !impl_->drm_start_inactive_ ||
@@ -10478,9 +10497,9 @@ lx::result<void> compositor::start() {
          !impl_->logind_.holds_device(impl_->drm_major_, impl_->drm_minor_)))
         return lx::make_error(lx::drm_err::open_failed,
                               "DM handoff requires a paused logind KMS device");
-    // Hardware Vulkan means the device that would composite is hardware: the one behind the
-    // card, the same choice `ensure_graphics_device` makes (software drivers were not
-    // loaded for the probe, so none is listed).
+    // Ask whether the device that would composite is hardware: the device behind the card,
+    // or the ordinary first-hardware choice when none matches. The filtered device creation
+    // below is only attempted for a hardware node match.
     const gfx::device_choice probed_choice =
         gfx::choose_physical_device(probed, impl_->drm_node_);
     const bool hardware_vulkan =
@@ -10499,7 +10518,11 @@ lx::result<void> compositor::start() {
             want == present_backend::vulkan || want == present_backend::cpu ||
             (want == present_backend::automatic && hardware_vulkan);
         if (vulkan_may_composite) {
-            impl_->ensure_graphics_device();
+            const bool filtered_creation = want == present_backend::automatic &&
+                                           impl_->drm_present_ && !retried_original_probe;
+            if (auto created = impl_->ensure_graphics_device(filtered_creation ? &probed : nullptr);
+                !created)
+                return created.get_error();
         } else {
             impl_->headless_present_ = true;
             log_gfx.info("no hardware Vulkan — Vulkan device not created");

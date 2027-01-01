@@ -107,13 +107,43 @@ updates and `critical` (90 %) means drops are imminent.
 See rendering-performance.md, SHM staging, for why per-texture staging used to grow
 without bound.
 
-Start-up probes Vulkan with an instance only (`device_selector::probe_devices`) and
-creates a Vulkan device only when Vulkan may composite: hardware Vulkan behind the card, or an explicit
-`vulkan`/`cpu` request. A software ICD (lavapipe) costs about 28 MB of heap to create a
-device on (LLVM and its JIT, measured with heaptrack) — paid before for a device the GL
-path never used. The CPU and nested fallbacks create it on demand; on the GL path any
-device that exists is destroyed. Start-up then calls `malloc_trim(0)` once, since glibc
-keeps freed heap pages resident.
+Start-up probes Vulkan with an instance only (`device_selector::probe_devices`), in parallel
+with opening KMS. For automatic KMS start-up, when the probe finds hardware matching the
+card's DRM node, logical-device creation first tries an instance that excludes software
+ICDs (Mesa lavapipe and SwiftShader). The Vulkan loader discovers and owns the eligible
+ICDs per instance. Lumen adds the software manifest patterns to `VK_LOADER_DRIVERS_DISABLE`
+for `vkCreateInstance` only, restores its prior value (including unset or empty) before
+creating the logical device, and does this before starting the input, cursor and font
+helpers. An explicit `VK_LOADER_DRIVERS_SELECT`, `VK_DRIVER_FILES`, `VK_ICD_FILENAMES` or
+`VK_ADD_DRIVER_FILES` is left alone. If the filtered attempt does not produce a real,
+non-software device matching the card, Lumen retries ordinary selection with the original
+policy. If extending a caller-provided disable list leaves the probe without a hardware
+candidate, Lumen also retries the probe under the restored policy and uses ordinary device
+selection. A restoration failure aborts startup rather than running fallback or launching
+helpers under the temporary policy. Explicit backends, non-KMS start-up and regular device
+selection do not use filtered logical-device creation.
+
+Creating a device on lavapipe costs about 28 MB of heap (LLVM and its JIT, measured with
+heaptrack). The CPU and nested fallbacks still create their Vulkan device on demand where
+needed; on the GL path any unused Vulkan device is destroyed. Start-up then calls
+`malloc_trim(0)` once, since glibc keeps freed heap pages resident.
+
+**Accepted Intel HD 5500 baseline (2027-01-01).** Eight interleaved real-seat runs
+per build on i915/hasvk, at 3200×1800 and scale 2, with the same NVIDIA ICD exclusion
+on both builds and 200 animated `pres-probe` frames per run. Both builds composited
+on Intel Vulkan; only the old build loaded lavapipe and LLVM.
+
+| Median across runs | Before | Accepted baseline |
+| --- | ---: | ---: |
+| Compositor RSS | 65.0 MiB | 35.1 MiB |
+| Compositor PSS | 54.4 MiB | 25.0 MiB |
+| Wayland socket ready | 91.84 ms | 71.62 ms |
+| Commit-to-present p50 | 5.62 ms | 5.62 ms |
+| Commit-to-present p95 | 7.90 ms | 12.14 ms |
+
+The project owner accepted the higher p95 (worse in seven of eight pairs) in exchange
+for the memory saving. These figures are specific to this workload and host; they do
+not change the regression thresholds for other workloads.
 
 The other heap leak found with heaptrack: on GPU paths the commit path still copied every
 shm buffer into the headless software backend, whose table was keyed by never-repeating

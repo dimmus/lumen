@@ -1426,6 +1426,7 @@ if(LUMEN_BUILD_TESTS)
     add_executable(test_device_select tests/test_device_select.cpp)
     target_link_libraries(test_device_select PRIVATE lx.gfx)
     lumen_apply_module_properties(test_device_select)
+    lumen_link_platform_parts(test_device_select vulkan)
     target_include_directories(test_device_select PRIVATE tests)
     add_test(NAME test_device_select COMMAND test_device_select)
 
