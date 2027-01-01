@@ -23,6 +23,9 @@ using lx::compositor::control_server;
 
 struct fake_host {
     lx::compositor::window_rule_store rules;
+    lx::compositor::control_render_info render_info{};
+    unsigned render_info_calls = 0;
+    std::optional<bool> vrr_capable = true;
     unsigned health_token = ~0u;
     unsigned health_calls = 0;
     unsigned timeouts = 0;
@@ -41,6 +44,11 @@ struct fake_host {
             v.zlm_version = 6;
             v.backend = "gl";
         };
+        host.render_info = [](void* u, lx::compositor::control_render_info& out) {
+            auto* h = static_cast<fake_host*>(u);
+            ++h->render_info_calls;
+            out = h->render_info;
+        };
         host.health = [](void* u, unsigned token) {
             auto* h = static_cast<fake_host*>(u);
             h->health_token = token;
@@ -51,7 +59,7 @@ struct fake_host {
             ++h->timeouts;
             h->health_token = token;
         };
-        host.outputs = [](void*, lx::compositor::control_output* out, unsigned cap) {
+        host.outputs = [](void* u, lx::compositor::control_output* out, unsigned cap) {
             if (cap < 2)
                 return 0u;
             out[0] = {};
@@ -63,6 +71,7 @@ struct fake_host {
             out[0].refresh_mhz = 60000;
             out[0].scale = 1.0;
             out[1] = out[0];
+            out[0].vrr_capable = static_cast<const fake_host*>(u)->vrr_capable;
             std::snprintf(out[1].name, sizeof(out[1].name), "Virtual-2");
             out[1].x = 1280;
             out[1].scale = 1.5;
@@ -215,6 +224,11 @@ long long num(sd_json_variant* v, const char* key) {
     return f && sd_json_variant_is_integer(f) ? sd_json_variant_integer(f) : -1;
 }
 
+bool is_bool(sd_json_variant* v, const char* key, bool expected) {
+    auto* f = v ? sd_json_variant_by_key(v, key) : nullptr;
+    return f && sd_json_variant_is_boolean(f) && sd_json_variant_boolean(f) == expected;
+}
+
 struct fixture {
     fake_host host;
     control_server server;
@@ -249,6 +263,90 @@ LUMEN_TEST(the_interface_parses_and_describes_itself) {
     LUMEN_CHECK(d.error.empty());
     LUMEN_CHECK(std::string_view{str(d.params, "description")}.find("method GetHealth") !=
                 std::string_view::npos);
+    LUMEN_CHECK(std::string_view{str(d.params, "description")}.find("method GetRenderInfo") !=
+                std::string_view::npos);
+}
+
+LUMEN_TEST(render_info_is_flat_and_reflects_the_host_on_each_request) {
+    fixture f;
+    f.host.render_info = {
+        .backend = "vulkan",
+        .acceleration = "hardware",
+        .renderer = "Example GPU",
+        .graphics_api = "Vulkan",
+        .api_version = "1.3.42",
+        .userspace_driver = "Example driver",
+        .driver_version = "1.2.3",
+        .kernel_driver = "example-drm",
+        .config_generation = 12,
+        .animations_enabled = false,
+        .panel_enabled = true,
+        .panel_blur_enabled = false,
+        .dmabuf_available = true,
+        .explicit_sync_available = false,
+        .capture_available = true,
+        .blur_available = true,
+    };
+    const auto& first = f.call("io.lumen.Compositor.GetRenderInfo");
+    LUMEN_CHECK(first.error.empty() && f.host.render_info_calls == 1);
+    auto* p = first.params;
+    LUMEN_CHECK(std::string_view{str(p, "backend")} == "vulkan");
+    LUMEN_CHECK(std::string_view{str(p, "acceleration")} == "hardware");
+    LUMEN_CHECK(std::string_view{str(p, "renderer")} == "Example GPU");
+    LUMEN_CHECK(std::string_view{str(p, "graphics_api")} == "Vulkan");
+    LUMEN_CHECK(std::string_view{str(p, "api_version")} == "1.3.42");
+    LUMEN_CHECK(std::string_view{str(p, "userspace_driver")} == "Example driver");
+    LUMEN_CHECK(std::string_view{str(p, "driver_version")} == "1.2.3");
+    LUMEN_CHECK(std::string_view{str(p, "kernel_driver")} == "example-drm");
+    LUMEN_CHECK(num(p, "config_generation") == 12);
+    LUMEN_CHECK(is_bool(p, "animations_enabled", false));
+    LUMEN_CHECK(is_bool(p, "panel_enabled", true));
+    LUMEN_CHECK(is_bool(p, "panel_blur_enabled", false));
+    LUMEN_CHECK(is_bool(p, "dmabuf_available", true));
+    LUMEN_CHECK(is_bool(p, "explicit_sync_available", false));
+    LUMEN_CHECK(is_bool(p, "capture_available", true));
+    LUMEN_CHECK(is_bool(p, "blur_available", true));
+
+    f.host.render_info.config_generation = 13;
+    f.host.render_info.animations_enabled = true;
+    const auto& second = f.call("io.lumen.Compositor.GetRenderInfo");
+    LUMEN_CHECK(second.error.empty() && f.host.render_info_calls == 2);
+    LUMEN_CHECK(num(second.params, "config_generation") == 13);
+    LUMEN_CHECK(is_bool(second.params, "animations_enabled", true));
+}
+
+LUMEN_TEST(render_info_omits_unknown_fields_instead_of_sending_null) {
+    fixture f;
+    f.host.render_info.backend = "headless";
+    f.host.render_info.acceleration = "none";
+    f.host.render_info.driver_version = "";
+    const auto& r = f.call("io.lumen.Compositor.GetRenderInfo");
+    LUMEN_CHECK(r.error.empty() && f.host.render_info_calls == 1);
+    LUMEN_CHECK(std::string_view{str(r.params, "backend")} == "headless");
+    LUMEN_CHECK(std::string_view{str(r.params, "acceleration")} == "none");
+    for (const char* key :
+         {"renderer", "graphics_api", "api_version", "userspace_driver", "driver_version",
+          "kernel_driver", "config_generation", "animations_enabled", "panel_enabled",
+          "panel_blur_enabled", "dmabuf_available", "explicit_sync_available", "capture_available",
+          "blur_available"})
+        LUMEN_CHECK(sd_json_variant_by_key(r.params, key) == nullptr);
+}
+
+LUMEN_TEST(output_vrr_capability_distinguishes_absent_and_false) {
+    fixture f;
+    const auto& capable = f.call("io.lumen.Compositor.ListOutputs");
+    LUMEN_CHECK(capable.error.empty());
+    auto* outputs = sd_json_variant_by_key(capable.params, "outputs");
+    auto* physical = sd_json_variant_by_index(outputs, 0);
+    auto* virt = sd_json_variant_by_index(outputs, 1);
+    LUMEN_CHECK(is_bool(physical, "vrr_capable", true));
+    LUMEN_CHECK(sd_json_variant_by_key(virt, "vrr_capable") == nullptr);
+
+    f.host.vrr_capable = false;
+    const auto& incapable = f.call("io.lumen.Compositor.ListOutputs");
+    LUMEN_CHECK(incapable.error.empty());
+    outputs = sd_json_variant_by_key(incapable.params, "outputs");
+    LUMEN_CHECK(is_bool(sd_json_variant_by_index(outputs, 0), "vrr_capable", false));
 }
 
 LUMEN_TEST(window_rule_methods_roundtrip_replace_and_reject) {

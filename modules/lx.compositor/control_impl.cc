@@ -134,7 +134,8 @@ type Output (
   # The scale clients render at (HiDPI supersampling); equals scale unless set.
   render_scale: float,
   transform: string,
-  active_workspace: ?string
+  active_workspace: ?string,
+  vrr_capable: ?bool
 )
 
 # index: 1-based position on its output (what workspace.switch N takes).
@@ -170,6 +171,28 @@ error WindowRuleFailed (message: string)
 type Diagnostic (severity: string, file: string, line: int, key: string, message: string)
 
 method GetVersion() -> (version: string, zlm_version: int, backend: string)
+
+# The active compositor, not a device inventory. kernel_driver is for the KMS card.
+# Config fields describe the last applied configuration, not shell visibility or blur use.
+# Availability describes session support, not permission for a particular Wayland client.
+method GetRenderInfo() -> (
+  backend: string,
+  acceleration: string,
+  renderer: ?string,
+  graphics_api: ?string,
+  api_version: ?string,
+  userspace_driver: ?string,
+  driver_version: ?string,
+  kernel_driver: ?string,
+  config_generation: ?int,
+  animations_enabled: ?bool,
+  panel_enabled: ?bool,
+  panel_blur_enabled: ?bool,
+  dmabuf_available: ?bool,
+  explicit_sync_available: ?bool,
+  capture_available: ?bool,
+  blur_available: ?bool
+)
 
 method GetHealth() -> (health: Health)
 
@@ -429,6 +452,42 @@ struct control_server::impl {
         return sd_varlink_reply(link, o.v);
     }
 
+    static int get_render_info(sd_varlink* link, sd_json_variant*, sd_varlink_method_flags_t,
+                               void*) {
+        const control_server* s = self(link);
+        if (!s || !s->host_.render_info)
+            return sd_varlink_error(link, "org.varlink.service.MethodNotImplemented", nullptr);
+        control_render_info info{};
+        s->host_.render_info(s->host_.user, info);
+        json o;
+        o.str("backend", info.backend);
+        o.str("acceleration", info.acceleration);
+        const auto text = [&o](const char* key, const char* value) {
+            if (value && *value)
+                o.str(key, value);
+        };
+        const auto flag = [&o](const char* key, std::optional<bool> value) {
+            if (value.has_value())
+                o.flag(key, *value);
+        };
+        text("renderer", info.renderer);
+        text("graphics_api", info.graphics_api);
+        text("api_version", info.api_version);
+        text("userspace_driver", info.userspace_driver);
+        text("driver_version", info.driver_version);
+        text("kernel_driver", info.kernel_driver);
+        if (info.config_generation)
+            o.num("config_generation", *info.config_generation);
+        flag("animations_enabled", info.animations_enabled);
+        flag("panel_enabled", info.panel_enabled);
+        flag("panel_blur_enabled", info.panel_blur_enabled);
+        flag("dmabuf_available", info.dmabuf_available);
+        flag("explicit_sync_available", info.explicit_sync_available);
+        flag("capture_available", info.capture_available);
+        flag("blur_available", info.blur_available);
+        return sd_varlink_reply(link, o.v);
+    }
+
     static int get_health(sd_varlink* link, sd_json_variant*, sd_varlink_method_flags_t, void*) {
         control_server* s = self(link);
         if (!s || !s->host_.health)
@@ -496,6 +555,8 @@ struct control_server::impl {
             j.str("transform", o.transform);
             if (o.active_workspace[0])
                 j.str("active_workspace", o.active_workspace);
+            if (o.vrr_capable.has_value())
+                j.flag("vrr_capable", *o.vrr_capable);
             arr.append(j);
         }
         json r;
@@ -821,17 +882,16 @@ lx::result<void> control_server::open(control_host host) {
     if (r >= 0)
         r = sd_varlink_server_bind_method_many(
             s, "io.lumen.Compositor.GetVersion", &impl::get_version,
-            "io.lumen.Compositor.GetHealth", &impl::get_health,
-            "io.lumen.Compositor.ListOutputs", &impl::list_outputs,
-            "io.lumen.Compositor.ListInputDevices", &impl::list_input_devices,
+            "io.lumen.Compositor.GetRenderInfo", &impl::get_render_info,
+            "io.lumen.Compositor.GetHealth", &impl::get_health, "io.lumen.Compositor.ListOutputs",
+            &impl::list_outputs, "io.lumen.Compositor.ListInputDevices", &impl::list_input_devices,
             "io.lumen.Compositor.ListWorkspaces", &impl::list_workspaces,
             "io.lumen.Compositor.ListWindows", &impl::list_windows,
             "io.lumen.Compositor.GetWindowRules", &impl::get_window_rules,
             "io.lumen.Compositor.SetWindowRule", &impl::set_window_rule,
             "io.lumen.Compositor.ClearWindowRule", &impl::clear_window_rule,
-            "io.lumen.Compositor.Reload", &impl::reload,
-            "io.lumen.Compositor.RunAction", &impl::run_action,
-            "io.lumen.Compositor.Logout", &impl::logout,
+            "io.lumen.Compositor.Reload", &impl::reload, "io.lumen.Compositor.RunAction",
+            &impl::run_action, "io.lumen.Compositor.Logout", &impl::logout,
             "io.lumen.Compositor.Subscribe", &impl::subscribe);
     if (r >= 0)
         r = sd_varlink_server_bind_disconnect(s, &impl::on_disconnect);

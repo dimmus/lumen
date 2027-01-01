@@ -2,7 +2,10 @@
 // session the tests render) drawn by the CPU UI renderer into a PNG — the dev-aid eye on
 // the settings surface between releases, beside the widget gallery's panes.
 //
-//   lumen-settings-shot [out.png] [one-dark|one-light] [pane 0-7]
+//   lumen-settings-shot [out.png] [one-dark|one-light] [pane 0-8]
+//
+// Pane 8 (About) uses fixed system/compositor/output data rather than querying the host.
+// Use it at the default size and with LUMEN_SHOT_SIZE=780x520 (the app's minimum).
 //
 // LUMEN_SHOT_SIZE=WxH sets the window (default 960x680, lumen-settings' own opening size);
 // LUMEN_SHOT_SCALE renders it at a device scale (2: a HiDPI panel), the way to put it beside
@@ -44,6 +47,52 @@ struct shot_env {
     }
     ~shot_env() { lx::ui::set_ui_resources({}); }
 };
+
+[[nodiscard]] settings::about_snapshot about_fixture() {
+    settings::about_snapshot a{};
+    a.system = {
+        .os = "Arch Linux",
+        .kernel = "Linux 6.18.2-arch1-1",
+        .architecture = "x86_64",
+        .cpu = "Intel Core i7-1185G7 with Intel Iris Xe Graphics, 4 cores and 8 threads",
+        .memory = "31.1 GiB",
+    };
+    a.state = settings::about_state::live;
+    a.version = "0.3.0";
+    a.backend = "Vulkan";
+    a.acceleration = "Hardware";
+    a.renderer = "Intel(R) Iris(R) Xe Graphics (Tiger Lake GT2)";
+    a.graphics_api = "Vulkan";
+    a.api_version = "1.3.329";
+    a.userspace_driver = "Mesa Intel Vulkan driver";
+    a.driver_version = "25.3.2";
+    a.kernel_driver = "i915";
+    a.config_generation = 42;
+    a.animations_enabled = true;
+    a.panel_enabled = true;
+    a.panel_blur_enabled = false;
+    a.dmabuf_available = true;
+    a.explicit_sync_available = true;
+    a.capture_available = true;
+    a.blur_available = true;
+    a.outputs = std::vector<settings::about_output>{
+        {.name = "eDP-1",
+         .mode = "2880 × 1800",
+         .refresh = "120 Hz",
+         .scale = "2×",
+         .render_scale = "1×",
+         .transform = "Normal",
+         .vrr_capable = false},
+        {.name = "DP-1",
+         .mode = "3840 × 2160",
+         .refresh = "60 Hz",
+         .scale = "1.5×",
+         .render_scale = "1×",
+         .transform = "Normal",
+         .vrr_capable = true},
+    };
+    return a;
+}
 
 [[nodiscard]] bool use_theme(const char* name) {
     if (auto t = lx::ui::load_theme_file(name)) {
@@ -94,16 +143,14 @@ int main(int argc, char** argv) {
     if (std::getenv("LUMEN_SHOT_ALL")) // every pane expanded: the sidebar overflows
         for (unsigned i = 0; i < settings::k_pane_count; ++i)
             the_session.set_current(static_cast<settings::pane_id>(i));
-    the_session.set_current(static_cast<settings::pane_id>(
-        argc > 3 ? std::strtol(argv[3], nullptr, 10) : 0));
-    if (argc > 3) {
-        const long pane = std::strtol(argv[3], nullptr, 10);
-        if (pane < 0 || pane >= static_cast<long>(settings::k_pane_count)) {
-            std::fprintf(stderr, "lumen-settings-shot: pane %s out of range\n", argv[3]);
-            return 2;
-        }
-        the_session.set_current(static_cast<settings::pane_id>(pane));
+    const long pane = argc > 3 ? std::strtol(argv[3], nullptr, 10) : 0;
+    if (pane < 0 || pane >= static_cast<long>(settings::k_pane_count)) {
+        std::fprintf(stderr, "lumen-settings-shot: pane %s out of range\n", argv[3]);
+        return 2;
     }
+    the_session.set_current(static_cast<settings::pane_id>(pane));
+    if (the_session.current() == settings::pane_id::about)
+        the_session.set_about(about_fixture());
     settings::set_active_session(&the_session);
 
     lx::runtime::memory_arena arena{1024 * 1024};

@@ -1565,6 +1565,22 @@ struct compositor_impl {
     /// shares: one fd in the UI loop (`control_source_`).
     control_server control_{};
     std::unique_ptr<lx::runtime::event_source> control_source_{};
+    /// Copied during setup, before the GLES context moves to the render thread.
+    gfx::render_device_metadata render_device_info_{};
+    std::string kms_driver_name_;
+    // The selected backend is written before render starts; the GL handoff publishes
+    // one final state. GetRenderInfo never reads the render thread's present flags.
+    enum class render_info_backend : unsigned char { headless, starting_gl, gl, cpu, vulkan };
+    std::atomic<render_info_backend> render_info_backend_{render_info_backend::headless};
+    /// Updated only when a generation finishes, not while its worker jobs are pending.
+    struct render_config_info {
+        std::optional<unsigned> generation;
+        bool animations;
+        bool panel;
+        bool panel_blur;
+    };
+    std::optional<render_config_info> applied_render_config_;
+    void fill_control_render_info(control_render_info& out) const;
     /// The environment exported to the user manager in `--session` mode.
     session::user_environment user_env_{};
     /// The re-export bookkeeping of that environment (owed cursor/theme exports, the
@@ -4247,6 +4263,63 @@ constexpr unsigned k_internal_health_token = 0xFFu;
 
 } // namespace
 
+void compositor_impl::fill_control_render_info(control_render_info& out) const {
+    const auto backend = render_info_backend_.load(std::memory_order_relaxed);
+    const bool starting = backend == render_info_backend::starting_gl;
+    const bool gl = backend == render_info_backend::gl;
+    const bool cpu = backend == render_info_backend::cpu;
+    const bool vulkan = backend == render_info_backend::vulkan;
+    out.backend = starting ? "unknown" : backend_name(gl, cpu, vulkan);
+    if (cpu) {
+        out.acceleration = "software";
+        out.renderer = "Lumen CPU compositor";
+    } else if (gl || vulkan) {
+        out.acceleration = render_device_info_.acceleration;
+        out.renderer = render_device_info_.renderer.c_str();
+        out.graphics_api = gl ? "OpenGL ES" : "Vulkan";
+        out.api_version = render_device_info_.api_version.c_str();
+        out.userspace_driver = render_device_info_.userspace_driver.c_str();
+        out.driver_version = render_device_info_.driver_version.c_str();
+    } else {
+        out.acceleration = starting ? "unknown" : "none";
+    }
+    out.kernel_driver = kms_driver_name_.c_str();
+    if (applied_render_config_) {
+        out.config_generation = applied_render_config_->generation;
+        out.animations_enabled = applied_render_config_->animations;
+        out.panel_enabled = applied_render_config_->panel;
+        out.panel_blur_enabled = applied_render_config_->panel_blur;
+    }
+
+    if (starting)
+        return; // the active backend's capabilities are not known until EGL binds
+
+    // These match install_protocols' build gates and the chosen backend's live wire
+    // capabilities. A legacy dmabuf global alone doesn't mean that buffers can be sampled.
+    bool dmabuf = false;
+    bool explicit_sync = false;
+    bool capture = false;
+    bool blur = false;
+#ifdef LUMEN_HAS_PROTOCOL_GLUE
+    dmabuf = gl ? egl_.supports_dmabuf_import() : vulkan && graphics.info().supports_dmabuf_import;
+#if defined(LUMEN_PROTOCOL_EXT_IMAGE_CAPTURE_SOURCE_V1) &&                                         \
+    defined(LUMEN_PROTOCOL_EXT_IMAGE_COPY_CAPTURE_V1)
+    capture = (gl || cpu || vulkan) && wire_.capture != nullptr;
+#endif
+#endif
+#ifdef LUMEN_PROTOCOL_LINUX_DRM_SYNCOBJ_V1
+    // Match registration; Vulkan without sync-file export waits for the submission.
+    explicit_sync = (gl || vulkan) && wire_.syncobj_supported && wire_.syncobj_drm_fd >= 0;
+#endif
+#ifdef LUMEN_PROTOCOL_EXT_BACKGROUND_EFFECT_V1
+    blur = (gl || vulkan) && wire_.background_blur;
+#endif
+    out.dmabuf_available = dmabuf;
+    out.explicit_sync_available = explicit_sync;
+    out.capture_available = capture;
+    out.blur_available = blur;
+}
+
 void compositor_impl::start_session() {
     started_ns_ = now_ns();
     watchdog_period_ns_ =
@@ -4264,6 +4337,9 @@ void compositor_impl::start_session() {
             out.zlm_version = 7;
             out.backend = backend_name(self->gl_present_, self->cpu_present_,
                                        self->vulkan_present_);
+        };
+        host.render_info = [](void* u, control_render_info& out) {
+            static_cast<compositor_impl*>(u)->fill_control_render_info(out);
         };
         host.health = [](void* u, unsigned token) {
             static_cast<compositor_impl*>(u)->begin_health(token);
@@ -4322,6 +4398,8 @@ void compositor_impl::start_session() {
                     "normal", "90", "180", "270", "flipped", "flipped-90", "flipped-180",
                     "flipped-270"};
                 c.transform = o.transform < 8 ? k_transforms[o.transform] : "normal";
+                if (!o.virtual_output && o.connector_id != 0)
+                    c.vrr_capable = o.vrr_capable;
                 if (const auto* w = self->wm_.workspaces().find(self->wm_.workspaces().active(slot)))
                     *std::format_to_n(c.active_workspace, sizeof(c.active_workspace) - 1, "{}", w->name).out = '\0';
             }
@@ -5462,6 +5540,18 @@ void compositor_impl::apply_focus_policy() {
 void compositor_impl::finish_config_generation() {
     namespace lxc = lx::config;
     config_busy_ = false;
+    if (config_.accepted_last() || !applied_render_config_) {
+        // An initial rejection still applies the built-in defaults, but has no accepted
+        // generation. Later rejections keep the previous applied values and generation.
+        const auto& current = config_.current();
+        applied_render_config_ = render_config_info{
+            .generation =
+                config_.accepted_last() ? std::optional{config_.generation()} : std::nullopt,
+            .animations = current.animations.enabled,
+            .panel = current.panel.enable,
+            .panel_blur = current.panel.blur,
+        };
+    }
     const auto& d = config_.diagnostics();
     // Logged once per generation: each problem, then one summary line.
     for (const lxc::diagnostic& x : d.items()) {
@@ -10194,11 +10284,15 @@ void compositor_impl::render_loop() {
     // The GL context was built on the UI thread during start() and released there; claim it
     // here, because every GL call from now on happens on this thread.
     if (gl_present_) {
-        if (auto current = egl_.make_current(); !current) {
+        auto current = egl_.make_current();
+        if (!current) {
             log_gfx.error(current.get_error());
             gl_present_ = false;
             headless_present_ = true;
         }
+        render_info_backend_.store(current ? render_info_backend::gl
+                                           : render_info_backend::headless,
+                                   std::memory_order_relaxed);
     }
 
     while (running.load(std::memory_order_acquire)) {
@@ -10740,6 +10834,22 @@ lx::result<void> compositor::start() {
         std::ranges::none_of(impl_->pipes_, [](const auto& pipe) { return pipe && pipe->kms; }))
         return lx::make_error(lx::drm_err::no_crtc, "DM handoff has no usable KMS output");
 
+#ifdef LUMEN_HAS_VARLINK
+    if (impl_->cfg.control_socket) {
+        using backend = detail::compositor_impl::render_info_backend;
+        const auto selected = impl_->gl_present_       ? backend::starting_gl
+                              : impl_->vulkan_present_ ? backend::vulkan
+                              : impl_->cpu_present_    ? backend::cpu
+                                                       : backend::headless;
+        impl_->render_info_backend_.store(selected, std::memory_order_relaxed);
+        if (selected == backend::starting_gl)
+            impl_->render_device_info_ = gfx::query_render_device_metadata(impl_->egl_);
+        else if (selected == backend::vulkan)
+            impl_->render_device_info_ = gfx::query_render_device_metadata(impl_->graphics);
+        if (impl_->drm_present_)
+            impl_->kms_driver_name_ = drm::kms_driver_name(impl_->kms.card_fd());
+    }
+#endif
     // The GL context has to move to the render thread, which claims it in render_loop; it
     // cannot be current on two threads at once.
     if (impl_->gl_present_) {

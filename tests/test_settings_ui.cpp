@@ -18,6 +18,7 @@ import lx.a11y;
 import lx.config;
 import lx.runtime;
 import lx.scene;
+import lx.text;
 import lx.trace;
 import lx.ui;
 import lumen.settings_ui;
@@ -135,6 +136,13 @@ void press_escape(harness& h) {
     (void)h.root.key(esc);
 }
 
+struct reset_about_session {
+    ~reset_about_session() {
+        settings::set_active_session(nullptr);
+        settings::set_about_open(false);
+    }
+};
+
 [[nodiscard]] bool banner_shown(harness& h) {
     (void)h.tick();
     return find_key(h.root.tree(), settings::k_banner_key) != nullptr;
@@ -246,6 +254,207 @@ LUMEN_TEST(settings_window_renders_rail_panes_and_switches_between_them) {
     }
     LUMEN_CHECK(input_rows > 6); // the keyboard's eight, at least
     settings::set_active_session(nullptr);
+}
+
+LUMEN_TEST(settings_about_is_read_only_searchable_and_keeps_session_separate) {
+    using enum settings::pane_id;
+    using enum lx::a11y::role;
+    settings::session s{};
+    reset_about_session reset;
+    settings::set_active_session(&s);
+    harness h{};
+    s.root = &h.root;
+    const auto page = [&] { return find_key(h.root.tree(), settings::k_page_key); };
+    const auto nav = [&](settings::pane_id p) {
+        return find_key(h.root.tree(), settings::k_nav_key_base + static_cast<unsigned>(p));
+    };
+    LUMEN_CHECK(nav(session) && nav(about));
+    LUMEN_CHECK(nav(session)->bounds().y < nav(about)->bounds().y);
+    click(h, nav(about));
+    LUMEN_CHECK(h.tick());
+    LUMEN_CHECK(s.about_visible());
+    LUMEN_CHECK(find(page(), heading, "About"));
+    LUMEN_CHECK(!find(page(), button, nullptr));
+    LUMEN_CHECK(!find(page(), text_field, nullptr));
+
+    s.repaint(); // An existing warning must not appear on the read-only page.
+    LUMEN_CHECK(h.tick());
+    LUMEN_CHECK(!find_key(page(), settings::k_banner_key));
+    click(h, nav(session));
+    LUMEN_CHECK(h.tick());
+    LUMEN_CHECK(!s.about_visible());
+    LUMEN_CHECK(page_button(h.root.tree(), "Edit in config.toml"));
+    LUMEN_CHECK(find_key(page(), settings::k_banner_key));
+    LUMEN_CHECK(!find(page(), heading, "About"));
+
+    LUMEN_CHECK(s.query_buffer().assign("About"));
+    s.refresh();
+    LUMEN_CHECK(h.tick());
+    click(h, page_button(h.root.tree(), "About"));
+    LUMEN_CHECK(h.tick());
+    LUMEN_CHECK(s.query().empty() && s.about_visible());
+    LUMEN_CHECK(find(page(), heading, "About"));
+    LUMEN_CHECK(!page_button(h.root.tree(), "Edit in config.toml"));
+    LUMEN_CHECK(s.state() == settings::session::save_state::memory_only);
+}
+
+LUMEN_TEST(settings_about_owns_live_values_and_distinguishes_unknown_stale_and_empty) {
+    using enum lx::a11y::role;
+    using enum settings::about_state;
+    settings::session s{};
+    reset_about_session reset;
+    settings::set_active_session(&s);
+    harness h{};
+    s.root = &h.root;
+    const auto value = [&](lx::a11y::role role, const char* label) -> std::string_view {
+        auto* node = find(find_key(h.root.tree(), settings::k_page_key), role, label);
+        LUMEN_CHECK(node);
+        return node->accessibility_node().value;
+    };
+    settings::about_snapshot a{};
+    a.system.os = "Lumen test distribution with a long owned name";
+    s.set_about(a);
+    LUMEN_CHECK(!h.tick()); // A background About snapshot doesn't repaint another pane.
+    a.system.os.assign(256, 'x');
+    s.open_about();
+    LUMEN_CHECK(h.tick());
+    LUMEN_CHECK(value(list_item, "Operating system") ==
+                "Lumen test distribution with a long owned name");
+    LUMEN_CHECK(value(status_bar, "Compositor status") == "Loading compositor information…");
+
+    a.state = live;
+    a.config_generation = 0;
+    a.panel_enabled = false;
+    a.outputs = std::vector<settings::about_output>{{.name = "eDP-1", .vrr_capable = false}};
+    s.set_about(a);
+    LUMEN_CHECK(h.tick());
+    LUMEN_CHECK(value(list_item, "Config generation") == "0");
+    LUMEN_CHECK(value(list_item, "Panel") == "Disabled");
+    LUMEN_CHECK(value(list_item, "Animations") == "Unknown");
+    LUMEN_CHECK(value(list_item, "VRR capable") == "No");
+    LUMEN_CHECK(value(list_item, "Adaptive sync") == "Unknown");
+    s.set_about(a);
+    LUMEN_CHECK(!h.tick()); // An identical visible snapshot doesn't schedule another frame.
+
+    // Searching covers About without changing the selected pane. Clearing the query
+    // reopens it, showing cached data as stale until the worker delivers a new snapshot.
+    LUMEN_CHECK(s.query_buffer().assign("system info"));
+    s.refresh();
+    LUMEN_CHECK(h.tick());
+    LUMEN_CHECK(!s.about_visible() && s.current() == settings::pane_id::about);
+    LUMEN_CHECK(page_button(h.root.tree(), "About"));
+    LUMEN_CHECK(s.query_buffer().assign(""));
+    s.refresh();
+    LUMEN_CHECK(h.tick());
+    LUMEN_CHECK(s.about_visible());
+    LUMEN_CHECK(value(status_bar, "Compositor status") ==
+                "Showing last known compositor information.");
+    LUMEN_CHECK(value(list_item, "VRR capable") == "No");
+
+    a.state = partial;
+    a.outputs = std::vector<settings::about_output>{};
+    s.set_about(a);
+    LUMEN_CHECK(h.tick());
+    LUMEN_CHECK(value(status_bar, "Outputs") == "No active outputs.");
+    LUMEN_CHECK(value(status_bar, "Compositor status") ==
+                "Some compositor information is unavailable.");
+    a.state = unavailable;
+    a.outputs.reset();
+    s.set_about(a);
+    LUMEN_CHECK(h.tick());
+    LUMEN_CHECK(value(status_bar, "Outputs") == "Output information is unavailable.");
+    LUMEN_CHECK(value(status_bar, "Compositor status") == "Compositor information is unavailable.");
+}
+
+LUMEN_TEST(settings_about_aligns_wraps_and_scrolls_at_minimum_size) {
+    using enum lx::a11y::role;
+    lx::text::face_cache faces{};
+    lx::text::shape_cache shapes{};
+    lx::text::itemizer items{};
+    struct restore_resources {
+        ui_resources previous = active_ui_resources();
+        ~restore_resources() { set_ui_resources(previous); }
+    } resources;
+    ui_resources text_resources{};
+    text_resources.text.engine = {&faces, &shapes, &items};
+    set_ui_resources(text_resources);
+
+    settings::session s{};
+    reset_about_session reset;
+    s.open_about();
+    settings::about_snapshot a{};
+    a.system.cpu = std::string(120, 'W'); // One long word must still wrap inside the cell.
+    a.outputs = std::vector<settings::about_output>{{.name = "eDP-1", .mode = "3200 × 1800"}};
+    s.set_about(a);
+    settings::set_active_session(&s);
+    harness h{};
+    s.root = &h.root;
+    h.root.set_bounds({0, 0, 780, 520});
+    LUMEN_CHECK(h.tick());
+    ui_node* page = find_key(h.root.tree(), settings::k_page_key);
+    ui_node* scroll = find(page, scroll_area, nullptr);
+    LUMEN_CHECK(scroll && scroll->as_scroll_target());
+    auto* target = scroll->as_scroll_target();
+    LUMEN_CHECK(target->scroll_metrics_along(1).content > target->scroll_metrics_along(1).viewport);
+    ui_node* cpu = find(page, list_item, "Processor");
+    ui_node* version = find(page, list_item, "Lumen version");
+    ui_node* mode = find(page, list_item, "Mode");
+    LUMEN_CHECK(cpu && version && mode);
+    const lx::rect2i column = cpu->child_at(1)->bounds();
+    LUMEN_CHECK(column.x == version->child_at(1)->bounds().x);
+    LUMEN_CHECK(column.x == mode->child_at(1)->bounds().x);
+    LUMEN_CHECK(column.x + column.width <= page->bounds().x + page->bounds().width);
+    auto* text = cpu->child_at(1)->child_at(0);
+    LUMEN_CHECK(text->type() == text_block_node::static_type());
+    const auto& layout = static_cast<const text_block_node*>(text)->layout();
+    if (layout.has_faces()) { // A build without font shaping reports estimates only.
+        LUMEN_CHECK(layout.lines().size() > 1);
+        LUMEN_CHECK(column.height > version->child_at(1)->bounds().height);
+    }
+
+    click(h, find_key(h.root.tree(),
+                      settings::k_nav_key_base + static_cast<unsigned>(settings::pane_id::about)));
+    LUMEN_CHECK(h.tick());
+    LUMEN_CHECK(h.root.key({.key = key::tab, .pressed = true}));
+    ui_node* focus = find(page, group, "About information");
+    LUMEN_CHECK(focus && h.root.focus().focused() == focus);
+    LUMEN_CHECK(h.root.key({.key = key::page_down, .pressed = true}));
+    LUMEN_CHECK(target->scroll_metrics_along(1).offset > 0.f);
+    LUMEN_CHECK(h.root.key({.key = key::end, .pressed = true}));
+    const scroll_metrics end = target->scroll_metrics_along(1);
+    LUMEN_CHECK(end.offset == end.content - end.viewport);
+    LUMEN_CHECK(h.root.key({.key = key::home, .pressed = true}));
+    LUMEN_CHECK(target->scroll_metrics_along(1).offset == 0.f);
+    (void)h.root.pointer_move(centre(*scroll));
+    LUMEN_CHECK(h.root.pointer_axis(0.f, 40.f));
+    LUMEN_CHECK(target->scroll_metrics_along(1).offset > 0.f);
+}
+
+LUMEN_TEST(settings_about_worker_provides_local_information_without_a_control_socket) {
+    std::mutex mutex;
+    std::condition_variable delivered;
+    std::optional<settings::about_snapshot> snapshot;
+    struct stop_worker {
+        ~stop_worker() {
+            settings::set_about_open(false);
+            settings::stop_ipc();
+        }
+    } stop;
+    settings::set_about_open(false);
+    settings::start_ipc(
+        "", [](const settings::health_snapshot&) {},
+        [&](const settings::about_snapshot& a) {
+            std::lock_guard lock{mutex};
+            snapshot = a;
+            delivered.notify_one();
+        });
+    settings::set_about_open(true);
+    std::unique_lock lock{mutex};
+    LUMEN_CHECK(
+        delivered.wait_for(lock, std::chrono::seconds(5), [&] { return snapshot.has_value(); }));
+    LUMEN_CHECK(snapshot->state == settings::about_state::unavailable);
+    LUMEN_CHECK(!snapshot->system.kernel.empty() && !snapshot->system.architecture.empty());
+    LUMEN_CHECK(snapshot->version.empty() && !snapshot->outputs);
 }
 
 LUMEN_TEST(settings_value_controls_edit_the_session_snapshot) {

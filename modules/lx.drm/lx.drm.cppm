@@ -42,6 +42,9 @@ export import :modes;
 
 export namespace lx::drm {
 
+/// Kernel driver name reported by this KMS fd; empty when unavailable.
+[[nodiscard]] std::string kms_driver_name(int fd);
+
 enum class connector_status { connected, disconnected, unknown };
 
 /// Connectors, CRTCs and planes one device describes at most (vmwgfx has 8 connectors;
@@ -840,6 +843,20 @@ lx::result<lx::drm::kms_pipeline_desc> lx::drm::kms_device::pipeline_desc_for(un
     if (!d.primary_plane_id)
         return lx::make_error(lx::drm_err::mode_invalid, "no primary plane for CRTC");
     return d;
+}
+
+std::string lx::drm::kms_driver_name(int fd) {
+#ifdef LUMEN_HAS_DRM
+    if (fd >= 0) {
+        const std::unique_ptr<drmVersion, decltype(&drmFreeVersion)> version{drmGetVersion(fd),
+                                                                             &drmFreeVersion};
+        if (version && version->name && version->name_len > 0)
+            return {version->name, static_cast<std::size_t>(version->name_len)};
+    }
+#else
+    (void)fd;
+#endif
+    return {};
 }
 
 int lx::drm::kms_device::card_fd() const { return card_fd_.get(); }
