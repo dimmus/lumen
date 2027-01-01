@@ -15,6 +15,7 @@
 #include <poll.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #ifdef LUMEN_HAS_LOGIND
@@ -28,6 +29,58 @@ import lx.shell;
 namespace {
 
 std::string g_root;
+constexpr char k_shell_filter[] = "LUMEN_SHELL_VULKAN_DISABLE";
+constexpr char k_loader_filter[] = "VK_LOADER_DRIVERS_DISABLE";
+
+constexpr const char* k_loader_selectors[]{
+    "VK_LOADER_DRIVERS_SELECT",
+    "VK_DRIVER_FILES",
+    "VK_ICD_FILENAMES",
+    "VK_ADD_DRIVER_FILES",
+};
+constexpr const char* k_gpu_selectors[]{
+    "LUMEN_UI_BACKEND",           "DRI_PRIME",
+    "MESA_VK_DEVICE_SELECT",      "MESA_VK_DEVICE_SELECT_FORCE_DEFAULT_DEVICE",
+    "__NV_PRIME_RENDER_OFFLOAD",  "__VK_LAYER_NV_optimus",
+    "VK_LOADER_DEVICE_SELECT",    "VK_LOADER_VENDOR_ID_FILTER",
+    "VK_LOADER_DEVICE_ID_FILTER", "VK_LOADER_DRIVER_ID_FILTER",
+};
+
+void set_env(const char* name, const char* value) {
+    LUMEN_CHECK((value ? setenv(name, value, 1) : unsetenv(name)) == 0);
+}
+
+void set_shell_filter_test_env(const char* filter, const char* previous) {
+    for (const char* selector : k_loader_selectors)
+        set_env(selector, nullptr);
+    for (const char* selector : k_gpu_selectors)
+        set_env(selector, nullptr);
+    set_env(k_shell_filter, filter);
+    set_env(k_loader_filter, previous);
+}
+
+// The real startup entry point deliberately initializes only once per process.
+template <class Fn>
+void in_subprocess(Fn fn) {
+    const pid_t child = fork();
+    LUMEN_CHECK(child >= 0);
+    if (child == 0) {
+        try {
+            fn();
+        } catch (const std::exception& ex) {
+            std::fputs(ex.what(), stderr);
+            std::fputc('\n', stderr);
+            _exit(1);
+        }
+        _exit(0);
+    }
+    int status = 0;
+    pid_t waited;
+    do {
+        waited = waitpid(child, &status, 0);
+    } while (waited < 0 && errno == EINTR);
+    LUMEN_CHECK(waited == child && WIFEXITED(status) && WEXITSTATUS(status) == 0);
+}
 
 void write_file(const std::string& path, std::string_view text, mode_t mode) {
     FILE* f = std::fopen(path.c_str(), "w");
@@ -133,6 +186,121 @@ LUMEN_TEST(launch_env_takes_the_gpu_variables_last) {
     // Without extra variables the shell's own value stays.
     lx::shell::build_launch_env(env, {"lumen-7", {}}, out);
     LUMEN_CHECK(std::strcmp(out.get("DRI_PRIME"), "0") == 0);
+}
+
+LUMEN_TEST(shell_vulkan_filter_respects_explicit_choices_and_owns_original) {
+    const auto check = [](const char* filter, const char* previous, const char* effective,
+                          bool changed, const char* selector = nullptr,
+                          const char* choice = nullptr) {
+        in_subprocess([&] {
+            set_shell_filter_test_env(filter, previous);
+            if (selector)
+                set_env(selector, choice);
+            const auto& restore = lx::shell::configure_shell_vulkan_filter();
+            const char* actual = std::getenv(k_loader_filter);
+            LUMEN_CHECK(effective ? actual && std::string_view{actual} == effective : !actual);
+            LUMEN_CHECK(restore.changed == changed);
+            set_env(k_loader_filter, nullptr);
+            // The snapshot retains an owned copy, even when explicitly set to empty.
+            if (changed && previous)
+                LUMEN_CHECK(restore.original_disable == previous);
+            else
+                LUMEN_CHECK(!restore.original_disable);
+            LUMEN_CHECK(&lx::shell::configure_shell_vulkan_filter() == &restore);
+            LUMEN_CHECK(!std::getenv(k_loader_filter)); // startup mutation is not repeated
+        });
+    };
+    check(nullptr, "existing*", "existing*", false);
+    check("", "existing*", "existing*", false);
+    check("first*,second*", "existing*", "existing*,first*,second*", true);
+    check("first*,second*", nullptr, "first*,second*", true);
+    check("first*,second*", "", "first*,second*", true);
+    check("first*,second*", "first*,second*", "first*,second*", false);
+    for (const char* selector : k_loader_selectors)
+        check("shell*", "existing*", "existing*", false, selector, "");
+    for (const char* selector : k_gpu_selectors)
+        check("shell*", "existing*", "existing*", false, selector, "1");
+}
+
+LUMEN_TEST(launch_env_restores_vulkan_filter_before_per_app_overrides) {
+    const char* env[] = {"LUMEN_SHELL_VULKAN_DISABLE=shell*", "VK_LOADER_DRIVERS_DISABLE=shell*",
+                         nullptr};
+    lx::shell::launch_env out;
+    lx::shell::launch_env_context ctx{"lumen-7", {}};
+    lx::shell::launch_vulkan_restore restore{};
+    const auto build = [&] {
+        return lx::shell::build_launch_env_with_vulkan_restore(env, ctx, out, &restore);
+    };
+    LUMEN_CHECK(!build());
+    LUMEN_CHECK(!out.get(k_shell_filter));
+    LUMEN_CHECK(out.get(k_loader_filter) && std::string_view{out.get(k_loader_filter)} == "shell*");
+
+    restore.changed = true;
+    LUMEN_CHECK(build() && !out.get(k_loader_filter));
+
+    restore.original_disable = "";
+    LUMEN_CHECK(!build());
+    LUMEN_CHECK(out.get(k_loader_filter) && !*out.get(k_loader_filter));
+
+    restore.original_disable = "existing*,another*";
+    LUMEN_CHECK(!build());
+    LUMEN_CHECK(out.get(k_loader_filter) &&
+                std::string_view{out.get(k_loader_filter)} == "existing*,another*");
+
+    const std::string overridden[]{"VK_LOADER_DRIVERS_DISABLE", "VK_LOADER_DRIVERS_DISABLE=app*",
+                                   "VK_LOADER_DRIVERS_DISABLE=ignored*"};
+    ctx.extra = overridden;
+    for (bool original_unset : {false, true}) {
+        if (original_unset)
+            restore.original_disable.reset();
+        LUMEN_CHECK(!build());
+        LUMEN_CHECK(out.get(k_loader_filter) &&
+                    std::string_view{out.get(k_loader_filter)} == "app*");
+        LUMEN_CHECK(std::ranges::count_if(out.vars, [](const std::string& entry) {
+                        return entry.starts_with("VK_LOADER_DRIVERS_DISABLE=");
+                    }) == 1);
+    }
+}
+
+LUMEN_TEST(launch_restores_shell_vulkan_filter_for_real) {
+    using lx::shell::launch_method;
+    const auto check = [](launch_method method) {
+        in_subprocess([&] {
+            set_shell_filter_test_env("shell*", nullptr);
+            LUMEN_CHECK(lx::shell::configure_shell_vulkan_filter().changed);
+            char tmpl[] = "/tmp/lumen-vulkan-launch-XXXXXX";
+            LUMEN_CHECK(mkdtemp(tmpl));
+            const std::string out = std::string{tmpl} + "/env";
+            const std::string helper = std::string{tmpl} + "/helper";
+            // systemd substitutes ${...} in ExecStart arguments before the shell runs.
+            // Read the variables inside a script so both paths observe the child's environment.
+            write_file(helper,
+                       "printf '%s\\n' \"${VK_LOADER_DRIVERS_DISABLE-unset}\" "
+                       "\"${LUMEN_SHELL_VULKAN_DISABLE-unset}\" > \"$1\"\n",
+                       0644);
+            lx::shell::app_launcher launcher;
+            launcher.set_method(method);
+            outcome_log log;
+            launcher.set_outcome_handler(on_outcome, &log);
+            static lx::shell::prepared_launch p;
+            LUMEN_CHECK(p.argv.push("sh") && p.argv.push(helper) && p.argv.push(out));
+            std::strcpy(p.program, "/bin/sh");
+            std::strcpy(p.id, "lumen-test-vulkan-env");
+            std::strcpy(p.name, "Vulkan environment test");
+            std::strcpy(p.workdir, "/");
+            launcher.start(p, {}, "lumen-test");
+            LUMEN_CHECK(wait_outcome(launcher, log, 1));
+            LUMEN_CHECK(log.last.failure == lx::shell::launch_failure::none);
+            LUMEN_CHECK(log.last.forked == (method == launch_method::fork));
+            LUMEN_CHECK(wait_for_file(out) && read_file(out) == "unset\nunset\n");
+            (void)unlink(out.c_str());
+            (void)unlink(helper.c_str());
+            (void)rmdir(tmpl);
+        });
+    };
+    check(launch_method::fork);
+    if (std::getenv("LUMEN_TEST_SYSTEMD_LAUNCH"))
+        check(launch_method::automatic);
 }
 
 LUMEN_TEST(offload_env_with_and_without_switcheroo) {

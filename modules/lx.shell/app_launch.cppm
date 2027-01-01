@@ -8,6 +8,7 @@ module;
 #include <limits.h>
 #include <signal.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <time.h>
 
 #include <dirent.h>
@@ -79,11 +80,22 @@ enum class launch_failure : unsigned char {
 /// The reason in a notice: "not installed", "no terminal found", ….
 [[nodiscard]] const char* launch_failure_text(launch_failure f);
 
+/// The original loader environment, owned only when the shell changed it. An empty
+/// optional with `changed` set means the variable was unset, not set to an empty string.
+struct launch_vulkan_restore {
+    bool changed = false;
+    std::optional<std::string> original_disable;
+};
+
+/// Apply the opt-in LUMEN_SHELL_VULKAN_DISABLE glob list, deferring to explicit loader
+/// and GPU choices. Only call once from shell startup, before any helper thread starts.
+const launch_vulkan_restore& configure_shell_vulkan_filter();
+
 /// The environment a launched app gets (§B.5): the shell's, minus DISPLAY, LUMEN_*,
 /// inherited activation tokens and per-service systemd variables; plus WAYLAND_DISPLAY,
-/// XDG_SESSION_TYPE=wayland, XDG_CURRENT_DESKTOP (kept, or Lumen), the token as
-/// XDG_ACTIVATION_TOKEN and DESKTOP_STARTUP_ID, and `extra` (NAME=VALUE, replacing the
-/// shell's value of the same name: the GPU offload variables).
+/// XDG_SESSION_TYPE=wayland, XDG_CURRENT_DESKTOP (kept, or Lumen), and the token as
+/// XDG_ACTIVATION_TOKEN and DESKTOP_STARTUP_ID. Undo the shell-only Vulkan filter before
+/// applying `extra` (NAME=VALUE, replacing inherited values: the GPU offload variables).
 struct launch_env {
     std::vector<std::string> vars;
     std::vector<const char*> envp;
@@ -98,6 +110,12 @@ struct launch_env_context {
 };
 void build_launch_env(const char* const* environ, const launch_env_context& ctx,
                       launch_env& out);
+/// Builds the launch environment with an injected snapshot. True when systemd must also
+/// unset the disable variable in its manager environment to preserve the original absence.
+[[nodiscard]] bool build_launch_env_with_vulkan_restore(const char* const* environ,
+                                                        const launch_env_context& ctx,
+                                                        launch_env& out,
+                                                        const launch_vulkan_restore* restore);
 
 // ── Starting an app on another GPU ───────────────────────────────────────────
 //
@@ -377,6 +395,10 @@ extern "C" char** environ;
 namespace {
 
 constexpr lx::trace::category log_apps{"shell.apps"};
+constexpr char k_shell_vulkan_disable[] = "LUMEN_SHELL_VULKAN_DISABLE";
+constexpr char k_vulkan_disable[] = "VK_LOADER_DRIVERS_DISABLE";
+// Published once by main, before the shell or its workers start. It is never rewritten.
+constinit const lx::shell::launch_vulkan_restore* shell_vulkan_restore = nullptr;
 
 [[nodiscard]] std::string_view name_of(std::string_view kv) {
     const std::size_t eq = kv.find('=');
@@ -464,6 +486,53 @@ const char* lx::shell::launch_failure_text(launch_failure f) {
 
 // ── Environment ──
 
+namespace {
+
+[[nodiscard]] lx::shell::launch_vulkan_restore apply_shell_vulkan_filter() {
+    const char* filter = std::getenv(k_shell_vulkan_disable);
+    if (!filter || !*filter)
+        return {};
+    // As in the compositor's startup filter, the presence of a loader selector wins.
+    for (const char* selector :
+         {"VK_LOADER_DRIVERS_SELECT", "VK_DRIVER_FILES", "VK_ICD_FILENAMES", "VK_ADD_DRIVER_FILES"})
+        if (std::getenv(selector))
+            return {};
+    // A forced UI tier or explicit PRIME/device selection owns the shell's GPU choice.
+    for (const char* selector :
+         {"LUMEN_UI_BACKEND", "DRI_PRIME", "MESA_VK_DEVICE_SELECT",
+          "MESA_VK_DEVICE_SELECT_FORCE_DEFAULT_DEVICE", "__NV_PRIME_RENDER_OFFLOAD",
+          "__VK_LAYER_NV_optimus", "VK_LOADER_DEVICE_SELECT", "VK_LOADER_VENDOR_ID_FILTER",
+          "VK_LOADER_DEVICE_ID_FILTER", "VK_LOADER_DRIVER_ID_FILTER"})
+        if (const char* value = std::getenv(selector); value && *value)
+            return {};
+
+    lx::shell::launch_vulkan_restore restore;
+    if (const char* previous = std::getenv(k_vulkan_disable)) {
+        if (std::string_view{previous} == filter)
+            return {};
+        restore.original_disable.emplace(previous);
+    }
+    std::string combined = restore.original_disable.value_or("");
+    if (!combined.empty())
+        combined += ',';
+    combined += filter;
+    if (::setenv(k_vulkan_disable, combined.c_str(), 1) != 0) {
+        log_apps.warn("could not apply {}: {}", k_shell_vulkan_disable, std::strerror(errno));
+        return {};
+    }
+    restore.changed = true;
+    return restore;
+}
+
+} // namespace
+
+const lx::shell::launch_vulkan_restore& lx::shell::configure_shell_vulkan_filter() {
+    static const launch_vulkan_restore restore = apply_shell_vulkan_filter();
+    if (!shell_vulkan_restore)
+        shell_vulkan_restore = &restore;
+    return restore;
+}
+
 const char* lx::shell::launch_env::get(std::string_view name) const {
     for (const std::string& v : vars)
         if (name_of(v) == name)
@@ -473,11 +542,19 @@ const char* lx::shell::launch_env::get(std::string_view name) const {
 
 void lx::shell::build_launch_env(const char* const* env, const launch_env_context& ctx,
                                  launch_env& out) {
+    (void)build_launch_env_with_vulkan_restore(env, ctx, out, nullptr);
+}
+
+bool lx::shell::build_launch_env_with_vulkan_restore(const char* const* env,
+                                                     const launch_env_context& ctx, launch_env& out,
+                                                     const launch_vulkan_restore* restore) {
     out.vars.clear();
     out.envp.clear();
+    bool unset_vulkan_disable = false;
+    const bool restore_vulkan = restore && restore->changed;
     auto overridden = [&](std::string_view name) {
         for (const std::string& x : ctx.extra)
-            if (name_of(x) == name)
+            if (name_of(x) == name && x.size() > name.size())
                 return true;
         return false;
     };
@@ -485,7 +562,8 @@ void lx::shell::build_launch_env(const char* const* env, const launch_env_contex
     for (const char* const* e = env; e && *e; ++e) {
         const std::string_view kv{*e};
         const std::string_view name = name_of(kv);
-        if (name.size() == kv.size() || name.empty() || dropped(name) || overridden(name))
+        if (name.size() == kv.size() || name.empty() || dropped(name) || overridden(name) ||
+            (restore_vulkan && name == k_vulkan_disable))
             continue;
         if (name == "XDG_CURRENT_DESKTOP")
             have_desktop = kv.size() > name.size() + 1;
@@ -503,19 +581,30 @@ void lx::shell::build_launch_env(const char* const* env, const launch_env_contex
         out.vars.emplace_back(std::string("XDG_ACTIVATION_TOKEN=").append(ctx.token));
         out.vars.emplace_back(std::string("DESKTOP_STARTUP_ID=").append(ctx.token));
     }
+    if (restore_vulkan && !overridden(k_vulkan_disable)) {
+        const auto& original = restore->original_disable;
+        if (original)
+            out.vars.emplace_back(std::string(k_vulkan_disable).append("=").append(*original));
+        else
+            unset_vulkan_disable = true;
+    }
     // The GPU variables last; a name the shell set is replaced, the session's own are not.
     for (std::size_t i = 0; i < ctx.extra.size(); ++i) {
         const std::string_view name = name_of(ctx.extra[i]);
+        if (name.empty() || name.size() == ctx.extra[i].size() || dropped(name))
+            continue;
         bool repeated = false;
         for (std::size_t j = 0; j < i; ++j)
-            repeated = repeated || name_of(ctx.extra[j]) == name;
-        if (!name.empty() && name.size() < ctx.extra[i].size() && !dropped(name) && !repeated)
+            repeated =
+                repeated || (name_of(ctx.extra[j]) == name && ctx.extra[j].size() > name.size());
+        if (!repeated)
             out.vars.push_back(ctx.extra[i]);
     }
     out.envp.reserve(out.vars.size() + 1);
     for (const std::string& v : out.vars)
         out.envp.push_back(v.c_str());
     out.envp.push_back(nullptr);
+    return unset_vulkan_disable;
 }
 
 // ── GPU offload ──
@@ -887,7 +976,8 @@ void lx::shell::app_launcher::start_fork(const prepared_launch& p, std::string_v
         }
     // Everything the children use is prepared here: after fork they only make syscalls.
     launch_env env;
-    build_launch_env(environ, {display, token, gpu_env(p)}, env);
+    (void)build_launch_env_with_vulkan_restore(environ, {display, token, gpu_env(p)}, env,
+                                               shell_vulkan_restore);
     int fds[2];
     if (!slot || pipe2(fds, O_CLOEXEC) != 0) {
         o.failure = launch_failure::spawn_error;
@@ -1540,7 +1630,8 @@ bool lx::shell::app_launcher::start_unit(const prepared_launch& p, std::string_v
     (void)make_unit_name(p.id, rnd, unit);
 
     launch_env env;
-    build_launch_env(environ, {display, token, gpu_env(p)}, env);
+    const bool unset_vulkan_disable = build_launch_env_with_vulkan_restore(
+        environ, {display, token, gpu_env(p)}, env, shell_vulkan_restore);
     auto* bus = static_cast<sd_bus*>(bus_);
     sd_bus_message* m = nullptr;
     int r = sd_bus_message_new_method_call(bus, &m, "org.freedesktop.systemd1",
@@ -1579,6 +1670,9 @@ bool lx::shell::app_launcher::start_unit(const prepared_launch& p, std::string_v
         chk(sd_bus_message_open_container(m, 'v', "as"));
         chk(sd_bus_message_open_container(m, 'a', "s"));
         chk(sd_bus_message_append(m, "s", "DISPLAY"));
+        chk(sd_bus_message_append(m, "s", k_shell_vulkan_disable));
+        if (unset_vulkan_disable)
+            chk(sd_bus_message_append(m, "s", k_vulkan_disable));
         if (token.empty()) {
             chk(sd_bus_message_append(m, "s", "XDG_ACTIVATION_TOKEN"));
             chk(sd_bus_message_append(m, "s", "DESKTOP_STARTUP_ID"));

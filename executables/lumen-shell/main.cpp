@@ -102,13 +102,17 @@ int main(int argc, char* argv[]) {
                 "panel's launcher toggle, pointer output and bell state (io.lumen.Shell);\n"
                 "[notifications] in config.toml.\n"
                 "LUMEN_SHELL_STATE=PATH|0: where the next notification id and do-not-disturb\n"
-                "are kept (default $XDG_RUNTIME_DIR/lumen/shell-state).\n");
+                "are kept (default $XDG_RUNTIME_DIR/lumen/shell-state).\n"
+                "LUMEN_SHELL_VULKAN_DISABLE=GLOBS: extra comma-separated Vulkan driver manifest\n"
+                "patterns to disable for the shell only, unless a loader or GPU choice is set.\n");
             return 0;
         } else {
             std::fprintf(stderr, "lumen-shell: bad or unknown argument '%s' (see --help)\n", a);
             return 2;
         }
     }
+    // The environment stays fixed once the shell and its background worker can run.
+    (void)lx::shell::configure_shell_vulkan_filter();
     lx::shell::shell_app shell{cfg};
     return shell.run();
 }
